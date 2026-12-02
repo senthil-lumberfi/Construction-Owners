@@ -64,13 +64,27 @@ export interface ReferenceSegment {
   light?: boolean
 }
 
-/** `GUIDES[key]` in the reference. */
+/** Guide filter (live `filter` functions as data; becomes the guide's Filter group). */
+export interface ReferenceGuideFilter {
+  segments?: SegmentKey[]
+  countries?: CountryCode[]
+  /** `{country}-{code}` keys */
+  regions?: string[]
+  /** union = union but not merit shop; merit-shop = mentions merit shop */
+  labor?: 'union' | 'merit-shop'
+  /** Case-insensitive substring of the format */
+  formatContains?: string
+  /** Exhibit floor mentions "large" or "exhibitors" */
+  largeExpoOnly?: boolean
+}
+
+/** `GUIDES[key]` in the reference. Pinned events override the filter. */
 export interface ReferenceGuide {
   key: string
   title: string
   link: string
   tag: string
-  ranked?: boolean
   intro: string
-  ids: string[]
+  pinned?: { id: string; why?: string }[]
+  filter?: ReferenceGuideFilter
 }

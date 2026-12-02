@@ -38,7 +38,7 @@ function Section({
 }
 
 export function Top10({ guide }: { guide: Guide | null }) {
-  if (!guide || !guide.events.length) return null
+  if (!guide || !guide.items.length) return null
   return (
     <Section
       id="h-top"
@@ -47,7 +47,7 @@ export function Top10({ guide }: { guide: Guide | null }) {
       link={{ href: routes.guide(guide.slug), label: 'See the full list' }}
     >
       <div className="rail">
-        {guide.events.slice(0, 10).map((e, i) => (
+        {guide.items.slice(0, 10).map(({ event: e }, i) => (
           <Link key={e.id} className="tcard" href={routes.event(e.slug)}>
             <Poster event={e} rank={i + 1} />
             <div className="tm">

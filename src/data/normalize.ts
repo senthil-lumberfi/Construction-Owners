@@ -8,6 +8,7 @@ import type {
   Event,
   GalleryItem,
   Guide,
+  GuideFilter,
   HomeSettings,
   NewsItem,
   Region,
@@ -16,11 +17,12 @@ import type {
   VideoItem,
 } from '@/lib/types'
 import { slugify } from '@/lib/format'
+import { resolveGuideItems } from '@/lib/guides'
 
 import { EVENTS } from './events'
 import { FEATURED } from './featured'
 import { GUIDES, HOMEPAGE_TOP10_GUIDE } from './guides'
-import { CITY_TIPS, FOOT_CITIES, FOOT_STATES, HERO_BADGE, HERO_EVENT, QUICK_LINKS } from './home'
+import { CITY_GUIDES, CITY_TIP, HERO_BADGE, HERO_EVENT, QUICK_LINKS } from './home'
 import { REGIONS } from './regions'
 import { SEGMENTS } from './segments'
 import { SPONSORS } from './sponsors'
@@ -68,7 +70,7 @@ function buildCities(regionsByKey: Map<string, Region>): City[] {
       name: e.city,
       slug,
       region,
-      tip: CITY_TIPS[e.city] ?? null,
+      tip: CITY_TIP,
       seo: null,
     })
   }
@@ -153,7 +155,7 @@ export interface NormalizedData {
   segments: Segment[]
   regions: Region[]
   cities: City[]
-  /** Sorted by start date (reference order for ties). */
+  /** Sorted by start date, then name (live order). */
   events: Event[]
   guides: Guide[]
   sponsors: Sponsor[]
@@ -168,30 +170,44 @@ export function normalize(): NormalizedData {
   const cities = buildCities(regionsByKey)
   const citiesBySlug = new Map(cities.map((c) => [c.slug, c]))
 
-  // Stable sort by start date keeps the reference order for same-day events.
+  // Live site order: start date, then name.
   const events = EVENTS.map((e) => mapEvent(e, segmentsByKey, regionsByKey, citiesBySlug)).sort(
-    (a, b) => a.startDate.localeCompare(b.startDate),
+    (a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name),
   )
   const eventsById = new Map(events.map((e) => [e.id, e]))
 
-  const guides: Guide[] = GUIDES.map((g) => ({
-    id: g.key,
-    title: g.title,
-    slug: g.key,
-    linkLabel: g.link,
-    tag: g.tag,
-    intro: g.intro,
-    ranked: Boolean(g.ranked),
-    events: g.ids.map((id) => {
-      const ev = eventsById.get(id)
-      if (!ev) throw new Error(`Guide ${g.key} references unknown event ${id}`)
-      return ev
-    }),
-    showInFooter: true,
-    isHomepageTop10: g.key === HOMEPAGE_TOP10_GUIDE,
-    seo: null,
-    updatedAt: SEED_UPDATED_AT,
-  }))
+  const eventRef = (guide: string, id: string): Event => {
+    const ev = eventsById.get(id)
+    if (!ev) throw new Error(`Guide ${guide} references unknown event ${id}`)
+    return ev
+  }
+  const guides: Guide[] = GUIDES.map((g) => {
+    const f = g.filter ?? {}
+    const pinned = (g.pinned ?? []).map((p) => ({ event: eventRef(g.key, p.id), why: p.why ?? null }))
+    const filter: GuideFilter = {
+      segments: f.segments ?? [],
+      countries: f.countries ?? [],
+      regions: f.regions ?? [],
+      labor: f.labor ?? 'any',
+      formatContains: f.formatContains ?? null,
+      largeExpoOnly: f.largeExpoOnly ?? false,
+    }
+    return {
+      id: g.key,
+      title: g.title,
+      slug: g.key,
+      linkLabel: g.link,
+      tag: g.tag,
+      intro: g.intro,
+      pinned,
+      filter,
+      items: resolveGuideItems(pinned, filter, events),
+      showInFooter: true,
+      isHomepageTop10: g.key === HOMEPAGE_TOP10_GUIDE,
+      seo: null,
+      updatedAt: SEED_UPDATED_AT,
+    }
+  })
 
   const sponsors: Sponsor[] = SPONSORS.map((s) => ({ id: slugify(s.name), ...s }))
 
@@ -199,8 +215,7 @@ export function normalize(): NormalizedData {
     heroEvent: eventsById.get(HERO_EVENT) ?? null,
     heroBadge: HERO_BADGE,
     quickLinks: QUICK_LINKS,
-    footerStates: FOOT_STATES.map((k) => regionsByKey.get(k)).filter((r): r is Region => !!r),
-    footerCities: FOOT_CITIES.map((c) => citiesBySlug.get(slugify(c))).filter(
+    featuredCities: CITY_GUIDES.map((c) => citiesBySlug.get(slugify(c))).filter(
       (c): c is City => !!c,
     ),
   }

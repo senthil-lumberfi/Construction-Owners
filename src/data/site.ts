@@ -9,7 +9,7 @@ export const SITE_SETTINGS: SiteSettings = {
   titleTemplate: '%s | Construction Owners Events',
   defaultTitle: 'Construction Owners Events 2027 | Find construction events worth the trip',
   defaultDescription:
-    'Discover 2027 construction trade shows, conventions and association meetings across the US and Canada, picked for the people who run construction companies.',
+    'Discover 2027 construction trade shows, conventions and association meetings across the US and Canada. Explore by segment, state and month.',
   organization: {
     name: 'Construction Owners',
     url: 'https://www.constructionowners.com',

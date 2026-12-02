@@ -15,7 +15,7 @@ import { shortRange } from '@/lib/dates'
 import { groupByMonth } from '@/lib/filters'
 import { place } from '@/lib/format'
 import { routes } from '@/lib/routes'
-import type { Event, Sponsor } from '@/lib/types'
+import type { Event, GuideItem, Sponsor } from '@/lib/types'
 
 /**
  * Events grouped by start month. When a sponsor is given, the ad goes after the
@@ -50,11 +50,11 @@ export function MonthGroupedList({
   )
 }
 
-/** Numbered list used on guide pages; the note falls back to the audience line. */
-export function RankedList({ events }: { events: Event[] }) {
+/** Numbered guide list (live `ol.ranked`); the note is the "why" blurb, else the audience. */
+export function RankedList({ items }: { items: GuideItem[] }) {
   return (
     <ol className="ranked">
-      {events.map((e, i) => {
+      {items.map(({ event: e, why }, i) => {
         const href = routes.event(e.slug)
         return (
           <li key={e.id}>
@@ -67,7 +67,7 @@ export function RankedList({ events }: { events: Event[] }) {
                 <Link href={href}>{e.name}</Link>
               </b>
               <p>
-                {shortRange(e)}, {place(e)}. {e.audience}.
+                {shortRange(e)}, {place(e)}. {why || `${e.audience}.`}
               </p>
             </div>
             <div className="act">

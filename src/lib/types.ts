@@ -126,6 +126,29 @@ export interface Event {
   updatedAt: string
 }
 
+export interface GuidePin {
+  event: Event
+  /** Optional "why it made the list" blurb (Top 10); falls back to the audience. */
+  why: string | null
+}
+
+export interface GuideItem {
+  event: Event
+  why: string | null
+}
+
+export type GuideLaborFilter = 'any' | 'union' | 'merit-shop'
+
+export interface GuideFilter {
+  /** Empty = any */
+  segments: ID[]
+  countries: CountryCode[]
+  regions: ID[]
+  labor: GuideLaborFilter
+  formatContains: string | null
+  largeExpoOnly: boolean
+}
+
 export interface Guide {
   id: ID
   title: string
@@ -133,9 +156,12 @@ export interface Guide {
   linkLabel: string
   tag: string
   intro: string
-  ranked: boolean
-  /** Ordered as the editor arranged them. */
-  events: Event[]
+  /** Manual override: when set, the guide lists exactly these, in this order. */
+  pinned: GuidePin[]
+  /** Selection rule used when nothing is pinned. */
+  filter: GuideFilter
+  /** Resolved, numbered list (published events only). */
+  items: GuideItem[]
   showInFooter: boolean
   isHomepageTop10: boolean
   seo: SeoFields | null
@@ -162,8 +188,8 @@ export interface HomeSettings {
   heroEvent: Event | null
   heroBadge: string
   quickLinks: { label: string; path: string }[]
-  footerStates: Region[]
-  footerCities: City[]
+  /** Cities with guide pages (live `CITY_GUIDES`): footer shows the first 9, landings link them. */
+  featuredCities: City[]
 }
 
 export interface SiteSettings {

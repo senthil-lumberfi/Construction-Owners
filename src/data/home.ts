@@ -1,6 +1,5 @@
 /**
- * Home and footer settings from design/reference-ui.html (`renderHome`, `CITY_TIPS`,
- * `FOOT_CITIES`, `FOOT_STATES`). Hash routes are mapped to the real routes (spec §4a).
+ * Home and footer settings from design/reference-live.html (`renderHome`, `CITY_GUIDES`). Hash routes are mapped to the real routes (spec §4a).
  * Becomes the `home-settings` global and `cities.tip` in Phase 2.
  */
 
@@ -15,11 +14,11 @@ export const QUICK_LINKS: { label: string; path: string }[] = [
   { label: 'See the full calendar', path: '/calendar' },
 ]
 
-export const CITY_TIPS: Record<string, string> = {
-  'Las Vegas': 'Book hotels early: room blocks near the big venues fill first.',
-}
+/** Live city landings give every city the same travel tip (seeds `cities.tip`). */
+export const CITY_TIP = 'Book hotels early: room blocks near the big venues fill first.'
 
-export const FOOT_CITIES = [
+/** Live `CITY_GUIDES`: cities with linked guide pages; the footer shows the first 9. */
+export const CITY_GUIDES = [
   'Las Vegas',
   'Orlando',
   'New Orleans',
@@ -29,17 +28,6 @@ export const FOOT_CITIES = [
   'Fort Worth',
   'Grapevine',
   'Phoenix',
-]
-
-/** `{country}-{code}` keys, as in the reference. */
-export const FOOT_STATES = [
-  'US-NV',
-  'US-TX',
-  'US-FL',
-  'CA-ON',
-  'US-LA',
-  'US-CA',
-  'US-IL',
-  'CA-BC',
-  'US-IN',
+  'Vancouver',
+  'Mississauga',
 ]

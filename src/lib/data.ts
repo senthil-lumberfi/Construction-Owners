@@ -16,6 +16,7 @@ import { PAGES, SITE_SETTINGS } from '@/data/site'
 
 import { monthIndex, todayISO } from './dates'
 import { filterEvents, resolveMonth } from './filters'
+import { resolveGuideItems } from './guides'
 import type {
   CalendarRow,
   City,
@@ -116,22 +117,10 @@ export const getCalendarEvents = cache(async (): Promise<CalendarRow[]> => {
 
 /* ---------------- guides ---------------- */
 
-function publicGuide(g: Guide, published: Set<ID>): Guide {
-  const events = g.events.filter((e) => published.has(e.id))
-  return {
-    ...g,
-    // Ranked guides keep the editor's order; others list by date (reference `renderGuide`).
-    events: g.ranked ? events : [...events].sort((a, b) => a.startDate.localeCompare(b.startDate)),
-  }
-}
-
-async function publishedIds(): Promise<Set<ID>> {
-  return new Set((await publishedEvents()).map((e) => e.id))
-}
-
+/** Guides with their numbered lists resolved against published events. */
 export const getGuides = cache(async (): Promise<Guide[]> => {
-  const ids = await publishedIds()
-  return db().guides.map((g) => publicGuide(g, ids))
+  const events = await publishedEvents()
+  return db().guides.map((g) => ({ ...g, items: resolveGuideItems(g.pinned, g.filter, events) }))
 })
 
 export const getGuide = cache(async (slug: string): Promise<Guide | null> => {
@@ -140,7 +129,7 @@ export const getGuide = cache(async (slug: string): Promise<Guide | null> => {
 
 /** Guides that include the event ("Featured in" chips). */
 export const getGuidesForEvent = cache(async (eventId: ID): Promise<Guide[]> => {
-  return (await getGuides()).filter((g) => g.events.some((e) => e.id === eventId))
+  return (await getGuides()).filter((g) => g.items.some((it) => it.event.id === eventId))
 })
 
 /* ---------------- taxonomy ---------------- */
@@ -235,17 +224,25 @@ export const getHomeData = cache(async (): Promise<HomeData> => {
   }
 })
 
+/** Cities with guide pages that currently have published events (live `CITY_GUIDES`). */
+export const getFeaturedCities = cache(async (): Promise<City[]> => {
+  const cityIds = new Set((await publishedEvents()).map((e) => e.city.id))
+  return db().home.featuredCities.filter((c) => cityIds.has(c.id))
+})
+
 export const getFooterData = cache(async (): Promise<FooterData> => {
-  const { home } = db()
-  const events = await publishedEvents()
-  const cityIds = new Set(events.map((e) => e.city.id))
-  const regionIds = new Set(events.map((e) => e.region.id))
+  const [guides, segments, regions, cities] = await Promise.all([
+    getGuides(),
+    getSegments(),
+    getRegionsWithCounts(),
+    getFeaturedCities(),
+  ])
   return {
-    guides: (await getGuides()).filter((g) => g.showInFooter),
-    segments: await getSegments(),
-    // Only link to places that have published events (reference filters cities the same way).
-    states: home.footerStates.filter((r) => regionIds.has(r.id)),
-    cities: home.footerCities.filter((c) => cityIds.has(c.id)),
+    guides: guides.filter((g) => g.showInFooter),
+    segments,
+    // Live footer: the 9 states/provinces with the most events, automatically.
+    states: regions.slice(0, 9).map((r) => r.item),
+    cities: cities.slice(0, 9),
   }
 })
 

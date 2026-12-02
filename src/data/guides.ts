@@ -1,21 +1,9 @@
 /**
- * `GUIDES` and `TOP10` from design/reference-ui.html. Order = footer order.
- * `must-attend-2027` is the homepage top 10 (spec §5).
+ * `GUIDES` and `TOP10` from design/reference-live.html. Order = footer order.
+ * A guide lists its pinned events (in order) when it has any; otherwise every event
+ * that matches its filter, by date. `must-attend-2027` is the homepage top 10.
  */
 import type { ReferenceGuide } from './types'
-
-export const TOP10 = [
-  'world-of-concrete',
-  'cfma-annual-conference',
-  'agc-convention',
-  'international-roofing-expo',
-  'neca-convention',
-  'abc-convention',
-  'nahb-ibs',
-  'ahr-expo',
-  'utility-expo',
-  'mcaa27',
-]
 
 export const HOMEPAGE_TOP10_GUIDE = 'must-attend-2027'
 
@@ -25,20 +13,41 @@ export const GUIDES: ReferenceGuide[] = [
     title: 'The 10 must-attend construction events of 2027',
     link: 'Top 10 must-attend construction events 2027',
     tag: 'Top 10 must-attend construction events',
-    ranked: true,
     intro:
       'Our editors’ shortlist: the events where you’ll find the most construction owners and senior leaders per square foot of show floor.',
-    ids: TOP10,
+    pinned: [
+      {
+        id: 'world-of-concrete',
+        why: 'The biggest annual show for self-perform concrete and masonry crews.',
+      },
+      {
+        id: 'cfma-annual-conference',
+        why: 'Where construction CFOs and controllers compare notes on cash, job costs and payroll.',
+      },
+      { id: 'agc-convention', why: 'CEO-level leadership of commercial general contracting, in one room.' },
+      {
+        id: 'international-roofing-expo',
+        why: 'About 900 exhibitors and most of the roofing industry’s owners.',
+      },
+      { id: 'neca-convention', why: 'The electrical contracting industry’s main event of the year.' },
+      { id: 'abc-convention', why: 'The national meeting point for merit-shop contractors.' },
+      { id: 'nahb-ibs', why: 'Residential construction’s biggest week, with KBIS alongside.' },
+      { id: 'ahr-expo', why: 'North America’s largest HVACR show.' },
+      {
+        id: 'utility-expo',
+        why: 'Utility and infrastructure contractors, with acres of working equipment.',
+      },
+      { id: 'mcaa27', why: 'Owners of union mechanical firms at their flagship convention.' },
+    ],
   },
   {
     key: 'data-center-contractors',
     title: 'Top 10 construction events for data center contractors in 2027',
     link: 'Top 10 events for data center contractors 2027',
     tag: 'Top 10 events for data center contractors',
-    ranked: true,
     intro:
       'Data center work runs on electrical, mechanical, controls and fire protection. These are the 2027 events where the MEP contractors building mission-critical facilities meet, learn and hire.',
-    ids: [
+    pinned: [
       'neca-convention',
       'mep-innovation',
       'ahr-expo',
@@ -49,17 +58,16 @@ export const GUIDES: ReferenceGuide[] = [
       'acca-conference',
       'neca-now',
       're-plus',
-    ],
+    ].map((id) => ({ id })),
   },
   {
     key: 'union-contractors',
     title: '2027 construction events for union contractors',
     link: 'Events for union contractors 2027',
     tag: 'Events for union contractors',
-    ranked: true,
     intro:
       'Conventions and conferences where the audience is mostly signatory contractors: union MEP, electrical, sheet metal and pipeline firms.',
-    ids: ['mep-innovation', 'mcaa27', 'neca-now', 'neca-convention', 'smacna-convention'],
+    filter: { labor: 'union' },
   },
   {
     key: 'merit-shop-contractors',
@@ -68,21 +76,7 @@ export const GUIDES: ReferenceGuide[] = [
     tag: 'Events for merit-shop contractors',
     intro:
       'Events with a strong open-shop audience, from the ABC Convention to trade shows for painting, fencing and service contractors.',
-    ids: [
-      'mcaa-mason-convention',
-      'src-convention',
-      'world-of-concrete',
-      'ahr-expo',
-      'nahb-ibs',
-      'pca-expo',
-      'wwett',
-      'fencetech',
-      'abc-convention',
-      'acca-conference',
-      'agc-convention',
-      'cfma-annual-conference',
-      'agc-cfma-financial',
-    ],
+    filter: { labor: 'merit-shop' },
   },
   {
     key: 'finance-payroll',
@@ -91,14 +85,7 @@ export const GUIDES: ReferenceGuide[] = [
     tag: 'Construction finance and payroll conferences',
     intro:
       'The conferences where construction CFOs, controllers and payroll managers go, plus the ERP user summits most contractors run on.',
-    ids: [
-      'acumatica-summit',
-      'sage-future',
-      'payroll-congress',
-      'cfma-annual-conference',
-      'payroll-university',
-      'agc-cfma-financial',
-    ],
+    filter: { segments: ['finance'] },
   },
   {
     key: 'canada',
@@ -106,14 +93,7 @@ export const GUIDES: ReferenceGuide[] = [
     link: 'Construction events in Canada 2027',
     tag: 'Construction events in Canada',
     intro: 'National and regional construction shows across Ontario, British Columbia and Alberta.',
-    ids: [
-      'canadian-roofing-expo',
-      'buildex-vancouver',
-      'canadian-concrete-expo',
-      'cca-annual-conference',
-      'alberta-equipment-expo',
-      'payroll-university',
-    ],
+    filter: { countries: ['CA'] },
   },
   {
     key: 'trade-shows',
@@ -122,21 +102,6 @@ export const GUIDES: ReferenceGuide[] = [
     tag: 'Biggest construction trade shows',
     intro:
       'Large expo floors where you can see equipment, software and suppliers for your trade in one trip.',
-    ids: [
-      'canadian-roofing-expo',
-      'world-of-concrete',
-      'ahr-expo',
-      'nahb-ibs',
-      'tise',
-      'canadian-concrete-expo',
-      'international-roofing-expo',
-      'wwett',
-      'world-of-asphalt',
-      'coverings',
-      'utility-expo',
-      'neca-convention',
-      'glassbuild-america',
-      're-plus',
-    ],
+    filter: { largeExpoOnly: true, formatContains: 'trade show' },
   },
 ]
