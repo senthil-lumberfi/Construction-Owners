@@ -14,7 +14,10 @@ export const QUICK_LINKS: { label: string; path: string }[] = [
   { label: 'See the full calendar', path: '/calendar' },
 ]
 
-/** Live city landings give every city the same travel tip (seeds `cities.tip`). */
+/**
+ * Live city landings give every city the same travel tip. Phase 2: `cities.tip` is a
+ * per-city Payload field whose default value is this text (seeded onto every city).
+ */
 export const CITY_TIP = 'Book hotels early: room blocks near the big venues fill first.'
 
 /** Live `CITY_GUIDES`: cities with linked guide pages; the footer shows the first 9. */

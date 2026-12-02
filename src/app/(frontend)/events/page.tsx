@@ -1,0 +1,70 @@
+import type { Metadata } from 'next'
+
+import { EventsBrowser, type BrowserFilters } from '@/components/events/EventsBrowser'
+import { MONTH_SLUGS } from '@/data/options'
+import { getEvents, getPageSeo, getRegionsWithCounts, getSegments, getSponsor } from '@/lib/data'
+import { routes } from '@/lib/routes'
+import type { Event } from '@/lib/types'
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPageSeo('/events')
+  return {
+    title: page?.title ?? 'All 2027 construction events',
+    // Filtered URLs (?q=…) all canonicalize to /events (spec §8).
+    alternates: { canonical: routes.events() },
+  }
+}
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
+
+/** The list rows only need the summary fields; leave the long text out of the payload. */
+function listFields(e: Event): Event {
+  return { ...e, about: '', hubBlurb: null, news: [], videos: [], gallery: [], seo: null }
+}
+
+/** All events (live site `renderEvents`). Dynamic: reads the filters from the URL. */
+export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams
+  const [events, segments, regions, sponsor] = await Promise.all([
+    getEvents(),
+    getSegments(),
+    getRegionsWithCounts(),
+    getSponsor('listing'),
+  ])
+  const states = regions
+    .map((r) => ({ slug: r.item.slug, name: r.item.name }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+
+  // Ignore values that don't match a real option, so the selects never show a blank choice.
+  const segment = one(sp.segment)
+  const state = one(sp.state)
+  const month = one(sp.month).toLowerCase()
+  const initial: BrowserFilters = {
+    q: one(sp.q),
+    segment: segments.some((s) => s.slug === segment) ? segment : '',
+    state: states.some((s) => s.slug === state) ? state : '',
+    month: MONTH_SLUGS.includes(month) ? month : '',
+    mine: one(sp.mine) === '1',
+  }
+
+  return (
+    <div className="wrap page">
+      <h1>All 2027 construction events</h1>
+      <p className="lead">
+        Every event in the hub, by month. Filter by segment, state or month, or search for an
+        association.
+      </p>
+      <EventsBrowser
+        // A real navigation to /events (nav link, home search) resets the filters.
+        key={JSON.stringify(initial)}
+        events={events.map(listFields)}
+        segments={segments.map((s) => ({ slug: s.slug, label: s.label }))}
+        states={states}
+        sponsor={sponsor}
+        initial={initial}
+      />
+    </div>
+  )
+}
