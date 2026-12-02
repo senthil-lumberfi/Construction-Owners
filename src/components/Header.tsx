@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -25,11 +25,11 @@ function navKey(pathname: string): (typeof NAV)[number]['key'] {
 /** Sticky blurred header (reference `header.top`). */
 export function Header() {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
+  // The menu is open for the path it was opened on, so navigating closes it
+  // (the reference closes it on every render).
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === pathname
   const active = navKey(pathname)
-
-  // Close the mobile menu on navigation (reference closes it on every render).
-  useEffect(() => setOpen(false), [pathname])
 
   return (
     <header className="top">
@@ -50,7 +50,7 @@ export function Header() {
           aria-label="Menu"
           aria-expanded={open}
           aria-controls="main-nav"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setOpenOn(open ? null : pathname)}
         >
           Menu
         </button>

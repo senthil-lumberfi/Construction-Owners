@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { VisitorProvider } from '@/components/VisitorProvider'
+import { getSegments } from '@/lib/data'
 
 import './globals.css'
 
@@ -32,16 +34,19 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 }
 
-export default function FrontendLayout({ children }: { children: ReactNode }) {
+export default async function FrontendLayout({ children }: { children: ReactNode }) {
+  const segments = (await getSegments()).map((s) => ({ slug: s.slug, label: s.label }))
   return (
     <html lang="en" className={archivo.variable}>
       <body>
         <a className="sr skip" href="#app">
           Skip to content
         </a>
-        <Header />
-        <main id="app">{children}</main>
-        <Footer />
+        <VisitorProvider segments={segments}>
+          <Header />
+          <main id="app">{children}</main>
+          <Footer />
+        </VisitorProvider>
       </body>
     </html>
   )

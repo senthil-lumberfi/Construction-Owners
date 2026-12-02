@@ -1,50 +1,42 @@
-import Image from 'next/image'
-
-import { CoMark, SEGMENT_ICON_KEYS, SegmentIcon, UiIcon, UI_ICON_KEYS } from '@/components/icons'
+import { EventList } from '@/components/EventList'
+import { MonthLink, SegmentCard, StateLink } from '@/components/ExploreLinks'
+import { Poster } from '@/components/Poster'
+import { SponsoredAd } from '@/components/SponsoredAd'
+import { getEvents, getHomeData } from '@/lib/data'
 
 /**
- * Phase 1 step 1 placeholder: proves the design tokens, Archivo width axis,
- * icons and logos are wired up. Replaced by the real home page in step 3.
+ * Temporary component preview (Phase 1 step 3, piece 2).
+ * Replaced by the real home page in piece 3.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const [home, events] = await Promise.all([getHomeData(), getEvents()])
+  const wc = home.hero!.event
+  const src = home.partnerEvents[0]
   return (
-    <div className="wrap" style={{ padding: '48px 24px' }}>
-      <Image
-        src="/brand/logo-full.png"
-        alt="Construction Owners"
-        width={173}
-        height={48}
-        priority
-      />
-      <h1 className="display" style={{ fontSize: 'clamp(40px,6vw,66px)', marginTop: 24 }}>
-        Find the construction events worth the trip
-      </h1>
-      <p className="muted">Design system check: tokens, font, icons and logos.</p>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '20px 0' }}>
-        <button className="btn pri">I&apos;m going</button>
-        <button className="btn going">✓ Going</button>
-        <button className="btn sec">Download event guide</button>
-        <span className="chip partner">
-          <UiIcon name="mic" />
-          Construction Owners media partner
-        </span>
+    <div className="wrap" style={{ paddingTop: 32 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '360px 232px 92px', gap: 24 }}>
+        <Poster event={wc} badge="Most anticipated" className="aspect-square" />
+        <Poster event={src} variant="tile" badge="mp" className="aspect-square" />
+        <Poster event={events[1]} variant="mini" className="size-[92px]" />
       </div>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        {SEGMENT_ICON_KEYS.map((k) => (
-          <span key={k} className="seg-card" style={{ ['--seg' as string]: `var(--c-${k})` }}>
-            <span className={`ic${k === 'electrical' ? ' light' : ''}`}>
-              <SegmentIcon name={k} />
-            </span>
-            <b>{k}</b>
-          </span>
+      <div className="seg-grid" style={{ marginTop: 24 }}>
+        {home.segments.slice(0, 3).map((s) => (
+          <SegmentCard key={s.item.id} segment={s.item} count={s.count} />
         ))}
       </div>
-      <div className="text-brand" style={{ display: 'flex', gap: 12, marginTop: 20 }}>
-        {UI_ICON_KEYS.map((k) => (
-          <UiIcon key={k} name={k} width={24} height={24} />
+      <div className="st-grid" style={{ marginTop: 24 }}>
+        {home.regions.slice(0, 6).map((r) => (
+          <StateLink key={r.item.id} region={r.item} count={r.count} />
         ))}
-        <CoMark />
       </div>
+      <div className="months" style={{ marginTop: 24 }}>
+        {home.months.map((m) => (
+          <MonthLink key={m.index} month={m} />
+        ))}
+      </div>
+      <EventList events={events.slice(0, 4)} />
+      <EventList events={events.slice(3, 5)} ranked />
+      <SponsoredAd sponsor={home.sponsor} />
     </div>
   )
 }
