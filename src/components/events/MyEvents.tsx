@@ -13,26 +13,22 @@ import { range } from '@/lib/dates'
 import { place } from '@/lib/format'
 import { ICS_FILENAME } from '@/lib/ics'
 import { routes } from '@/lib/routes'
-import type { Event, Sponsor } from '@/lib/types'
+import type { Event } from '@/lib/types'
 
 export function MyEvents({
   events,
-  sponsor,
   top10Href,
 }: {
   /** All published events, by date. */
   events: Event[]
-  sponsor: Sponsor | null
   top10Href: string | null
 }) {
   const { ready, going, unmarkGoing, goingCount } = useVisitor()
   const toast = useToast()
-  const downloadGuide = useGuideDownload(sponsor)
+  const downloadGuide = useGuideDownload()
 
   if (!ready) return null
   const mine = events.filter((e) => going.includes(e.id))
-  const related = (e: Event) =>
-    events.filter((x) => x.segment.id === e.segment.id && x.id !== e.id).slice(0, 4)
 
   return (
     <>
@@ -76,11 +72,7 @@ export function MyEvents({
                     <td>{place(e)}</td>
                     <td className="num">{goingCount(e.id)}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
-                      <button
-                        type="button"
-                        className="linkbtn"
-                        onClick={() => downloadGuide(e, related(e))}
-                      >
+                      <button type="button" className="linkbtn" onClick={() => downloadGuide(e)}>
                         Guide
                       </button>{' '}
                       &nbsp;{' '}

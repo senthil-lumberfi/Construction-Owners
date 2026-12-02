@@ -143,7 +143,7 @@ export default async function EventPage({ params }: Props) {
               />
             </>
           ) : null}
-          <RsvpBox event={event} related={related} sponsor={sponsor} />
+          <RsvpBox event={event} />
           <AlertBox eventId={event.id} eventName={event.name} partner={partner} />
           <h2>About the event</h2>
           <p className="about">{event.about}</p>

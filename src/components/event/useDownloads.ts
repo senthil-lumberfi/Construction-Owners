@@ -2,17 +2,16 @@
 
 /**
  * Browser downloads shared by the event page and My events: the profile-gated
- * planning guide (live `downloadGuide`) and a plain file save.
+ * planning guide PDF (spec §7b) and a plain file save.
  */
 import { useToast, useVisitor } from '@/components/VisitorProvider'
-import { guideFilename, guideHTML } from '@/lib/guide-file'
 import { visitorStore } from '@/lib/local-store'
-import type { Event, Sponsor } from '@/lib/types'
+import type { Event } from '@/lib/types'
 
-/** Saves text as a file via a temporary link. Returns false when the browser refuses. */
-export function saveFile(filename: string, data: string, type: string): boolean {
+/** Saves a blob as a file via a temporary link. Returns false when the browser refuses. */
+export function saveBlob(filename: string, blob: Blob): boolean {
   try {
-    const url = URL.createObjectURL(new Blob([data], { type }))
+    const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
     a.download = filename
@@ -26,24 +25,30 @@ export function saveFile(filename: string, data: string, type: string): boolean 
   }
 }
 
-export function useGuideDownload(sponsor: Sponsor | null) {
+const fetchGuide = (slug: string) =>
+  fetch(`/api/events/${encodeURIComponent(slug)}/guide`, { credentials: 'same-origin' })
+
+export function useGuideDownload() {
   const { requireProfile, markGuideDownloaded } = useVisitor()
   const toast = useToast()
 
-  return async function downloadGuide(event: Event, related: Event[]) {
+  return async function downloadGuide(event: Event) {
     if (!(await requireProfile('guide'))) return
+    toast('Your planning guide is downloading.')
+    let res = await fetchGuide(event.slug).catch(() => null)
+    if (res?.status === 401) {
+      // The visitor cookie is gone: ask again (or restore the saved profile) and retry.
+      visitorStore.forgetVisitor()
+      if (!(await requireProfile('guide'))) return
+      res = await fetchGuide(event.slug).catch(() => null)
+    }
+    if (!res?.ok) {
+      toast('We couldn’t create the guide. Please try again.')
+      return
+    }
     markGuideDownloaded(event.id)
-    const html = guideHTML({
-      event,
-      related,
-      sponsor,
-      // Read the store directly: the profile may have been saved a moment ago.
-      preparedFor: visitorStore.getSnapshot().me?.fullName ?? null,
-    })
-    toast(
-      saveFile(guideFilename(event), html, 'text/html')
-        ? 'Guide downloaded.'
-        : 'Downloads aren’t available here. Open this page in a browser to save the guide.',
-    )
+    if (!saveBlob(`${event.slug}-planning-guide.pdf`, await res.blob())) {
+      toast('Downloads aren’t available here. Open this page in a browser to save the guide.')
+    }
   }
 }

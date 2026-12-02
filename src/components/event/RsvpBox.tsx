@@ -7,17 +7,9 @@
 import { GoingButton } from '@/components/GoingButton'
 import { useGuideDownload } from '@/components/event/useDownloads'
 import { useVisitor } from '@/components/VisitorProvider'
-import type { Event, Sponsor } from '@/lib/types'
+import type { Event } from '@/lib/types'
 
-export function RsvpBox({
-  event,
-  related,
-  sponsor,
-}: {
-  event: Event
-  related: Event[]
-  sponsor: Sponsor | null
-}) {
+export function RsvpBox({ event }: { event: Event }) {
   const { isGoing, guides } = useVisitor()
   const going = isGoing(event.id)
   const downloaded = guides.includes(event.id)
@@ -26,7 +18,7 @@ export function RsvpBox({
   const coverage = event.partnerType === 'coverage' && event.coverageUrl
   const siteUrl = coverage ? event.coverageUrl : event.websiteUrl
 
-  const downloadGuide = useGuideDownload(sponsor)
+  const downloadGuide = useGuideDownload()
 
   return (
     <div className="rsvp">
@@ -38,7 +30,7 @@ export function RsvpBox({
             : 'Let us know you’re going and get a free planning guide for this event.'}
         </p>
         <GoingButton eventId={event.id} eventName={event.name} small={false} />
-        <button type="button" className="btn ghost" onClick={() => downloadGuide(event, related)}>
+        <button type="button" className="btn ghost" onClick={() => downloadGuide(event)}>
           {downloaded ? 'Download the guide again' : 'Download event guide'}
         </button>
         {siteUrl ? (

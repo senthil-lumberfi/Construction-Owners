@@ -28,6 +28,8 @@
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/storage-vercel-blob": "3.94.2",
     "@payloadcms/ui": "3.94.2",
+    "@react-email/components": "1.0.12",
+    "@react-pdf/renderer": "4.9.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
