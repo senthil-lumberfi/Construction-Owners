@@ -29,5 +29,5 @@ export const PAGES: PageSeo[] = [
   },
   { route: '/events', title: 'All 2027 construction events', seo: null },
   { route: '/calendar', title: '2027 construction events calendar', seo: null },
-  { route: '/my-events', title: 'My 2027 events', seo: null },
+  { route: '/my-events', title: 'My events', seo: null },
 ]
