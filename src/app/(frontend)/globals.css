@@ -257,9 +257,15 @@
   .legend i{display:inline-block;width:18px;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--c-concrete)}
   .legend i.u{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 3px,transparent 3px 6px)}
   .legend i.g{outline:2px solid var(--brand);outline-offset:1px}
-  /* Not in the live site: media partner ring (spec), only rendered when an event is a partner */
-  .bar.partner{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--brand)}
-  .legend i.p{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--brand)}
+  /* Not in the live site: media partner mark, only rendered when an event is a partner.
+     Navy (--ink, #13233A; light in dark mode) double ring + orange star at the bar's start; "You're going" stays the orange outline.
+     When both apply, the ring moves outside the outline so both stay visible. */
+  .bar.partner,.legend i.p{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+  .bar.partner.going{box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--ink)}
+  .legend i.p{position:relative;margin-left:4px}
+  .bar.partner::before,.bar.partner::after,.legend i.p::before,.legend i.p::after{content:"";position:absolute;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);pointer-events:none}
+  .bar.partner::before,.legend i.p::before{width:14px;height:14px;left:-7px;top:50%;margin-top:-7px;background:var(--card)}
+  .bar.partner::after,.legend i.p::after{width:10px;height:10px;left:-5px;top:50%;margin-top:-5px;background:var(--brand)}
 
   /* event detail (luma style) */
   .detail{display:grid;grid-template-columns:340px minmax(0,1fr);gap:44px;padding:28px 0 56px;align-items:start}
