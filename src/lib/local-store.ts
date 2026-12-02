@@ -18,11 +18,13 @@ export interface Subscription {
 export interface VisitorState {
   me: Profile | null
   going: string[]
+  /** Events whose planning guide the visitor downloaded ("Download the guide again"). */
+  guides: string[]
   subs: Subscription[]
 }
 
 const KEY = 'co-events-2027'
-const EMPTY: VisitorState = { me: null, going: [], subs: [] }
+const EMPTY: VisitorState = { me: null, going: [], guides: [], subs: [] }
 
 let state: VisitorState = EMPTY
 let loaded = false
@@ -37,6 +39,7 @@ function read(): VisitorState {
     return {
       me: v.me && typeof v.me === 'object' && 'email' in v.me ? (v.me as Profile) : null,
       going: Array.isArray(v.going) ? v.going.filter((x) => typeof x === 'string') : [],
+      guides: Array.isArray(v.guides) ? v.guides.filter((x) => typeof x === 'string') : [],
       // The prototype stored subscriptions as { id, email }.
       subs: Array.isArray(v.subs)
         ? v.subs.map((s) => ('eventId' in s ? s : { eventId: s.id, email: s.email }))
@@ -90,6 +93,12 @@ export const visitorStore = {
   },
   removeGoing(id: string) {
     write({ ...state, going: state.going.filter((x) => x !== id) })
+  },
+  addGuide(id: string) {
+    if (!state.guides.includes(id)) write({ ...state, guides: [...state.guides, id] })
+  },
+  removeSubscription(eventId: string) {
+    write({ ...state, subs: state.subs.filter((s) => s.eventId !== eventId) })
   },
   addSubscription(sub: Subscription) {
     const subs = state.subs.filter((s) => s.eventId !== sub.eventId)

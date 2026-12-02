@@ -1,0 +1,182 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { Chip, SegmentTag, Tag } from '@/components/Chip'
+import { AlertBox } from '@/components/event/AlertBox'
+import { RsvpBox } from '@/components/event/RsvpBox'
+import { WhoGoing } from '@/components/event/WhoGoing'
+import { UiIcon } from '@/components/icons'
+import { Poster } from '@/components/Poster'
+import { SponsoredAd } from '@/components/SponsoredAd'
+import {
+  getEventBySlug,
+  getEventSlugs,
+  getGoingSummary,
+  getGuidesForEvent,
+  getRelatedEvents,
+  getSponsor,
+} from '@/lib/data'
+import { MON } from '@/data/options'
+import { daysUntil, longRange, monthIndex, shortRange } from '@/lib/dates'
+import { place } from '@/lib/format'
+import { routes } from '@/lib/routes'
+
+export const revalidate = 3600
+// Events published in Payload render on first request, without a redeploy.
+export const dynamicParams = true
+
+type Props = { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+  return (await getEventSlugs()).map((slug) => ({ slug }))
+}
+
+function summary(text: string, max = 160): string {
+  if (text.length <= max) return text
+  return text.slice(0, max - 1).replace(/\s+\S*$/, '') + '…'
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const event = await getEventBySlug((await params).slug)
+  if (!event) return {}
+  return {
+    title: event.name,
+    description: summary(event.about),
+    alternates: { canonical: routes.event(event.slug) },
+  }
+}
+
+/** Event detail (live site `renderEvent`). */
+export default async function EventPage({ params }: Props) {
+  const event = await getEventBySlug((await params).slug)
+  if (!event) notFound()
+  const [related, guides, sponsor, going] = await Promise.all([
+    getRelatedEvents(event, 4),
+    getGuidesForEvent(event.id),
+    getSponsor('event-sidebar'),
+    getGoingSummary(event.id),
+  ])
+  const startDay = Number(event.startDate.slice(8, 10))
+
+  return (
+    <div className="wrap">
+      <div className="detail">
+        <div className="left">
+          <Poster event={event} name />
+          <WhoGoing eventId={event.id} summary={going} />
+          <SponsoredAd sponsor={sponsor} stack />
+        </div>
+        <article>
+          <Breadcrumbs
+            items={[{ label: event.segment.label, href: routes.segment(event.segment.slug) }]}
+          />
+          <div className="tags">
+            <SegmentTag segment={event.segment} />
+            <Tag>{event.format}</Tag>
+            {event.partnerType === 'partner' ? (
+              <Tag className="co">Construction Owners media partner</Tag>
+            ) : null}
+          </div>
+          <h1>{event.name}</h1>
+          <div className="info">
+            <div className="row">
+              <div className="ib">
+                <small>{MON[monthIndex(event.startDate)]}</small>
+                <b>{startDay}</b>
+              </div>
+              <div>
+                <strong>{longRange(event)}</strong>
+                <span>{daysUntil(event)}</span>
+              </div>
+            </div>
+            <div className="row">
+              <div className="ib">
+                <UiIcon name="pin" />
+              </div>
+              <div>
+                {event.venue ? (
+                  <>
+                    <strong>{event.venue}</strong>
+                    <span>{place(event)}</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>{place(event)}</strong>
+                    <span>Venue to be announced</span>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="row">
+              <div className="ib">
+                <UiIcon name="org" />
+              </div>
+              <div>
+                <strong>{event.organizer}</strong>
+                <span>Organizer</span>
+              </div>
+            </div>
+          </div>
+          {event.datesConfirmed ? null : (
+            <p className="notice">
+              These dates come from a third-party listing. Confirm with the organizer before you
+              book travel.
+            </p>
+          )}
+          <RsvpBox event={event} related={related} sponsor={sponsor} />
+          <AlertBox eventId={event.id} eventName={event.name} />
+          <h2>About the event</h2>
+          <p className="about">{event.about}</p>
+          <h2>Who you’ll meet</h2>
+          <p className="about">{event.audience}.</p>
+          <h2>At a glance</h2>
+          <dl className="facts">
+            <dt>Format</dt>
+            <dd>{event.format}</dd>
+            <dt>Trade focus</dt>
+            <dd>{event.tradeFocus}</dd>
+            <dt>Exhibit floor</dt>
+            <dd>{event.exhibitFloor}</dd>
+            {event.laborModel !== 'n/a' ? (
+              <>
+                <dt>Labor model</dt>
+                <dd>{event.laborModel}</dd>
+              </>
+            ) : null}
+            <dt>Date status</dt>
+            <dd>
+              {event.datesConfirmed ? 'Confirmed by the organizer' : 'To confirm with the organizer'}
+            </dd>
+          </dl>
+          <h2>Featured in</h2>
+          <div className="related">
+            {guides.map((g) => (
+              <Chip key={g.id} href={routes.guide(g.slug)}>
+                {g.tag}
+              </Chip>
+            ))}
+            <Chip href={routes.region(event.region.slug)}>Events in {event.region.name}</Chip>
+          </div>
+          {related.length ? (
+            <>
+              <h2>More {event.segment.label.toLowerCase()} events</h2>
+              <div className="rel">
+                {related.map((r) => (
+                  <Link key={r.id} href={routes.event(r.slug)}>
+                    <Poster event={r} city={false} />
+                    <b>{r.name}</b>
+                    <span>
+                      {shortRange(r)}, {r.city.name}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </>
+          ) : null}
+        </article>
+      </div>
+    </div>
+  )
+}

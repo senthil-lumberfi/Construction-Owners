@@ -6,7 +6,7 @@
  */
 import type { SegmentIconKey } from '@/components/icons'
 import type { CountryCode } from '@/data/types'
-import type { RoleGroupKey } from '@/data/options'
+import type { Role } from '@/data/options'
 
 export type ID = string
 
@@ -240,7 +240,8 @@ export interface MonthCount {
 
 export interface GoingSummary {
   total: number
-  byGroup: Record<RoleGroupKey, number>
+  /** Count per role (live "Who's going" lists each role, most first). Never names. */
+  byRole: Record<Role, number>
 }
 
 export interface HomeData {

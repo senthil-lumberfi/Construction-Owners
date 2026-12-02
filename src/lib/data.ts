@@ -10,7 +10,7 @@ import 'server-only'
  */
 import { cache } from 'react'
 
-import { MON, MONTHS, MONTH_SLUGS, ROLE_GROUPS } from '@/data/options'
+import { MON, MONTHS, MONTH_SLUGS, ROLES } from '@/data/options'
 import { normalize } from '@/data/normalize'
 import { PAGES, SITE_SETTINGS } from '@/data/site'
 
@@ -264,14 +264,14 @@ export const getPageSeo = cache(async (route: string): Promise<PageSeo | null> =
 /* ---------------- attendance ---------------- */
 
 /**
- * "Who's going": total plus counts by role group; never names.
+ * "Who's going": total plus counts by role; never names.
  * Phase 1 has no database, so server counts are zero and the browser adds the
  * visitor's own localStorage pick on top. Phase 2 counts RSVPs in Postgres.
  */
 export async function getGoingSummary(eventId: ID): Promise<GoingSummary> {
   void eventId
-  const byGroup = Object.fromEntries(ROLE_GROUPS.map((g) => [g.key, 0])) as GoingSummary['byGroup']
-  return { total: 0, byGroup }
+  const byRole = Object.fromEntries(ROLES.map((r) => [r, 0])) as GoingSummary['byRole']
+  return { total: 0, byRole }
 }
 
 /** Event ids the visitor said they're going to. Phase 1: localStorage only, so empty here. */

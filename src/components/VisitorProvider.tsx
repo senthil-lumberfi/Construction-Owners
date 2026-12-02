@@ -25,6 +25,10 @@ interface VisitorContextValue extends VisitorState {
   markGoing: (eventId: string) => void
   unmarkGoing: (eventId: string) => void
   subscribe: (eventId: string, email: string) => void
+  unsubscribe: (eventId: string) => void
+  /** Email the visitor last used to subscribe (prefills the next form). */
+  subscriptionFor: (eventId: string) => string | null
+  markGuideDownloaded: (eventId: string) => void
 }
 
 const VisitorContext = createContext<VisitorContextValue | null>(null)
@@ -104,6 +108,9 @@ function VisitorStateProvider({
       markGoing: (id) => visitorStore.addGoing(id),
       unmarkGoing: (id) => visitorStore.removeGoing(id),
       subscribe: (eventId, email) => visitorStore.addSubscription({ eventId, email }),
+      unsubscribe: (eventId) => visitorStore.removeSubscription(eventId),
+      subscriptionFor: (eventId) => state.subs.find((s) => s.eventId === eventId)?.email ?? null,
+      markGuideDownloaded: (eventId) => visitorStore.addGuide(eventId),
     }),
     [state, ready, requireProfile],
   )

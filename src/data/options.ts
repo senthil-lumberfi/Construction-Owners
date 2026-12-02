@@ -18,21 +18,15 @@ export type Role = (typeof ROLES)[number]
 export const SIZES = ['Prefer not to say', '1–24', '25–99', '100–249', '250–999', '1,000+'] as const
 export type FieldEmployees = (typeof SIZES)[number]
 
-/** "Who's going" role groups (spec §6). */
-export const ROLE_GROUPS = [
-  { key: 'owners', label: 'Owners', roles: ['Owner or CEO'] },
-  { key: 'finance', label: 'Finance leaders', roles: ['CFO or controller', 'Payroll or HR'] },
-  {
-    key: 'operations',
-    label: 'Operations',
-    roles: ['Operations or field leader', 'Project manager'],
-  },
-  { key: 'others', label: 'Others', roles: ['Vendor or partner', 'Other'] },
-] as const satisfies readonly { key: string; label: string; roles: readonly Role[] }[]
-export type RoleGroupKey = (typeof ROLE_GROUPS)[number]['key']
-
-export function roleGroupOf(role: Role): RoleGroupKey {
-  return ROLE_GROUPS.find((g) => (g.roles as readonly Role[]).includes(role))?.key ?? 'others'
+/** "Who's going" breakdown labels, one per role (live site `ROLES`). */
+export const ROLE_PLURALS: Record<Role, string> = {
+  'Owner or CEO': 'Owners and CEOs',
+  'CFO or controller': 'CFOs and controllers',
+  'Operations or field leader': 'Operations leaders',
+  'Payroll or HR': 'Payroll and HR',
+  'Project manager': 'Project managers',
+  'Vendor or partner': 'Vendors and partners',
+  Other: 'Other roles',
 }
 
 export const MONTHS = [
