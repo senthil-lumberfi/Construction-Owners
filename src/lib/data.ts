@@ -231,12 +231,21 @@ export const getFeaturedCities = cache(async (): Promise<City[]> => {
 })
 
 export const getFooterData = cache(async (): Promise<FooterData> => {
-  const [guides, segments, regions, cities] = await Promise.all([
+  const [guides, segments, events, cities] = await Promise.all([
     getGuides(),
     getSegments(),
-    getRegionsWithCounts(),
+    publishedEvents(),
     getFeaturedCities(),
   ])
+  // Live footer: most events first; ties keep the order the region first appears in
+  // the date-sorted list (the home grid breaks ties by name instead).
+  const counts = new Map<ID, WithCount<Region>>()
+  for (const e of events) {
+    const c = counts.get(e.region.id)
+    if (c) c.count++
+    else counts.set(e.region.id, { item: e.region, count: 1 })
+  }
+  const regions = [...counts.values()].sort((a, b) => b.count - a.count)
   return {
     guides: guides.filter((g) => g.showInFooter),
     segments,

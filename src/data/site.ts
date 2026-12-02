@@ -28,6 +28,6 @@ export const PAGES: PageSeo[] = [
     seo: null,
   },
   { route: '/events', title: 'All 2027 construction events', seo: null },
-  { route: '/calendar', title: '2027 calendar', seo: null },
+  { route: '/calendar', title: '2027 construction events calendar', seo: null },
   { route: '/my-events', title: 'My 2027 events', seo: null },
 ]
