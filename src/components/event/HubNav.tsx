@@ -1,0 +1,65 @@
+'use client'
+
+/**
+ * Sticky section nav for media partner events (reference `.hub-nav`): jumps to
+ * Overview / News feed / From the event floor / Media gallery and tracks the
+ * section in view.
+ */
+import { useEffect, useState } from 'react'
+
+const SECTIONS = [
+  { id: 'ev-top', label: 'Overview' },
+  { id: 'hub-news', label: 'News feed' },
+  { id: 'hub-floor', label: 'From the event floor' },
+  { id: 'hub-gallery', label: 'Media gallery' },
+] as const
+
+export function HubNav({ counts }: { counts: { news: number; videos: number; photos: number } }) {
+  const [active, setActive] = useState<string>('ev-top')
+  const count: Record<string, number | undefined> = {
+    'hub-news': counts.news,
+    'hub-floor': counts.videos,
+    'hub-gallery': counts.photos,
+  }
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) if (en.isIntersecting) setActive(en.target.id)
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    for (const s of SECTIONS) {
+      const el = document.getElementById(s.id)
+      if (el) io.observe(el)
+    }
+    return () => io.disconnect()
+  }, [])
+
+  function jump(id: string) {
+    const el = document.getElementById(id)
+    if (!el) return
+    const offset = id === 'ev-top' ? 90 : 130
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({
+      top: el.getBoundingClientRect().top + window.scrollY - offset,
+      behavior: reduce ? 'auto' : 'smooth',
+    })
+  }
+
+  return (
+    <nav className="hub-nav" aria-label="Event sections">
+      {SECTIONS.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          aria-current={active === s.id ? 'true' : undefined}
+          onClick={() => jump(s.id)}
+        >
+          {s.label}
+          {count[s.id] !== undefined ? <span className="cnt">{count[s.id]}</span> : null}
+        </button>
+      ))}
+    </nav>
+  )
+}

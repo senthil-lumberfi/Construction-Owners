@@ -5,6 +5,9 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Chip, SegmentTag, Tag } from '@/components/Chip'
 import { AlertBox } from '@/components/event/AlertBox'
+import { HubNav } from '@/components/event/HubNav'
+import { MediaHub } from '@/components/event/MediaHub'
+import { NewsFeed, PartnerBanner } from '@/components/event/PartnerHub'
 import { RsvpBox } from '@/components/event/RsvpBox'
 import { WhoGoing } from '@/components/event/WhoGoing'
 import { UiIcon } from '@/components/icons'
@@ -19,8 +22,8 @@ import {
   getSponsor,
 } from '@/lib/data'
 import { MON } from '@/data/options'
-import { daysUntil, longRange, monthIndex, shortRange } from '@/lib/dates'
-import { place } from '@/lib/format'
+import { daysUntil, isHappeningNow, longRange, monthIndex, shortRange } from '@/lib/dates'
+import { isPartner, place, shortName } from '@/lib/format'
 import { routes } from '@/lib/routes'
 
 export const revalidate = 3600
@@ -59,6 +62,8 @@ export default async function EventPage({ params }: Props) {
     getGoingSummary(event.id),
   ])
   const startDay = Number(event.startDate.slice(8, 10))
+  // Media partner hub: only for partner events; otherwise the page matches the live site.
+  const partner = isPartner(event)
 
   return (
     <div className="wrap">
@@ -68,7 +73,7 @@ export default async function EventPage({ params }: Props) {
           <WhoGoing eventId={event.id} summary={going} />
           <SponsoredAd sponsor={sponsor} stack />
         </div>
-        <article>
+        <article id="ev-top">
           <Breadcrumbs
             items={[{ label: event.segment.label, href: routes.segment(event.segment.slug) }]}
           />
@@ -125,10 +130,34 @@ export default async function EventPage({ params }: Props) {
               book travel.
             </p>
           )}
+          {partner ? (
+            <>
+              <PartnerBanner shortName={shortName(event)} />
+              <HubNav
+                counts={{
+                  news: event.news.length,
+                  videos: event.videos.length,
+                  photos: event.gallery.length,
+                }}
+              />
+            </>
+          ) : null}
           <RsvpBox event={event} related={related} sponsor={sponsor} />
-          <AlertBox eventId={event.id} eventName={event.name} />
+          <AlertBox eventId={event.id} eventName={event.name} partner={partner} />
           <h2>About the event</h2>
           <p className="about">{event.about}</p>
+          {partner ? (
+            <>
+              <NewsFeed news={event.news} live={isHappeningNow(event)} />
+              <MediaHub
+                eventKey={event.slug}
+                eventName={event.name}
+                shortName={shortName(event)}
+                videos={event.videos}
+                gallery={event.gallery}
+              />
+            </>
+          ) : null}
           <h2>Who you’ll meet</h2>
           <p className="about">{event.audience}.</p>
           <h2>At a glance</h2>
@@ -147,8 +176,16 @@ export default async function EventPage({ params }: Props) {
             ) : null}
             <dt>Date status</dt>
             <dd>
-              {event.datesConfirmed ? 'Confirmed by the organizer' : 'To confirm with the organizer'}
+              {event.datesConfirmed
+                ? 'Confirmed by the organizer'
+                : 'To confirm with the organizer'}
             </dd>
+            {partner ? (
+              <>
+                <dt>Media partner</dt>
+                <dd>Construction Owners</dd>
+              </>
+            ) : null}
           </dl>
           <h2>Featured in</h2>
           <div className="related">

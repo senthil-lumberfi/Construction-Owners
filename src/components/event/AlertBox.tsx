@@ -11,7 +11,16 @@ import { UiIcon } from '@/components/icons'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
 import { subscribeSchema } from '@/lib/validators'
 
-export function AlertBox({ eventId, eventName }: { eventId: string; eventName: string }) {
+export function AlertBox({
+  eventId,
+  eventName,
+  partner = false,
+}: {
+  eventId: string
+  eventName: string
+  /** Media partner events also send new stories, interviews and photos. */
+  partner?: boolean
+}) {
   const { subs, me, subscriptionFor, subscribe, unsubscribe } = useVisitor()
   const toast = useToast()
   const [error, setError] = useState('')
@@ -41,8 +50,7 @@ export function AlertBox({ eventId, eventName }: { eventId: string; eventName: s
         <div>
           <b>Alerts are on for this event</b>
           <p>
-            We’ll email <strong>{email}</strong> if the dates, venue or registration details
-            change.
+            We’ll email <strong>{email}</strong> if the dates, venue or registration details change.
           </p>
         </div>
         <button
@@ -67,8 +75,9 @@ export function AlertBox({ eventId, eventName }: { eventId: string; eventName: s
       <div className="al-main">
         <b>Get updates about this event</b>
         <p>
-          We’ll email you if the dates, venue or registration details change. Email only, and you
-          can turn it off anytime.
+          We’ll email you if the dates, venue or registration details change
+          {partner ? ', plus new stories, interviews and photos from our coverage' : ''}. Email
+          only, and you can turn it off anytime.
         </p>
         <form className="al-form" noValidate onSubmit={onSubmit}>
           <label className="sr" htmlFor="alEmail">
