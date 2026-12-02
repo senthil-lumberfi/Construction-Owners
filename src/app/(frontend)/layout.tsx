@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next'
 import { Archivo } from 'next/font/google'
 import type { ReactNode } from 'react'
 
+import { Footer } from '@/components/Footer'
+import { Header } from '@/components/Header'
+
 import './globals.css'
 
 // Archivo variable: weight 400–900 plus the width axis (62–125) used by `.display`
@@ -36,7 +39,9 @@ export default function FrontendLayout({ children }: { children: ReactNode }) {
         <a className="sr skip" href="#app">
           Skip to content
         </a>
+        <Header />
         <main id="app">{children}</main>
+        <Footer />
       </body>
     </html>
   )
