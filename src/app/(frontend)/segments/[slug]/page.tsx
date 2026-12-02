@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
 import { getEventsBySegment, getSegmentSlugs, getSegments, getSponsor } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
+import { redirectOrNotFound } from '@/lib/redirects'
 
 export const revalidate = 3600
 // New segments added in Payload render on first request, without a redeploy.
@@ -29,8 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Segment landing (live site `renderSegment`). Segments with no events show the empty state. */
 export default async function SegmentPage({ params }: Props) {
-  const data = await getEventsBySegment((await params).slug)
-  if (!data) notFound()
+  const { slug } = await params
+  const data = await getEventsBySegment(slug)
+  if (!data) return redirectOrNotFound(routes.segment(slug))
   const { segment, events } = data
   const [segments, sponsor] = await Promise.all([getSegments(), getSponsor('listing')])
   return (

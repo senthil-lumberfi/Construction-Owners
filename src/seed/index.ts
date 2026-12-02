@@ -32,15 +32,33 @@ async function main() {
     doc: Record<string, unknown>,
   ): Promise<Id> {
     const s = (stats[collection] ??= { created: 0, updated: 0, kept: 0 })
-    const found = await payload.find({ collection, where, limit: 1, depth: 0, draft: false, context })
+    const found = await payload.find({
+      collection,
+      where,
+      limit: 1,
+      depth: 0,
+      draft: false,
+      context,
+    })
     const existing = found.docs[0] as { id: Id } | undefined
     if (!existing) {
-      const created = await payload.create({ collection, data: doc as never, context, draft: false })
+      const created = await payload.create({
+        collection,
+        data: doc as never,
+        context,
+        draft: false,
+      })
       s.created++
       return (created as { id: Id }).id
     }
     if (overwrite) {
-      await payload.update({ collection, id: existing.id, data: doc as never, context, draft: false })
+      await payload.update({
+        collection,
+        id: existing.id,
+        data: doc as never,
+        context,
+        draft: false,
+      })
       s.updated++
     } else {
       s.kept++
@@ -71,12 +89,16 @@ async function main() {
   for (const c of data.cities) {
     cityIds.set(
       c.id,
-      await upsert('cities', { slug: { equals: c.slug } }, {
-        name: c.name,
-        slug: c.slug,
-        region: regionIds.get(c.region.id),
-        tip: c.tip,
-      }),
+      await upsert(
+        'cities',
+        { slug: { equals: c.slug } },
+        {
+          name: c.name,
+          slug: c.slug,
+          region: regionIds.get(c.region.id),
+          tip: c.tip,
+        },
+      ),
     )
   }
 
@@ -115,25 +137,29 @@ async function main() {
   }
 
   for (const [i, g] of data.guides.entries()) {
-    await upsert('guides', { slug: { equals: g.slug } }, {
-      title: g.title,
-      slug: g.slug,
-      linkLabel: g.linkLabel,
-      tag: g.tag,
-      intro: g.intro,
-      filter: {
-        segments: g.filter.segments.map((id) => segmentIds.get(id)),
-        countries: g.filter.countries,
-        regions: g.filter.regions.map((id) => regionIds.get(id)),
-        labor: g.filter.labor,
-        formatContains: g.filter.formatContains,
-        largeExpoOnly: g.filter.largeExpoOnly,
+    await upsert(
+      'guides',
+      { slug: { equals: g.slug } },
+      {
+        title: g.title,
+        slug: g.slug,
+        linkLabel: g.linkLabel,
+        tag: g.tag,
+        intro: g.intro,
+        filter: {
+          segments: g.filter.segments.map((id) => segmentIds.get(id)),
+          countries: g.filter.countries,
+          regions: g.filter.regions.map((id) => regionIds.get(id)),
+          labor: g.filter.labor,
+          formatContains: g.filter.formatContains,
+          largeExpoOnly: g.filter.largeExpoOnly,
+        },
+        pinned: g.pinned.map((p) => ({ event: eventIds.get(p.event.id), why: p.why })),
+        sortOrder: i,
+        showInFooter: g.showInFooter,
+        isHomepageTop10: g.isHomepageTop10,
       },
-      pinned: g.pinned.map((p) => ({ event: eventIds.get(p.event.id), why: p.why })),
-      sortOrder: i,
-      showInFooter: g.showInFooter,
-      isHomepageTop10: g.isHomepageTop10,
-    })
+    )
   }
 
   for (const s of data.sponsors) {
@@ -147,7 +173,8 @@ async function main() {
 
   // Globals: fill when empty, reset with --overwrite.
   const home = await payload.findGlobal({ slug: 'home-settings', depth: 0 })
-  if (overwrite || !home.heroBadge) {
+  // heroBadge has a default value, so check the fields without one.
+  if (overwrite || (!home.heroEvent && !home.quickLinks?.length && !home.featuredCities?.length)) {
     await payload.updateGlobal({
       slug: 'home-settings',
       context,
@@ -167,13 +194,22 @@ async function main() {
   const email = process.env.SEED_ADMIN_EMAIL
   const password = process.env.SEED_ADMIN_PASSWORD
   if (email && password) {
-    const users = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1 })
+    const users = await payload.find({
+      collection: 'users',
+      where: { email: { equals: email } },
+      limit: 1,
+    })
     if (!users.docs.length) {
-      await payload.create({ collection: 'users', data: { email, password, role: 'admin', name: 'Admin' } })
+      await payload.create({
+        collection: 'users',
+        data: { email, password, role: 'admin', name: 'Admin' },
+      })
       payload.logger.info(`Created admin user ${email}`)
     }
   } else {
-    payload.logger.info('SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD not set: create the first user at /admin.')
+    payload.logger.info(
+      'SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD not set: create the first user at /admin.',
+    )
   }
 
   for (const [collection, s] of Object.entries(stats)) {

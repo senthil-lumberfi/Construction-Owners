@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 
 import { RankedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
 import { SponsoredAd } from '@/components/SponsoredAd'
 import { getGuide, getGuideSlugs, getGuides, getSponsor } from '@/lib/data'
 import { routes } from '@/lib/routes'
+import { redirectOrNotFound } from '@/lib/redirects'
 
 export const revalidate = 3600
 // Guides created in Payload render on first request, without a redeploy.
@@ -29,8 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Guide (live site `renderGuide`): numbered list, ad, then the other guides. */
 export default async function GuidePage({ params }: Props) {
-  const guide = await getGuide((await params).slug)
-  if (!guide) notFound()
+  const { slug } = await params
+  const guide = await getGuide(slug)
+  if (!guide) return redirectOrNotFound(routes.guide(slug))
   const [guides, sponsor] = await Promise.all([getGuides(), getSponsor('listing')])
   return (
     <ListingPage

@@ -4,15 +4,15 @@ import 'server-only'
  * Data access layer (spec §6). Every page reads through this module and never
  * talks to Payload directly.
  *
- * Phase 1: backed by the reference constants in src/data (normalized in memory).
- * Phase 2: the same signatures switch to Payload's Local API; callers don't change.
- * Only published events are returned (in Phase 1 every seeded event is published).
+ * Backed by Payload's Local API (src/lib/cms.ts loads one snapshot per request).
+ * Only published events are returned; guides, counts and pages only see those.
  */
 import { cache } from 'react'
 
-import { MON, MONTHS, MONTH_SLUGS, ROLES } from '@/data/options'
-import { normalize } from '@/data/normalize'
-import { PAGES, SITE_SETTINGS } from '@/data/site'
+import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
+
+import { getEventGoingSummary, getRsvpEventIds } from './attendance'
+import { loadSnapshot } from './cms'
 
 import { monthIndex, todayISO } from './dates'
 import { filterEvents, resolveMonth } from './filters'
@@ -37,9 +37,9 @@ import type {
   WithCount,
 } from './types'
 
-const db = cache(() => normalize())
+const db = loadSnapshot
 
-const publishedEvents = cache(async (): Promise<Event[]> => db().events)
+const publishedEvents = cache(async (): Promise<Event[]> => (await db()).events)
 
 /* ---------------- events ---------------- */
 
@@ -59,7 +59,7 @@ export async function getUpcomingEvents(limit = 6, today = todayISO()): Promise<
 
 export const getEventsBySegment = cache(
   async (slug: string): Promise<{ segment: Segment; events: Event[] } | null> => {
-    const segment = db().segments.find((s) => s.slug === slug)
+    const segment = (await db()).segments.find((s) => s.slug === slug)
     if (!segment) return null
     const events = (await publishedEvents()).filter((e) => e.segment.id === segment.id)
     return { segment, events }
@@ -69,7 +69,7 @@ export const getEventsBySegment = cache(
 /** State/province page. Null when the region is unknown or has no published events. */
 export const getEventsByRegion = cache(
   async (slug: string): Promise<{ region: Region; events: Event[]; cities: City[] } | null> => {
-    const region = db().regions.find((r) => r.slug === slug)
+    const region = (await db()).regions.find((r) => r.slug === slug)
     if (!region) return null
     const events = (await publishedEvents()).filter((e) => e.region.id === region.id)
     if (!events.length) return null
@@ -81,7 +81,7 @@ export const getEventsByRegion = cache(
 /** City page. Null when the city is unknown or has no published events. */
 export const getEventsByCity = cache(
   async (slug: string): Promise<{ city: City; events: Event[] } | null> => {
-    const city = db().cities.find((c) => c.slug === slug)
+    const city = (await db()).cities.find((c) => c.slug === slug)
     if (!city) return null
     const events = (await publishedEvents()).filter((e) => e.city.id === city.id)
     if (!events.length) return null
@@ -120,7 +120,10 @@ export const getCalendarEvents = cache(async (): Promise<CalendarRow[]> => {
 /** Guides with their numbered lists resolved against published events. */
 export const getGuides = cache(async (): Promise<Guide[]> => {
   const events = await publishedEvents()
-  return db().guides.map((g) => ({ ...g, items: resolveGuideItems(g.pinned, g.filter, events) }))
+  return (await db()).guides.map((g) => ({
+    ...g,
+    items: resolveGuideItems(g.pinned, g.filter, events),
+  }))
 })
 
 export const getGuide = cache(async (slug: string): Promise<Guide | null> => {
@@ -135,7 +138,7 @@ export const getGuidesForEvent = cache(async (eventId: ID): Promise<Guide[]> => 
 /* ---------------- taxonomy ---------------- */
 
 export const getSegments = cache(async (): Promise<Segment[]> => {
-  return [...db().segments].sort((a, b) => a.sortOrder - b.sortOrder)
+  return [...(await db()).segments].sort((a, b) => a.sortOrder - b.sortOrder)
 })
 
 /** All segments in sort order with their published event counts (zero included). */
@@ -184,7 +187,7 @@ export const getMonthCounts = cache(async (): Promise<MonthCount[]> => {
 export const getSponsor = cache(
   async (placement: SponsorPlacement, today = todayISO()): Promise<Sponsor | null> => {
     return (
-      db().sponsors.find(
+      (await db()).sponsors.find(
         (s) =>
           s.active &&
           s.placements.includes(placement) &&
@@ -197,7 +200,7 @@ export const getSponsor = cache(
 
 export const getHomeData = cache(async (): Promise<HomeData> => {
   const events = await publishedEvents()
-  const { home } = db()
+  const { home } = await db()
   const ids = new Set(events.map((e) => e.id))
   const heroEvent = home.heroEvent && ids.has(home.heroEvent.id) ? home.heroEvent : null
   const guides = await getGuides()
@@ -227,7 +230,7 @@ export const getHomeData = cache(async (): Promise<HomeData> => {
 /** Cities with guide pages that currently have published events (live `CITY_GUIDES`). */
 export const getFeaturedCities = cache(async (): Promise<City[]> => {
   const cityIds = new Set((await publishedEvents()).map((e) => e.city.id))
-  return db().home.featuredCities.filter((c) => cityIds.has(c.id))
+  return (await db()).home.featuredCities.filter((c) => cityIds.has(c.id))
 })
 
 export const getFooterData = cache(async (): Promise<FooterData> => {
@@ -255,29 +258,23 @@ export const getFooterData = cache(async (): Promise<FooterData> => {
   }
 })
 
-export const getSiteSettings = cache(async (): Promise<SiteSettings> => SITE_SETTINGS)
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => (await db()).site)
 
 export const getPageSeo = cache(async (route: string): Promise<PageSeo | null> => {
-  return PAGES.find((p) => p.route === route) ?? null
+  return (await db()).pages.find((p) => p.route === route) ?? null
 })
 
 /* ---------------- attendance ---------------- */
 
-/**
- * "Who's going": total plus counts by role; never names.
- * Phase 1 has no database, so server counts are zero and the browser adds the
- * visitor's own localStorage pick on top. Phase 2 counts RSVPs in Postgres.
- */
+/** "Who's going": total plus counts by role from the RSVPs; never names. */
 export async function getGoingSummary(eventId: ID): Promise<GoingSummary> {
-  void eventId
-  const byRole = Object.fromEntries(ROLES.map((r) => [r, 0])) as GoingSummary['byRole']
-  return { total: 0, byRole }
+  return getEventGoingSummary(eventId)
 }
 
-/** Event ids the visitor said they're going to. Phase 1: localStorage only, so empty here. */
+/** Event ids the visitor said they're going to. */
 export async function getVisitorRsvpEventIds(visitorId: string | null): Promise<ID[]> {
-  void visitorId
-  return []
+  const id = Number(visitorId)
+  return visitorId && Number.isInteger(id) ? getRsvpEventIds(id) : []
 }
 
 /* ---------------- static params (generateStaticParams) ---------------- */

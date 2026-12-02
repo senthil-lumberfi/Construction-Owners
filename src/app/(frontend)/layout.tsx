@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { VisitorProvider } from '@/components/VisitorProvider'
-import { getSegments } from '@/lib/data'
+import { getSegments, getSiteSettings } from '@/lib/data'
 
 import './globals.css'
 
@@ -18,13 +18,13 @@ const archivo = Archivo({
   variable: '--font-archivo',
 })
 
-export const metadata: Metadata = {
-  title: {
-    default: 'Construction Owners Events 2027 | Find construction events worth the trip',
-    template: '%s | Construction Owners Events',
-  },
-  description:
-    'Discover 2027 construction trade shows, conventions and association meetings across the US and Canada, picked for the people who run construction companies.',
+/** Default title, template and meta description come from the site-settings global. */
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteSettings()
+  return {
+    title: { default: site.defaultTitle, template: site.titleTemplate },
+    description: site.defaultDescription,
+  }
 }
 
 export const viewport: Viewport = {

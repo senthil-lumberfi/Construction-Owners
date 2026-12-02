@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
 import { getEventsByRegion, getFeaturedCities, getRegionSlugs, getSponsor } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
+import { redirectOrNotFound } from '@/lib/redirects'
 
 export const revalidate = 3600
 // States/provinces with no events 404, but one that gets its first event renders
@@ -39,8 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** State / province landing (live site `renderState`). */
 export default async function StatePage({ params }: Props) {
-  const data = await getEventsByRegion((await params).slug)
-  if (!data) notFound()
+  const { slug } = await params
+  const data = await getEventsByRegion(slug)
+  if (!data) return redirectOrNotFound(routes.region(slug))
   const { region, events, cities } = data
   const [featured, sponsor] = await Promise.all([getFeaturedCities(), getSponsor('listing')])
   const here = new Set(cities.map((c) => c.id))

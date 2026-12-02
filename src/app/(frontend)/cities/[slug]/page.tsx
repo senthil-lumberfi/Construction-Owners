@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
@@ -7,6 +6,7 @@ import { getCitySlugs, getEventsByCity, getFeaturedCities, getSponsor } from '@/
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { City } from '@/lib/types'
+import { redirectOrNotFound } from '@/lib/redirects'
 
 export const revalidate = 3600
 // Cities with no events 404; a city that gets its first event renders on request.
@@ -35,8 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** City landing (live site `renderCity`). */
 export default async function CityPage({ params }: Props) {
-  const data = await getEventsByCity((await params).slug)
-  if (!data) notFound()
+  const { slug } = await params
+  const data = await getEventsByCity(slug)
+  if (!data) return redirectOrNotFound(routes.city(slug))
   const { city, events } = data
   const [featured, sponsor] = await Promise.all([getFeaturedCities(), getSponsor('listing')])
   return (

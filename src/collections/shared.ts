@@ -2,7 +2,13 @@
  * Shared access rules, fields and hooks for the Payload collections.
  * Roles: admin (everything, incl. visitor data) and editor (content only).
  */
-import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, Field, FieldHook } from 'payload'
+import type {
+  Access,
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  Field,
+  FieldHook,
+} from 'payload'
 
 import { slugify } from '@/lib/format'
 
@@ -106,6 +112,9 @@ export function redirectOnSlugChange(pathFor: (slug: string) => string): Collect
       data: { to: { type: 'custom', url: to } },
       req,
     })
+    // The page lives at the new path again (e.g. a slug changed back): drop any
+    // redirect away from it, which would otherwise loop.
+    await req.payload.delete({ collection: 'redirects', where: { from: { equals: to } }, req })
     return doc
   }
 }

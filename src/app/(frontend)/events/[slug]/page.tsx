@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Chip, SegmentTag, Tag } from '@/components/Chip'
@@ -25,6 +24,7 @@ import { MON } from '@/data/options'
 import { daysUntil, isHappeningNow, longRange, monthIndex, shortRange } from '@/lib/dates'
 import { isPartner, place, shortName } from '@/lib/format'
 import { routes } from '@/lib/routes'
+import { redirectOrNotFound } from '@/lib/redirects'
 
 export const revalidate = 3600
 // Events published in Payload render on first request, without a redeploy.
@@ -53,8 +53,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Event detail (live site `renderEvent`). */
 export default async function EventPage({ params }: Props) {
-  const event = await getEventBySlug((await params).slug)
-  if (!event) notFound()
+  const { slug } = await params
+  const event = await getEventBySlug(slug)
+  if (!event) return redirectOrNotFound(routes.event(slug))
   const [related, guides, sponsor, going] = await Promise.all([
     getRelatedEvents(event, 4),
     getGuidesForEvent(event.id),
