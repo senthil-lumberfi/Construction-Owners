@@ -67,8 +67,21 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    events: Event;
+    guides: Guide;
+    segments: Segment;
+    regions: Region;
+    cities: City;
     media: Media;
+    sponsors: Sponsor;
+    visitors: Visitor;
+    rsvps: Rsvp;
+    'event-subscriptions': EventSubscription;
+    'guide-downloads': GuideDownload;
+    'email-log': EmailLog;
+    pages: Page;
+    users: User;
+    redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,8 +89,21 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    guides: GuidesSelect<false> | GuidesSelect<true>;
+    segments: SegmentsSelect<false> | SegmentsSelect<true>;
+    regions: RegionsSelect<false> | RegionsSelect<true>;
+    cities: CitiesSelect<false> | CitiesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
+    visitors: VisitorsSelect<false> | VisitorsSelect<true>;
+    rsvps: RsvpsSelect<false> | RsvpsSelect<true>;
+    'event-subscriptions': EventSubscriptionsSelect<false> | EventSubscriptionsSelect<true>;
+    'guide-downloads': GuideDownloadsSelect<false> | GuideDownloadsSelect<true>;
+    'email-log': EmailLogSelect<false> | EmailLogSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -87,8 +113,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'home-settings': HomeSetting;
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'home-settings': HomeSettingsSelect<false> | HomeSettingsSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -119,10 +151,452 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string;
+  status: 'scheduled' | 'cancelled';
+  /**
+   * Unchecked shows “Dates to confirm” on the site.
+   */
+  datesConfirmed?: boolean | null;
+  city: number | City;
+  region: number | Region;
+  /**
+   * Leave empty to show “Venue to be announced”.
+   */
+  venue?: string | null;
+  /**
+   * Primary segment
+   */
+  segment: number | Segment;
+  tradeFocus: string;
+  format: string;
+  /**
+   * “Who you’ll meet”
+   */
+  audience: string;
+  exhibitFloor: string;
+  /**
+   * “n/a” hides the row on the event page.
+   */
+  laborModel: string;
+  organizer: string;
+  websiteUrl?: string | null;
+  coverageUrl?: string | null;
+  about: string;
+  image?: (number | null) | Media;
+  hubBlurb?: string | null;
+  news?:
+    | {
+        /**
+         * e.g. Jan 5
+         */
+        date: string;
+        tag: string;
+        title: string;
+        excerpt: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  videos?:
+    | {
+        title: string;
+        who: string;
+        duration: string;
+        /**
+         * YouTube/Vimeo embed URL or an .mp4. Empty shows “Interview video coming soon”.
+         */
+        embedUrl?: string | null;
+        thumbnail?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  gallery?:
+    | {
+        caption: string;
+        image?: (number | null) | Media;
+        size: 'normal' | 'wide' | 'tall';
+        id?: string | null;
+      }[]
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Leave empty to use this page’s own URL.
+     */
+    canonicalURL?: string | null;
+    noindex?: boolean | null;
+    includeInSitemap?: boolean | null;
+  };
+  /**
+   * Used in the page URL. Leave empty to generate it from the name. Changing it adds a 301 redirect from the old URL.
+   */
+  slug: string;
+  partnerType: 'none' | 'partner' | 'coverage';
+  /**
+   * Email attendees and subscribers when dates, location or status change on this save.
+   */
+  notifyAttendees?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities".
+ */
+export interface City {
+  id: number;
+  name: string;
+  /**
+   * Used in the page URL. Leave empty to generate it from the name. Changing it adds a 301 redirect from the old URL.
+   */
+  slug: string;
+  region: number | Region;
+  /**
+   * Travel tip shown on the city page. Leave empty to hide it.
+   */
+  tip?: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Leave empty to use this page’s own URL.
+     */
+    canonicalURL?: string | null;
+    noindex?: boolean | null;
+    includeInSitemap?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "regions".
+ */
+export interface Region {
+  id: number;
+  name: string;
+  /**
+   * e.g. NV, ON
+   */
+  code: string;
+  country: 'US' | 'CA';
+  /**
+   * Used in the page URL. Leave empty to generate it from the name. Changing it adds a 301 redirect from the old URL.
+   */
+  slug: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Leave empty to use this page’s own URL.
+     */
+    canonicalURL?: string | null;
+    noindex?: boolean | null;
+    includeInSitemap?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "segments".
+ */
+export interface Segment {
+  id: number;
+  label: string;
+  /**
+   * Used in the page URL. Leave empty to generate it from the label. Changing it adds a 301 redirect from the old URL.
+   */
+  slug: string;
+  description?: string | null;
+  /**
+   * Hex color, e.g. #1F6FB2
+   */
+  color: string;
+  icon: 'general' | 'electrical' | 'mechanical' | 'concrete' | 'roofing' | 'civil' | 'interiors' | 'fire' | 'finance';
+  sortOrder?: number | null;
+  /**
+   * Use dark text on this color (light colors such as electrical yellow).
+   */
+  lightBackground?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Leave empty to use this page’s own URL.
+     */
+    canonicalURL?: string | null;
+    noindex?: boolean | null;
+    includeInSitemap?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guides".
+ */
+export interface Guide {
+  id: number;
+  title: string;
+  /**
+   * Footer link text
+   */
+  linkLabel: string;
+  /**
+   * Chip text on event pages (“Featured in”)
+   */
+  tag: string;
+  intro: string;
+  /**
+   * The guide lists every published event matching all of these rules, by date. Pinned events below override the rules.
+   */
+  filter: {
+    segments?: (number | Segment)[] | null;
+    countries?: ('US' | 'CA')[] | null;
+    regions?: (number | Region)[] | null;
+    labor: 'any' | 'union' | 'merit-shop';
+    /**
+     * e.g. “trade show”
+     */
+    formatContains?: string | null;
+    largeExpoOnly?: boolean | null;
+  };
+  /**
+   * Optional. When set, the guide lists exactly these events in this order (drafts and removed events are skipped).
+   */
+  pinned?:
+    | {
+        event: number | Event;
+        /**
+         * Shown under the event. Empty uses the audience.
+         */
+        why?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  sortOrder?: number | null;
+  showInFooter?: boolean | null;
+  /**
+   * Only one guide can have this.
+   */
+  isHomepageTop10?: boolean | null;
+  /**
+   * Used in the page URL. Leave empty to generate it from the title. Changing it adds a 301 redirect from the old URL.
+   */
+  slug: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Leave empty to use this page’s own URL.
+     */
+    canonicalURL?: string | null;
+    noindex?: boolean | null;
+    includeInSitemap?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors".
+ */
+export interface Sponsor {
+  id: number;
+  name: string;
+  /**
+   * e.g. Lumber
+   */
+  wordmark: string;
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  /**
+   * Full URL including tracking parameters
+   */
+  url: string;
+  placements: ('home' | 'listing' | 'event-sidebar')[];
+  startDate?: string | null;
+  endDate?: string | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visitors".
+ */
+export interface Visitor {
+  id: number;
+  email: string;
+  fullName: string;
+  company: string;
+  role:
+    | 'Owner or CEO'
+    | 'CFO or controller'
+    | 'Operations or field leader'
+    | 'Payroll or HR'
+    | 'Project manager'
+    | 'Vendor or partner'
+    | 'Other';
+  fieldEmployees: 'Prefer not to say' | '1–24' | '25–99' | '100–249' | '250–999' | '1,000+';
+  mainSegment?: (number | null) | Segment;
+  emailOptIn?: boolean | null;
+  optInAt?: string | null;
+  emailStatus: 'ok' | 'bounced' | 'unsubscribed';
+  unsubscribeToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rsvps".
+ */
+export interface Rsvp {
+  id: number;
+  visitor: number | Visitor;
+  event: number | Event;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-subscriptions".
+ */
+export interface EventSubscription {
+  id: number;
+  email: string;
+  event: number | Event;
+  visitor?: (number | null) | Visitor;
+  active?: boolean | null;
+  unsubscribeToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guide-downloads".
+ */
+export interface GuideDownload {
+  id: number;
+  visitor: number | Visitor;
+  event: number | Event;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-log".
+ */
+export interface EmailLog {
+  id: number;
+  visitor?: (number | null) | Visitor;
+  email: string;
+  event?: (number | null) | Event;
+  type: 'confirmation' | 'reminder_14d' | 'reminder_2d' | 'update' | 'subscribe_confirm';
+  /**
+   * Identifies the change for update emails (no duplicate sends).
+   */
+  changeKey?: string | null;
+  resendId?: string | null;
+  status: 'sent' | 'bounced' | 'complained';
+  sentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Titles and SEO for the static pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  route: '/' | '/events' | '/calendar' | '/my-events';
+  title: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Leave empty to use this page’s own URL.
+     */
+    canonicalURL?: string | null;
+    noindex?: boolean | null;
+    includeInSitemap?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  name?: string | null;
+  role: 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,22 +619,39 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "redirects".
  */
-export interface Media {
+export interface Redirect {
   id: number;
-  alt: string;
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'segments';
+          value: number | Segment;
+        } | null)
+      | ({
+          relationTo: 'regions';
+          value: number | Region;
+        } | null)
+      | ({
+          relationTo: 'cities';
+          value: number | City;
+        } | null)
+      | ({
+          relationTo: 'guides';
+          value: number | Guide;
+        } | null);
+    url?: string | null;
+  };
+  type: '301' | '302';
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -187,12 +678,64 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'guides';
+        value: number | Guide;
+      } | null)
+    | ({
+        relationTo: 'segments';
+        value: number | Segment;
+      } | null)
+    | ({
+        relationTo: 'regions';
+        value: number | Region;
+      } | null)
+    | ({
+        relationTo: 'cities';
+        value: number | City;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'sponsors';
+        value: number | Sponsor;
+      } | null)
+    | ({
+        relationTo: 'visitors';
+        value: number | Visitor;
+      } | null)
+    | ({
+        relationTo: 'rsvps';
+        value: number | Rsvp;
+      } | null)
+    | ({
+        relationTo: 'event-subscriptions';
+        value: number | EventSubscription;
+      } | null)
+    | ({
+        relationTo: 'guide-downloads';
+        value: number | GuideDownload;
+      } | null)
+    | ({
+        relationTo: 'email-log';
+        value: number | EmailLog;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -238,9 +781,330 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  name?: T;
+  startDate?: T;
+  endDate?: T;
+  status?: T;
+  datesConfirmed?: T;
+  city?: T;
+  region?: T;
+  venue?: T;
+  segment?: T;
+  tradeFocus?: T;
+  format?: T;
+  audience?: T;
+  exhibitFloor?: T;
+  laborModel?: T;
+  organizer?: T;
+  websiteUrl?: T;
+  coverageUrl?: T;
+  about?: T;
+  image?: T;
+  hubBlurb?: T;
+  news?:
+    | T
+    | {
+        date?: T;
+        tag?: T;
+        title?: T;
+        excerpt?: T;
+        url?: T;
+        id?: T;
+      };
+  videos?:
+    | T
+    | {
+        title?: T;
+        who?: T;
+        duration?: T;
+        embedUrl?: T;
+        thumbnail?: T;
+        id?: T;
+      };
+  gallery?:
+    | T
+    | {
+        caption?: T;
+        image?: T;
+        size?: T;
+        id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonicalURL?: T;
+        noindex?: T;
+        includeInSitemap?: T;
+      };
+  slug?: T;
+  partnerType?: T;
+  notifyAttendees?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guides_select".
+ */
+export interface GuidesSelect<T extends boolean = true> {
+  title?: T;
+  linkLabel?: T;
+  tag?: T;
+  intro?: T;
+  filter?:
+    | T
+    | {
+        segments?: T;
+        countries?: T;
+        regions?: T;
+        labor?: T;
+        formatContains?: T;
+        largeExpoOnly?: T;
+      };
+  pinned?:
+    | T
+    | {
+        event?: T;
+        why?: T;
+        id?: T;
+      };
+  sortOrder?: T;
+  showInFooter?: T;
+  isHomepageTop10?: T;
+  slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonicalURL?: T;
+        noindex?: T;
+        includeInSitemap?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "segments_select".
+ */
+export interface SegmentsSelect<T extends boolean = true> {
+  label?: T;
+  slug?: T;
+  description?: T;
+  color?: T;
+  icon?: T;
+  sortOrder?: T;
+  lightBackground?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonicalURL?: T;
+        noindex?: T;
+        includeInSitemap?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "regions_select".
+ */
+export interface RegionsSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  country?: T;
+  slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonicalURL?: T;
+        noindex?: T;
+        includeInSitemap?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cities_select".
+ */
+export interface CitiesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  region?: T;
+  tip?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonicalURL?: T;
+        noindex?: T;
+        includeInSitemap?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors_select".
+ */
+export interface SponsorsSelect<T extends boolean = true> {
+  name?: T;
+  wordmark?: T;
+  headline?: T;
+  body?: T;
+  ctaLabel?: T;
+  url?: T;
+  placements?: T;
+  startDate?: T;
+  endDate?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visitors_select".
+ */
+export interface VisitorsSelect<T extends boolean = true> {
+  email?: T;
+  fullName?: T;
+  company?: T;
+  role?: T;
+  fieldEmployees?: T;
+  mainSegment?: T;
+  emailOptIn?: T;
+  optInAt?: T;
+  emailStatus?: T;
+  unsubscribeToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rsvps_select".
+ */
+export interface RsvpsSelect<T extends boolean = true> {
+  visitor?: T;
+  event?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-subscriptions_select".
+ */
+export interface EventSubscriptionsSelect<T extends boolean = true> {
+  email?: T;
+  event?: T;
+  visitor?: T;
+  active?: T;
+  unsubscribeToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guide-downloads_select".
+ */
+export interface GuideDownloadsSelect<T extends boolean = true> {
+  visitor?: T;
+  event?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-log_select".
+ */
+export interface EmailLogSelect<T extends boolean = true> {
+  visitor?: T;
+  email?: T;
+  event?: T;
+  type?: T;
+  changeKey?: T;
+  resendId?: T;
+  status?: T;
+  sentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  route?: T;
+  title?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonicalURL?: T;
+        noindex?: T;
+        includeInSitemap?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -261,21 +1125,20 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "redirects_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  type?: T;
   updatedAt?: T;
   createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -316,6 +1179,130 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-settings".
+ */
+export interface HomeSetting {
+  id: number;
+  /**
+   * The big card at the top of the homepage.
+   */
+  heroEvent?: (number | null) | Event;
+  heroBadge?: string | null;
+  /**
+   * Chips under the homepage search.
+   */
+  quickLinks?:
+    | {
+        label: string;
+        /**
+         * Internal path, e.g. /cities/las-vegas
+         */
+        path: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * City guides linked from the footer (first 9) and the city pages. Footer states are automatic: the 9 with the most events.
+   */
+  featuredCities?: (number | City)[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  /**
+   * %s is replaced by the page title.
+   */
+  titleTemplate: string;
+  defaultTitle: string;
+  defaultDescription: string;
+  /**
+   * Used in structured data (JSON-LD).
+   */
+  organization: {
+    name: string;
+    url: string;
+    logoPath: string;
+  };
+  footerHeading: string;
+  footerSubheading: string;
+  footerDisclaimer: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Leave empty to use this page’s own URL.
+     */
+    canonicalURL?: string | null;
+    noindex?: boolean | null;
+    includeInSitemap?: boolean | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-settings_select".
+ */
+export interface HomeSettingsSelect<T extends boolean = true> {
+  heroEvent?: T;
+  heroBadge?: T;
+  quickLinks?:
+    | T
+    | {
+        label?: T;
+        path?: T;
+        id?: T;
+      };
+  featuredCities?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  titleTemplate?: T;
+  defaultTitle?: T;
+  defaultDescription?: T;
+  organization?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+        logoPath?: T;
+      };
+  footerHeading?: T;
+  footerSubheading?: T;
+  footerDisclaimer?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        canonicalURL?: T;
+        noindex?: T;
+        includeInSitemap?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

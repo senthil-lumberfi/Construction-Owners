@@ -1,0 +1,186 @@
+/**
+ * Seed Postgres from the reference data (spec §5 mapping, via src/data/normalize.ts).
+ *
+ *   npm run seed            create anything missing; leave existing records alone
+ *   npm run seed:overwrite  also reset existing records to the reference data
+ *
+ * Re-runnable: records are matched by slug (segments, cities, events, guides),
+ * country + code (regions), name (sponsors) and route (pages). All 43 events are
+ * published. An admin user is created only when SEED_ADMIN_EMAIL and
+ * SEED_ADMIN_PASSWORD are set; otherwise use the create-first-user screen at /admin.
+ */
+import config from '@payload-config'
+import { getPayload, type CollectionSlug, type Where } from 'payload'
+
+import { normalize } from '@/data/normalize'
+import { PAGES, SITE_SETTINGS } from '@/data/site'
+
+const overwrite = process.env.SEED_OVERWRITE === '1'
+const context = { skipRevalidate: true }
+
+type Id = number | string
+
+async function main() {
+  const payload = await getPayload({ config })
+  const data = normalize()
+  const stats: Record<string, { created: number; updated: number; kept: number }> = {}
+
+  /** Find by `where`; create when missing, update only with --overwrite. */
+  async function upsert(
+    collection: CollectionSlug,
+    where: Where,
+    doc: Record<string, unknown>,
+  ): Promise<Id> {
+    const s = (stats[collection] ??= { created: 0, updated: 0, kept: 0 })
+    const found = await payload.find({ collection, where, limit: 1, depth: 0, draft: false, context })
+    const existing = found.docs[0] as { id: Id } | undefined
+    if (!existing) {
+      const created = await payload.create({ collection, data: doc as never, context, draft: false })
+      s.created++
+      return (created as { id: Id }).id
+    }
+    if (overwrite) {
+      await payload.update({ collection, id: existing.id, data: doc as never, context, draft: false })
+      s.updated++
+    } else {
+      s.kept++
+    }
+    return existing.id
+  }
+
+  const segmentIds = new Map<string, Id>()
+  for (const s of data.segments) {
+    const { id, seo: _seo, ...rest } = s
+    segmentIds.set(id, await upsert('segments', { slug: { equals: s.slug } }, rest))
+  }
+
+  const regionIds = new Map<string, Id>()
+  for (const r of data.regions) {
+    const { id, seo: _seo, ...rest } = r
+    regionIds.set(
+      id,
+      await upsert(
+        'regions',
+        { and: [{ country: { equals: r.country } }, { code: { equals: r.code } }] },
+        rest,
+      ),
+    )
+  }
+
+  const cityIds = new Map<string, Id>()
+  for (const c of data.cities) {
+    cityIds.set(
+      c.id,
+      await upsert('cities', { slug: { equals: c.slug } }, {
+        name: c.name,
+        slug: c.slug,
+        region: regionIds.get(c.region.id),
+        tip: c.tip,
+      }),
+    )
+  }
+
+  const eventIds = new Map<string, Id>()
+  for (const e of data.events) {
+    const doc = {
+      name: e.name,
+      slug: e.slug,
+      startDate: e.startDate,
+      endDate: e.endDate,
+      datesConfirmed: e.datesConfirmed,
+      status: e.status,
+      city: cityIds.get(e.city.id),
+      region: regionIds.get(e.region.id),
+      venue: e.venue,
+      segment: segmentIds.get(e.segment.id),
+      tradeFocus: e.tradeFocus,
+      format: e.format,
+      audience: e.audience,
+      exhibitFloor: e.exhibitFloor,
+      laborModel: e.laborModel,
+      organizer: e.organizer,
+      websiteUrl: e.websiteUrl,
+      coverageUrl: e.coverageUrl,
+      partnerType: e.partnerType,
+      about: e.about,
+      hubBlurb: e.hubBlurb,
+      news: e.news.map(({ id: _id, ...n }) => n),
+      // Seed media are placeholders (no files yet): editors upload thumbnails and photos.
+      videos: e.videos.map(({ id: _id, thumbnail: _t, ...v }) => v),
+      gallery: e.gallery.map(({ id: _id, image: _i, ...g }) => g),
+      notifyAttendees: e.notifyAttendees,
+      _status: 'published',
+    }
+    eventIds.set(e.id, await upsert('events', { slug: { equals: e.slug } }, doc))
+  }
+
+  for (const [i, g] of data.guides.entries()) {
+    await upsert('guides', { slug: { equals: g.slug } }, {
+      title: g.title,
+      slug: g.slug,
+      linkLabel: g.linkLabel,
+      tag: g.tag,
+      intro: g.intro,
+      filter: {
+        segments: g.filter.segments.map((id) => segmentIds.get(id)),
+        countries: g.filter.countries,
+        regions: g.filter.regions.map((id) => regionIds.get(id)),
+        labor: g.filter.labor,
+        formatContains: g.filter.formatContains,
+        largeExpoOnly: g.filter.largeExpoOnly,
+      },
+      pinned: g.pinned.map((p) => ({ event: eventIds.get(p.event.id), why: p.why })),
+      sortOrder: i,
+      showInFooter: g.showInFooter,
+      isHomepageTop10: g.isHomepageTop10,
+    })
+  }
+
+  for (const s of data.sponsors) {
+    const { id: _id, ...rest } = s
+    await upsert('sponsors', { name: { equals: s.name } }, rest)
+  }
+
+  for (const p of PAGES) {
+    await upsert('pages', { route: { equals: p.route } }, { route: p.route, title: p.title })
+  }
+
+  // Globals: fill when empty, reset with --overwrite.
+  const home = await payload.findGlobal({ slug: 'home-settings', depth: 0 })
+  if (overwrite || !home.heroBadge) {
+    await payload.updateGlobal({
+      slug: 'home-settings',
+      context,
+      data: {
+        heroEvent: data.home.heroEvent ? (eventIds.get(data.home.heroEvent.id) as number) : null,
+        heroBadge: data.home.heroBadge,
+        quickLinks: data.home.quickLinks,
+        featuredCities: data.home.featuredCities.map((c) => cityIds.get(c.id) as number),
+      },
+    })
+  }
+  const site = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  if (overwrite || !site.siteName) {
+    await payload.updateGlobal({ slug: 'site-settings', context, data: SITE_SETTINGS })
+  }
+
+  const email = process.env.SEED_ADMIN_EMAIL
+  const password = process.env.SEED_ADMIN_PASSWORD
+  if (email && password) {
+    const users = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1 })
+    if (!users.docs.length) {
+      await payload.create({ collection: 'users', data: { email, password, role: 'admin', name: 'Admin' } })
+      payload.logger.info(`Created admin user ${email}`)
+    }
+  } else {
+    payload.logger.info('SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD not set: create the first user at /admin.')
+  }
+
+  for (const [collection, s] of Object.entries(stats)) {
+    payload.logger.info(`${collection}: ${s.created} created, ${s.updated} updated, ${s.kept} kept`)
+  }
+  await payload.destroy()
+}
+
+// `payload run` exits as soon as the import resolves, so wait at the top level.
+await main()

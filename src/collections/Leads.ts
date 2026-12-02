@@ -1,0 +1,151 @@
+/**
+ * Visitor data (spec §5). Written only by server actions through the Local API.
+ * Visitors and RSVPs are admin-only; editors can read the other lead lists.
+ */
+import type { CollectionConfig } from 'payload'
+
+import { ROLES, SIZES } from '@/data/options'
+
+import { GROUP, adminOnly, staffOnly } from './shared'
+
+const adminAccess = { read: adminOnly, create: adminOnly, update: adminOnly, delete: adminOnly }
+const leadAccess = { read: staffOnly, create: adminOnly, update: adminOnly, delete: adminOnly }
+
+const options = (values: readonly string[]) => values.map((v) => ({ label: v, value: v }))
+
+export const Visitors: CollectionConfig = {
+  slug: 'visitors',
+  labels: { singular: 'Visitor', plural: 'Visitors' },
+  access: adminAccess,
+  admin: {
+    group: GROUP.leads,
+    useAsTitle: 'email',
+    defaultColumns: ['email', 'fullName', 'company', 'role', 'fieldEmployees', 'emailOptIn'],
+  },
+  fields: [
+    {
+      name: 'email',
+      type: 'email',
+      required: true,
+      unique: true,
+      index: true,
+      hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value)] },
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'fullName', type: 'text', required: true },
+        { name: 'company', type: 'text', required: true },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'role', type: 'select', required: true, options: options(ROLES) },
+        { name: 'fieldEmployees', type: 'select', required: true, options: options(SIZES) },
+        { name: 'mainSegment', type: 'relationship', relationTo: 'segments' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'emailOptIn', type: 'checkbox', defaultValue: false },
+        { name: 'optInAt', type: 'date', admin: { readOnly: true } },
+        {
+          name: 'emailStatus',
+          type: 'select',
+          required: true,
+          defaultValue: 'ok',
+          options: [
+            { label: 'OK', value: 'ok' },
+            { label: 'Bounced', value: 'bounced' },
+            { label: 'Unsubscribed', value: 'unsubscribed' },
+          ],
+        },
+      ],
+    },
+    { name: 'unsubscribeToken', type: 'text', index: true, admin: { hidden: true } },
+  ],
+}
+
+export const Rsvps: CollectionConfig = {
+  slug: 'rsvps',
+  labels: { singular: 'RSVP', plural: 'RSVPs' },
+  access: adminAccess,
+  admin: { group: GROUP.leads, defaultColumns: ['visitor', 'event', 'createdAt'] },
+  fields: [
+    { name: 'visitor', type: 'relationship', relationTo: 'visitors', required: true, index: true },
+    { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
+  ],
+  indexes: [{ fields: ['visitor', 'event'], unique: true }],
+}
+
+export const EventSubscriptions: CollectionConfig = {
+  slug: 'event-subscriptions',
+  labels: { singular: 'Event subscription', plural: 'Event subscriptions' },
+  access: leadAccess,
+  admin: { group: GROUP.leads, useAsTitle: 'email', defaultColumns: ['email', 'event', 'active', 'createdAt'] },
+  fields: [
+    {
+      name: 'email',
+      type: 'email',
+      required: true,
+      hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value)] },
+    },
+    { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
+    { name: 'visitor', type: 'relationship', relationTo: 'visitors' },
+    { name: 'active', type: 'checkbox', defaultValue: true },
+    { name: 'unsubscribeToken', type: 'text', index: true, admin: { hidden: true } },
+  ],
+  indexes: [{ fields: ['email', 'event'], unique: true }],
+}
+
+export const GuideDownloads: CollectionConfig = {
+  slug: 'guide-downloads',
+  labels: { singular: 'Guide download', plural: 'Guide downloads' },
+  access: leadAccess,
+  admin: { group: GROUP.leads, defaultColumns: ['visitor', 'event', 'createdAt'] },
+  fields: [
+    { name: 'visitor', type: 'relationship', relationTo: 'visitors', required: true },
+    { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
+  ],
+}
+
+export const EmailLog: CollectionConfig = {
+  slug: 'email-log',
+  labels: { singular: 'Email log entry', plural: 'Email log' },
+  access: leadAccess,
+  admin: {
+    group: GROUP.leads,
+    useAsTitle: 'email',
+    defaultColumns: ['email', 'event', 'type', 'status', 'sentAt'],
+  },
+  fields: [
+    { name: 'visitor', type: 'relationship', relationTo: 'visitors' },
+    { name: 'email', type: 'email', required: true },
+    { name: 'event', type: 'relationship', relationTo: 'events' },
+    {
+      name: 'type',
+      type: 'select',
+      required: true,
+      options: options(['confirmation', 'reminder_14d', 'reminder_2d', 'update', 'subscribe_confirm']),
+    },
+    {
+      name: 'changeKey',
+      type: 'text',
+      defaultValue: '',
+      admin: { description: 'Identifies the change for update emails (no duplicate sends).' },
+    },
+    { name: 'resendId', type: 'text' },
+    {
+      name: 'status',
+      type: 'select',
+      required: true,
+      defaultValue: 'sent',
+      options: options(['sent', 'bounced', 'complained']),
+    },
+    { name: 'sentAt', type: 'date' },
+  ],
+  // One send per recipient + event + type (+ change).
+  indexes: [{ fields: ['email', 'event', 'type', 'changeKey'], unique: true }],
+}
