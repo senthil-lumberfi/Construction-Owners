@@ -83,6 +83,16 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' | Construction Owners Events admin' },
     importMap: { baseDir: path.resolve(dirname) },
+    components: {
+      afterNavLinks: ['/components/admin/InsightsNavLink'],
+      views: {
+        insights: {
+          Component: '/components/admin/Insights',
+          path: '/insights',
+          meta: { title: 'Insights' },
+        },
+      },
+    },
   },
   collections: [
     Events,
