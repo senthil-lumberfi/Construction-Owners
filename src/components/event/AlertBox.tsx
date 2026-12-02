@@ -2,8 +2,8 @@
 
 /**
  * "Get updates about this event" (live site `renderAlert`). Email only, no
- * profile needed. Phase 1 keeps the subscription in localStorage; Phase 2 adds
- * the server record (§7c).
+ * profile needed. Saved as an event subscription on the server (§7c); the browser
+ * remembers it to show the subscribed state.
  */
 import { useState, type FormEvent } from 'react'
 
@@ -24,20 +24,28 @@ export function AlertBox({
   const { subs, me, subscriptionFor, subscribe, unsubscribe } = useVisitor()
   const toast = useToast()
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const email = subscriptionFor(eventId)
   // Prefill with the last email used for alerts, else the profile email.
   const prefill = subs.at(-1)?.email ?? me?.email ?? ''
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const value = String(new FormData(e.currentTarget).get('email') ?? '')
+    const form = new FormData(e.currentTarget)
+    const value = String(form.get('email') ?? '')
     const parsed = subscribeSchema.safeParse({ email: value })
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Enter a valid email, like name@company.com.')
       return
     }
     setError('')
-    subscribe(eventId, parsed.data.email)
+    setBusy(true)
+    const failed = await subscribe(eventId, parsed.data.email, String(form.get('website') ?? ''))
+    setBusy(false)
+    if (failed) {
+      setError(failed)
+      return
+    }
     toast(`Subscribed. We’ll email you about ${eventName}.`)
   }
 
@@ -57,7 +65,7 @@ export function AlertBox({
           type="button"
           className="linkbtn"
           onClick={() => {
-            unsubscribe(eventId)
+            void unsubscribe(eventId)
             toast('Alerts turned off for this event.')
           }}
         >
@@ -80,6 +88,11 @@ export function AlertBox({
           only, and you can turn it off anytime.
         </p>
         <form className="al-form" noValidate onSubmit={onSubmit}>
+          {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
+          <div className="hp" aria-hidden="true">
+            <label htmlFor="alWebsite">Website</label>
+            <input id="alWebsite" name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </div>
           <label className="sr" htmlFor="alEmail">
             Email address
           </label>
@@ -94,7 +107,7 @@ export function AlertBox({
             defaultValue={prefill}
             required
           />
-          <button className="btn navy" type="submit">
+          <button className="btn navy" type="submit" disabled={busy}>
             Subscribe
           </button>
         </form>

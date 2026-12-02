@@ -1,31 +1,58 @@
 'use client'
 
 /**
- * Visitor context: localStorage state (Phase 1), the profile gate and toasts.
- * `requireProfile()` opens the "Tell us who you are" dialog when there is no
- * profile yet and resolves true once it is submitted, so the original action
- * ("I'm going", "Download event guide") continues (spec §4a, §7a).
+ * Visitor context: server-backed visitor state, the profile gate and toasts.
+ * `requireProfile()` opens the "Tell us who you are" dialog when the server has no
+ * visitor for this browser yet and resolves true once it is saved, so the original
+ * action ("I'm going", "Download event guide") continues (spec §4a, §7a).
+ *
+ * Pages are statically cached, so per-visitor details (going marks, live counts,
+ * the Insights link) come from `/api/visitor` after hydration.
  */
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
-import { useSyncExternalStore } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { ReactNode } from 'react'
 
-import { visitorStore, type VisitorState } from '@/lib/local-store'
+import {
+  markGoing as markGoingAction,
+  recordGuideDownload,
+  saveProfile,
+  subscribeToEvent,
+  unmarkGoing as unmarkGoingAction,
+  unsubscribeFromEvent,
+} from '@/app/(frontend)/actions/visitor'
+import { visitorStore, type ServerVisitorState, type VisitorState } from '@/lib/local-store'
+import type { GoingSummary } from '@/lib/types'
 import type { Profile } from '@/lib/validators'
 
 import { ProfileDialog, type ProfileReason, type SegmentOption } from './ProfileDialog'
 import { ToastProvider, useToast } from './Toast'
 
 interface VisitorContextValue extends VisitorState {
-  /** False until localStorage has been read in the browser. */
+  /** False until the browser has hydrated. */
   ready: boolean
   isGoing: (eventId: string) => boolean
+  /** Going total for an event including this visitor's pending pick. */
+  goingCount: (eventId: string) => number
+  /** Live "Who's going" summary when fetched or updated in this session. */
+  summaryFor: (eventId: string) => GoingSummary | null
+  /** Amount to add to a server summary for this visitor's not-yet-confirmed pick. */
+  pendingDelta: (eventId: string) => number
+  loadSummary: (eventId: string) => void
   isSubscribed: (eventId: string) => boolean
   requireProfile: (reason?: ProfileReason) => Promise<boolean>
-  markGoing: (eventId: string) => void
-  unmarkGoing: (eventId: string) => void
-  subscribe: (eventId: string, email: string) => void
-  unsubscribe: (eventId: string) => void
+  markGoing: (eventId: string) => Promise<boolean>
+  unmarkGoing: (eventId: string) => Promise<boolean>
+  subscribe: (eventId: string, email: string, website?: string) => Promise<string | null>
+  unsubscribe: (eventId: string) => Promise<void>
   /** Email the visitor last used to subscribe (prefills the next form). */
   subscriptionFor: (eventId: string) => string | null
   markGuideDownloaded: (eventId: string) => void
@@ -40,6 +67,7 @@ export function useVisitor(): VisitorContextValue {
 }
 
 const noopSubscribe = () => () => {}
+const FAILED = 'Something went wrong. Please try again.'
 
 function VisitorStateProvider({
   children,
@@ -59,9 +87,25 @@ function VisitorStateProvider({
     () => true,
     () => false,
   )
+  const toast = useToast()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [reason, setReason] = useState<ProfileReason>('going')
+  const [summaries, setSummaries] = useState<Record<string, GoingSummary>>({})
   const pending = useRef<((ok: boolean) => void) | null>(null)
+
+  // Load the server-side state once per page load.
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/visitor', { cache: 'no-store', credentials: 'same-origin' })
+      .then((r) => (r.ok ? (r.json() as Promise<ServerVisitorState>) : null))
+      .then((s) => {
+        if (s && !cancelled) visitorStore.sync(s)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const settle = useCallback((ok: boolean) => {
     pending.current?.(ok)
@@ -69,8 +113,17 @@ function VisitorStateProvider({
   }, [])
 
   const requireProfile = useCallback(
-    (why: ProfileReason = 'going'): Promise<boolean> => {
-      if (visitorStore.getSnapshot().me) return Promise.resolve(true)
+    async (why: ProfileReason = 'going'): Promise<boolean> => {
+      const s = visitorStore.getSnapshot()
+      if (s.known) return true
+      // A profile saved in this browser but no cookie (cleared or expired): restore it.
+      if (s.me) {
+        const res = await saveProfile({ profile: s.me })
+        if (res.ok) {
+          visitorStore.setProfile(s.me)
+          return true
+        }
+      }
       settle(false)
       setReason(why)
       setDialogOpen(true)
@@ -82,12 +135,17 @@ function VisitorStateProvider({
   )
 
   const onSubmit = useCallback(
-    (profile: Profile) => {
+    async (profile: Profile, website: string) => {
+      const res = await saveProfile({ profile, website })
+      if (!res.ok) {
+        toast(res.error)
+        return
+      }
       visitorStore.setProfile(profile)
       setDialogOpen(false)
       settle(true)
     },
-    [settle],
+    [settle, toast],
   )
 
   const onOpenChange = useCallback(
@@ -98,22 +156,67 @@ function VisitorStateProvider({
     [settle],
   )
 
-  const value = useMemo<VisitorContextValue>(
-    () => ({
+  const toggleGoing = useCallback(
+    async (eventId: string, on: boolean): Promise<boolean> => {
+      visitorStore.setGoing(eventId, on)
+      const res = on
+        ? await markGoingAction({ eventId }).catch(() => null)
+        : await unmarkGoingAction({ eventId }).catch(() => null)
+      if (!res?.ok) {
+        visitorStore.setGoing(eventId, !on)
+        if (res && !res.ok && res.needProfile) visitorStore.forgetVisitor()
+        toast(res && !res.ok ? res.error : FAILED)
+        return false
+      }
+      visitorStore.confirmGoing(res.going, eventId, res.summary.total)
+      setSummaries((m) => ({ ...m, [eventId]: res.summary }))
+      return true
+    },
+    [toast],
+  )
+
+  const loadSummary = useCallback((eventId: string) => {
+    fetch(`/api/going/${encodeURIComponent(eventId)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<GoingSummary>) : null))
+      .then((s) => {
+        if (s) setSummaries((m) => ({ ...m, [eventId]: s }))
+      })
+      .catch(() => {})
+  }, [])
+
+  const value = useMemo<VisitorContextValue>(() => {
+    const delta = (id: string) =>
+      (state.going.includes(id) ? 1 : 0) - (state.serverGoing.includes(id) ? 1 : 0)
+    return {
       ...state,
       ready,
       isGoing: (id) => state.going.includes(id),
+      goingCount: (id) => Math.max(0, (state.counts[id] ?? 0) + delta(id)),
+      summaryFor: (id) => summaries[id] ?? null,
+      pendingDelta: delta,
+      loadSummary,
       isSubscribed: (id) => state.subs.some((s) => s.eventId === id),
       requireProfile,
-      markGoing: (id) => visitorStore.addGoing(id),
-      unmarkGoing: (id) => visitorStore.removeGoing(id),
-      subscribe: (eventId, email) => visitorStore.addSubscription({ eventId, email }),
-      unsubscribe: (eventId) => visitorStore.removeSubscription(eventId),
+      markGoing: (id) => toggleGoing(id, true),
+      unmarkGoing: (id) => toggleGoing(id, false),
+      subscribe: async (eventId, email, website) => {
+        const res = await subscribeToEvent({ eventId, email, website }).catch(() => null)
+        if (!res?.ok) return res?.error ?? FAILED
+        visitorStore.addSubscription({ eventId, email, token: res.token })
+        return null
+      },
+      unsubscribe: async (eventId) => {
+        const token = state.subs.find((s) => s.eventId === eventId)?.token ?? ''
+        visitorStore.removeSubscription(eventId)
+        await unsubscribeFromEvent({ eventId, token }).catch(() => null)
+      },
       subscriptionFor: (eventId) => state.subs.find((s) => s.eventId === eventId)?.email ?? null,
-      markGuideDownloaded: (eventId) => visitorStore.addGuide(eventId),
-    }),
-    [state, ready, requireProfile],
-  )
+      markGuideDownloaded: (eventId) => {
+        visitorStore.addGuide(eventId)
+        void recordGuideDownload({ eventId }).catch(() => null)
+      },
+    }
+  }, [state, ready, summaries, loadSummary, requireProfile, toggleGoing])
 
   return (
     <VisitorContext.Provider value={value}>

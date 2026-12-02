@@ -2,21 +2,28 @@
 
 /**
  * "Who's going" sidebar box (live site `#who`): total plus a count per role,
- * most first. Never names. Phase 1: the server summary is zero and the visitor's
- * own pick (with their role) is added in the browser.
+ * most first. Never names. The page renders the cached server summary; the browser
+ * then loads the live one and adds the visitor's own unconfirmed pick (by role).
  */
+import { useEffect } from 'react'
+
 import { useVisitor } from '@/components/VisitorProvider'
 import { ROLE_PLURALS, ROLES, type Role } from '@/data/options'
 import type { GoingSummary } from '@/lib/types'
 
 export function WhoGoing({ eventId, summary }: { eventId: string; summary: GoingSummary }) {
-  const { isGoing, me } = useVisitor()
-  const counts = { ...summary.byRole }
-  let total = summary.total
-  if (isGoing(eventId)) {
+  const { me, synced, summaryFor, pendingDelta, loadSummary } = useVisitor()
+  useEffect(() => loadSummary(eventId), [eventId, loadSummary])
+  const live = summaryFor(eventId)
+  const base = live ?? summary
+  const counts = { ...base.byRole }
+  let total = base.total
+  // Until the visitor state has loaded we can't tell whether the summary includes them.
+  const delta = live && synced ? pendingDelta(eventId) : 0
+  if (delta) {
     const role: Role = me?.role ?? 'Other'
-    counts[role] = (counts[role] ?? 0) + 1
-    total += 1
+    counts[role] = Math.max(0, (counts[role] ?? 0) + delta)
+    total = Math.max(0, total + delta)
   }
   const rows = ROLES.map((r) => [r, counts[r] ?? 0] as const)
     .filter(([, n]) => n > 0)

@@ -141,8 +141,7 @@ export const Events: CollectionConfig = {
         },
         {
           label: 'Media hub',
-          description:
-            'Shown on the event page when the media partner type is “Media partner”.',
+          description: 'Shown on the event page when the media partner type is “Media partner”.',
           admin: { condition: isPartner },
           fields: [
             { name: 'hubBlurb', label: 'Intro', type: 'textarea' },
@@ -155,7 +154,12 @@ export const Events: CollectionConfig = {
                 {
                   type: 'row',
                   fields: [
-                    { name: 'date', type: 'text', required: true, admin: { description: 'e.g. Jan 5' } },
+                    {
+                      name: 'date',
+                      type: 'text',
+                      required: true,
+                      admin: { description: 'e.g. Jan 5' },
+                    },
                     { name: 'tag', type: 'text', required: true },
                   ],
                 },

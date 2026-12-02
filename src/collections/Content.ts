@@ -273,7 +273,8 @@ export const Users: CollectionConfig = {
   },
   access: {
     // Editors see and edit their own account; admins manage everyone.
-    read: ({ req }) => (isAdmin(req.user) ? true : req.user ? { id: { equals: req.user.id } } : false),
+    read: ({ req }) =>
+      isAdmin(req.user) ? true : req.user ? { id: { equals: req.user.id } } : false,
     update: ({ req }) =>
       isAdmin(req.user) ? true : req.user ? { id: { equals: req.user.id } } : false,
     create: adminOnly,

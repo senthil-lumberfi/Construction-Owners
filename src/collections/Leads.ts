@@ -29,7 +29,11 @@ export const Visitors: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
-      hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value)] },
+      hooks: {
+        beforeValidate: [
+          ({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
+        ],
+      },
     },
     {
       type: 'row',
@@ -84,13 +88,21 @@ export const EventSubscriptions: CollectionConfig = {
   slug: 'event-subscriptions',
   labels: { singular: 'Event subscription', plural: 'Event subscriptions' },
   access: leadAccess,
-  admin: { group: GROUP.leads, useAsTitle: 'email', defaultColumns: ['email', 'event', 'active', 'createdAt'] },
+  admin: {
+    group: GROUP.leads,
+    useAsTitle: 'email',
+    defaultColumns: ['email', 'event', 'active', 'createdAt'],
+  },
   fields: [
     {
       name: 'email',
       type: 'email',
       required: true,
-      hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value)] },
+      hooks: {
+        beforeValidate: [
+          ({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
+        ],
+      },
     },
     { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
     { name: 'visitor', type: 'relationship', relationTo: 'visitors' },
@@ -128,7 +140,13 @@ export const EmailLog: CollectionConfig = {
       name: 'type',
       type: 'select',
       required: true,
-      options: options(['confirmation', 'reminder_14d', 'reminder_2d', 'update', 'subscribe_confirm']),
+      options: options([
+        'confirmation',
+        'reminder_14d',
+        'reminder_2d',
+        'update',
+        'subscribe_confirm',
+      ]),
     },
     {
       name: 'changeKey',

@@ -72,7 +72,9 @@ export const Segments: CollectionConfig = {
       name: 'lightBackground',
       type: 'checkbox',
       defaultValue: false,
-      admin: { description: 'Use dark text on this color (light colors such as electrical yellow).' },
+      admin: {
+        description: 'Use dark text on this color (light colors such as electrical yellow).',
+      },
     },
   ],
   hooks: {

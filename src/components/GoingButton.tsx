@@ -3,7 +3,7 @@
 /**
  * "I'm going" / "You're going ✓" toggle (live site `toggleGoing`).
  * First use opens the profile dialog; the pick is saved once it's submitted.
- * Phase 1 saves to localStorage; Phase 2 calls the markGoing server action.
+ * The button flips straight away; the markGoing server action confirms it.
  */
 import { useToast, useVisitor } from '@/components/VisitorProvider'
 import { cn } from '@/lib/utils'
@@ -25,13 +25,13 @@ export function GoingButton({
 
   async function onClick() {
     if (going) {
-      unmarkGoing(eventId)
       toast(`Removed ${eventName} from your events.`)
+      await unmarkGoing(eventId)
       return
     }
     if (!(await requireProfile('going'))) return
-    markGoing(eventId)
     toast(`You’re going to ${eventName}.`)
+    await markGoing(eventId)
   }
 
   return (
@@ -46,16 +46,15 @@ export function GoingButton({
   )
 }
 
-/** Going count incl. this visitor. `baseCount` = server total excluding them (0 in Phase 1). */
-function useGoingCount(eventId: string, baseCount: number) {
-  const { isGoing } = useVisitor()
-  const mine = isGoing(eventId)
-  return { n: baseCount + (mine ? 1 : 0), mine }
+/** Live going total incl. this visitor's pick (counts arrive from /api/visitor). */
+function useGoingCount(eventId: string) {
+  const { isGoing, goingCount } = useVisitor()
+  return { n: goingCount(eventId), mine: isGoing(eventId) }
 }
 
 /** Row label (live site `goingLabel`). */
-export function GoingLabel({ eventId, baseCount = 0 }: { eventId: string; baseCount?: number }) {
-  const { n, mine } = useGoingCount(eventId, baseCount)
+export function GoingLabel({ eventId }: { eventId: string }) {
+  const { n, mine } = useGoingCount(eventId)
   const text = !n
     ? 'Be the first to say you’re going'
     : mine && n === 1
@@ -65,7 +64,7 @@ export function GoingLabel({ eventId, baseCount = 0 }: { eventId: string; baseCo
 }
 
 /** "Coming up next" line (live site `goingShort`): empty when nobody is going. */
-export function GoingShort({ eventId, baseCount = 0 }: { eventId: string; baseCount?: number }) {
-  const { n } = useGoingCount(eventId, baseCount)
+export function GoingShort({ eventId }: { eventId: string }) {
+  const { n } = useGoingCount(eventId)
   return <div className="g">{n ? `${n} going` : ''}</div>
 }

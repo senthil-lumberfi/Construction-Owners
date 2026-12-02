@@ -22,9 +22,10 @@ function navKey(pathname: string): NavKey {
  * Sticky header (live site `header.top`): logo + "Construction Owners / Events 2027",
  * nav with a My events count pill and an Insights link for the client team.
  */
-export function Header({ showInsights = false }: { showInsights?: boolean }) {
+export function Header() {
   const pathname = usePathname()
-  const { going } = useVisitor()
+  // Insights shows for people signed in to the admin (from /api/visitor).
+  const { going, staff: showInsights } = useVisitor()
   // The menu is open for the path it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === pathname

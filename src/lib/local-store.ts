@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * Phase 1 visitor state in localStorage, like the prototype (same key, so picks
- * made in the prototype carry over). Phase 2 replaces the writes with server
- * actions + the httpOnly `visitor_id` cookie; the hook API stays the same.
+ * Visitor state in the browser. The server (visitor cookie + database) is the source
+ * of truth; localStorage keeps a copy so the going marks and profile show instantly
+ * on the next visit, before `/api/visitor` answers.
  *
  * Implemented as an external store for useSyncExternalStore: the server snapshot
  * is always empty, so SSR markup is stable and the browser fills in after hydration.
@@ -13,6 +13,8 @@ import type { Profile } from './validators'
 export interface Subscription {
   eventId: string
   email: string
+  /** Turns the alert off again (returned by the subscribe action). */
+  token?: string
 }
 
 export interface VisitorState {
@@ -21,10 +23,32 @@ export interface VisitorState {
   /** Events whose planning guide the visitor downloaded ("Download the guide again"). */
   guides: string[]
   subs: Subscription[]
+  /* ---- from the server (not stored) ---- */
+  /** True once /api/visitor has answered. */
+  synced: boolean
+  /** The server has a visitor record for this browser's cookie. */
+  known: boolean
+  /** Going ids the last server answer included (counts already contain these). */
+  serverGoing: string[]
+  /** Live going totals per event id. */
+  counts: Record<string, number>
+  /** Signed in to the admin. */
+  staff: boolean
 }
 
 const KEY = 'co-events-2027'
-const EMPTY: VisitorState = { me: null, going: [], guides: [], subs: [] }
+const EMPTY: VisitorState = {
+  me: null,
+  going: [],
+  guides: [],
+  subs: [],
+  synced: false,
+  known: false,
+  serverGoing: [],
+  counts: {},
+  staff: false,
+}
+const isNumericId = (x: unknown): x is string => typeof x === 'string' && /^\d+$/.test(x)
 
 let state: VisitorState = EMPTY
 let loaded = false
@@ -34,15 +58,15 @@ function read(): VisitorState {
   try {
     const raw = window.localStorage.getItem(KEY)
     if (!raw) return EMPTY
-    type LegacySub = Subscription | { id: string; email: string }
-    const v = JSON.parse(raw) as Omit<Partial<VisitorState>, 'subs'> & { subs?: LegacySub[] }
+    const v = JSON.parse(raw) as Partial<VisitorState>
     return {
+      ...EMPTY,
       me: v.me && typeof v.me === 'object' && 'email' in v.me ? (v.me as Profile) : null,
-      going: Array.isArray(v.going) ? v.going.filter((x) => typeof x === 'string') : [],
-      guides: Array.isArray(v.guides) ? v.guides.filter((x) => typeof x === 'string') : [],
-      // The prototype stored subscriptions as { id, email }.
+      // Ids are database ids; older entries (event slugs) are dropped.
+      going: Array.isArray(v.going) ? v.going.filter(isNumericId) : [],
+      guides: Array.isArray(v.guides) ? v.guides.filter(isNumericId) : [],
       subs: Array.isArray(v.subs)
-        ? v.subs.map((s) => ('eventId' in s ? s : { eventId: s.id, email: s.email }))
+        ? v.subs.filter((s) => s && isNumericId(s.eventId) && typeof s.email === 'string')
         : [],
     }
   } catch {
@@ -53,11 +77,19 @@ function read(): VisitorState {
 function write(next: VisitorState) {
   state = next
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next))
+    const { me, going, guides, subs } = next
+    window.localStorage.setItem(KEY, JSON.stringify({ me, going, guides, subs }))
   } catch {
     // Private mode or storage blocked: keep working in memory for this page view.
   }
   listeners.forEach((l) => l())
+}
+
+export interface ServerVisitorState {
+  profile: Profile | null
+  going: string[]
+  counts: Record<string, number>
+  staff: boolean
 }
 
 export const visitorStore = {
@@ -65,7 +97,7 @@ export const visitorStore = {
     listeners.add(listener)
     const onStorage = (e: StorageEvent) => {
       if (e.key === KEY) {
-        state = read()
+        state = { ...state, ...pickStored(read()) }
         listener()
       }
     }
@@ -85,14 +117,40 @@ export const visitorStore = {
   getServerSnapshot(): VisitorState {
     return EMPTY
   },
+  /** Apply the /api/visitor answer. Without a server visitor, the going list is empty. */
+  sync(s: ServerVisitorState) {
+    const cur = visitorStore.getSnapshot()
+    write({
+      ...cur,
+      me: s.profile ?? cur.me,
+      going: s.going,
+      serverGoing: s.going,
+      counts: s.counts,
+      staff: s.staff,
+      known: Boolean(s.profile),
+      synced: true,
+    })
+  },
   setProfile(me: Profile) {
-    write({ ...state, me })
+    write({ ...state, me, known: true })
   },
-  addGoing(id: string) {
-    if (!state.going.includes(id)) write({ ...state, going: [...state.going, id] })
+  /** The server no longer knows this browser (cookie gone): ask again next time. */
+  forgetVisitor() {
+    write({ ...state, known: false })
   },
-  removeGoing(id: string) {
-    write({ ...state, going: state.going.filter((x) => x !== id) })
+  /** Optimistic toggle before the server answers. */
+  setGoing(id: string, on: boolean) {
+    const going = state.going.filter((x) => x !== id)
+    write({ ...state, going: on ? [...going, id] : going })
+  },
+  /** Server-confirmed going list plus the fresh total for one event. */
+  confirmGoing(going: string[], eventId: string, total: number) {
+    write({
+      ...state,
+      going,
+      serverGoing: going,
+      counts: { ...state.counts, [eventId]: total },
+    })
   },
   addGuide(id: string) {
     if (!state.guides.includes(id)) write({ ...state, guides: [...state.guides, id] })
@@ -104,4 +162,9 @@ export const visitorStore = {
     const subs = state.subs.filter((s) => s.eventId !== sub.eventId)
     write({ ...state, subs: [...subs, sub] })
   },
+}
+
+function pickStored(s: VisitorState) {
+  const { me, going, guides, subs } = s
+  return { me, going, guides, subs }
 }

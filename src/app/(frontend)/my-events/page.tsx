@@ -19,7 +19,7 @@ function listFields(e: Event): Event {
   return { ...e, hubBlurb: null, news: [], videos: [], gallery: [], seo: null }
 }
 
-/** My events (live site `renderMine`). Phase 1: the list comes from localStorage. */
+/** My events (live site `renderMine`). The list comes from the visitor's RSVPs. */
 export default async function MyEventsPage() {
   const [events, guides, sponsor] = await Promise.all([
     getEvents(),

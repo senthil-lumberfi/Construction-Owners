@@ -2,16 +2,16 @@
 
 /**
  * My events (live site `renderMine`): the visitor's list as a table, plus the
- * spec's "Add to my calendar (.ics)" button above it. Phase 1 reads the list
- * from localStorage, so it renders after hydration.
+ * spec's "Add to my calendar (.ics)" button above it. The list is the visitor's
+ * RSVPs (cookie + database), filled in after hydration from /api/visitor.
  */
 import Link from 'next/link'
 
-import { saveFile, useGuideDownload } from '@/components/event/useDownloads'
+import { useGuideDownload } from '@/components/event/useDownloads'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
 import { range } from '@/lib/dates'
 import { place } from '@/lib/format'
-import { buildIcs, ICS_FILENAME } from '@/lib/ics'
+import { ICS_FILENAME } from '@/lib/ics'
 import { routes } from '@/lib/routes'
 import type { Event, Sponsor } from '@/lib/types'
 
@@ -25,7 +25,7 @@ export function MyEvents({
   sponsor: Sponsor | null
   top10Href: string | null
 }) {
-  const { ready, going, unmarkGoing } = useVisitor()
+  const { ready, going, unmarkGoing, goingCount } = useVisitor()
   const toast = useToast()
   const downloadGuide = useGuideDownload(sponsor)
 
@@ -33,11 +33,6 @@ export function MyEvents({
   const mine = events.filter((e) => going.includes(e.id))
   const related = (e: Event) =>
     events.filter((x) => x.segment.id === e.segment.id && x.id !== e.id).slice(0, 4)
-
-  function addToCalendar() {
-    const ok = saveFile(ICS_FILENAME, buildIcs(mine, window.location.origin), 'text/calendar')
-    toast(ok ? 'Calendar file downloaded.' : 'Downloads aren’t available here.')
-  }
 
   return (
     <>
@@ -48,12 +43,15 @@ export function MyEvents({
       </p>
       {mine.length ? (
         <>
-          {/* Phase 1 only: the list lives in this browser until Phase 2 saves it server-side. */}
-          <p className="notice">Your list is saved on this device only.</p>
           <div style={{ marginTop: 20 }}>
-            <button type="button" className="btn ghost" onClick={addToCalendar}>
+            <a
+              className="btn ghost"
+              href="/api/my-events/ics"
+              download={ICS_FILENAME}
+              onClick={() => toast('Calendar file downloaded.')}
+            >
               Add to my calendar (.ics)
-            </button>
+            </a>
           </div>
           <div className="tbl-scroll">
             <table>
@@ -76,8 +74,7 @@ export function MyEvents({
                     </td>
                     <td>{range(e)}</td>
                     <td>{place(e)}</td>
-                    {/* Phase 1: server count is zero, so this is the visitor alone. */}
-                    <td className="num">1</td>
+                    <td className="num">{goingCount(e.id)}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <button
                         type="button"
@@ -91,8 +88,8 @@ export function MyEvents({
                         type="button"
                         className="linkbtn"
                         onClick={() => {
-                          unmarkGoing(e.id)
                           toast(`Removed ${e.name} from your events.`)
+                          void unmarkGoing(e.id)
                         }}
                       >
                         Remove
@@ -108,8 +105,8 @@ export function MyEvents({
         <div className="empty">
           Start with the{' '}
           {top10Href ? <Link href={top10Href}>top 10 must-attend events</Link> : 'top 10'} or{' '}
-          <Link href={routes.events()}>browse them all</Link>, and select “I’m going” on the ones you
-          plan to attend.
+          <Link href={routes.events()}>browse them all</Link>, and select “I’m going” on the ones
+          you plan to attend.
         </div>
       )}
     </>

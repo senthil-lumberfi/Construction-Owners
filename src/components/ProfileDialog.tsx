@@ -58,7 +58,8 @@ export function ProfileDialog({
   open: boolean
   reason: ProfileReason
   onOpenChange: (open: boolean) => void
-  onSubmit: (profile: Profile) => void
+  /** Saves the profile; `website` is the honeypot (bots fill it, people never see it). */
+  onSubmit: (profile: Profile, website: string) => Promise<void> | void
   segments: SegmentOption[]
 }) {
   const {
@@ -66,7 +67,7 @@ export function ProfileDialog({
     handleSubmit,
     reset,
     setFocus,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ProfileInput, unknown, Profile>({
     resolver: zodResolver(profileSchema),
     defaultValues: DEFAULTS,
@@ -89,7 +90,19 @@ export function ProfileDialog({
           setFocus('fullName')
         }}
       >
-        <form className="dlg" noValidate onSubmit={handleSubmit(onSubmit)}>
+        <form
+          className="dlg"
+          noValidate
+          onSubmit={(e) => {
+            const website = String(new FormData(e.currentTarget).get('website') ?? '')
+            return handleSubmit((profile) => onSubmit(profile, website))(e)
+          }}
+        >
+          {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
+          <div className="hp" aria-hidden="true">
+            <label htmlFor="fWebsite">Website</label>
+            <input id="fWebsite" name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </div>
           <DialogTitle asChild>
             <h2 id="leadTitle">Tell us who you are</h2>
           </DialogTitle>
@@ -179,7 +192,7 @@ export function ProfileDialog({
             <button type="button" className="btn ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </button>
-            <button type="submit" className="btn">
+            <button type="submit" className="btn" disabled={isSubmitting}>
               {copy.submit}
             </button>
           </div>

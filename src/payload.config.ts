@@ -68,7 +68,12 @@ const seoExtraFields: Field[] = [
     type: 'text',
     admin: { description: 'Leave empty to use this page’s own URL.' },
   },
-  { name: 'noindex', label: 'Hide from search engines (noindex)', type: 'checkbox', defaultValue: false },
+  {
+    name: 'noindex',
+    label: 'Hide from search engines (noindex)',
+    type: 'checkbox',
+    defaultValue: false,
+  },
   { name: 'includeInSitemap', type: 'checkbox', defaultValue: true },
 ]
 

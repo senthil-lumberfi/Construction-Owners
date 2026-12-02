@@ -7,12 +7,19 @@ import { fullPlace } from './format'
 import type { Event } from './types'
 
 const day = (s: string) => s.replace(/-/g, '')
-const text = (s: string) => s.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n')
+const text = (s: string) =>
+  s
+    .replace(/\\/g, '\\\\')
+    .replace(/([,;])/g, '\\$1')
+    .replace(/\n/g, '\\n')
 
 export const ICS_FILENAME = 'my-2027-construction-events.ics'
 
 export function buildIcs(events: Event[], origin = ''): string {
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
+  const stamp = new Date()
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d+Z$/, 'Z')
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
