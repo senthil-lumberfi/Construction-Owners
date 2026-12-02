@@ -244,7 +244,7 @@ export interface Event {
   slug: string;
   partnerType: 'none' | 'partner' | 'coverage';
   /**
-   * Email attendees and subscribers when dates, location or status change on this save.
+   * Email attendees and subscribers when dates, location or status change. Uncheck to publish without emailing; it switches back on after the save.
    */
   notifyAttendees?: boolean | null;
   updatedAt: string;

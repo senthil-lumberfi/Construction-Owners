@@ -10,6 +10,7 @@ import {
   slugField,
   staffOnly,
 } from './shared'
+import { captureBeforePublish, notifyOnChange } from './eventUpdateHooks'
 
 const isPartner: Condition = (data) => data?.partnerType === 'partner'
 
@@ -239,12 +240,17 @@ export const Events: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description:
-          'Email attendees and subscribers when dates, location or status change on this save.',
+          'Email attendees and subscribers when dates, location or status change. Uncheck to publish without emailing; it switches back on after the save.',
       },
     },
   ],
   hooks: {
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/events/${s}`)],
+    beforeChange: [captureBeforePublish],
+    afterChange: [
+      revalidateAfterChange,
+      redirectOnSlugChange((s) => `/events/${s}`),
+      notifyOnChange,
+    ],
     afterDelete: [revalidateAfterDelete],
   },
 }

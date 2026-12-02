@@ -3,7 +3,7 @@
 /**
  * Visitor server actions (spec §7a, §7b, §7c). Every input is re-validated with the
  * same Zod schemas as the forms. A filled honeypot (`website`) silently "succeeds".
- * Confirmation emails are added in Phase 3 with the templates (§7d).
+ * Confirmation emails go out after the response (§7d).
  */
 import { revalidatePath } from 'next/cache'
 import type { RequiredDataFromCollectionSlug } from 'payload'
@@ -11,6 +11,7 @@ import type { RequiredDataFromCollectionSlug } from 'payload'
 import { MONTH_SLUGS } from '@/data/options'
 import { getEventGoingSummary, getRsvpEventIds } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
+import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@/lib/email'
 import { monthIndex } from '@/lib/dates'
 import { routes } from '@/lib/routes'
 import type { GoingSummary } from '@/lib/types'
@@ -167,6 +168,9 @@ export async function markGoing(input: {
     if (!existing.docs.length) {
       try {
         await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
+        // New RSVP: confirmation email (skipped unless the visitor opted in).
+        const vid = visitorId
+        await runAfterResponse(() => sendConfirmation(vid, event.id))
       } catch (err) {
         // A double click can race the unique (visitor, event) index: already saved.
         if (!/unique|duplicate/i.test(String(err))) throw err
@@ -209,26 +213,6 @@ export async function unmarkGoing(input: { eventId: string }): Promise<GoingResu
   }
 }
 
-/** Records a planning-guide download (the file itself is generated in the browser). */
-export async function recordGuideDownload(input: { eventId: string }): Promise<ActionResult> {
-  try {
-    const visitorId = await getVisitorId()
-    if (visitorId === null)
-      return { ok: false, error: 'Tell us who you are first.', needProfile: true }
-    const event = await publishedEvent(input.eventId)
-    if (!event) return { ok: false, error: 'This event is no longer available.' }
-    const payload = await getPayloadClient()
-    await payload.create({
-      collection: 'guide-downloads',
-      data: { visitor: visitorId, event: event.id },
-    })
-    return { ok: true }
-  } catch (err) {
-    console.error('recordGuideDownload failed', err)
-    return { ok: false, error: GENERIC }
-  }
-}
-
 /** "Get updates about this event" (§7c). Returns a token that turns the alert off. */
 export async function subscribeToEvent(input: {
   eventId: string
@@ -267,11 +251,11 @@ export async function subscribeToEvent(input: {
       active: true,
       unsubscribeToken: token,
     }
-    if (existing) {
-      await payload.update({ collection: 'event-subscriptions', id: existing.id, data, depth: 0 })
-    } else {
-      await payload.create({ collection: 'event-subscriptions', data, depth: 0 })
-    }
+    const saved = existing
+      ? await payload.update({ collection: 'event-subscriptions', id: existing.id, data, depth: 0 })
+      : await payload.create({ collection: 'event-subscriptions', data, depth: 0 })
+    // The email log stops a second confirmation if they turn alerts off and on again.
+    if (!existing?.active) await runAfterResponse(() => sendSubscribeConfirmation(saved.id))
     return { ok: true, token }
   } catch (err) {
     console.error('subscribeToEvent failed', err)

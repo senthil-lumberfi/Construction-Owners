@@ -23,7 +23,6 @@ import type { ReactNode } from 'react'
 
 import {
   markGoing as markGoingAction,
-  recordGuideDownload,
   saveProfile,
   subscribeToEvent,
   unmarkGoing as unmarkGoingAction,
@@ -213,7 +212,6 @@ function VisitorStateProvider({
       subscriptionFor: (eventId) => state.subs.find((s) => s.eventId === eventId)?.email ?? null,
       markGuideDownloaded: (eventId) => {
         visitorStore.addGuide(eventId)
-        void recordGuideDownload({ eventId }).catch(() => null)
       },
     }
   }, [state, ready, summaries, loadSummary, requireProfile, toggleGoing])
