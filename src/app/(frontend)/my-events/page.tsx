@@ -4,14 +4,16 @@ import { MyEvents } from '@/components/events/MyEvents'
 import { getEvents, getGuides, getPageSeo } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
+import { resolveSeo } from '@/lib/seo'
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageSeo('/my-events')
-  return {
+  const meta = await resolveSeo(page?.seo, {
     title: page?.title ?? 'My events',
-    alternates: { canonical: routes.myEvents() },
-    robots: { index: false, follow: true },
-  }
+    path: routes.myEvents(),
+  })
+  // Personal list: never indexed (also disallowed in robots.txt).
+  return { ...meta, robots: { index: false, follow: true } }
 }
 
 /** The table needs summary fields only; leave the hub content out. */

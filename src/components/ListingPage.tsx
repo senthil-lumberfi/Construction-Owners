@@ -6,6 +6,8 @@ import type { ReactNode } from 'react'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Chip } from '@/components/Chip'
+import { JsonLd, breadcrumbJsonLd } from '@/components/JsonLd'
+import { siteUrl } from '@/lib/site-url'
 
 export interface RelatedLink {
   href: string
@@ -18,6 +20,7 @@ export function ListingPage({
   lead,
   related,
   relatedTitle = 'Keep exploring',
+  path,
   children,
 }: {
   /** Second breadcrumb ("Segments", "Guides"…), after "Explore". */
@@ -26,11 +29,24 @@ export function ListingPage({
   lead: string
   related?: RelatedLink[]
   relatedTitle?: string
+  /** Public path of this page, for the BreadcrumbList structured data. */
+  path?: string
   children: ReactNode
 }) {
   return (
     <div className="wrap page">
       <Breadcrumbs items={[{ label: crumb }]} />
+      {path ? (
+        <JsonLd
+          data={breadcrumbJsonLd(
+            [
+              { name: 'Explore', path: '/' },
+              { name: title, path },
+            ],
+            siteUrl(),
+          )}
+        />
+      ) : null}
       <h1>{title}</h1>
       <p className="lead">{lead}</p>
       {children}

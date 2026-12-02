@@ -7,7 +7,20 @@ import {
   UpcomingSection,
 } from '@/components/home/HomeSections'
 import { SponsoredAd } from '@/components/SponsoredAd'
-import { getHomeData } from '@/lib/data'
+import { getHomeData, getPageSeo, getSiteSettings } from '@/lib/data'
+import type { Metadata } from 'next'
+import { routes } from '@/lib/routes'
+import { resolveSeo } from '@/lib/seo'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [page, site] = await Promise.all([getPageSeo('/'), getSiteSettings()])
+  return resolveSeo(page?.seo, {
+    title: page?.title ?? site.defaultTitle,
+    description: site.defaultDescription,
+    path: routes.home(),
+    absoluteTitle: true,
+  })
+}
 
 // ISR. Hourly so "Coming up next" rolls over with the date; content edits
 // revalidate on save from Phase 2.

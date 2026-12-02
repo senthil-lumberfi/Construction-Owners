@@ -6,6 +6,7 @@ import { ListingPage } from '@/components/ListingPage'
 import { getEventsByMonth, getMonthCounts, getMonthSlugs, getSponsor } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
+import { resolveSeo } from '@/lib/seo'
 
 export const revalidate = 3600
 // Only the 12 month slugs exist.
@@ -24,11 +25,11 @@ function lead(name: string, count: number) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getEventsByMonth((await params).month)
   if (!data) return {}
-  return {
+  return resolveSeo(null, {
     title: `Construction events in ${data.month.name} 2027`,
     description: lead(data.month.name, data.events.length),
-    alternates: { canonical: routes.month(data.month.slug) },
-  }
+    path: routes.month(data.month.slug),
+  })
 }
 
 /** Month landing (live site `renderMonth`). Months with no events show the empty state. */
@@ -40,6 +41,7 @@ export default async function MonthPage({ params }: Props) {
   return (
     <ListingPage
       crumb="Months"
+      path={routes.month(month.slug)}
       title={`Construction events in ${month.name} 2027`}
       lead={lead(month.name, events.length)}
       related={months

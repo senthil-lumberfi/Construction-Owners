@@ -8,6 +8,8 @@ import { VisitorProvider } from '@/components/VisitorProvider'
 import { getSegments, getSiteSettings } from '@/lib/data'
 
 import './globals.css'
+import { JsonLd, siteJsonLd } from '@/components/JsonLd'
+import { siteUrl } from '@/lib/site-url'
 
 // Archivo variable: weight 400–900 plus the width axis (62–125) used by `.display`
 // (font-stretch: 118%) and the poster numerals.
@@ -22,8 +24,10 @@ const archivo = Archivo({
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSettings()
   return {
+    metadataBase: new URL(siteUrl()),
     title: { default: site.defaultTitle, template: site.titleTemplate },
     description: site.defaultDescription,
+    applicationName: site.siteName,
   }
 }
 
@@ -35,10 +39,12 @@ export const viewport: Viewport = {
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const segments = (await getSegments()).map((s) => ({ slug: s.slug, label: s.label }))
+  const [segmentList, site] = await Promise.all([getSegments(), getSiteSettings()])
+  const segments = segmentList.map((s) => ({ slug: s.slug, label: s.label }))
   return (
     <html lang="en" className={archivo.variable}>
       <body>
+        <JsonLd data={siteJsonLd(site, siteUrl())} />
         <a className="sr skip" href="#app">
           Skip to content
         </a>

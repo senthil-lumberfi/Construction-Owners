@@ -6,6 +6,7 @@ import { getEventsByRegion, getFeaturedCities, getRegionSlugs, getSponsor } from
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
+import { resolveSeo } from '@/lib/seo'
 
 export const revalidate = 3600
 // States/provinces with no events 404, but one that gets its first event renders
@@ -26,15 +27,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getEventsByRegion((await params).slug)
   if (!data) return {}
   const { region, events, cities } = data
-  return {
+  return resolveSeo(region.seo, {
     title: `Construction events in ${region.name}, 2027`,
     description: lead(
       region.name,
       events.length,
       cities.map((c) => c.name),
     ),
-    alternates: { canonical: routes.region(region.slug) },
-  }
+    path: routes.region(region.slug),
+  })
 }
 
 /** State / province landing (live site `renderState`). */
@@ -48,6 +49,7 @@ export default async function StatePage({ params }: Props) {
   return (
     <ListingPage
       crumb="States and provinces"
+      path={routes.region(region.slug)}
       title={`Construction events in ${region.name}, 2027`}
       lead={lead(
         region.name,

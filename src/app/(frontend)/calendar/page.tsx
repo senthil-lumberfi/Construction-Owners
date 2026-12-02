@@ -9,16 +9,17 @@ import { range } from '@/lib/dates'
 import { isPartner, place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { resolveSeo } from '@/lib/seo'
 
 // Phase 1: going state comes from localStorage in the browser, so the page is static.
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageSeo('/calendar')
-  return {
+  return resolveSeo(page?.seo, {
     title: page?.title ?? '2027 construction events calendar',
-    alternates: { canonical: routes.calendar() },
-  }
+    path: routes.calendar(),
+  })
 }
 
 /** Calendar (live site `renderCalendar` / `renderSched`): one row per segment. */

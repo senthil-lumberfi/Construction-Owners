@@ -6,6 +6,7 @@ import { getEventsBySegment, getSegmentSlugs, getSegments, getSponsor } from '@/
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
+import { resolveSeo } from '@/lib/seo'
 
 export const revalidate = 3600
 // New segments added in Payload render on first request, without a redeploy.
@@ -20,11 +21,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getEventsBySegment((await params).slug)
   if (!data) return {}
-  return {
+  return resolveSeo(data.segment.seo, {
     title: `${data.segment.label} events in 2027`,
     description: data.segment.description,
-    alternates: { canonical: routes.segment(data.segment.slug) },
-  }
+    path: routes.segment(data.segment.slug),
+  })
 }
 
 /** Segment landing (live site `renderSegment`). Segments with no events show the empty state. */
@@ -37,6 +38,7 @@ export default async function SegmentPage({ params }: Props) {
   return (
     <ListingPage
       crumb="Segments"
+      path={routes.segment(segment.slug)}
       title={`${segment.label} events in 2027`}
       lead={`${segment.description} ${plural(events.length, 'event')} on the calendar.`}
       related={segments

@@ -25,6 +25,9 @@ import { daysUntil, isHappeningNow, longRange, monthIndex, shortRange } from '@/
 import { isPartner, place, shortName } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
+import { resolveSeo } from '@/lib/seo'
+import { JsonLd, eventJsonLd } from '@/components/JsonLd'
+import { siteUrl } from '@/lib/site-url'
 
 export const revalidate = 3600
 // Events published in Payload render on first request, without a redeploy.
@@ -44,11 +47,13 @@ function summary(text: string, max = 160): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getEventBySlug((await params).slug)
   if (!event) return {}
-  return {
+  // The OG image comes from ./opengraph-image (uploaded image or the poster).
+  return resolveSeo(event.seo, {
     title: event.name,
     description: summary(event.about),
-    alternates: { canonical: routes.event(event.slug) },
-  }
+    path: routes.event(event.slug),
+    type: 'article',
+  })
 }
 
 /** Event detail (live site `renderEvent`). */
@@ -66,8 +71,10 @@ export default async function EventPage({ params }: Props) {
   // Media partner hub: only for partner events; otherwise the page matches the live site.
   const partner = isPartner(event)
 
+  const base = siteUrl()
   return (
     <div className="wrap">
+      <JsonLd data={eventJsonLd(event, base, `${base}/events/${event.slug}/opengraph-image`)} />
       <div className="detail">
         <div className="left">
           <Poster event={event} name />

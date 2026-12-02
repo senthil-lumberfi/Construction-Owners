@@ -5,16 +5,17 @@ import { MONTH_SLUGS } from '@/data/options'
 import { getEvents, getPageSeo, getRegionsWithCounts, getSegments, getSponsor } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
+import { resolveSeo } from '@/lib/seo'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageSeo('/events')
-  return {
+  // Filtered URLs (?q=…) all canonicalize to /events (spec §8).
+  return resolveSeo(page?.seo, {
     title: page?.title ?? 'All 2027 construction events',
-    // Filtered URLs (?q=…) all canonicalize to /events (spec §8).
-    alternates: { canonical: routes.events() },
-  }
+    path: routes.events(),
+  })
 }
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''

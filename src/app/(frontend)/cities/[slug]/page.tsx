@@ -7,6 +7,7 @@ import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { City } from '@/lib/types'
 import { redirectOrNotFound } from '@/lib/redirects'
+import { resolveSeo } from '@/lib/seo'
 
 export const revalidate = 3600
 // Cities with no events 404; a city that gets its first event renders on request.
@@ -26,11 +27,11 @@ function lead(city: City, count: number) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getEventsByCity((await params).slug)
   if (!data) return {}
-  return {
+  return resolveSeo(data.city.seo, {
     title: `${data.city.name} construction events and trade shows, 2027`,
     description: lead(data.city, data.events.length),
-    alternates: { canonical: routes.city(data.city.slug) },
-  }
+    path: routes.city(data.city.slug),
+  })
 }
 
 /** City landing (live site `renderCity`). */
@@ -43,6 +44,7 @@ export default async function CityPage({ params }: Props) {
   return (
     <ListingPage
       crumb="Cities"
+      path={routes.city(city.slug)}
       title={`${city.name} construction events and trade shows, 2027`}
       lead={lead(city, events.length)}
       related={[
