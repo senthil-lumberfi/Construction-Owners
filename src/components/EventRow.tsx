@@ -1,54 +1,38 @@
 /**
- * List row (reference `rowHTML`): mini poster, name, date + place, chips,
- * attendance line and going button. Shared component: rendered on the server for
- * listing pages and in the browser for the filtered All events list.
+ * List row (live site `rowHTML`): poster, name, date + place, tags, attendance
+ * label and going button. Shared component: server-rendered on listing pages and
+ * rendered in the browser for the filtered All events list.
  */
 import Link from 'next/link'
 
-import { Chip, PartnerChip, SegmentChip } from '@/components/Chip'
-import { GoingButton, GoingText } from '@/components/GoingButton'
+import { EventTags } from '@/components/Chip'
+import { GoingButton, GoingLabel } from '@/components/GoingButton'
 import { Poster } from '@/components/Poster'
 import { shortRange } from '@/lib/dates'
-import { fullPlace, isPartner } from '@/lib/format'
+import { fullPlace } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
 
-export function EventChips({ event }: { event: Event }) {
-  return (
-    <>
-      <SegmentChip segment={event.segment} />
-      <Chip>{event.format}</Chip>
-      {event.status === 'cancelled' ? <Chip>Cancelled</Chip> : null}
-      {!event.datesConfirmed ? <Chip>Dates to confirm</Chip> : null}
-      {isPartner(event) ? <PartnerChip /> : null}
-    </>
-  )
-}
-
-export function EventRow({ event, rank }: { event: Event; rank?: number }) {
+export function EventRow({ event }: { event: Event }) {
   const href = routes.event(event.slug)
   return (
-    <div className="row">
-      {rank ? <span className="rk">{rank}</span> : null}
-      <Link href={href} tabIndex={-1} aria-hidden="true">
-        <Poster event={event} variant="mini" />
+    <article className="ev">
+      <Link href={href} tabIndex={-1}>
+        <Poster event={event} city={false} />
       </Link>
-      <div className="info">
-        <h3>
+      <div>
+        <h4>
           <Link href={href}>{event.name}</Link>
-        </h3>
-        <p>
+        </h4>
+        <p className="where">
           {shortRange(event)}, {fullPlace(event)}
-          {rank ? `. ${event.audience}.` : ''}
         </p>
-        <div className="tags">
-          <EventChips event={event} />
-        </div>
+        <EventTags event={event} />
       </div>
       <div className="act">
-        <GoingText eventId={event.id} />
+        <GoingLabel eventId={event.id} />
         <GoingButton eventId={event.id} eventName={event.name} />
       </div>
-    </div>
+    </article>
   )
 }

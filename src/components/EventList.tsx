@@ -1,46 +1,81 @@
 /**
- * Month-grouped list, or a ranked list for ranked guides (reference
- * `monthGrouped`). Shared component.
+ * Month-grouped list (live site `monthGrouped`) and the numbered guide list
+ * (live site `ol.ranked`). Shared components.
  */
-import type { ReactNode } from 'react'
+import Link from 'next/link'
+import { Fragment, type ReactNode } from 'react'
 
 import { EmptyState } from '@/components/EmptyState'
 import { EventRow } from '@/components/EventRow'
+import { GoingButton } from '@/components/GoingButton'
+import { Poster } from '@/components/Poster'
+import { SponsoredAd } from '@/components/SponsoredAd'
 import { MONTHS } from '@/data/options'
+import { shortRange } from '@/lib/dates'
 import { groupByMonth } from '@/lib/filters'
-import type { Event } from '@/lib/types'
+import { place } from '@/lib/format'
+import { routes } from '@/lib/routes'
+import type { Event, Sponsor } from '@/lib/types'
 
-export function EventList({
+/**
+ * Events grouped by start month. When a sponsor is given, the ad goes after the
+ * second month group, or after the list when there are fewer than two groups.
+ */
+export function MonthGroupedList({
   events,
-  ranked = false,
-  empty = 'No events match. Try clearing a filter.',
+  sponsor = null,
+  empty,
 }: {
   events: Event[]
-  ranked?: boolean
-  empty?: ReactNode
+  sponsor?: Sponsor | null
+  empty: ReactNode
 }) {
   if (!events.length) return <EmptyState>{empty}</EmptyState>
-
-  if (ranked) {
-    return (
-      <div className="ranked" style={{ marginTop: 20 }}>
-        {events.map((e, i) => (
-          <EventRow key={e.id} event={e} rank={i + 1} />
-        ))}
-      </div>
-    )
-  }
-
+  const groups = groupByMonth(events)
   return (
     <>
-      {groupByMonth(events).map(({ month, events: list }) => (
-        <div className="mgrp" key={month}>
-          <h2>{MONTHS[month]}</h2>
-          {list.map((e) => (
-            <EventRow key={e.id} event={e} />
-          ))}
-        </div>
+      {groups.map(({ month, events: list }, i) => (
+        <Fragment key={month}>
+          <div className="month">
+            <h3>{MONTHS[month]}</h3>
+            {list.map((e) => (
+              <EventRow key={e.id} event={e} />
+            ))}
+          </div>
+          {i === 1 ? <SponsoredAd sponsor={sponsor} /> : null}
+        </Fragment>
       ))}
+      {groups.length < 2 ? <SponsoredAd sponsor={sponsor} /> : null}
     </>
+  )
+}
+
+/** Numbered list used on guide pages; the note falls back to the audience line. */
+export function RankedList({ events }: { events: Event[] }) {
+  return (
+    <ol className="ranked">
+      {events.map((e, i) => {
+        const href = routes.event(e.slug)
+        return (
+          <li key={e.id}>
+            <span className="n">{i + 1}</span>
+            <Link href={href} tabIndex={-1}>
+              <Poster event={e} city={false} />
+            </Link>
+            <div>
+              <b>
+                <Link href={href}>{e.name}</Link>
+              </b>
+              <p>
+                {shortRange(e)}, {place(e)}. {e.audience}.
+              </p>
+            </div>
+            <div className="act">
+              <GoingButton eventId={e.id} eventName={e.name} />
+            </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

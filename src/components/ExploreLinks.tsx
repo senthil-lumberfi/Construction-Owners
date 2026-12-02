@@ -1,25 +1,26 @@
-/** Explore tiles: segment card, state link, month link (reference home sections). */
+/** Explore tiles from the live home page: segment tile, state link, month link. */
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
 
 import { SegmentIcon } from '@/components/icons'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { MonthCount, Region, Segment } from '@/lib/types'
-import { cn } from '@/lib/utils'
 
-export function SegmentCard({ segment, count }: { segment: Segment; count: number }) {
+export function SegmentTile({ segment, count }: { segment: Segment; count: number }) {
   return (
-    <Link className="seg-card" href={routes.segment(segment.slug)}>
+    <Link className="seg-tile" href={routes.segment(segment.slug)}>
       <span
-        className={cn('ic', segment.lightBackground && 'light')}
-        style={{ '--seg': segment.color } as CSSProperties}
+        className="seg-ic"
+        style={{
+          background: segment.color,
+          ...(segment.lightBackground ? { color: '#13233A' } : {}),
+        }}
       >
         <SegmentIcon name={segment.icon} />
       </span>
       <span>
         <b>{segment.label}</b>
-        <small>{plural(count, 'event')}</small>
+        <span>{plural(count, 'event')}</span>
       </span>
     </Link>
   )
@@ -28,19 +29,18 @@ export function SegmentCard({ segment, count }: { segment: Segment; count: numbe
 export function StateLink({ region, count }: { region: Region; count: number }) {
   return (
     <Link className="st" href={routes.region(region.slug)}>
-      <span className="ab">{region.code}</span>
-      {region.name}
-      <span className="n">{count}</span>
+      <span className="l">
+        <span className="code">{region.code}</span>
+        <b>{region.name}</b>
+      </span>
+      <span>{count}</span>
     </Link>
   )
 }
 
 export function MonthLink({ month }: { month: MonthCount }) {
   return (
-    <Link
-      href={routes.month(month.slug)}
-      aria-label={`${month.name}, ${plural(month.count, 'event')}`}
-    >
+    <Link href={routes.month(month.slug)}>
       {month.short}
       <span>{month.count}</span>
     </Link>

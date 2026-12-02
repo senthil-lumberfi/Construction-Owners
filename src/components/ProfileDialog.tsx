@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * "Tell us who you are" (reference `#lead`). Radix Dialog handles the focus trap,
- * Escape and focus return; React Hook Form + Zod validate with the same schema
- * the server uses from Phase 2.
+ * "Tell us who you are" (live site `#leadDlg`). Radix Dialog handles the focus
+ * trap, Escape and focus return; React Hook Form + Zod validate with the schema
+ * the server uses from Phase 2. Message and submit label depend on the action.
  */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
@@ -11,11 +11,31 @@ import { useForm } from 'react-hook-form'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ROLES, SIZES, type Role } from '@/data/options'
-import { PROFILE_ERROR, profileSchema, type Profile, type ProfileInput } from '@/lib/validators'
+import {
+  PROFILE_FIELD_ORDER,
+  profileSchema,
+  type Profile,
+  type ProfileInput,
+} from '@/lib/validators'
 
 export interface SegmentOption {
   slug: string
   label: string
+}
+
+export type ProfileReason = 'going' | 'guide'
+
+const COPY: Record<ProfileReason, { message: string; submit: string }> = {
+  going: {
+    message:
+      'You only need to do this once. It lets us send you event updates and powers the “who’s going” counts on each event.',
+    submit: 'Mark me as going',
+  },
+  guide: {
+    message:
+      'Your guide downloads right after this. You only need to do this once, and it powers the “who’s going” counts on each event.',
+    submit: 'Download guide',
+  },
 }
 
 const DEFAULTS: ProfileInput = {
@@ -30,11 +50,13 @@ const DEFAULTS: ProfileInput = {
 
 export function ProfileDialog({
   open,
+  reason,
   onOpenChange,
   onSubmit,
   segments,
 }: {
   open: boolean
+  reason: ProfileReason
   onOpenChange: (open: boolean) => void
   onSubmit: (profile: Profile) => void
   segments: SegmentOption[]
@@ -43,72 +65,90 @@ export function ProfileDialog({
     register,
     handleSubmit,
     reset,
-    formState: { errors, submitCount },
+    setFocus,
+    formState: { errors },
   } = useForm<ProfileInput, unknown, Profile>({
     resolver: zodResolver(profileSchema),
     defaultValues: DEFAULTS,
+    shouldFocusError: false,
   })
 
-  // Fresh form (and no stale error) every time the dialog opens.
   useEffect(() => {
     if (open) reset(DEFAULTS)
   }, [open, reset])
 
-  const hasErrors = submitCount > 0 && Object.keys(errors).length > 0
-  const invalid = (k: keyof ProfileInput) => (errors[k] ? true : undefined)
+  const firstError = PROFILE_FIELD_ORDER.map((k) => errors[k]?.message).find(Boolean) ?? ''
+  const copy = COPY[reason]
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby="leadSub">
+      <DialogContent
+        aria-describedby="leadMsg"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          setFocus('fullName')
+        }}
+      >
         <form className="dlg" noValidate onSubmit={handleSubmit(onSubmit)}>
-          <DialogTitle className="display" asChild>
-            <h2>Tell us who you are</h2>
+          <DialogTitle asChild>
+            <h2 id="leadTitle">Tell us who you are</h2>
           </DialogTitle>
-          <DialogDescription id="leadSub" className="sub">
-            You only need to do this once.
+          <DialogDescription id="leadMsg" className="m">
+            {copy.message}
           </DialogDescription>
-
-          <label htmlFor="lName">Full name</label>
-          <input
-            type="text"
-            id="lName"
-            autoComplete="name"
-            aria-invalid={invalid('fullName')}
-            {...register('fullName')}
-          />
-
-          <label htmlFor="lEmail">Work email</label>
-          <input
-            type="email"
-            id="lEmail"
-            autoComplete="email"
-            aria-invalid={invalid('email')}
-            {...register('email')}
-          />
-
-          <label htmlFor="lCo">Company</label>
-          <input
-            type="text"
-            id="lCo"
-            autoComplete="organization"
-            aria-invalid={invalid('company')}
-            {...register('company')}
-          />
-
-          <label htmlFor="lRole">Your role</label>
-          <select id="lRole" aria-invalid={invalid('role')} {...register('role')}>
-            <option value="">Choose one</option>
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-
           <div className="two">
-            <div>
-              <label htmlFor="lSize">Field employees</label>
-              <select id="lSize" {...register('fieldEmployees')}>
+            <div className="field">
+              <label htmlFor="fName">Full name</label>
+              <input
+                id="fName"
+                autoComplete="name"
+                required
+                aria-invalid={errors.fullName ? true : undefined}
+                {...register('fullName')}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="fEmail">Work email</label>
+              <input
+                id="fEmail"
+                type="email"
+                autoComplete="email"
+                required
+                aria-invalid={errors.email ? true : undefined}
+                {...register('email')}
+              />
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="fCompany">Company</label>
+            <input
+              id="fCompany"
+              autoComplete="organization"
+              required
+              aria-invalid={errors.company ? true : undefined}
+              {...register('company')}
+            />
+          </div>
+          <div className="two">
+            <div className="field">
+              <label htmlFor="fRole">Your role</label>
+              <select
+                id="fRole"
+                required
+                aria-invalid={errors.role ? true : undefined}
+                {...register('role')}
+              >
+                <option value="">Choose one</option>
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="fCrew">Field employees</label>
+              <select id="fCrew" {...register('fieldEmployees')}>
                 {SIZES.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -116,34 +156,31 @@ export function ProfileDialog({
                 ))}
               </select>
             </div>
-            <div>
-              <label htmlFor="lSeg">Main segment</label>
-              <select id="lSeg" {...register('mainSegment')}>
-                <option value="">Choose one</option>
-                {segments.map((s) => (
-                  <option key={s.slug} value={s.slug}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
-
-          <label className="opt">
+          <div className="field">
+            <label htmlFor="fTrade">Main segment</label>
+            <select id="fTrade" {...register('mainSegment')}>
+              <option value="">Choose one</option>
+              {segments.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <label className="chk">
             <input type="checkbox" {...register('emailOptIn')} /> Send me updates about the events I
             pick
           </label>
-
           <div className="err" role="alert">
-            {hasErrors ? PROFILE_ERROR : ''}
+            {firstError}
           </div>
-
-          <div className="foot">
-            <button type="button" className="btn sec" onClick={() => onOpenChange(false)}>
+          <div className="row">
+            <button type="button" className="btn ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </button>
-            <button type="submit" className="btn pri">
-              Continue
+            <button type="submit" className="btn">
+              {copy.submit}
             </button>
           </div>
         </form>

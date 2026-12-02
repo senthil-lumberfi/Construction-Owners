@@ -1,6 +1,6 @@
 /**
- * Date helpers ported from design/reference-ui.html (`pd`, `doy`, `dayPart`,
- * `shortRange`, `longRange`, `daysUntil`, `posterMonth`, `fmtDate`).
+ * Date helpers ported from the live site (design/reference-live.html: `pd`, `doy`,
+ * `range`, `shortRange`, poster labels, `daysUntil`) plus `longRange`/`fmtDate`.
  * Event dates are calendar dates (YYYY-MM-DD) with no time zone, so all math runs
  * in UTC to stay identical on the server and in every browser. Client-safe.
  */
@@ -54,18 +54,22 @@ export function todayISO(timeZone = 'America/New_York', now = new Date()): strin
   }).format(now)
 }
 
-/** "19–21", "30–Feb 2" or "5" (reference `dayPart`). */
-export function dayPart(e: Dated): string {
-  const s = parseDate(e.startDate)
-  const t = parseDate(e.endDate)
-  if (e.startDate === e.endDate) return `${s.getUTCDate()}`
-  if (s.getUTCMonth() === t.getUTCMonth()) return `${s.getUTCDate()}–${t.getUTCDate()}`
-  return `${s.getUTCDate()}–${MON[t.getUTCMonth()]} ${t.getUTCDate()}`
+/**
+ * "Jan 19–21, 2027", "Jan 30 – Feb 2, 2027" or "Jan 5, 2027" (live site `range`).
+ */
+export function range(e: Dated): string {
+  const year = e.startDate.slice(0, 4)
+  return `${shortRange(e)}, ${year}`
 }
 
-/** "Jan 19–21" (reference `shortRange`). */
+/** "Jan 19–21", "Jan 30 – Feb 2" or "Jan 5" (live site `shortRange`). */
 export function shortRange(e: Dated): string {
-  return `${MON[monthIndex(e.startDate)]} ${dayPart(e)}`
+  const s = parseDate(e.startDate)
+  const t = parseDate(e.endDate)
+  const a = `${MON[s.getUTCMonth()]} ${s.getUTCDate()}`
+  if (e.startDate === e.endDate) return a
+  if (s.getUTCMonth() === t.getUTCMonth()) return `${a}–${t.getUTCDate()}`
+  return `${a} – ${MON[t.getUTCMonth()]} ${t.getUTCDate()}`
 }
 
 /** "Tuesday, January 19 to Thursday, January 21, 2027" (reference `longRange`). */

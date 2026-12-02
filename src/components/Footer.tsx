@@ -1,10 +1,10 @@
-import Image from 'next/image'
 import Link from 'next/link'
 
+import { LogoMark } from '@/components/icons'
 import { getFooterData, getSiteSettings } from '@/lib/data'
 import { routes } from '@/lib/routes'
 
-/** Site footer (reference `renderFooter`): 4 link columns, logo and disclaimer. */
+/** SEO footer (live site `footer.seo`): 4 link columns, logo and disclaimer. */
 export async function Footer() {
   const [{ guides, segments, states, cities }, site] = await Promise.all([
     getFooterData(),
@@ -12,47 +12,60 @@ export async function Footer() {
   ])
 
   return (
-    <footer>
+    <footer className="seo">
       <div className="wrap">
         <h2>{site.footerHeading}</h2>
-        <p className="sub">{site.footerSubheading}</p>
-        <div className="fcols">
+        <p className="intro">{site.footerSubheading}</p>
+        <div className="seo-cols">
           <div>
             <h3>Popular guides</h3>
-            {guides.map((g) => (
-              <Link key={g.id} href={routes.guide(g.slug)}>
-                {g.linkLabel}
-              </Link>
-            ))}
+            <ul>
+              {guides.map((g) => (
+                <li key={g.id}>
+                  <Link href={routes.guide(g.slug)}>{g.linkLabel}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
             <h3>By segment</h3>
-            {segments.map((s) => (
-              <Link key={s.id} href={routes.segment(s.slug)}>
-                {s.label} events 2027
-              </Link>
-            ))}
+            <ul>
+              {segments.map((s) => (
+                <li key={s.id}>
+                  <Link href={routes.segment(s.slug)}>{s.label} events 2027</Link>
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
             <h3>By state and province</h3>
-            {states.map((r) => (
-              <Link key={r.id} href={routes.region(r.slug)}>
-                Construction events in {r.name}
-              </Link>
-            ))}
+            <ul>
+              {states.map((r) => (
+                <li key={r.id}>
+                  <Link href={routes.region(r.slug)}>Construction events in {r.name}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
             <h3>By city</h3>
-            {cities.map((c) => (
-              <Link key={c.id} href={routes.city(c.slug)}>
-                {c.name} construction events
-              </Link>
-            ))}
+            <ul>
+              {cities.map((c) => (
+                <li key={c.id}>
+                  <Link href={routes.city(c.slug)}>{c.name} construction events</Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        <div className="fbot">
-          <Link className="logo" href="/" aria-label="Construction Owners, home">
-            <Image src="/brand/logo-full.png" alt="Construction Owners" width={173} height={48} />
+        <div className="base">
+          <Link className="brand" href="/">
+            <span className="logo">
+              <LogoMark />
+            </span>
+            <span>
+              <b>Construction Owners</b>
+            </span>
           </Link>
           <p>{site.footerDisclaimer}</p>
         </div>

@@ -1,27 +1,29 @@
 /**
- * Sponsored placement (reference `adHTML`): banner (home, listings) or sidebar
- * (event page). Links open in a new tab with rel="noopener sponsored" (spec §5).
+ * Sponsored placement (live site `adHTML`): full-width banner, or `stack` in the
+ * event sidebar. Links open in a new tab with rel="noopener sponsored" (spec §5).
  */
 import type { Sponsor } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 export function SponsoredAd({
   sponsor,
-  variant = 'banner',
+  stack = false,
 }: {
   sponsor: Sponsor | null
-  variant?: 'banner' | 'sidebar'
+  stack?: boolean
 }) {
   if (!sponsor) return null
   return (
-    <aside className={cn('ad', variant === 'sidebar' && 'side')} aria-label="Sponsored">
-      <span className="spon">Sponsored</span>
-      <span className="lw">{sponsor.wordmark}</span>
-      <div>
-        <b>{sponsor.headline}</b>
-        <p>{sponsor.body}</p>
+    <aside className={cn('ad', stack && 'stack')} aria-label="Sponsored">
+      <span className="lbl">Sponsored</span>
+      <div className="mark" aria-hidden="true">
+        {sponsor.wordmark}
       </div>
-      <a className="btn" href={sponsor.url} target="_blank" rel="noopener sponsored">
+      <p>
+        <b>{sponsor.headline}</b>
+        {sponsor.body}
+      </p>
+      <a className="adcta" href={sponsor.url} target="_blank" rel="noopener sponsored">
         {sponsor.ctaLabel}
       </a>
     </aside>

@@ -6,19 +6,15 @@ export interface Crumb {
   href?: string
 }
 
-/** "Explore / Segments" trail (reference `.crumbs`). The first crumb is always Explore. */
+/** "Explore / Segments" trail (live site `nav.crumb`). The first crumb is always Explore. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const all: Crumb[] = [{ label: 'Explore', href: '/' }, ...items]
   return (
-    <nav className="crumbs" aria-label="Breadcrumb">
+    <nav className="crumb" aria-label="Breadcrumb">
       {all.map((c, i) => (
         <Fragment key={`${c.label}-${i}`}>
           {i > 0 ? ' / ' : null}
-          {c.href ? (
-            <Link href={c.href}>{c.label}</Link>
-          ) : (
-            <span aria-current={i === all.length - 1 ? 'page' : undefined}>{c.label}</span>
-          )}
+          {c.href ? <Link href={c.href}>{c.label}</Link> : c.label}
         </Fragment>
       ))}
     </nav>

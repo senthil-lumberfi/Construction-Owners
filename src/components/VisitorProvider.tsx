@@ -13,7 +13,7 @@ import type { ReactNode } from 'react'
 import { visitorStore, type VisitorState } from '@/lib/local-store'
 import type { Profile } from '@/lib/validators'
 
-import { ProfileDialog, type SegmentOption } from './ProfileDialog'
+import { ProfileDialog, type ProfileReason, type SegmentOption } from './ProfileDialog'
 import { ToastProvider, useToast } from './Toast'
 
 interface VisitorContextValue extends VisitorState {
@@ -21,7 +21,7 @@ interface VisitorContextValue extends VisitorState {
   ready: boolean
   isGoing: (eventId: string) => boolean
   isSubscribed: (eventId: string) => boolean
-  requireProfile: () => Promise<boolean>
+  requireProfile: (reason?: ProfileReason) => Promise<boolean>
   markGoing: (eventId: string) => void
   unmarkGoing: (eventId: string) => void
   subscribe: (eventId: string, email: string) => void
@@ -56,6 +56,7 @@ function VisitorStateProvider({
     () => false,
   )
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [reason, setReason] = useState<ProfileReason>('going')
   const pending = useRef<((ok: boolean) => void) | null>(null)
 
   const settle = useCallback((ok: boolean) => {
@@ -63,14 +64,18 @@ function VisitorStateProvider({
     pending.current = null
   }, [])
 
-  const requireProfile = useCallback((): Promise<boolean> => {
-    if (visitorStore.getSnapshot().me) return Promise.resolve(true)
-    settle(false)
-    setDialogOpen(true)
-    return new Promise<boolean>((resolve) => {
-      pending.current = resolve
-    })
-  }, [settle])
+  const requireProfile = useCallback(
+    (why: ProfileReason = 'going'): Promise<boolean> => {
+      if (visitorStore.getSnapshot().me) return Promise.resolve(true)
+      settle(false)
+      setReason(why)
+      setDialogOpen(true)
+      return new Promise<boolean>((resolve) => {
+        pending.current = resolve
+      })
+    },
+    [settle],
+  )
 
   const onSubmit = useCallback(
     (profile: Profile) => {
@@ -108,6 +113,7 @@ function VisitorStateProvider({
       {children}
       <ProfileDialog
         open={dialogOpen}
+        reason={reason}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
         segments={segments}

@@ -13,7 +13,7 @@ export function useToast(): ToastFn {
   return useContext(ToastContext)
 }
 
-/** Bottom-center status toast (reference `.toast`, 2.6s). */
+/** Bottom-center status toast (live site `.toast`, 2.8s). */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState('')
   const [on, setOn] = useState(false)
@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setMessage(m)
     setOn(true)
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => setOn(false), 2600)
+    timer.current = setTimeout(() => setOn(false), 2800)
   }, [])
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])

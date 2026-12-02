@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Construction Owners Events 2027 | Find construction events worth the trip</title>
+<meta name="description" content="Discover 2027 construction trade shows, conventions and association meetings across the US and Canada. Explore by segment, state and month.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --bg2:#F5F6F8; --card:#FFFFFF; --ink:#13233A; --muted:#5B6676; --line:#E3E6EA;
+  --brand:#EC693B; --brand-d:#D25525; --onbrand:#FFFFFF; --brand-tint:#FDEEE8;
+  --navy:#13233A; --navy2:#1E3557; --onnavy:#FFFFFF; --focus:#1D6FD1;
+  --c-general:#13233A; --c-concrete:#5F6E80; --c-roofing:#A9442A; --c-mechanical:#1C6C75; --c-electrical:#F2B544;
+  --c-civil:#7E6240; --c-interiors:#62498A; --c-fire:#C2382B; --c-finance:#2D6A4F;
+  --font:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(19,35,58,.06),0 6px 20px rgba(19,35,58,.07);
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A2B; --bg2:#13233A; --card:#172A44; --ink:#EEF2F6; --muted:#A3B0C0; --line:#24395A;
+    --brand:#F07A4E; --brand-d:#F59370; --onbrand:#13233A; --brand-tint:#3A2A28;
+    --navy:#1E3557; --navy2:#26446D; --onnavy:#FFFFFF; --focus:#7FB2F0;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A2B; --bg2:#13233A; --card:#172A44; --ink:#EEF2F6; --muted:#A3B0C0; --line:#24395A;
+  --brand:#F07A4E; --brand-d:#F59370; --onbrand:#13233A; --brand-tint:#3A2A28;
+  --navy:#1E3557; --navy2:#26446D; --onnavy:#FFFFFF; --focus:#7FB2F0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 76px);-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo{width:34px;height:34px;border-radius:7px;background:var(--brand);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.brand b{font-weight:800;font-size:17px;letter-spacing:-.01em;line-height:1.1}
+.brand small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.nav{display:flex;gap:2px;align-items:center}
+.nav a{text-decoration:none;font-size:15px;padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:500}
+.nav a:hover{color:var(--ink);background:var(--bg2)}
+.nav a[aria-current="page"]{color:var(--ink);font-weight:650;background:var(--bg2)}
+.pill{display:inline-block;min-width:20px;padding:0 6px;margin-left:5px;border-radius:10px;background:var(--brand);color:var(--onbrand);font-size:12px;font-weight:700;text-align:center;line-height:20px}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px;cursor:pointer}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;border:0;background:var(--brand);color:var(--onbrand);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--brand-d)}
+.btn.navy{background:var(--navy);color:var(--onnavy)}
+.btn.navy:hover{background:var(--navy2)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:8px}
+.btn.block{width:100%}
+.btn.is-going{background:var(--navy);color:var(--onnavy)}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand-d);font-weight:600;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+/* home hero */
+.hero{padding:56px 0 36px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+.hero h1{margin:0;font-weight:850;font-stretch:112%;font-size:clamp(38px,5.6vw,66px);line-height:1;letter-spacing:-.025em}
+.hero p.sub{margin:18px 0 0;font-size:19px;color:var(--muted);max-width:46ch}
+.searchbar{margin-top:26px;display:flex;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);max-width:560px}
+.searchbar input{flex:1;border:0;background:transparent;padding:10px 12px;font-size:16px;min-width:0}
+.searchbar input:focus{outline:none}
+.searchbar:focus-within{border-color:var(--brand)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg2);text-decoration:none;font-size:14px;font-weight:500;border:1px solid transparent}
+.chip:hover{border-color:var(--line);background:var(--card)}
+.feature{position:relative}
+.hero>div{min-width:0}
+.feature a{text-decoration:none}
+.searchbar{width:100%}
+.feature .poster{aspect-ratio:1/1;border-radius:22px;box-shadow:0 20px 50px rgba(19,35,58,.25)}
+.feature .flabel{position:absolute;right:16px;top:16px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;z-index:2}
+.feature .poster{padding:26px}
+.feature .poster .pd{font-size:clamp(56px,8vw,96px)}
+.feature .poster .pn{font-size:24px;margin-bottom:4px}
+.feature .fmeta{margin-top:14px}
+.feature .fmeta a{font-weight:750;font-size:20px;text-decoration:none}
+.feature .fmeta p{margin:2px 0 0;color:var(--muted)}
+
+/* posters (event covers) */
+.poster{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:14px;background:var(--navy);isolation:isolate}
+.poster.light{color:#13233A}
+.poster .ic{position:absolute;right:-12%;bottom:-14%;width:72%;height:72%;opacity:.17;z-index:-1}
+.poster .ic svg{width:100%;height:100%}
+.poster .stripe{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--brand)}
+.poster.light .stripe{background:#13233A}
+.poster .pd{font-weight:850;font-stretch:118%;line-height:.9;letter-spacing:-.02em}
+.poster .pd .mo{display:block;font-size:.42em;letter-spacing:.02em;font-weight:700;margin-bottom:.12em}
+.poster .pc{font-weight:650;font-size:13.5px;opacity:.92}
+.poster .pn{font-weight:750;line-height:1.12;letter-spacing:-.01em}
+
+/* sections */
+.sec{padding:44px 0 8px}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
+.sec-h h2{margin:0;font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.sec-h p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.sec-h a{font-weight:650;color:var(--brand-d);text-decoration:none;white-space:nowrap}
+.sec-h a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* top 10 rail */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,250px);gap:18px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.tcard{scroll-snap-align:start;text-decoration:none;display:block}
+.tcard .poster{aspect-ratio:4/5}
+.tcard .rank{position:absolute;top:12px;right:14px;font-weight:900;font-stretch:120%;font-size:46px;line-height:1;opacity:.95;-webkit-text-stroke:0}
+.tcard .poster .pd{font-size:44px}
+.tcard .poster .pn{font-size:18px}
+.tcard .tm{padding:10px 2px 0}
+.tcard .tm b{display:block;font-size:16px;line-height:1.3}
+.tcard .tm span{color:var(--muted);font-size:14px}
+.tcard:hover .tm b{text-decoration:underline;text-underline-offset:3px}
+
+/* segments */
+.segs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.seg-tile{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.seg-tile:hover{border-color:var(--brand);box-shadow:var(--shadow)}
+.seg-ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.seg-ic svg{width:28px;height:28px}
+.seg-tile b{display:block;font-size:16.5px;line-height:1.25}
+.seg-tile span{color:var(--muted);font-size:14px}
+
+/* upcoming (luma rows) */
+.upnext{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.urow{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none}
+.urow:hover{border-color:var(--brand)}
+.urow .poster{aspect-ratio:1/1;padding:10px;border-radius:10px}
+.urow .poster .pd{font-size:19px;white-space:nowrap}
+.urow .poster .stripe{width:5px}
+.urow b{display:block;font-size:16px;line-height:1.3}
+.urow span{color:var(--muted);font-size:14px}
+.urow .g{color:var(--brand-d);font-weight:600;font-size:13.5px;margin-top:2px}
+
+/* states */
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.st{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg2);text-decoration:none;border:1px solid transparent}
+.st:hover{border-color:var(--brand);background:var(--card)}
+.st b{font-size:15.5px}
+.st span{font-size:13.5px;color:var(--muted)}
+.st .code{display:inline-grid;place-items:center;width:34px;height:26px;border-radius:6px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;margin-right:10px;flex:none}
+.st .l{display:flex;align-items:center}
+.months{display:flex;gap:8px;flex-wrap:wrap}
+.months a{padding:9px 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14.5px;background:var(--card)}
+.months a span{color:var(--muted);font-weight:500;margin-left:6px}
+.months a:hover{border-color:var(--brand)}
+
+/* ad */
+.ad{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;margin:44px 0 0;padding:22px 24px;border-radius:16px;background:#13233A;color:#F3F6F8;position:relative;overflow:hidden}
+.ad::after{content:"";position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;border:26px solid rgba(236,105,59,.28);pointer-events:none}
+.ad .lbl{position:absolute;top:8px;right:14px;font-size:11.5px;color:#B9C6D0}
+.ad .mark{font-stretch:125%;font-weight:900;font-size:28px;letter-spacing:-.02em;color:#F2B544}
+.ad p{margin:0;font-size:16px;line-height:1.45;max-width:58ch}
+.ad p b{display:block;font-size:18px;margin-bottom:2px}
+.ad a.adcta{position:relative;z-index:1;background:#F2B544;color:#13233A;border-radius:10px;padding:11px 16px;font-weight:700;text-decoration:none;white-space:nowrap}
+.ad a.adcta:hover{background:#FFCB66}
+.ad.stack{grid-template-columns:1fr;gap:10px;margin:18px 0 0}
+
+/* listing */
+.page{padding:32px 0 56px}
+.page h1{margin:0;font-weight:850;font-stretch:110%;font-size:clamp(30px,4.2vw,48px);letter-spacing:-.025em;line-height:1.05}
+.page .lead{color:var(--muted);max-width:70ch;margin:12px 0 0;font-size:17.5px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px;margin-top:22px;background:var(--bg2);border-radius:14px}
+.filters input[type=search]{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.sel{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14.5px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;cursor:pointer}
+.result-meta{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;color:var(--muted);padding:14px 2px 0}
+.month{margin:24px 0 0}
+.month h3{margin:0 0 10px;font-size:20px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.month h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.ev{display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}
+.ev:hover{border-color:color-mix(in srgb,var(--brand) 60%,var(--line))}
+.ev .poster{aspect-ratio:1/1;padding:10px;border-radius:10px}
+.ev .poster .pd{font-size:28px;white-space:nowrap}
+.ev .poster .stripe{width:5px}
+.ev h4{margin:0;font-size:18px;font-weight:700;line-height:1.3}
+.ev h4 a{text-decoration:none}
+.ev h4 a:hover{text-decoration:underline;text-underline-offset:3px}
+.ev .where{margin:3px 0 0;font-size:14.5px;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--bg2);font-weight:500}
+.tag .dot{width:8px;height:8px;border-radius:50%}
+.tag.warn{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.tag.co{background:var(--brand-tint);color:var(--brand-d);font-weight:650}
+.ev .act{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:140px;padding-right:6px}
+.going-n{font-size:13px;color:var(--muted)}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);margin-top:20px}
+
+/* collection pages */
+.crumb{font-size:14px;color:var(--muted);margin-bottom:12px}
+.crumb a{color:var(--muted)}
+.ranked{list-style:none;padding:0;margin:24px 0 0;counter-reset:r}
+.ranked li{display:grid;grid-template-columns:44px 96px 1fr auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ranked .n{font-weight:850;font-stretch:118%;font-size:28px;color:var(--brand)}
+.ranked .poster{aspect-ratio:1/1;padding:8px;border-radius:10px}
+.ranked .poster .pd{font-size:20px;white-space:nowrap}
+.ranked .poster .stripe{width:4px}
+.ranked b a{text-decoration:none;font-size:17.5px}
+.ranked b a:hover{text-decoration:underline;text-underline-offset:3px}
+.ranked p{margin:3px 0 0;color:var(--muted);font-size:14.5px;max-width:70ch}
+.related{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* calendar */
+.sched-wrap{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.sched-scroll{overflow-x:auto;padding:14px 16px 16px}
+.sched{min-width:920px;display:grid;grid-template-columns:200px 1fr}
+.sched .mh{grid-column:2;display:grid;grid-template-columns:repeat(12,1fr);font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px}
+.sched .mh span{padding-left:6px}
+.rowlabel{font-size:13.5px;font-weight:600;padding:8px 10px 8px 0;border:0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;background:var(--card);text-align:left;cursor:pointer;position:sticky;left:0;z-index:2;white-space:nowrap}
+.rowlabel:hover{color:var(--brand-d)}
+.sw{flex:none;width:10px;height:10px;border-radius:3px}
+.track{position:relative;border-bottom:1px solid var(--line);background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px),var(--line) calc(100%/12))}
+.bar{position:absolute;height:14px;border-radius:4px;min-width:8px;display:block;text-decoration:none;transition:transform .12s}
+.bar:hover,.bar:focus-visible{transform:scaleY(1.4)}
+.bar.going{outline:2px solid var(--brand);outline-offset:1px}
+.bar.unconfirmed{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.4) 0 3px,transparent 3px 6px)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:0 16px 14px}
+.legend i{display:inline-block;width:18px;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--c-concrete)}
+.legend i.u{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 3px,transparent 3px 6px)}
+.legend i.g{outline:2px solid var(--brand);outline-offset:1px}
+
+/* event detail (luma style) */
+.detail{display:grid;grid-template-columns:340px minmax(0,1fr);gap:44px;padding:28px 0 56px;align-items:start}
+.detail .left{position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px)}
+.detail .left .poster{aspect-ratio:1/1;border-radius:20px}
+.detail .left .poster .pd{font-size:66px}
+.detail .left .poster .pn{font-size:20px}
+.side-box{margin-top:16px;padding:16px;border-radius:14px;border:1px solid var(--line)}
+.side-box h3{margin:0 0 6px;font-size:15px}
+.who ul{list-style:none;padding:0;margin:8px 0 0}
+.who li{display:flex;justify-content:space-between;padding:4px 0;color:var(--muted);font-size:14.5px}
+.who li span:last-child{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.detail h1{margin:6px 0 0;font-weight:850;font-stretch:108%;font-size:clamp(30px,4.4vw,50px);line-height:1.04;letter-spacing:-.025em}
+.info{display:grid;gap:14px;margin:22px 0 0}
+.info .row{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}
+.info .ib{width:46px;height:46px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;text-align:center;line-height:1}
+.info .ib small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+.info .ib b{font-size:17px}
+.info .ib svg{width:20px;height:20px}
+.info .row strong{display:block;font-size:16.5px}
+.info .row span{color:var(--muted);font-size:14.5px}
+.rsvp{margin-top:24px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rsvp .rh{background:var(--bg2);padding:10px 16px;font-size:14px;color:var(--muted);font-weight:600}
+.rsvp .rb{padding:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rsvp .rb p{margin:0 0 4px;width:100%;font-size:15px}
+.alertbox{margin-top:14px;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:start;padding:16px;border-radius:16px;background:var(--brand-tint)}
+.al-ic{width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center}
+.al-ic svg{width:22px;height:22px}
+.alertbox b{font-size:16px}
+.alertbox p{margin:2px 0 0;color:var(--muted);font-size:14.5px;max-width:60ch}
+.alertbox p strong{color:var(--ink)}
+.al-main{grid-column:2 / -1}
+.al-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.al-form input{flex:1 1 220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.alertbox .err{min-height:0;margin-top:6px}
+.alertbox .linkbtn{align-self:center}
+@media (max-width:640px){.alertbox{grid-template-columns:44px 1fr}.alertbox .linkbtn{grid-column:2;justify-self:start}}
+.detail h2{font-size:16px;font-weight:750;margin:34px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.detail .about{font-size:17.5px;line-height:1.65;max-width:66ch;margin:0}
+dl.facts{display:grid;grid-template-columns:170px 1fr;margin:0;font-size:15.5px}
+dl.facts dt,dl.facts dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+dl.facts dt{color:var(--muted)}
+.notice{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--brand-tint);font-size:15px;max-width:66ch}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.rel a{text-decoration:none}
+.rel .poster{aspect-ratio:16/10;padding:12px}
+.rel .poster .pd{font-size:26px}
+.rel b{display:block;margin-top:8px;font-size:15px;line-height:1.3}
+.rel span{font-size:13.5px;color:var(--muted)}
+
+/* tables (my events / insights) */
+.tbl-scroll{overflow-x:auto;margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:650;color:var(--muted);font-size:13.5px;background:var(--bg2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:var(--bg2)}
+tr.sel td{background:var(--brand-tint)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpi span{font-size:14px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* SEO footer */
+.seo{background:var(--navy);color:#DCE4EE;margin-top:64px;padding:48px 0 28px}
+:root[data-theme="dark"] .seo{background:#0A1422}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seo{background:#0A1422}}
+.seo h2{color:#fff;margin:0 0 6px;font-size:22px;font-weight:800}
+.seo .intro{margin:0 0 28px;color:#A9B7C8;max-width:70ch}
+.seo-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.seo h3{color:#fff;font-size:14.5px;margin:0 0 10px;font-weight:700}
+.seo ul{list-style:none;padding:0;margin:0}
+.seo li{margin:0 0 7px}
+.seo a{color:#C9D4E2;text-decoration:none;font-size:14.5px}
+.seo a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.seo .base{border-top:1px solid #2A4062;margin-top:32px;padding-top:20px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13.5px;color:#95A5B9}
+.seo .base p{margin:0;max-width:78ch}
+.seo .brand b{color:#fff}
+
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,18,32,.55)}
+.dlg{padding:24px}
+.dlg h2{margin:0;font-weight:800;font-size:24px;line-height:1.15}
+.dlg p.m{margin:8px 0 18px;color:var(--muted);font-size:15px}
+.field{display:grid;gap:5px;margin-bottom:12px}
+.field label{font-size:14px;font-weight:600}
+.field input,.field select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.err{color:#C2382B;font-size:14px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:980px){
+  .segs{grid-template-columns:repeat(2,1fr)}
+  .seo-cols{grid-template-columns:repeat(2,1fr)}
+  .detail{grid-template-columns:1fr;gap:24px}
+  .detail .left{position:static;display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+  .detail .left .poster .pd{font-size:40px}
+  .detail .left .side-box{margin-top:0}
+  .detail .left .ad{grid-column:1 / -1}
+}
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:36px}
+  .feature{max-width:360px}
+  .upnext{grid-template-columns:1fr}
+  .ad{grid-template-columns:1fr}
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px 16px 14px}
+  .nav.open{display:flex}
+  .menu-btn{display:inline-flex}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .segs{grid-template-columns:1fr}
+  .ev{grid-template-columns:76px 1fr;gap:12px}
+  .ev .act{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:center;min-width:0;padding:0}
+  .ev .poster .pd{font-size:20px}
+  .ranked li{grid-template-columns:30px 64px 1fr}
+  .ranked li .act{grid-column:2 / -1}
+  .ranked .n{font-size:22px}
+  .ranked .poster .pd{font-size:16px}
+  dl.facts{grid-template-columns:1fr}
+  dl.facts dt{border-bottom:0;padding-bottom:0}
+  .two{grid-template-columns:1fr}
+  .detail .left{grid-template-columns:1fr}
+  .detail .left .poster{max-width:320px}
+  .sched{grid-template-columns:140px 1fr}
+  .rowlabel{white-space:normal;font-size:12.5px}
+  .seo-cols{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Construction Owners Events, home">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 12.2a7 7 0 0 1 4.6-6.5V9h1.6V4.6a7 7 0 0 1 1.6 0V9h1.6V5.7A7 7 0 0 1 19 12.2v.6h1v1.8H4v-1.8h1z"/><path d="M5.2 16h13.6c.6 0 1 .5 1 1v1.4c0 1-.8 1.8-1.8 1.8h-2.6c-.8 0-1.5-.5-1.8-1.2l-.4-1h-2.4l-.4 1c-.3.7-1 1.2-1.8 1.2H6c-1 0-1.8-.8-1.8-1.8V17c0-.5.4-1 1-1zm1 1.4v1c0 .2.2.4.4.4h2c.2 0 .4-.1.4-.3l.3-1.1zm8.7 0 .3 1.1c.1.2.2.3.4.3h2c.2 0 .4-.2.4-.4v-1z"/></svg></span>
+      <span><b>Construction Owners</b><small>Events 2027</small></span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#" data-nav="home">Explore</a>
+      <a href="#events" data-nav="events">All events</a>
+      <a href="#calendar" data-nav="calendar">Calendar</a>
+      <a href="#my-events" data-nav="mine">My events<span class="pill" id="myCount" hidden>0</span></a>
+      <a href="#insights" data-nav="insights" id="navInsights" hidden>Insights</a>
+    </nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="seo" id="seo"></footer>
+
+<dialog id="leadDlg" aria-labelledby="leadTitle">
+  <form class="dlg" id="leadForm" method="dialog" novalidate>
+    <h2 id="leadTitle">Tell us who you are</h2>
+    <p class="m" id="leadMsg">You only need to do this once.</p>
+    <div class="two">
+      <div class="field"><label for="fName">Full name</label><input id="fName" autocomplete="name" required></div>
+      <div class="field"><label for="fEmail">Work email</label><input id="fEmail" type="email" autocomplete="email" required></div>
+    </div>
+    <div class="field"><label for="fCompany">Company</label><input id="fCompany" autocomplete="organization" required></div>
+    <div class="two">
+      <div class="field"><label for="fRole">Your role</label>
+        <select id="fRole" required>
+          <option value="">Choose one</option>
+          <option value="owner">Owner or CEO</option>
+          <option value="finance">CFO or controller</option>
+          <option value="ops">Operations or field leader</option>
+          <option value="payroll">Payroll or HR</option>
+          <option value="pm">Project manager</option>
+          <option value="vendor">Vendor or partner</option>
+          <option value="other">Other</option>
+        </select></div>
+      <div class="field"><label for="fCrew">Field employees</label>
+        <select id="fCrew">
+          <option value="">Prefer not to say</option>
+          <option>1–24</option><option>25–99</option><option>100–249</option><option>250–999</option><option>1,000+</option>
+        </select></div>
+    </div>
+    <div class="field"><label for="fTrade">Main segment</label><select id="fTrade"><option value="">Choose one</option></select></div>
+    <label class="chk"><input type="checkbox" id="fOpt" checked> Send me updates about the events I pick</label>
+    <div class="err" id="leadErr" role="alert"></div>
+    <div class="row">
+      <button type="button" class="btn ghost" id="leadCancel">Cancel</button>
+      <button type="submit" class="btn" id="leadSubmit">Continue</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const EVENTS = [
+{id:"world-of-concrete",n:"World of Concrete 2027",s:"2027-01-19",e:"2027-01-21",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Las Vegas Convention Center",org:"Informa Markets",g:"concrete",seg:"Concrete, masonry and self-perform contractors",fmt:"Trade show",aud:"Owners, project managers and superintendents",expo:"Large expo floor",labor:"Union and merit shop",st:"c",url:"https://worldofconcrete.com",about:"The biggest annual gathering for commercial concrete and masonry contractors. Education sessions start Jan 18, with the expo floor open Jan 19–21. Expect live equipment demos and a crowd made up largely of self-perform crews and the people who run them."},
+{id:"mcaa-mason-convention",n:"MCAA Annual Convention + SPEC MIX BRICKLAYER 500",s:"2027-01-18",e:"2027-01-21",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Held with World of Concrete (LVCC)",org:"Mason Contractors Association of America",g:"concrete",seg:"Masonry and bricklaying",fmt:"Convention",aud:"Mason contractor owners",expo:"Shares the World of Concrete floor",labor:"Union and merit shop",st:"c",url:"",about:"The Mason Contractors Association of America holds its convention alongside World of Concrete, together with the SPEC MIX BRICKLAYER 500 competition. It is the densest gathering of mason contractor owners in the year."},
+{id:"canadian-roofing-expo",n:"Canadian Roofing Expo 2027",s:"2027-01-19",e:"2027-01-20",city:"Mississauga",reg:"ON",ctry:"CA",venue:"International Centre, Hall 5",org:"Canadian Roofing Contractors Association (CRCA)",g:"roofing",seg:"Roofing and building envelope",fmt:"Trade show and education",aud:"Roofing contractors, consultants, architects and building owners",expo:"150+ exhibitors",labor:"Mixed",st:"c",url:"https://roofingcanada.com/canadian-roofing-events/canadian-roofing-expo/",about:"Canada’s national trade show and education forum for roofing systems, the building envelope and new technology. Hands-on demos, networking receptions and an attendee passport program. There is no CRCA national conference in 2027, so this is the main national roofing gathering of the year."},
+{id:"src-convention",n:"SRC Convention 2027",s:"2027-01-19",e:"2027-01-20",city:"Irving",reg:"TX",ctry:"US",venue:"Irving, TX",org:"SRC",g:"roofing",seg:"Roofing and restoration",fmt:"Convention and expo",aud:"Roofing and restoration company owners and executives",expo:"Expo floor",labor:"Mostly merit shop",st:"c",url:"",co:"partner",about:"A roofing and restoration show drawing 12,000+ attendees, roughly 70% from roofing and the large majority at owner or C-suite level. Construction Owners is a media partner for the 2027 edition."},
+{id:"acumatica-summit",n:"Acumatica Summit 2027",s:"2027-01-24",e:"2027-01-27",city:"Seattle",reg:"WA",ctry:"US",venue:"Seattle, WA",org:"Acumatica",g:"finance",seg:"Cloud ERP for construction and other industries",fmt:"User conference",aud:"Construction owners, CFOs, operations and IT leaders using Acumatica, plus partners",expo:"Partner expo",labor:"n/a",st:"c",url:"https://summit.acumatica.com/",about:"Acumatica’s annual customer and partner conference. Construction is one of several industries in the room, so it is a strong event for contractors running Acumatica who want to see what’s next for their ERP and the apps around it."},
+{id:"ahr-expo",n:"AHR Expo 2027",s:"2027-01-25",e:"2027-01-27",city:"Chicago",reg:"IL",ctry:"US",venue:"McCormick Place",org:"AHRI / ASHRAE",g:"mechanical",seg:"HVACR",fmt:"Trade show",aud:"Mechanical contractors, engineers and manufacturers",expo:"Very large expo",labor:"Union and merit shop",st:"c",url:"",about:"North America’s largest HVACR show, co-located with the ASHRAE Winter Conference. Heavy on equipment and product launches, with a large mechanical contractor audience."},
+{id:"mep-innovation",n:"MEP Innovation Conference 2027",s:"2027-01-25",e:"2027-01-27",city:"Tampa",reg:"FL",ctry:"US",venue:"Tampa, FL",org:"MCAA / NECA / SMACNA",g:"mechanical",seg:"Mechanical, electrical, plumbing and sheet metal technology",fmt:"Technology conference",aud:"Technology and operations leaders at MEP contractors",expo:"Technology expo",labor:"Union",st:"c",url:"",about:"A joint technology conference from the three big union MEP associations. Sessions focus on field tech, data and the back-office systems that run union MEP firms."},
+{id:"nahb-ibs",n:"NAHB International Builders’ Show + KBIS",s:"2027-02-02",e:"2027-02-04",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Las Vegas Convention Center",org:"NAHB / NKBA",g:"general",seg:"Residential builders and remodelers",fmt:"Trade show",aud:"Builders, remodelers and trade partners",expo:"Very large expo",labor:"Mostly merit shop",st:"c",url:"",about:"The residential construction industry’s biggest week, held together with the Kitchen & Bath Industry Show during Design & Construction Week."},
+{id:"tise",n:"TISE – The International Surface Event",s:"2027-02-02",e:"2027-02-04",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Mandalay Bay Convention Center",org:"Informa Markets",g:"interiors",seg:"Flooring, tile and stone",fmt:"Trade show",aud:"Retailers, installers and flooring contractors",expo:"600–700+ exhibitors",labor:"Mixed",st:"c",url:"",about:"The main North American show for floor coverings, tile and stone, with installer training and a large product floor."},
+{id:"buildex-vancouver",n:"BUILDEX Vancouver 2027",s:"2027-02-10",e:"2027-02-11",city:"Vancouver",reg:"BC",ctry:"CA",venue:"Vancouver Convention Centre West",org:"Informa Connect",g:"general",seg:"Design, construction and real estate",fmt:"Trade show and conference",aud:"Contractors, developers and design professionals in Western Canada",expo:"Expo with a ConTech Showcase",labor:"Mixed",st:"c",url:"https://informaconnect.com/buildex-vancouver/show-information/",about:"Western Canada’s main construction and design show: two days of exhibits and conference sessions, an industry reception on Feb 10 and a ConTech Showcase for construction software."},
+{id:"canadian-concrete-expo",n:"Canadian Concrete Expo 2027",s:"2027-02-10",e:"2027-02-11",city:"Mississauga",reg:"ON",ctry:"CA",venue:"International Centre",org:"Canadian Concrete Expo",g:"concrete",seg:"Concrete, construction and aggregates",fmt:"Trade show",aud:"Concrete contractors, producers and suppliers",expo:"400+ exhibitors across five halls",labor:"Mixed",st:"c",url:"https://canadianconcreteexpo.com/",about:"Canada’s only national show for the concrete, construction and aggregates industries, now in its ninth year. About 9,000 attendees, live equipment demos and expert sessions. New for 2027: a Power Tool Pitstop. Registration opens Nov 16, 2026."},
+{id:"pca-expo",n:"PCA EXPO 2027",s:"2027-02-15",e:"2027-02-19",city:"New Orleans",reg:"LA",ctry:"US",venue:"Hyatt Regency New Orleans",org:"Painting Contractors Association",g:"interiors",seg:"Painting and coatings",fmt:"Convention and trade show",aud:"Painting company owners",expo:"Trade show",labor:"Mostly merit shop",st:"c",url:"https://www.pcapainted.org/event/expo-2027/",about:"The Painting Contractors Association’s annual convention, built around running a painting business: estimating, crews, growth and the trade show floor."},
+{id:"international-roofing-expo",n:"International Roofing Expo 2027",s:"2027-02-16",e:"2027-02-18",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Las Vegas Convention Center, West Hall",org:"Informa Markets / NRCA",g:"roofing",seg:"Roofing and exteriors",fmt:"Trade show",aud:"Roofing contractor owners",expo:"About 900 exhibitors",labor:"Mixed",st:"c",url:"https://www.theroofingexpo.com/attend/know-before-you-go/",about:"The largest roofing show in the US, run with the National Roofing Contractors Association. If you own a roofing company, most of your peers and suppliers will be on this floor."},
+{id:"nda-convention",n:"NDA Annual Convention & Expo",s:"2027-02-17",e:"2027-02-20",city:"Fort Worth",reg:"TX",ctry:"US",venue:"Fort Worth, TX",org:"National Demolition Association",g:"civil",seg:"Demolition",fmt:"Convention and expo",aud:"Demolition contractor owners",expo:"Mid-size expo with live demolition",labor:"Mixed",st:"c",url:"",about:"The demolition industry’s annual convention, including the Live DEMOlition showcase. A tight-knit owner audience."},
+{id:"wwett",n:"WWETT Show 2027",s:"2027-02-22",e:"2027-02-25",city:"Indianapolis",reg:"IN",ctry:"US",venue:"Indiana Convention Center",org:"Informa Markets",g:"mechanical",seg:"Drain cleaning, septic, plumbing service and hydro-excavation",fmt:"Trade show",aud:"Owner-operator service contractors",expo:"Large expo (Feb 23–25)",labor:"Merit shop",st:"c",url:"https://www.wwettshow.com/",about:"The water and wastewater equipment, transportation and treatment show. Education starts Feb 22; the expo runs Feb 23–25."},
+{id:"fencetech",n:"FENCETECH 2027",s:"2027-03-01",e:"2027-03-05",city:"Phoenix",reg:"AZ",ctry:"US",venue:"Phoenix Convention Center",org:"American Fence Association",g:"civil",seg:"Fence, gate and perimeter security",fmt:"Trade show and conference",aud:"Fence contractor owners",expo:"Exhibits Mar 3–5 (about 5,900 attendees)",labor:"Merit shop",st:"c",url:"https://www.americanfenceassociation.com/events/fencetech_2027/284/",about:"The American Fence Association’s annual convention and trade show for fence and perimeter security contractors."},
+{id:"mcaa27",n:"MCAA27 Annual Convention",s:"2027-03-07",e:"2027-03-11",city:"San Diego",reg:"CA",ctry:"US",venue:"Marriott Marquis San Diego Marina",org:"Mechanical Contractors Association of America",g:"mechanical",seg:"Mechanical (union)",fmt:"Convention",aud:"Owners and executives at union mechanical firms",expo:"Exhibits limited to MSC members",labor:"Union",st:"c",url:"https://mcaa.org/",about:"The Mechanical Contractors Association of America’s flagship convention, aimed at the owners and leadership teams of union mechanical contractors."},
+{id:"abc-convention",n:"ABC Convention 2027",s:"2027-03-09",e:"2027-03-11",city:"Denver",reg:"CO",ctry:"US",venue:"Gaylord Rockies Resort",org:"Associated Builders and Contractors",g:"general",seg:"Merit-shop general and specialty contractors",fmt:"Convention and expo",aud:"Executives, workforce and HR, and safety leaders",expo:"Expo",labor:"Merit shop",st:"c",url:"",about:"The national convention of Associated Builders and Contractors, the main association for merit-shop contractors, with workforce, safety and leadership tracks."},
+{id:"cca-annual-conference",n:"CCA Annual Conference 2027",s:"2027-03-09",e:"2027-03-12",city:"Niagara Falls",reg:"ON",ctry:"CA",venue:"Niagara Falls, ON",org:"Canadian Construction Association (CCA)",g:"general",seg:"General contractors, trades and suppliers",fmt:"Conference",aud:"Canadian construction leadership",expo:"Sponsorship only",labor:"Mixed",st:"c",url:"https://www.cca-acc.com/plus/connect-celebrate-and-be-inspired-at-the-2027-cca-annual-conference/",about:"CCA’s flagship event: industry insights, the CCA National Awards, a Mar 10 social night (CCA Unplugged) and a closing keynote from Rick Mercer on Mar 12."},
+{id:"acca-conference",n:"ACCA Conference & Expo 2027",s:"2027-03-10",e:"2027-03-12",city:"National Harbor",reg:"MD",ctry:"US",venue:"Gaylord National Resort",org:"Air Conditioning Contractors of America",g:"mechanical",seg:"HVACR",fmt:"Conference and expo",aud:"HVAC business owners",expo:"Expo",labor:"Merit shop",st:"c",url:"https://www.acca.org/",about:"ACCA’s annual conference for HVAC contractors, focused on running and growing the business rather than the equipment alone."},
+{id:"world-of-asphalt",n:"World of Asphalt + AGG1",s:"2027-03-15",e:"2027-03-17",city:"New Orleans",reg:"LA",ctry:"US",venue:"Ernest N. Morial Convention Center",org:"NAPA / AEM / NSSGA",g:"civil",seg:"Paving and aggregates",fmt:"Trade show",aud:"Paving contractors and aggregate producers",expo:"Large expo",labor:"Mixed",st:"c",url:"",about:"The combined asphalt and aggregates show, with equipment, materials and education for paving contractors and producers."},
+{id:"agc-convention",n:"AGC Annual Convention 2027",s:"2027-04-06",e:"2027-04-08",city:"Phoenix",reg:"AZ",ctry:"US",venue:"Phoenix, AZ",org:"AGC of America",g:"general",seg:"General contractors and specialty members",fmt:"Convention and expo",aud:"CEO-level leadership",expo:"Expo",labor:"Union and merit shop",st:"c",url:"https://convention.agc.org/",about:"The Associated General Contractors of America’s national convention, where commercial construction leadership meets on policy, workforce and the business outlook."},
+{id:"coverings",n:"Coverings 2027",s:"2027-04-06",e:"2027-04-09",city:"Orlando",reg:"FL",ctry:"US",venue:"Orange County Convention Center",org:"Coverings / TCNA / NTCA",g:"interiors",seg:"Tile and stone installation",fmt:"Trade show",aud:"Tile contractors, distributors and designers",expo:"About 780 exhibitors",labor:"Mixed",st:"c",url:"",about:"North America’s largest tile and stone show, with installation demos and education for tile contractors."},
+{id:"build27-awci",n:"BUILD27: AWCI Convention + Expo",s:"2027-04-12",e:"2027-04-15",city:"Grapevine",reg:"TX",ctry:"US",venue:"Gaylord Texan Resort & Convention Center",org:"Association of the Wall and Ceiling Industry",g:"interiors",seg:"Drywall, framing, ceilings and EIFS",fmt:"Convention and expo",aud:"Wall and ceiling contractor owners and executives",expo:"Expo",labor:"Mixed",st:"c",url:"",about:"The wall and ceiling industry’s annual convention: drywall, framing, acoustical ceilings and EIFS, with an owner-heavy audience."},
+{id:"neca-now",n:"NECA Now 2027",s:"2027-04-12",e:"2027-04-14",city:"Coronado",reg:"CA",ctry:"US",venue:"Hotel del Coronado",org:"National Electrical Contractors Association",g:"electrical",seg:"Electrical (union)",fmt:"Leadership event",aud:"NECA member executives",expo:"Sponsorship only",labor:"Union",st:"v",url:"",about:"A smaller leadership gathering for executives at NECA member firms, separate from the fall convention."},
+{id:"alberta-equipment-expo",n:"Alberta Equipment Expo 2027",s:"2027-04-22",e:"2027-04-23",city:"Edmonton",reg:"AB",ctry:"CA",venue:"Edmonton EXPO Centre",org:"Alberta Equipment Expo",g:"civil",seg:"Heavy equipment, road construction and infrastructure",fmt:"Trade show",aud:"Civil and road-building contractors",expo:"Expanded floor with an added hall",labor:"Mixed",st:"c",url:"https://www.albertaequipmentexpo.ca/",about:"The second edition of Alberta’s equipment show, now with an extra hall. Covers new machines, road construction, infrastructure maintenance and sustainable forestry."},
+{id:"sage-future",n:"Sage Future 2027",s:"2027-04-27",e:"2027-04-29",city:"Chicago",reg:"IL",ctry:"US",venue:"Chicago, IL",org:"Sage",g:"finance",seg:"Accounting and ERP",fmt:"User conference",aud:"Finance, accounting and IT leaders, plus Sage partners",expo:"Partner expo",labor:"n/a",st:"c",url:"https://www.sage.com/en-us/sage-future/",about:"Sage’s annual customer and partner conference. Contractors running Sage Intacct or Sage construction products come for roadmap sessions and to meet the partners who implement them."},
+{id:"payroll-congress",n:"Annual Payroll Congress (45th)",s:"2027-05-11",e:"2027-05-14",city:"San Antonio",reg:"TX",ctry:"US",venue:"Henry B. González Convention Center",org:"PayrollOrg",g:"finance",seg:"Payroll (all industries)",fmt:"Conference and expo",aud:"Payroll managers and certified payroll professionals",expo:"Expo",labor:"n/a",st:"c",url:"https://payroll.org/global/education-events/conferences",about:"The largest payroll conference in the US. Useful for construction payroll teams dealing with multi-state taxes, compliance changes and certified payroll."},
+{id:"nfsa-seminar",n:"NFSA Annual Seminar & Fire Sprinkler Expo",s:"2027-05-11",e:"2027-05-14",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Fontainebleau Las Vegas",org:"National Fire Sprinkler Association",g:"fire",seg:"Fire sprinkler and fire protection",fmt:"Seminar and expo",aud:"Fire sprinkler contractor owners, designers and ITM firms",expo:"Expo",labor:"Mixed",st:"c",url:"",about:"The National Fire Sprinkler Association’s annual seminar and the North American Fire Sprinkler Expo."},
+{id:"cfma-annual-conference",n:"CFMA Annual Conference & Exhibition",s:"2027-05-22",e:"2027-05-26",city:"Nashville",reg:"TN",ctry:"US",venue:"Gaylord Opryland Resort",org:"Construction Financial Management Association",g:"finance",seg:"Construction finance across all trades",fmt:"Conference and expo",aud:"CFOs, controllers, and payroll and HR leaders",expo:"Expo",labor:"Union and merit shop",st:"c",url:"https://www.constructionowners.com/news/cfma-opens-interest-list-for-2027-annual-conference-in-nashville",co:"coverage",about:"The flagship event for construction finance leaders. Sessions cover cash flow, job costing, payroll compliance and risk, and the hallway conversations are with peers who run the books at contractors of every size."},
+{id:"nfpa-conference",n:"NFPA Conference & Expo 2027",s:"2027-06-14",e:"2027-06-16",city:"San Antonio",reg:"TX",ctry:"US",venue:"Henry B. González Convention Center",org:"National Fire Protection Association",g:"fire",seg:"Fire protection, life safety and electrical safety",fmt:"Technical conference and expo",aud:"Fire and electrical contractors, AHJs and engineers",expo:"About 420 exhibitors",labor:"Mixed",st:"c",url:"",about:"NFPA’s annual conference on codes, standards and life safety, with a large exhibit hall."},
+{id:"payroll-university",n:"Payroll University 2027",s:"2027-06-15",e:"2027-06-18",city:"Vancouver",reg:"BC",ctry:"CA",venue:"Vancouver Convention Centre East",org:"National Payroll Institute",g:"finance",seg:"Payroll (Canada)",fmt:"Conference",aud:"Canadian payroll professionals",expo:"Exhibitors",labor:"n/a",st:"c",url:"https://conference.payroll.ca/",about:"Canada’s national payroll conference: nearly 1,000 attendees, 50+ sessions, three keynotes and direct updates from the CRA and regulators."},
+{id:"frsa-convention",n:"FRSA Convention & Florida Roofing Expo",s:"2027-07-07",e:"2027-07-09",city:"Kissimmee",reg:"FL",ctry:"US",venue:"Gaylord Palms Resort",org:"Florida Roofing & Sheet Metal Contractors Association",g:"roofing",seg:"Roofing and sheet metal",fmt:"Convention and trade show",aud:"Roofing contractor owners in the Southeast",expo:"Trade show",labor:"Mixed",st:"v",url:"",about:"The Southeast’s main roofing convention and expo, run by the Florida roofing association."},
+{id:"nawic-conference",n:"NAWIC 72nd Annual Conference",s:"2027-08-18",e:"2027-08-21",city:"New Orleans",reg:"LA",ctry:"US",venue:"New Orleans Marriott",org:"National Association of Women in Construction",g:"general",seg:"All trades",fmt:"Conference",aud:"Owners, project managers, and admin, payroll and HR leads",expo:"Sponsors and small expo",labor:"Mixed",st:"c",url:"https://nawic.org/",about:"NAWIC’s national conference brings together women across every construction role, from company owners to project and back-office leaders."},
+{id:"western-roofing-expo",n:"Western Roofing Expo 2027",s:"2027-09-24",e:"2027-09-27",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Paris Las Vegas",org:"Western States Roofing Contractors Association",g:"roofing",seg:"Roofing and waterproofing",fmt:"Trade show and convention",aud:"Roofing contractor owners in the Western US",expo:"Trade show",labor:"Mixed",st:"c",url:"https://wsrca.com/page/calendar-of-events",about:"The Western States Roofing Contractors Association’s annual convention and expo."},
+{id:"ascc-conference",n:"ASCC Annual Conference 2027",s:"2027-09-28",e:"2027-10-02",city:"Columbus",reg:"OH",ctry:"US",venue:"Hyatt Regency Columbus",org:"American Society of Concrete Contractors",g:"concrete",seg:"Concrete contractors",fmt:"Conference",aud:"Concrete contractor owners and executives",expo:"Tabletop exhibits",labor:"Mixed",st:"v",url:"",about:"A smaller, owner-level conference for concrete contracting businesses, with peer sessions on operations and leadership."},
+{id:"utility-expo",n:"The Utility Expo 2027",s:"2027-10-05",e:"2027-10-07",city:"Louisville",reg:"KY",ctry:"US",venue:"Kentucky Exposition Center",org:"AEM",g:"civil",seg:"Utility and infrastructure",fmt:"Trade show",aud:"Utility contractors",expo:"Very large outdoor and indoor expo",labor:"Mixed",st:"c",url:"",about:"The largest show for utility and infrastructure contractors, with equipment demos across a huge site."},
+{id:"neca-convention",n:"NECA 2027 Convention & Trade Show",s:"2027-10-16",e:"2027-10-19",city:"Indianapolis",reg:"IN",ctry:"US",venue:"Indianapolis, IN",org:"National Electrical Contractors Association",g:"electrical",seg:"Electrical (union)",fmt:"Convention and trade show",aud:"Electrical contractor owners, presidents and operations leaders",expo:"300–400+ exhibitors",labor:"Union",st:"c",url:"https://www.necanet.org/",about:"The electrical contracting industry’s main annual event, aimed at owners and leaders of IBEW-signatory firms. Workforce, union payroll and technology sessions run alongside a large trade show."},
+{id:"smacna-convention",n:"SMACNA Annual Convention 2027",s:"2027-10-24",e:"2027-10-27",city:"Chula Vista",reg:"CA",ctry:"US",venue:"Gaylord Pacific Resort",org:"SMACNA",g:"mechanical",seg:"Sheet metal and HVAC (union)",fmt:"Convention and product show",aud:"Owners and executives",expo:"Product show",labor:"Union",st:"c",url:"https://smacna.org/learn/events/calendar",about:"The Sheet Metal and Air Conditioning Contractors’ National Association annual convention for union sheet metal and HVAC firms."},
+{id:"phcc-connect",n:"PHCC CONNECT 2027",s:"2027-10-25",e:"2027-10-28",city:"Fort Worth",reg:"TX",ctry:"US",venue:"Fort Worth, TX",org:"PHCC",g:"mechanical",seg:"Plumbing and HVAC",fmt:"Conference and product showcase",aud:"Plumbing and HVAC company owners",expo:"Product and tech showcase",labor:"Mixed",st:"v",url:"",about:"The Plumbing-Heating-Cooling Contractors Association’s annual conference, built around running a plumbing or HVAC business."},
+{id:"glassbuild-america",n:"GlassBuild America 2027",s:"2027-10-26",e:"2027-10-28",city:"Orlando",reg:"FL",ctry:"US",venue:"Orange County Convention Center",org:"National Glass Association",g:"interiors",seg:"Glazing, curtain wall, windows and doors",fmt:"Trade show",aud:"Glazing contractors, fabricators and dealers",expo:"About 680–830 exhibitors",labor:"Mixed",st:"c",url:"https://glassbuildamerica.com/future-dates",about:"North America’s largest glass and glazing show, covering fabrication, installation and curtain wall."},
+{id:"agc-cfma-financial",n:"AGC/CFMA Construction Financial Management Conference",s:"2027-10-27",e:"2027-10-29",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Las Vegas, NV",org:"AGC of America / CFMA",g:"finance",seg:"Construction finance",fmt:"Conference",aud:"CFOs, controllers and finance directors",expo:"Exhibitors",labor:"Union and merit shop",st:"c",url:"https://sponsors.agc.org/2027-agc-event-calendar/",about:"A joint AGC and CFMA conference for contractor finance teams, covering accounting, tax, surety and payroll topics."},
+{id:"re-plus",n:"RE+ 2027",s:"2027-11-15",e:"2027-11-18",city:"Las Vegas",reg:"NV",ctry:"US",venue:"Las Vegas Convention Center",org:"SEIA / SEPA (RE+ Events)",g:"electrical",seg:"Solar, storage and EV infrastructure",fmt:"Trade show",aud:"Installers, EPCs and developers",expo:"Very large expo",labor:"Mixed",st:"v",url:"",about:"The largest clean energy event in North America, covering solar, storage and EV charging, with a big contractor and EPC audience."}
+];
+
+
+</script>
+<script>
+(function(){
+"use strict";
+const GROUPS = {
+  general:{label:"General contracting",lead:"Association conventions and builder shows where general contractors and their leadership teams meet."},
+  electrical:{label:"Electrical & energy",lead:"Conventions and trade shows for electrical, low-voltage and solar contractors, union and merit shop."},
+  mechanical:{label:"Mechanical & plumbing",lead:"HVAC, plumbing, sheet metal and mechanical contractor events, from the AHR Expo to association conventions."},
+  concrete:{label:"Concrete & masonry",lead:"The shows where self-perform concrete and masonry contractors see equipment and meet their peers."},
+  roofing:{label:"Roofing & exteriors",lead:"National and regional roofing shows across the US and Canada."},
+  civil:{label:"Civil & site work",lead:"Utility, demolition, paving, fencing and heavy-equipment events for site and civil contractors."},
+  interiors:{label:"Interiors & finishes",lead:"Painting, drywall, flooring, tile and glazing events for finish contractors."},
+  fire:{label:"Fire protection",lead:"Fire sprinkler and life safety conferences for fire protection contractors."},
+  finance:{label:"Finance, payroll & ERP",lead:"Where construction CFOs, controllers and payroll teams go to learn, plus the major ERP user conferences."}
+};
+const ROLES = {owner:"Owners and CEOs",finance:"CFOs and controllers",ops:"Operations leaders",payroll:"Payroll and HR",pm:"Project managers",vendor:"Vendors and partners",other:"Other roles"};
+const ROLE_ONE = {owner:"Owner or CEO",finance:"CFO or controller",ops:"Operations or field leader",payroll:"Payroll or HR",pm:"Project manager",vendor:"Vendor or partner",other:"Other"};
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MSLUG = MON.map(m=>m.toLowerCase());
+const REGIONS = {NV:"Nevada",TX:"Texas",WA:"Washington",IL:"Illinois",FL:"Florida",LA:"Louisiana",IN:"Indiana",AZ:"Arizona",CA:"California",CO:"Colorado",MD:"Maryland",TN:"Tennessee",OH:"Ohio",KY:"Kentucky",ON:"Ontario",BC:"British Columbia",AB:"Alberta",QC:"Quebec"};
+const AD = {
+  url:"https://www.lumberfi.com/?utm_source=constructionowners&utm_medium=events_hub&utm_campaign=events_2027",
+  head:"Payroll built for construction",
+  body:"Lumber runs certified payroll, union fringes, prevailing wage and crew time tracking in one place, so your office isn’t rebuilding reports after every job.",
+  cta:"See how Lumber works"
+};
+const ICON = (()=>{
+  const p = {
+    general:'<path d="M6 21V3M3 21h7M6 4h14M6 4l4 4M10 4v4M20 4v5M18 9h4v3h-4z"/>',
+    electrical:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    mechanical:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2 0 2 3-1 5M14 12c4 0 7 1 7 4 0 2-3 2-5-1M12 14c0 4-1 7-4 7-2 0-2-3 1-5M10 12c-4 0-7-1-7-4 0-2 3-2 5 1"/>',
+    concrete:'<path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',
+    roofing:'<path d="M2 12 12 4l10 8M5 10v10h14V10M10 20v-5h4v5"/>',
+    civil:'<path d="M9.5 3h5l5 16h-15zM7.6 9h8.8M5.9 14.5h12.2M2 21h20"/>',
+    interiors:'<path d="M4 4h13v5H4zM17 6.5h3v5h-8v3M11 14.5h2V21h-2z"/>',
+    fire:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-.8-2-2-2-3-2 2-3 5-3 8 0 4 3 7 7 7z"/>',
+    finance:'<path d="M3 21h18M5 21V11M10 21V5M15 21v-7M20 21V9"/>',
+    pin:'<path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    org:'<path d="M4 21V6l8-3 8 3v15M9 21v-4h6v4M8 9h2M14 9h2M8 13h2M14 13h2M2 21h20"/>'
+  };
+  const out={}; for(const k in p) out[k]=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[k]}</svg>`;
+  return out;
+})();
+const TOP10 = [
+  ["world-of-concrete","The biggest annual show for self-perform concrete and masonry crews."],
+  ["cfma-annual-conference","Where construction CFOs and controllers compare notes on cash, job costs and payroll."],
+  ["agc-convention","CEO-level leadership of commercial general contracting, in one room."],
+  ["international-roofing-expo","About 900 exhibitors and most of the roofing industry’s owners."],
+  ["neca-convention","The electrical contracting industry’s main event of the year."],
+  ["abc-convention","The national meeting point for merit-shop contractors."],
+  ["nahb-ibs","Residential construction’s biggest week, with KBIS alongside."],
+  ["ahr-expo","North America’s largest HVACR show."],
+  ["utility-expo","Utility and infrastructure contractors, with acres of working equipment."],
+  ["mcaa27","Owners of union mechanical firms at their flagship convention."]
+];
+const DC_IDS=["neca-convention","mep-innovation","ahr-expo","mcaa27","smacna-convention","nfpa-conference","nfsa-seminar","acca-conference","neca-now","re-plus"];
+const GUIDES = [
+  {slug:"must-attend-2027",short:"Top 10 must-attend construction events",title:"The 10 must-attend construction events of 2027",lead:"Our editors’ shortlist: the events where you’ll find the most construction owners and senior leaders per square foot of show floor.",ranked:()=>TOP10.map(([id,why])=>({id,why}))},
+  {slug:"data-center-contractors",short:"Top 10 events for data center contractors",title:"Top 10 construction events for data center contractors in 2027",lead:"Data center work runs on electrical, mechanical, controls and fire protection. These are the 2027 events where the MEP contractors building mission-critical facilities meet, learn and hire.",ranked:()=>DC_IDS.map(id=>({id}))},
+  {slug:"union-contractors",short:"Events for union contractors",title:"2027 construction events for union contractors",lead:"Conventions and conferences where the audience is mostly signatory contractors: union MEP, electrical, sheet metal and pipeline firms.",filter:e=>/union/i.test(e.labor)&&!/merit/i.test(e.labor)},
+  {slug:"merit-shop-contractors",short:"Events for merit-shop contractors",title:"2027 construction events for merit-shop contractors",lead:"Events with a strong open-shop audience, from the ABC Convention to trade shows for painting, fencing and service contractors.",filter:e=>/merit/i.test(e.labor)},
+  {slug:"finance-payroll",short:"Construction finance and payroll conferences",title:"Construction finance and payroll conferences in 2027",lead:"The conferences where construction CFOs, controllers and payroll managers go, plus the ERP user summits most contractors run on.",filter:e=>e.g==="finance"},
+  {slug:"canada",short:"Construction events in Canada",title:"Construction events in Canada, 2027",lead:"National and regional construction shows across Ontario, British Columbia and Alberta.",filter:e=>e.ctry==="CA"},
+  {slug:"trade-shows",short:"Biggest construction trade shows",title:"The biggest construction trade shows of 2027",lead:"Large expo floors where you can see equipment, software and suppliers for your trade in one trip.",filter:e=>/very large|large|exhibitors/i.test(e.expo)&&/trade show/i.test(e.fmt)}
+];
+const CITY_GUIDES = ["Las Vegas","Orlando","New Orleans","San Antonio","Chicago","Indianapolis","Fort Worth","Grapevine","Phoenix","Vancouver","Mississauga"];
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+const BY_ID = Object.fromEntries(EVENTS.map(e=>[e.id,e]));
+EVENTS.sort((a,b)=>a.s.localeCompare(b.s)||a.n.localeCompare(b.n));
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = v => String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const doy = s => { const d=pd(s); return Math.round((d-new Date(d.getFullYear(),0,1))/864e5); };
+function range(ev){
+  const a=pd(ev.s), b=pd(ev.e);
+  if(ev.s===ev.e) return `${MON[a.getMonth()]} ${a.getDate()}, 2027`;
+  if(a.getMonth()===b.getMonth()) return `${MON[a.getMonth()]} ${a.getDate()}–${b.getDate()}, 2027`;
+  return `${MON[a.getMonth()]} ${a.getDate()} – ${MON[b.getMonth()]} ${b.getDate()}, 2027`;
+}
+const shortRange = ev => range(ev).replace(", 2027","");
+const place = ev => `${ev.city}, ${ev.reg}${ev.ctry==="CA"?", Canada":""}`;
+const stateKey = ev => `${ev.ctry.toLowerCase()}-${ev.reg.toLowerCase()}`;
+const daysUntil = ev => Math.ceil((pd(ev.s)-new Date(new Date().toDateString()))/864e5);
+const shortName = ev => ev.n.replace(/ 2027$/,"").replace(/^(.{0,46}).*$/,(m,a)=>a.length<ev.n.length&&m.length>46?a.replace(/\s\S*$/,"")+"…":m);
+function poster(ev,o={}){
+  const a=pd(ev.s), b=pd(ev.e);
+  const d = ev.s===ev.e ? `${a.getDate()}` : `${a.getDate()}–${b.getDate()}`;
+  const mo = a.getMonth()===b.getMonth() ? MON[a.getMonth()] : `${MON[a.getMonth()]}–${MON[b.getMonth()]}`;
+  const light = ev.g==="electrical";
+  return `<div class="poster${light?" light":""}" style="background:var(--c-${ev.g})" aria-hidden="true"><span class="stripe"></span><span class="ic">${ICON[ev.g]}</span>${o.rank?`<span class="rank">${o.rank}</span>`:""}<div class="pd"><span class="mo">${mo}</span>${d}</div><div>${o.name?`<div class="pn">${esc(shortName(ev))}</div>`:""}${o.city!==false?`<div class="pc">${esc(ev.city)}${ev.ctry==="CA"?", Canada":""}</div>`:""}</div></div>`;
+}
+/* ---------- state ---------- */
+const S = {
+  mode:"loading", db:null, user:null, uid:null, canEdit:false, downloads:null,
+  me:{going:[],guides:[]}, lead:null, rsvps:new Map(), leads:new Map(), gotFirst:false, alert:null, alerts:new Map(),
+  f:{q:"",g:"",st:"",m:"",mine:false}
+};
+const LKEY="co-events-2027-local";
+function loadLocal(){ try{ const j=JSON.parse(localStorage.getItem(LKEY)||"null"); if(j){ S.me={going:j.going||[],guides:j.guides||[]}; S.lead=j.lead||null; S.alert=j.alert||null; } }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(LKEY,JSON.stringify({going:S.me.going,guides:S.me.guides,lead:S.lead,alert:S.alert})); }catch(e){} }
+loadLocal();
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),2800); }
+
+/* counts across everyone */
+function allDocs(){
+  const list=[...S.rsvps.values()];
+  if(S.mode!=="db"){ return [{going:S.me.going,guides:S.me.guides,role:S.lead&&S.lead.role}]; }
+  if(S.uid){ const mine={going:S.me.going,guides:S.me.guides,role:S.lead&&S.lead.role}; return list.filter(d=>d.__id!==S.uid).concat([mine]); }
+  return list;
+}
+function goingCount(id){ return allDocs().filter(d=>Array.isArray(d.going)&&d.going.includes(id)).length; }
+function guideCount(id){ return allDocs().filter(d=>Array.isArray(d.guides)&&d.guides.includes(id)).length; }
+function roleBreakdown(id){
+  const out={}; allDocs().forEach(d=>{ if(Array.isArray(d.going)&&d.going.includes(id)){ const r=ROLES[d.role]?d.role:"other"; out[r]=(out[r]||0)+1; } });
+  return Object.entries(out).sort((a,b)=>b[1]-a[1]);
+}
+const isGoing = id => S.me.going.includes(id);
+
+/* ---------- persistence ---------- */
+let chain=Promise.resolve();
+function persistMe(){
+  saveLocal();
+  if(S.mode!=="db") return;
+  const body={going:S.me.going.slice(),guides:S.me.guides.slice(),role:(S.lead&&S.lead.role)||"",trade:(S.lead&&S.lead.trade)||"",updatedAt:Date.now()};
+  chain=chain.then(()=>S.db.doc("rsvps/"+S.uid).set(body)).catch(err=>{
+    if(err&&err.code==="invalid_argument"){ S.mode="local"; toast("Saved on this device. Ask the page owner for Contributor access to share your RSVP."); }
+    else toast("Couldn’t save your change. Check your connection and try again.");
+  });
+}
+function persistLead(){
+  saveLocal();
+  if(S.mode!=="db") return Promise.resolve();
+  const L=S.lead;
+  chain=chain.then(()=>S.db.doc("leads/"+S.uid).set({name:L.name,email:L.email,company:L.company,role:L.role,crew:L.crew||"",trade:L.trade||"",optIn:!!L.optIn,updatedAt:Date.now()})).catch(err=>{
+    if(err&&err.code==="invalid_argument"){ S.mode="local"; }
+  });
+  return chain;
+}
+
+/* ---------- lead gate ---------- */
+const dlg=$("#leadDlg");
+(function fillTrades(){ const sel=$("#fTrade"); Object.entries(GROUPS).forEach(([k,g])=>{ const o=document.createElement("option"); o.value=k; o.textContent=g.label; sel.appendChild(o); }); })();
+let leadResolve=null;
+function ensureLead(reason){
+  if(S.lead&&S.lead.email) return Promise.resolve(true);
+  $("#leadMsg").textContent = reason==="guide"
+    ? "Your guide downloads right after this. You only need to do this once, and it powers the “who’s going” counts on each event."
+    : "You only need to do this once. It lets us send you event updates and powers the “who’s going” counts on each event.";
+  $("#leadSubmit").textContent = reason==="guide" ? "Download guide" : "Mark me as going";
+  $("#leadErr").textContent="";
+  if(S.lead){ $("#fName").value=S.lead.name||""; $("#fCompany").value=S.lead.company||""; }
+  return new Promise(res=>{ leadResolve=res; if(typeof dlg.showModal==="function") dlg.showModal(); else dlg.setAttribute("open",""); setTimeout(()=>$("#fName").focus(),30); });
+}
+function closeLead(ok){ if(dlg.open) dlg.close(); const r=leadResolve; leadResolve=null; if(r) r(ok); }
+$("#leadCancel").addEventListener("click",()=>closeLead(false));
+dlg.addEventListener("cancel",e=>{ e.preventDefault(); closeLead(false); });
+$("#leadForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v={name:$("#fName").value.trim(),email:$("#fEmail").value.trim(),company:$("#fCompany").value.trim(),role:$("#fRole").value,crew:$("#fCrew").value,trade:$("#fTrade").value,optIn:$("#fOpt").checked};
+  const err = !v.name?"Add your name.":!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)?"Add a valid work email, like name@company.com.":!v.company?"Add your company name.":!v.role?"Choose your role.":"";
+  if(err){ $("#leadErr").textContent=err; return; }
+  S.lead=v; persistLead(); closeLead(true);
+});
+
+/* ---------- actions ---------- */
+async function toggleGoing(id){
+  if(!isGoing(id)){
+    const ok=await ensureLead("going"); if(!ok) return;
+    S.me.going=S.me.going.concat([id]);
+    toast(`You’re going to ${BY_ID[id].n}.`);
+  } else {
+    S.me.going=S.me.going.filter(x=>x!==id);
+    toast(`Removed ${BY_ID[id].n} from your events.`);
+  }
+  persistMe(); refresh();
+}
+async function downloadGuide(id){
+  const ok=await ensureLead("guide"); if(!ok) return;
+  const ev=BY_ID[id];
+  if(!S.me.guides.includes(id)){ S.me.guides=S.me.guides.concat([id]); persistMe(); refresh(); }
+  const file={filename:`${ev.id}-guide-2027.html`,data:guideHTML(ev)};
+  if(S.downloads){
+    try{ await S.downloads.save(file); toast("Guide downloaded."); }
+    catch(err){ if(err&&err.code==="declined") return; if(err&&err.code==="rate_limited"){ toast("A download is already waiting for your OK. Try again in a moment."); return; } toast("Downloads aren’t available here. Open this page in a browser to save the guide."); }
+  } else {
+    try{ const url=URL.createObjectURL(new Blob([file.data],{type:"text/html"})); const a=document.createElement("a"); a.href=url; a.download=file.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000); toast("Guide downloaded."); }
+    catch(e){ toast("Downloads aren’t available here. Open this page in a browser to save the guide."); }
+  }
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-going]"); if(g){ e.preventDefault(); toggleGoing(g.dataset.going); return; }
+  const d=e.target.closest("[data-guide]"); if(d){ e.preventDefault(); downloadGuide(d.dataset.guide); return; }
+});
+
+/* ---------- guide file ---------- */
+function guideHTML(ev){
+  const rel=EVENTS.filter(x=>x.g===ev.g&&x.id!==ev.id).slice(0,4);
+  const row=(k,v)=>v?`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`:"";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(ev.n)}: event guide</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;color:#1A252B;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.55}h1{font-size:34px;line-height:1.1;margin:6px 0 8px}h2{font-size:18px;border-top:2px solid #1A252B;padding-top:10px;margin-top:32px}.k{color:#56636B}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 0;border-bottom:1px solid #D2D7D9;vertical-align:top}th{width:190px;color:#56636B;font-weight:600}li{margin:6px 0}.box{border:1px solid #D2D7D9;border-radius:8px;padding:14px 16px;margin-top:28px;background:#F3F4F1}.ad{background:#13233A;color:#F3F6F8;border-radius:8px;padding:16px 18px;margin-top:32px}.ad a{color:#F2B705}@media print{.ad{border:1px solid #13233A}}</style></head><body>
+<div class="k">Construction Owners Events Hub 2027: event guide</div>
+<h1>${esc(ev.n)}</h1>
+<div style="font-size:18px">${esc(range(ev))}<br>${esc(ev.venue)}, ${esc(place(ev))}</div>
+${ev.st==="v"?`<div class="box">These dates come from a third-party listing. Confirm them with ${esc(ev.org)} before booking travel.</div>`:""}
+<h2>About the event</h2><p>${esc(ev.about)}</p>
+<h2>At a glance</h2><table>${row("Organizer",ev.org)}${row("Format",ev.fmt)}${row("Trade focus",ev.seg)}${row("Who attends",ev.aud)}${row("Exhibit floor",ev.expo)}${row("Labor model",ev.labor==="n/a"?"":ev.labor)}${row("Website",ev.url)}</table>
+<h2>Before you go</h2><ol>
+<li>Register early. Association events often close discounted rates two to three months out.</li>
+<li>Book a hotel inside the event’s room block near ${esc(ev.venue)}. Blocks sell out first.</li>
+<li>Pick the five or six sessions that match a problem you’re solving this year, not just the keynote.</li>
+<li>List the exhibitors and peers you want to meet and send a note a week ahead to fix a time.</li>
+<li>Bring your crew size, payroll setup and current software list. Vendors give better answers with real numbers.</li>
+</ol>
+<h2>After the event</h2><ol>
+<li>Write down the three ideas you’ll act on within 30 days and who owns each.</li>
+<li>Follow up with every contact within a week while the conversation is fresh.</li>
+</ol>
+${rel.length?`<h2>Similar events in 2027</h2><ul>${rel.map(r=>`<li><b>${esc(r.n)}</b>: ${esc(range(r))}, ${esc(place(r))}</li>`).join("")}</ul>`:""}
+<div class="ad"><b>Sponsored by Lumber.</b> ${esc(AD.body)} <a href="${esc(AD.url)}">lumberfi.com</a></div>
+<p class="k" style="margin-top:28px;font-size:13px">Prepared for ${esc(S.lead?S.lead.name:"you")} by ConstructionOwners.com. Details can change; check the organizer’s site for the latest.</p>
+</body></html>`;
+}
+
+/* ---------- views ---------- */
+/* ---------- views ---------- */
+const app=$("#app");
+function route(){
+  const h=decodeURIComponent(location.hash.replace(/^#/,""));
+  if(h.startsWith("event-")&&BY_ID[h.slice(6)]) return {v:"event",id:h.slice(6)};
+  if(h==="events") return {v:"events"};
+  if(h==="calendar") return {v:"calendar"};
+  if(h==="my-events") return {v:"mine"};
+  if(h==="insights") return {v:"insights"};
+  if(h.startsWith("guide-")&&GUIDES.find(g=>g.slug===h.slice(6))) return {v:"guide",slug:h.slice(6)};
+  if(h.startsWith("segment-")&&GROUPS[h.slice(8)]) return {v:"segment",g:h.slice(8)};
+  if(h.startsWith("state-")&&EVENTS.some(e=>stateKey(e)===h.slice(6))) return {v:"state",k:h.slice(6)};
+  if(h.startsWith("city-")&&EVENTS.some(e=>slug(e.city)===h.slice(5))) return {v:"city",c:h.slice(5)};
+  if(h.startsWith("month-")&&MSLUG.includes(h.slice(6))) return {v:"month",m:MSLUG.indexOf(h.slice(6))};
+  return {v:"home"};
+}
+let current=null;
+function render(scrollTop){
+  const r=route(); current=r;
+  const navKey={home:"home",events:"events",calendar:"calendar",mine:"mine",insights:"insights"}[r.v];
+  document.querySelectorAll("[data-nav]").forEach(a=>{ if(a.dataset.nav===navKey) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  $("#nav").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false");
+  ({home:renderHome,events:renderEvents,calendar:renderCalendar,mine:renderMine,insights:renderInsights,event:()=>renderEvent(r.id),guide:()=>renderGuide(r.slug),segment:()=>renderSegment(r.g),state:()=>renderState(r.k),city:()=>renderCity(r.c),month:()=>renderMonth(r.m)})[r.v]();
+  updateChrome();
+  if(scrollTop) window.scrollTo(0,0);
+}
+function updateChrome(){ const c=$("#myCount"); c.textContent=S.me.going.length; c.hidden=!S.me.going.length; $("#navInsights").hidden=!S.canEdit; }
+let rq=0;
+function refresh(){ cancelAnimationFrame(rq); rq=requestAnimationFrame(()=>{ if(!current) return; if(current.v==="events") renderList(); else if(current.v==="event") renderEventDynamic(current.id); else if(current.v==="insights") renderInsights(); else if(current.v==="mine") renderMine(); else if(current.v==="calendar") renderSched(); else document.querySelectorAll("[data-gn]").forEach(el=>{ el.textContent=goingShort(el.dataset.gn); }); document.querySelectorAll("[data-going]").forEach(b=>{ const g=isGoing(b.dataset.going); b.classList.toggle("is-going",g); b.setAttribute("aria-pressed",g); if(!b.classList.contains("linkbtn")) b.textContent=g?"You’re going ✓":"I’m going"; }); updateChrome(); }); }
+$("#menuBtn").addEventListener("click",()=>{ const n=$("#nav"); n.classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded",n.classList.contains("open")); });
+
+function adHTML(stack){ return `<aside class="ad${stack?" stack":""}" aria-label="Sponsored"><span class="lbl">Sponsored</span><div class="mark" aria-hidden="true">Lumber</div><p><b>${esc(AD.head)}</b>${esc(AD.body)}</p><a class="adcta" href="${esc(AD.url)}" target="_blank" rel="noopener sponsored">${esc(AD.cta)}</a></aside>`; }
+function goingShort(id){ const n=goingCount(id); return n?`${n} going`:""; }
+function goingLabel(n,mine){ if(!n) return "Be the first to say you’re going"; if(mine&&n===1) return "You’re going"; return `${n} going`; }
+function setTitle(t){ document.title = t ? `${t} | Construction Owners Events` : "Construction Owners Events 2027 | Find construction events worth the trip"; }
+
+/* home */
+function renderHome(){
+  setTitle("");
+  const feat=BY_ID[TOP10[0][0]];
+  const segCounts=Object.keys(GROUPS).map(k=>[k,EVENTS.filter(e=>e.g===k).length]);
+  const st={}; EVENTS.forEach(e=>{ const k=stateKey(e); st[k]=st[k]||{k,reg:e.reg,ctry:e.ctry,n:0}; st[k].n++; });
+  const states=Object.values(st).sort((a,b)=>b.n-a.n||REGIONS[a.reg].localeCompare(REGIONS[b.reg]));
+  const today=new Date().toISOString().slice(0,10);
+  const up=EVENTS.filter(e=>e.e>=today).slice(0,6);
+  const mc=MON.map((m,i)=>EVENTS.filter(e=>pd(e.s).getMonth()===i).length);
+  app.innerHTML=`<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Find the construction events worth the trip</h1>
+      <p class="sub">${EVENTS.length} trade shows, conventions and association meetings across the US and Canada in 2027, picked for the people who run construction companies.</p>
+      <form class="searchbar" id="heroSearch" role="search"><label class="sr" for="hq">Search events</label><input id="hq" type="search" placeholder="Search events, cities or associations"><button class="btn" type="submit">Search</button></form>
+      <div class="quick">
+        <a class="chip" href="#guide-data-center-contractors">Data center work</a>
+        <a class="chip" href="#city-las-vegas">Las Vegas</a>
+        <a class="chip" href="#guide-union-contractors">Union contractors</a>
+        <a class="chip" href="#guide-canada">Canada</a>
+        <a class="chip" href="#calendar">See the full calendar</a>
+      </div>
+    </div>
+    <div class="feature">
+      <span class="flabel">Most anticipated</span>
+      <a href="#event-${feat.id}" aria-label="${esc(feat.n)}">${poster(feat,{name:true})}</a>
+      <div class="fmeta"><a href="#event-${feat.id}">${esc(feat.n)}</a><p>${esc(range(feat))}, ${esc(place(feat))}</p></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-top">
+    <div class="sec-h"><div><h2 id="h-top">Top 10 must-attend events of 2027</h2><p>Where you’ll find the most construction owners and senior leaders.</p></div><a href="#guide-must-attend-2027">See the full list</a></div>
+    <div class="rail">${TOP10.map(([id],i)=>{ const ev=BY_ID[id]; return `<a class="tcard" href="#event-${id}">${poster(ev,{rank:i+1})}<div class="tm"><b>${esc(ev.n)}</b><span>${esc(shortRange(ev))}, ${esc(ev.city)}</span></div></a>`; }).join("")}</div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-seg">
+    <div class="sec-h"><div><h2 id="h-seg">Explore by segment</h2><p>Find the events built for your trade.</p></div><a href="#events">Browse all events</a></div>
+    <div class="segs">${segCounts.map(([k,n])=>`<a class="seg-tile" href="#segment-${k}"><span class="seg-ic" style="background:var(--c-${k});${k==="electrical"?"color:#13233A":""}">${ICON[k]}</span><span><b>${esc(GROUPS[k].label)}</b><span>${n} ${n===1?"event":"events"}</span></span></a>`).join("")}</div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-up">
+    <div class="sec-h"><div><h2 id="h-up">Coming up next</h2><p>The first events on the 2027 calendar.</p></div><a href="#events">See all</a></div>
+    <div class="upnext">${up.map(ev=>`<a class="urow" href="#event-${ev.id}">${poster(ev,{city:false})}<div><b>${esc(ev.n)}</b><span>${esc(shortRange(ev))}, ${esc(place(ev))}</span><div class="g" data-gn="${ev.id}">${goingShort(ev.id)}</div></div></a>`).join("")}</div>
+  </section>
+
+  ${adHTML(false)}
+
+  <section class="sec" aria-labelledby="h-st">
+    <div class="sec-h"><div><h2 id="h-st">Explore by state and province</h2><p>Plan around the places you can reach.</p></div></div>
+    <div class="states">${states.map(s=>`<a class="st" href="#state-${s.k}"><span class="l"><span class="code">${esc(s.reg)}</span><b>${esc(REGIONS[s.reg])}</b></span><span>${s.n}</span></a>`).join("")}</div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-mo">
+    <div class="sec-h"><div><h2 id="h-mo">Explore by month</h2></div><a href="#calendar">Open the calendar</a></div>
+    <div class="months">${MON.map((m,i)=>mc[i]?`<a href="#month-${MSLUG[i]}">${m}<span>${mc[i]}</span></a>`:"").join("")}</div>
+  </section>
+  </div>`;
+  $("#heroSearch").addEventListener("submit",e=>{ e.preventDefault(); S.f={...S.f,q:$("#hq").value}; location.hash="events"; });
+}
+
+/* listing */
+function renderEvents(){
+  setTitle("All 2027 construction events");
+  const states=[...new Set(EVENTS.map(stateKey))].sort((a,b)=>REGIONS[a.split("-")[1].toUpperCase()].localeCompare(REGIONS[b.split("-")[1].toUpperCase()]));
+  app.innerHTML=`<div class="wrap page">
+    <h1>All 2027 construction events</h1>
+    <p class="lead">Every event in the hub, by month. Filter by segment, state or month, or search for an association.</p>
+    <div class="filters" role="search">
+      <label class="sr" for="q">Search events</label><input id="q" type="search" placeholder="Search by event, city or organizer" value="${esc(S.f.q)}">
+      <label class="sr" for="fg">Segment</label><select id="fg" class="sel"><option value="">All segments</option>${Object.entries(GROUPS).map(([k,g])=>`<option value="${k}"${S.f.g===k?" selected":""}>${esc(g.label)}</option>`).join("")}</select>
+      <label class="sr" for="fs">State or province</label><select id="fs" class="sel"><option value="">All states and provinces</option>${states.map(k=>`<option value="${k}"${S.f.st===k?" selected":""}>${esc(REGIONS[k.split("-")[1].toUpperCase()])}</option>`).join("")}</select>
+      <label class="sr" for="fm">Month</label><select id="fm" class="sel"><option value="">Any month</option>${MONTHS.map((m,i)=>`<option value="${i}"${S.f.m===String(i)?" selected":""}>${m}</option>`).join("")}</select>
+      <label class="chk"><input type="checkbox" id="fmine"${S.f.mine?" checked":""}> Only my events</label>
+    </div>
+    <div class="result-meta"><span id="rcount" aria-live="polite"></span><button class="linkbtn" id="clr" type="button">Clear filters</button></div>
+    <div id="list"></div>
+  </div>`;
+  $("#q").addEventListener("input",e=>{ S.f.q=e.target.value; renderList(); });
+  $("#fg").addEventListener("change",e=>{ S.f.g=e.target.value; renderList(); });
+  $("#fs").addEventListener("change",e=>{ S.f.st=e.target.value; renderList(); });
+  $("#fm").addEventListener("change",e=>{ S.f.m=e.target.value; renderList(); });
+  $("#fmine").addEventListener("change",e=>{ S.f.mine=e.target.checked; renderList(); });
+  $("#clr").addEventListener("click",()=>{ S.f={q:"",g:"",st:"",m:"",mine:false}; renderEvents(); });
+  renderList();
+}
+function matches(ev){
+  const q=S.f.q.trim().toLowerCase();
+  if(q && !(`${ev.n} ${ev.city} ${ev.reg} ${REGIONS[ev.reg]} ${ev.org} ${ev.seg}`.toLowerCase().includes(q))) return false;
+  if(S.f.g&&ev.g!==S.f.g) return false;
+  if(S.f.st&&stateKey(ev)!==S.f.st) return false;
+  if(S.f.m!==""&&pd(ev.s).getMonth()!==Number(S.f.m)) return false;
+  if(S.f.mine&&!isGoing(ev.id)) return false;
+  return true;
+}
+function rowHTML(ev){
+  const n=goingCount(ev.id), g=isGoing(ev.id);
+  const loc = ev.venue===`${ev.city}, ${ev.reg}` ? place(ev) : `${ev.venue}, ${place(ev)}`;
+  return `<article class="ev"><a href="#event-${ev.id}" tabindex="-1">${poster(ev,{city:false})}</a>
+    <div><h4><a href="#event-${ev.id}">${esc(ev.n)}</a></h4><p class="where">${esc(shortRange(ev))}, ${esc(loc)}</p>
+      <div class="tags"><span class="tag"><span class="dot" style="background:var(--c-${ev.g})"></span>${esc(GROUPS[ev.g].label)}</span><span class="tag">${esc(ev.fmt)}</span>${ev.co==="partner"?`<span class="tag co">Construction Owners media partner</span>`:""}${ev.st==="v"?`<span class="tag warn">Dates to confirm</span>`:""}</div></div>
+    <div class="act"><span class="going-n">${goingLabel(n,g)}</span><button type="button" class="btn sm${g?" is-going":""}" data-going="${ev.id}" aria-pressed="${g}">${g?"You’re going ✓":"I’m going"}</button></div>
+  </article>`;
+}
+function monthGrouped(evs,withAd){
+  const byM={}; evs.forEach(e=>{ const m=pd(e.s).getMonth(); (byM[m]=byM[m]||[]).push(e); });
+  let h="",i=0; const keys=Object.keys(byM).sort((a,b)=>a-b);
+  keys.forEach(m=>{ h+=`<div class="month"><h3>${MONTHS[m]}</h3>${byM[m].map(rowHTML).join("")}</div>`; i++; if(withAd&&i===2) h+=adHTML(false); });
+  if(withAd&&i<2) h+=adHTML(false);
+  return h;
+}
+function renderList(){
+  const el=$("#list"); if(!el) return;
+  const evs=EVENTS.filter(matches);
+  $("#rcount").textContent = evs.length===EVENTS.length ? `Showing all ${evs.length} events` : `Showing ${evs.length} of ${EVENTS.length} events`;
+  el.innerHTML = evs.length ? monthGrouped(evs,true) : `<div class="empty">No events match these filters. Try another segment or state, or clear the search.</div>`;
+}
+
+/* landing pages (segment / state / city / month) */
+function landing({title,lead,evs,crumb,related}){
+  setTitle(title);
+  app.innerHTML=`<div class="wrap page">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="#">Explore</a> / ${crumb}</nav>
+    <h1>${esc(title)}</h1>
+    <p class="lead">${esc(lead)}</p>
+    ${evs.length?monthGrouped(evs,true):`<div class="empty">No events listed here yet.</div>`}
+    ${related&&related.length?`<div class="sec-h" style="margin-top:36px"><h2 style="font-size:20px">Keep exploring</h2></div><div class="related">${related.join("")}</div>`:""}
+  </div>`;
+}
+const chip=(href,label)=>`<a class="chip" href="${href}">${esc(label)}</a>`;
+function renderSegment(g){
+  const evs=EVENTS.filter(e=>e.g===g);
+  landing({title:`${GROUPS[g].label} events in 2027`,lead:`${GROUPS[g].lead} ${evs.length} events on the calendar.`,evs,crumb:"Segments",related:Object.keys(GROUPS).filter(k=>k!==g).map(k=>chip(`#segment-${k}`,GROUPS[k].label))});
+}
+function renderState(k){
+  const evs=EVENTS.filter(e=>stateKey(e)===k); const name=REGIONS[evs[0].reg];
+  const cities=[...new Set(evs.map(e=>e.city))];
+  landing({title:`Construction events in ${name}, 2027`,lead:`${evs.length} ${evs.length===1?"event":"events"} in ${name} this year, in ${cities.join(", ")}.`,evs,crumb:"States and provinces",related:cities.filter(c=>CITY_GUIDES.includes(c)).map(c=>chip(`#city-${slug(c)}`,`${c} construction events`))});
+}
+function renderCity(c){
+  const evs=EVENTS.filter(e=>slug(e.city)===c); const name=evs[0].city;
+  landing({title:`${name} construction events and trade shows, 2027`,lead:`${evs.length} construction ${evs.length===1?"event":"events"} in ${name}, ${REGIONS[evs[0].reg]} in 2027. Book hotels early: room blocks near the big venues fill first.`,evs,crumb:"Cities",related:[chip(`#state-${stateKey(evs[0])}`,`All events in ${REGIONS[evs[0].reg]}`)].concat(CITY_GUIDES.filter(x=>slug(x)!==c).slice(0,6).map(x=>chip(`#city-${slug(x)}`,x)))});
+}
+function renderMonth(m){
+  const evs=EVENTS.filter(e=>pd(e.s).getMonth()===m);
+  landing({title:`Construction events in ${MONTHS[m]} 2027`,lead:`${evs.length} construction ${evs.length===1?"event":"events"} start in ${MONTHS[m]} 2027.`,evs,crumb:"Months",related:MON.map((x,i)=>i!==m&&EVENTS.some(e=>pd(e.s).getMonth()===i)?chip(`#month-${MSLUG[i]}`,MONTHS[i]):"").filter(Boolean)});
+}
+function renderGuide(sl){
+  const G=GUIDES.find(g=>g.slug===sl); setTitle(G.title);
+  const items = G.ranked ? G.ranked() : EVENTS.filter(G.filter).map(e=>({id:e.id}));
+  app.innerHTML=`<div class="wrap page">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="#">Explore</a> / Guides</nav>
+    <h1>${esc(G.title)}</h1>
+    <p class="lead">${esc(G.lead)}</p>
+    <ol class="ranked">${items.map((it,i)=>{ const ev=BY_ID[it.id]; const g=isGoing(ev.id); return `<li><span class="n">${i+1}</span><a href="#event-${ev.id}" tabindex="-1">${poster(ev,{city:false})}</a><div><b><a href="#event-${ev.id}">${esc(ev.n)}</a></b><p>${esc(shortRange(ev))}, ${esc(place(ev))}. ${esc(it.why||ev.aud+".")}</p></div><div class="act"><button type="button" class="btn sm${g?" is-going":""}" data-going="${ev.id}" aria-pressed="${g}">${g?"You’re going ✓":"I’m going"}</button></div></li>`; }).join("")}</ol>
+    ${adHTML(false)}
+    <div class="sec-h" style="margin-top:36px"><h2 style="font-size:20px">More guides</h2></div>
+    <div class="related">${GUIDES.filter(g=>g.slug!==sl).map(g=>chip(`#guide-${g.slug}`,g.short)).join("")}</div>
+  </div>`;
+}
+
+/* calendar */
+function renderCalendar(){
+  setTitle("2027 construction events calendar");
+  app.innerHTML=`<div class="wrap page">
+    <h1>2027 calendar</h1>
+    <p class="lead">Every event as a bar across the year, by segment. Select a bar to open the event.</p>
+    <div class="sched-wrap"><div class="sched-scroll"><div class="sched" id="sched"></div></div>
+    <div class="legend"><span><i></i>Confirmed dates</span><span><i class="u"></i>Dates to confirm</span><span><i class="g"></i>You’re going</span></div></div>
+  </div>`;
+  renderSched();
+}
+function renderSched(){
+  const el=$("#sched"); if(!el) return;
+  let h=`<div></div><div class="mh">${MON.map(m=>`<span>${m}</span>`).join("")}</div>`;
+  Object.entries(GROUPS).forEach(([k,g])=>{
+    const lanes=[]; const pos=EVENTS.filter(e=>e.g===k).map(ev=>{ const a=doy(ev.s), b=doy(ev.e)+1; let li=lanes.findIndex(end=>end<=a-2); if(li<0){ li=lanes.length; lanes.push(0); } lanes[li]=b; return {ev,a,b,li}; });
+    const H=Math.max(1,lanes.length)*18+10;
+    h+=`<a class="rowlabel" href="#segment-${k}" style="text-decoration:none"><span class="sw" style="background:var(--c-${k})"></span>${esc(g.label)}</a>`;
+    h+=`<div class="track" style="min-height:${H}px">${pos.map(p=>{ const cls=["bar"]; if(isGoing(p.ev.id)) cls.push("going"); if(p.ev.st==="v") cls.push("unconfirmed"); return `<a class="${cls.join(" ")}" href="#event-${p.ev.id}" style="left:${p.a/365*100}%;width:${Math.max((p.b-p.a)/365*100,.8)}%;top:${6+p.li*18}px;background-color:var(--c-${k})" title="${esc(p.ev.n)}, ${esc(range(p.ev))}, ${esc(place(p.ev))}" aria-label="${esc(p.ev.n)}, ${esc(range(p.ev))}"></a>`; }).join("")}</div>`;
+  });
+  el.innerHTML=h;
+}
+
+/* event detail */
+function renderEvent(id){
+  const ev=BY_ID[id]; setTitle(ev.n);
+  const a=pd(ev.s), b=pd(ev.e);
+  const wd=d=>d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+  const rel=EVENTS.filter(x=>x.g===ev.g&&x.id!==ev.id).slice(0,4);
+  const inGuides=GUIDES.filter(G=>(G.ranked?G.ranked().some(x=>x.id===id):G.filter(ev)));
+  const site = ev.url ? `<a class="btn ghost" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.co==="coverage"?"Read our coverage":"Official site"}</a>` : "";
+  app.innerHTML=`<div class="wrap"><div class="detail">
+    <div class="left">
+      ${poster(ev,{name:true})}
+      <div class="side-box who" id="who"></div>
+      ${adHTML(true)}
+    </div>
+    <article>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="#">Explore</a> / <a href="#segment-${ev.g}">${esc(GROUPS[ev.g].label)}</a></nav>
+      <div class="tags"><span class="tag"><span class="dot" style="background:var(--c-${ev.g})"></span>${esc(GROUPS[ev.g].label)}</span><span class="tag">${esc(ev.fmt)}</span>${ev.co==="partner"?`<span class="tag co">Construction Owners media partner</span>`:""}</div>
+      <h1>${esc(ev.n)}</h1>
+      <div class="info">
+        <div class="row"><div class="ib"><small>${MON[a.getMonth()]}</small><b>${a.getDate()}</b></div><div><strong>${esc(wd(a))}${ev.s!==ev.e?` to ${esc(wd(b))}`:""}, 2027</strong><span id="cd"></span></div></div>
+        <div class="row"><div class="ib">${ICON.pin}</div><div>${ev.venue===`${ev.city}, ${ev.reg}`?`<strong>${esc(place(ev))}</strong><span>Venue to be announced</span>`:`<strong>${esc(ev.venue)}</strong><span>${esc(place(ev))}</span>`}</div></div>
+        <div class="row"><div class="ib">${ICON.org}</div><div><strong>${esc(ev.org)}</strong><span>Organizer</span></div></div>
+      </div>
+      ${ev.st==="v"?`<p class="notice">These dates come from a third-party listing. Confirm with the organizer before you book travel.</p>`:""}
+      <div class="rsvp"><div class="rh">Planning to attend?</div><div class="rb" id="actions"></div></div>
+      <section class="alertbox" id="alertbox" aria-label="Event updates by email"></section>
+      <h2>About the event</h2><p class="about">${esc(ev.about)}</p>
+      <h2>Who you’ll meet</h2><p class="about">${esc(ev.aud)}.</p>
+      <h2>At a glance</h2>
+      <dl class="facts">
+        <dt>Format</dt><dd>${esc(ev.fmt)}</dd>
+        <dt>Trade focus</dt><dd>${esc(ev.seg)}</dd>
+        <dt>Exhibit floor</dt><dd>${esc(ev.expo)}</dd>
+        ${ev.labor!=="n/a"?`<dt>Labor model</dt><dd>${esc(ev.labor)}</dd>`:""}
+        <dt>Date status</dt><dd>${ev.st==="v"?"To confirm with the organizer":"Confirmed by the organizer"}</dd>
+      </dl>
+      ${inGuides.length?`<h2>Featured in</h2><div class="related">${inGuides.map(G=>chip(`#guide-${G.slug}`,G.short)).join("")}${chip(`#state-${stateKey(ev)}`,`Events in ${REGIONS[ev.reg]}`)}</div>`:`<h2>Featured in</h2><div class="related">${chip(`#state-${stateKey(ev)}`,`Events in ${REGIONS[ev.reg]}`)}</div>`}
+      ${rel.length?`<h2>More ${esc(GROUPS[ev.g].label.toLowerCase())} events</h2><div class="rel">${rel.map(r=>`<a href="#event-${r.id}">${poster(r,{city:false})}<b>${esc(r.n)}</b><span>${esc(shortRange(r))}, ${esc(r.city)}</span></a>`).join("")}</div>`:""}
+    </article>
+  </div></div>`;
+  renderEvent._site=site;
+  const du=daysUntil(ev), len=doy(ev.e)-doy(ev.s);
+  $("#cd").textContent = du>1?`Starts in ${du} days`:du===1?"Starts tomorrow":du>=-len?"Happening now":"This event has ended";
+  renderEventDynamic(id);
+}
+function renderEventDynamic(id){
+  const box=$("#actions"); if(!box) return;
+  renderAlert(id);
+  const g=isGoing(id), n=goingCount(id), gd=S.me.guides.includes(id);
+  box.innerHTML=`<p>${g?"You’re on the list. Grab the planning guide before you book travel.":"Let us know you’re going and get a free planning guide for this event."}</p>
+    <button type="button" class="btn${g?" is-going":""}" data-going="${id}" aria-pressed="${g}">${g?"You’re going ✓":"I’m going"}</button>
+    <button type="button" class="btn ghost" data-guide="${id}">${gd?"Download the guide again":"Download event guide"}</button>${renderEvent._site||""}`;
+  const br=roleBreakdown(id);
+  $("#who").innerHTML = n ? `<h3>${n} ${n===1?"person is":"people are"} going</h3><ul>${br.map(([r,c])=>`<li><span>${esc(ROLES[r])}</span><span>${c}</span></li>`).join("")}</ul>` : `<h3>Who’s going</h3><div style="color:var(--muted);font-size:14.5px">No one yet. Say you’re going and we’ll show how many owners, finance leaders and others will be there.</div>`;
+}
+
+/* email alerts */
+ICON.bell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function renderAlert(id){
+  const el=$("#alertbox"); if(!el) return;
+  const on=!!(S.alert&&S.alert.events.includes(id));
+  if(on){
+    el.innerHTML=`<div class="al-ic">${ICON.bell}</div><div><b>Alerts are on for this event</b><p>We’ll email <strong>${esc(S.alert.email)}</strong> if the dates, venue or registration details change.</p></div><button type="button" class="linkbtn" id="alOff">Turn off alerts</button>`;
+    $("#alOff").addEventListener("click",()=>setAlert(id,false));
+    return;
+  }
+  const pre=(S.alert&&S.alert.email)||(S.lead&&S.lead.email)||"";
+  el.innerHTML=`<div class="al-ic">${ICON.bell}</div><div class="al-main"><b>Get updates about this event</b><p>We’ll email you if the dates, venue or registration details change. Email only, and you can turn it off anytime.</p><form class="al-form" id="alForm" novalidate><label class="sr" for="alEmail">Email address</label><input id="alEmail" type="email" autocomplete="email" placeholder="you@company.com" value="${esc(pre)}" required><button class="btn navy" type="submit">Subscribe</button></form><div class="err" id="alErr" role="alert"></div></div>`;
+  $("#alForm").addEventListener("submit",e=>{ e.preventDefault(); const v=$("#alEmail").value.trim(); if(!EMAIL_RE.test(v)){ $("#alErr").textContent="Enter a valid email, like name@company.com."; return; } setAlert(id,true,v); });
+}
+function setAlert(id,on,email){
+  const a=S.alert?{email:S.alert.email,events:S.alert.events.slice()}:{email:"",events:[]};
+  if(email) a.email=email;
+  a.events = on ? [...new Set(a.events.concat([id]))] : a.events.filter(x=>x!==id);
+  S.alert=a; saveLocal(); renderAlert(id);
+  toast(on?`Subscribed. We’ll email you about ${BY_ID[id].n}.`:"Alerts turned off for this event.");
+  if(S.mode==="db"){
+    chain=chain.then(()=>S.db.doc("alerts/"+S.uid).set({email:a.email,events:a.events,updatedAt:Date.now()})).catch(err=>{ if(err&&err.code==="invalid_argument"){ S.mode="local"; } else toast("Couldn’t save your alert. Check your connection and try again."); });
+  }
+}
+function alertSubs(id){
+  const list=[...S.alerts.entries()].map(([uid,v])=>({uid,...v}));
+  if(S.alert&&S.uid&&!S.alerts.has(S.uid)) list.push({uid:S.uid,email:S.alert.email,events:S.alert.events,updatedAt:Date.now()});
+  return list.filter(s=>Array.isArray(s.events)&&s.events.includes(id)&&s.email);
+}
+function alertSection(id){
+  const subs=alertSubs(id);
+  return `<h3 style="font-size:17px;margin:28px 0 0">Email alert subscribers (${subs.length})</h3>${subs.length?`<div class="tbl-scroll"><table><thead><tr><th>Email</th><th>Last updated</th></tr></thead><tbody>${subs.map(s=>`<tr><td>${esc(s.email)}</td><td>${s.updatedAt?esc(new Date(s.updatedAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})):""}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No one has subscribed to alerts for this event yet.</div>`}`;
+}
+function exportAlerts(){
+  const q=v=>{ let s=String(v==null?"":v); if(/^[=+\-@]/.test(s)) s="'"+s; return `"${s.replace(/"/g,'""')}"`; };
+  const lines=[["Email","Event","Event dates"].map(q).join(",")];
+  EVENTS.forEach(ev=>alertSubs(ev.id).forEach(s=>lines.push([s.email,ev.n,range(ev)].map(q).join(","))));
+  if(S.downloads){ S.downloads.save({filename:"events-2027-alert-subscribers.csv",data:lines.join("\n")}).then(()=>toast("CSV downloaded.")).catch(err=>{ if(!(err&&err.code==="declined")) toast("Downloads aren’t available here."); }); }
+  else toast("Downloads aren’t available here.");
+}
+
+/* my events */
+function renderMine(){
+  setTitle("My events");
+  const evs=EVENTS.filter(e=>isGoing(e.id));
+  app.innerHTML=`<div class="wrap page">
+    <h1>My 2027 events</h1>
+    <p class="lead">${evs.length?`You’re going to ${evs.length} ${evs.length===1?"event":"events"}. Download a guide for each before you book travel.`:"You haven’t marked any events yet."}</p>
+    ${S.mode==="local"&&evs.length?`<p class="notice">Your list is saved on this device only.</p>`:""}
+    ${evs.length?`<div class="tbl-scroll"><table><thead><tr><th>Event</th><th>Dates</th><th>Where</th><th class="num">Going</th><th></th></tr></thead><tbody>${evs.map(ev=>`<tr><td><a href="#event-${ev.id}">${esc(ev.n)}</a></td><td>${esc(range(ev))}</td><td>${esc(place(ev))}</td><td class="num">${goingCount(ev.id)}</td><td style="white-space:nowrap"><button class="linkbtn" data-guide="${ev.id}">Guide</button> &nbsp; <button class="linkbtn" data-going="${ev.id}">Remove</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Start with the <a href="#guide-must-attend-2027">top 10 must-attend events</a> or <a href="#events">browse them all</a>, and select “I’m going” on the ones you plan to attend.</div>`}
+  </div>`;
+}
+
+/* SEO footer */
+function renderFooter(){
+  const segs=Object.entries(GROUPS).map(([k,g])=>`<li><a href="#segment-${k}">${esc(g.label)} events 2027</a></li>`).join("");
+  const st={}; EVENTS.forEach(e=>{ const k=stateKey(e); st[k]=(st[k]||{k,reg:e.reg,n:0}); st[k].n++; });
+  const states=Object.values(st).sort((a,b)=>b.n-a.n).slice(0,9).map(s=>`<li><a href="#state-${s.k}">Construction events in ${esc(REGIONS[s.reg])}</a></li>`).join("");
+  const cities=CITY_GUIDES.slice(0,9).map(c=>`<li><a href="#city-${slug(c)}">${esc(c)} construction events</a></li>`).join("");
+  const guides=GUIDES.map(g=>`<li><a href="#guide-${g.slug}">${esc(g.short)} 2027</a></li>`).join("");
+  $("#seo").innerHTML=`<div class="wrap">
+    <h2>Explore construction events</h2>
+    <p class="intro">Guides to the 2027 construction event calendar by trade, place and audience.</p>
+    <div class="seo-cols">
+      <div><h3>Popular guides</h3><ul>${guides}</ul></div>
+      <div><h3>By segment</h3><ul>${segs}</ul></div>
+      <div><h3>By state and province</h3><ul>${states}</ul></div>
+      <div><h3>By city</h3><ul>${cities}</ul></div>
+    </div>
+    <div class="base">
+      <a class="brand" href="#"><span class="logo">${$(".logo").innerHTML}</span><span><b>Construction Owners</b></span></a>
+      <p>Listings come from organizer sites and industry calendars. Events marked “Dates to confirm” come from third-party listings, so check with the organizer before booking travel. When you mark yourself as going or download a guide, we keep your name, company and role to send event updates and show attendance by role. Names are never shown publicly.</p>
+    </div>
+  </div>`;
+}
+/* insights (owner / editors) */
+let insSel=null;
+function renderInsights(){
+  document.title="Insights | Construction Owners Events 2027";
+  if(!S.canEdit){ app.innerHTML=`<div class="wrap page"><h1>Insights</h1><div class="empty">Only the people who manage this hub can see attendee insights. <a href="#">Back to the calendar</a>.</div></div>`; return; }
+  const people=[...S.leads.entries()].map(([uid,l])=>({uid,...l,rs:S.rsvps.get(uid)||{going:[],guides:[]}}));
+  const rows=EVENTS.map(ev=>({ev,going:goingCount(ev.id),guides:guideCount(ev.id),alerts:alertSubs(ev.id).length})).filter(r=>r.going||r.guides||r.alerts).sort((a,b)=>b.going-a.going||b.guides-a.guides||b.alerts-a.alerts);
+  const alertPeople=new Set(EVENTS.flatMap(ev=>alertSubs(ev.id).map(s=>s.uid))).size;
+  const totalGoing=allDocs().reduce((s,d)=>s+((d.going||[]).length),0);
+  const totalGuides=allDocs().reduce((s,d)=>s+((d.guides||[]).length),0);
+  const sel=insSel&&BY_ID[insSel]?insSel:(rows[0]&&rows[0].ev.id);
+  const att=sel?people.filter(p=>(p.rs.going||[]).includes(sel)||(p.rs.guides||[]).includes(sel)):[];
+  app.innerHTML=`<div class="wrap page">
+    <h1>Attendee insights</h1>
+    <p class="lead">Everyone who marked an event or downloaded a guide. Only you and editors of this hub can see names and emails.</p>
+    <div class="kpis">
+      <div class="kpi"><b>${people.length}</b><span>People who signed up</span></div>
+      <div class="kpi"><b>${totalGoing}</b><span>“I’m going” marks</span></div>
+      <div class="kpi"><b>${totalGuides}</b><span>Guides downloaded</span></div>
+      <div class="kpi"><b>${alertPeople}</b><span>Email alert subscribers</span></div>
+      <div class="kpi"><b>${rows.length}</b><span>Events with interest</span></div>
+    </div>
+    <div class="toolbar"><button class="btn sm" id="expAll" type="button">Export all as CSV</button><button class="btn sm ghost" id="expAl" type="button">Export alert subscribers</button></div>
+    ${rows.length?`<div class="tbl-scroll"><table><thead><tr><th>Event</th><th>Dates</th><th class="num">Going</th><th class="num">Guides</th><th class="num">Alerts</th></tr></thead><tbody>${rows.map(r=>`<tr class="pick${r.ev.id===sel?" sel":""}" data-ins="${r.ev.id}" tabindex="0"><td>${esc(r.ev.n)}</td><td>${esc(range(r.ev))}</td><td class="num">${r.going}</td><td class="num">${r.guides}</td><td class="num">${r.alerts}</td></tr>`).join("")}</tbody></table></div>
+    <h2 style="font-size:20px;margin:32px 0 0">${sel?esc(BY_ID[sel].n):""}</h2>
+    ${att.length?`<div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Company</th><th>Role</th><th>Email</th><th>Field crew</th><th>Status</th></tr></thead><tbody>${att.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.company)}</td><td>${esc(ROLE_ONE[p.role]||"")}</td><td>${esc(p.email)}</td><td>${esc(p.crew||"")}</td><td>${[(p.rs.going||[]).includes(sel)?"Going":"",(p.rs.guides||[]).includes(sel)?"Downloaded guide":""].filter(Boolean).join(", ")}${p.optIn?"":" (no updates)"}</td></tr>`).join("")}</tbody></table></div><div class="toolbar"><button class="btn sm ghost" id="expOne" type="button">Export this event as CSV</button></div>`:`<div class="empty">No contact details for this event yet. Counts can include people who signed up before contact capture was on.</div>`}`
+    :`<div class="empty">No one has marked an event or downloaded a guide yet. Share the hub link and interest will show up here as it comes in.</div>`}
+    ${rows.length&&sel?alertSection(sel):""}
+  </div>`;
+  app.querySelectorAll("[data-ins]").forEach(tr=>{ const go=()=>{ insSel=tr.dataset.ins; renderInsights(); }; tr.addEventListener("click",go); tr.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
+  const ea=$("#expAll"); if(ea) ea.addEventListener("click",()=>exportCSV(people,null));
+  const eo=$("#expOne"); if(eo) eo.addEventListener("click",()=>exportCSV(att,sel));
+  const xa=$("#expAl"); if(xa) xa.addEventListener("click",exportAlerts);
+}
+function exportCSV(people,only){
+  const q=v=>{ let s=String(v==null?"":v); if(/^[=+\-@]/.test(s)) s="'"+s; return `"${s.replace(/"/g,'""')}"`; };
+  const lines=[["Name","Email","Company","Role","Field crew","Main trade","Updates opt-in","Event","Event dates","Going","Downloaded guide"].map(q).join(",")];
+  people.forEach(p=>{
+    const ids=new Set([...(p.rs.going||[]),...(p.rs.guides||[])]);
+    [...ids].filter(id=>BY_ID[id]&&(!only||id===only)).forEach(id=>{
+      lines.push([p.name,p.email,p.company,ROLE_ONE[p.role]||"",p.crew||"",GROUPS[p.trade]?GROUPS[p.trade].label:"",p.optIn?"Yes":"No",BY_ID[id].n,range(BY_ID[id]),(p.rs.going||[]).includes(id)?"Yes":"No",(p.rs.guides||[]).includes(id)?"Yes":"No"].map(q).join(","));
+    });
+  });
+  const data=lines.join("\n"), filename=only?`${only}-attendees.csv`:"events-2027-attendees.csv";
+  if(S.downloads){ S.downloads.save({filename,data}).then(()=>toast("CSV downloaded.")).catch(err=>{ if(!(err&&err.code==="declined")) toast("Downloads aren’t available here."); }); }
+  else toast("Downloads aren’t available here.");
+}
+
+/* ---------- connect to the runtime ---------- */
+async function connect(){
+  const c=window.claude;
+  if(!c||typeof c.use!=="function"){ S.mode="local"; refresh(); return; }
+  let db=null,user=null;
+  try{ [db,user,S.downloads]=await Promise.all([c.use("db"),c.use("user"),c.use("downloads")]); }catch(e){}
+  S.user=user;
+  if(user){ try{ S.canEdit=!!(await user.canEdit()); }catch(e){} }
+  if(user){ try{ S.uid=await user.id(); }catch(e){ S.uid=null; } }
+  if(!db||!S.uid){ S.mode="local"; refresh(); return; }
+  let canWrite=null; try{ canWrite=await user.can("data.write"); }catch(e){}
+  S.db=db; S.mode = canWrite===false ? "local" : "db";
+  const timer=setTimeout(()=>{ if(!S.gotFirst){ refresh(); } },10000);
+  db.collection("rsvps").onSnapshot(snap=>{
+    clearTimeout(timer);
+    const m=new Map(); snap.docs.forEach(d=>{ if(d.exists){ const v=d.data()||{}; m.set(d.id,{...v,__id:d.id}); } });
+    S.rsvps=m;
+    if(!S.gotFirst){
+      S.gotFirst=true;
+      const mine=m.get(S.uid);
+      if(mine){ const loc=S.me; S.me={going:[...new Set([...(mine.going||[]),...loc.going])],guides:[...new Set([...(mine.guides||[]),...loc.guides])]}; if(S.me.going.length!==(mine.going||[]).length||S.me.guides.length!==(mine.guides||[]).length) persistMe(); }
+      else if(S.me.going.length||S.me.guides.length){ persistMe(); }
+      saveLocal();
+    }
+    refresh();
+  },err=>{ clearTimeout(timer); });
+  try{ const ld=await db.doc("leads/"+S.uid).get(); if(ld.exists){ S.lead=ld.data(); saveLocal(); } else if(S.lead&&S.lead.email){ persistLead(); } }catch(e){}
+  try{ const al=await db.doc("alerts/"+S.uid).get(); if(al.exists){ const v=al.data()||{}; const loc=S.alert; S.alert={email:v.email||(loc&&loc.email)||"",events:[...new Set([...(v.events||[]),...((loc&&loc.events)||[])])]}; saveLocal(); } else if(S.alert&&S.alert.events.length){ db.doc("alerts/"+S.uid).set({email:S.alert.email,events:S.alert.events,updatedAt:Date.now()}).catch(()=>{}); } }catch(e){}
+  if(S.canEdit){
+    db.collection("alerts").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>{ if(d.exists) m.set(d.id,d.data()||{}); }); S.alerts=m; if(current&&current.v==="insights") refresh(); },()=>{});
+    db.collection("leads").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>{ if(d.exists) m.set(d.id,d.data()||{}); }); S.leads=m; if(current&&current.v==="insights") refresh(); },()=>{});
+  }
+  refresh();
+}
+
+window.addEventListener("hashchange",()=>render(true));
+renderFooter();
+render(false);
+connect();
+})();
+
+</script>
+</body>
+</html>

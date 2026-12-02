@@ -1,44 +1,54 @@
-/** Chips (reference `.chip`, segment dot chip, `mpChip()`). Shared component. */
+/**
+ * Live site chips and tags: `.chip` (link pill: quick links, related, featured in)
+ * and `.tag` (row/event tags: segment dot, format, media partner, dates to confirm).
+ * Shared component.
+ */
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { UiIcon } from '@/components/icons'
-import type { Segment } from '@/lib/types'
+import type { Event, Segment } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-export function Chip({
-  children,
-  href,
-  className,
-}: {
-  children: ReactNode
-  href?: string
-  className?: string
-}) {
-  if (href) {
-    return (
-      <Link className={cn('chip', className)} href={href}>
-        {children}
-      </Link>
-    )
-  }
-  return <span className={cn('chip', className)}>{children}</span>
-}
-
-export function SegmentChip({ segment }: { segment: Pick<Segment, 'label' | 'color'> }) {
+export function Chip({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Chip>
-      <span className="dot" style={{ background: segment.color }} aria-hidden="true" />
-      {segment.label}
-    </Chip>
+    <Link className="chip" href={href}>
+      {children}
+    </Link>
   )
 }
 
-export function PartnerChip() {
+export function Tag({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn('tag', className)}>{children}</span>
+}
+
+export function SegmentTag({ segment }: { segment: Pick<Segment, 'label' | 'color'> }) {
   return (
-    <span className="chip partner">
-      <UiIcon name="mic" />
-      Construction Owners media partner
-    </span>
+    <Tag>
+      <span className="dot" style={{ background: segment.color }} />
+      {segment.label}
+    </Tag>
+  )
+}
+
+/** Segment, format, media partner and (optionally) dates-to-confirm tags. */
+export function EventTags({
+  event,
+  showUnconfirmed = true,
+}: {
+  event: Event
+  showUnconfirmed?: boolean
+}) {
+  return (
+    <div className="tags">
+      <SegmentTag segment={event.segment} />
+      <Tag>{event.format}</Tag>
+      {event.partnerType === 'partner' ? (
+        <Tag className="co">Construction Owners media partner</Tag>
+      ) : null}
+      {event.status === 'cancelled' ? <Tag className="warn">Cancelled</Tag> : null}
+      {showUnconfirmed && !event.datesConfirmed ? (
+        <Tag className="warn">Dates to confirm</Tag>
+      ) : null}
+    </div>
   )
 }
