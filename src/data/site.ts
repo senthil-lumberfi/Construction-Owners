@@ -1,0 +1,33 @@
+/**
+ * Site settings and static-page SEO (becomes the `site-settings` global and the
+ * `pages` collection in Phase 2). Copy comes from design/reference-ui.html.
+ */
+import type { PageSeo, SiteSettings } from '@/lib/types'
+
+export const SITE_SETTINGS: SiteSettings = {
+  siteName: 'Construction Owners Events',
+  titleTemplate: '%s | Construction Owners Events',
+  defaultTitle: 'Construction Owners Events 2027 | Find construction events worth the trip',
+  defaultDescription:
+    'Discover 2027 construction trade shows, conventions and association meetings across the US and Canada, picked for the people who run construction companies.',
+  organization: {
+    name: 'Construction Owners',
+    url: 'https://www.constructionowners.com',
+    logoPath: '/brand/logo-full.png',
+  },
+  footerHeading: 'Explore construction events',
+  footerSubheading: 'Guides to the 2027 construction event calendar by trade, place and audience.',
+  footerDisclaimer:
+    'Listings come from organizer sites and industry calendars. Events marked “Dates to confirm” come from third-party listings, so check with the organizer before booking travel. When you mark yourself as going or download a guide, we keep your name, company and role to send event updates and show attendance by role. Names are never shown publicly.',
+}
+
+export const PAGES: PageSeo[] = [
+  {
+    route: '/',
+    title: 'Construction Owners Events 2027 | Find construction events worth the trip',
+    seo: null,
+  },
+  { route: '/events', title: 'All 2027 construction events', seo: null },
+  { route: '/calendar', title: '2027 calendar', seo: null },
+  { route: '/my-events', title: 'My 2027 events', seo: null },
+]

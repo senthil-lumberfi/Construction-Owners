@@ -1,0 +1,243 @@
+/**
+ * Domain types returned by src/lib/data.ts. They mirror the Payload collections in
+ * spec §5 as they will come back from the Local API at depth 1 (relationships
+ * populated), so pages and components do not change when Phase 2 swaps the source.
+ * Client-safe (types only).
+ */
+import type { SegmentIconKey } from '@/components/icons'
+import type { CountryCode } from '@/data/types'
+import type { RoleGroupKey } from '@/data/options'
+
+export type ID = string
+
+/** `@payloadcms/plugin-seo` meta group plus our extra fields. */
+export interface SeoFields {
+  title?: string | null
+  description?: string | null
+  image?: MediaRef | null
+  canonicalURL?: string | null
+  noindex?: boolean | null
+  includeInSitemap?: boolean | null
+}
+
+export interface MediaRef {
+  url: string
+  alt: string
+  width?: number | null
+  height?: number | null
+}
+
+export interface Segment {
+  id: ID
+  label: string
+  slug: string
+  description: string
+  /** Hex color, admin-editable. */
+  color: string
+  /** Dark text on the color (e.g. electrical). */
+  lightBackground: boolean
+  icon: SegmentIconKey
+  sortOrder: number
+  seo: SeoFields | null
+}
+
+export interface Region {
+  id: ID
+  /** e.g. NV, ON */
+  code: string
+  name: string
+  country: CountryCode
+  slug: string
+  seo: SeoFields | null
+}
+
+export interface City {
+  id: ID
+  name: string
+  slug: string
+  region: Region
+  tip: string | null
+  seo: SeoFields | null
+}
+
+export interface NewsItem {
+  id: ID
+  date: string
+  tag: string
+  title: string
+  excerpt: string
+  url: string | null
+}
+
+export interface VideoItem {
+  id: ID
+  title: string
+  who: string
+  duration: string
+  /** YouTube/Vimeo embed URL or .mp4; empty = "Interview video coming soon". */
+  embedUrl: string | null
+  thumbnail: MediaRef | null
+}
+
+export type GallerySize = 'normal' | 'wide' | 'tall'
+
+export interface GalleryItem {
+  id: ID
+  caption: string
+  image: MediaRef | null
+  size: GallerySize
+}
+
+export type PartnerType = 'none' | 'partner' | 'coverage'
+export type EventStatus = 'scheduled' | 'cancelled'
+
+export interface Event {
+  id: ID
+  name: string
+  slug: string
+  /** YYYY-MM-DD (date only; no time zone) */
+  startDate: string
+  endDate: string
+  datesConfirmed: boolean
+  status: EventStatus
+  city: City
+  region: Region
+  /** null = "Venue to be announced" */
+  venue: string | null
+  segment: Segment
+  tradeFocus: string
+  format: string
+  audience: string
+  exhibitFloor: string
+  laborModel: string
+  organizer: string
+  websiteUrl: string | null
+  coverageUrl: string | null
+  partnerType: PartnerType
+  about: string
+  image: MediaRef | null
+  /** Media hub tab; only meaningful when partnerType = 'partner'. */
+  hubBlurb: string | null
+  news: NewsItem[]
+  videos: VideoItem[]
+  gallery: GalleryItem[]
+  notifyAttendees: boolean
+  seo: SeoFields | null
+  updatedAt: string
+}
+
+export interface Guide {
+  id: ID
+  title: string
+  slug: string
+  linkLabel: string
+  tag: string
+  intro: string
+  ranked: boolean
+  /** Ordered as the editor arranged them. */
+  events: Event[]
+  showInFooter: boolean
+  isHomepageTop10: boolean
+  seo: SeoFields | null
+  updatedAt: string
+}
+
+export type SponsorPlacement = 'home' | 'listing' | 'event-sidebar'
+
+export interface Sponsor {
+  id: ID
+  name: string
+  wordmark: string
+  headline: string
+  body: string
+  ctaLabel: string
+  url: string
+  placements: SponsorPlacement[]
+  active: boolean
+  startDate: string | null
+  endDate: string | null
+}
+
+export interface HomeSettings {
+  heroEvent: Event | null
+  heroBadge: string
+  quickLinks: { label: string; path: string }[]
+  footerStates: Region[]
+  footerCities: City[]
+}
+
+export interface SiteSettings {
+  siteName: string
+  titleTemplate: string
+  defaultTitle: string
+  defaultDescription: string
+  organization: { name: string; url: string; logoPath: string }
+  footerHeading: string
+  footerSubheading: string
+  footerDisclaimer: string
+}
+
+export interface PageSeo {
+  route: string
+  title: string
+  seo: SeoFields | null
+}
+
+/* ---------- query shapes ---------- */
+
+export interface EventFilters {
+  /** Free text: name, city, organizer, venue, state name/code, segment label, trade focus. */
+  q?: string
+  /** Segment slug */
+  segment?: string
+  /** Region slug */
+  region?: string
+  /** Month slug ("january") or 0-based index */
+  month?: string | number
+  /** Restrict to these event ids ("Only my events"). */
+  ids?: ID[]
+}
+
+export interface WithCount<T> {
+  item: T
+  count: number
+}
+
+export interface MonthCount {
+  /** 0-based */
+  index: number
+  name: string
+  short: string
+  slug: string
+  count: number
+}
+
+export interface GoingSummary {
+  total: number
+  byGroup: Record<RoleGroupKey, number>
+}
+
+export interface HomeData {
+  eventCount: number
+  hero: { event: Event; badge: string } | null
+  quickLinks: { label: string; path: string }[]
+  partnerEvents: Event[]
+  top10: Guide | null
+  segments: WithCount<Segment>[]
+  upcoming: Event[]
+  regions: WithCount<Region>[]
+  months: MonthCount[]
+  sponsor: Sponsor | null
+}
+
+export interface FooterData {
+  guides: Guide[]
+  segments: Segment[]
+  states: Region[]
+  cities: City[]
+}
+
+export interface CalendarRow {
+  segment: Segment
+  events: Event[]
+}
