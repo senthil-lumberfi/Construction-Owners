@@ -1,5 +1,5 @@
 /**
- * `GUIDES` and `TOP10` from design/reference-live.html. Order = footer order.
+ * `GUIDES` and `TOP10` from the original live site (`TOP10` matches design/reference-ui.html). Order = footer order.
  * A guide lists its pinned events (in order) when it has any; otherwise every event
  * that matches its filter, by date. `must-attend-2027` is the homepage top 10.
  */
@@ -15,29 +15,18 @@ export const GUIDES: ReferenceGuide[] = [
     tag: 'Top 10 must-attend construction events',
     intro:
       'Our editors’ shortlist: the events where you’ll find the most construction owners and senior leaders per square foot of show floor.',
+    // HTML `TOP10` order. Rows show each event's audience, as in the design.
     pinned: [
-      {
-        id: 'world-of-concrete',
-        why: 'The biggest annual show for self-perform concrete and masonry crews.',
-      },
-      {
-        id: 'cfma-annual-conference',
-        why: 'Where construction CFOs and controllers compare notes on cash, job costs and payroll.',
-      },
-      { id: 'agc-convention', why: 'CEO-level leadership of commercial general contracting, in one room.' },
-      {
-        id: 'international-roofing-expo',
-        why: 'About 900 exhibitors and most of the roofing industry’s owners.',
-      },
-      { id: 'neca-convention', why: 'The electrical contracting industry’s main event of the year.' },
-      { id: 'abc-convention', why: 'The national meeting point for merit-shop contractors.' },
-      { id: 'nahb-ibs', why: 'Residential construction’s biggest week, with KBIS alongside.' },
-      { id: 'ahr-expo', why: 'North America’s largest HVACR show.' },
-      {
-        id: 'utility-expo',
-        why: 'Utility and infrastructure contractors, with acres of working equipment.',
-      },
-      { id: 'mcaa27', why: 'Owners of union mechanical firms at their flagship convention.' },
+      { id: 'world-of-concrete' },
+      { id: 'cfma-annual-conference' },
+      { id: 'agc-convention' },
+      { id: 'international-roofing-expo' },
+      { id: 'neca-convention' },
+      { id: 'abc-convention' },
+      { id: 'nahb-ibs' },
+      { id: 'ahr-expo' },
+      { id: 'utility-expo' },
+      { id: 'mcaa27' },
     ],
   },
   {
