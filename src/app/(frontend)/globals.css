@@ -121,6 +121,9 @@
   .feature .fmeta p{margin:2px 0 0;color:var(--muted)}
 
   /* posters (event covers) */
+  /* Posters sit inside links: no inherited underline on the poster text, and a 4px
+     minimum (else 0.25em of the month size) between the month and the day range. */
+  .poster-link,.poster{text-decoration:none}
   .poster{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:14px;background:var(--navy);isolation:isolate}
   .poster.light{color:#13233A}
   /* Deviation from live: card rules such as `.urow span` / `.rel span` (0,1,1) turned these
@@ -130,7 +133,7 @@
   .poster .stripe{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--brand)}
   .poster.light .stripe{background:#13233A}
   .poster .pd{font-weight:850;font-stretch:118%;line-height:.9;letter-spacing:-.02em}
-  .poster .pd .mo{display:block;font-size:.42em;letter-spacing:.02em;font-weight:700;margin-bottom:.12em;color:inherit}
+  .poster .pd .mo{display:block;font-size:.42em;letter-spacing:.02em;font-weight:700;margin-bottom:max(4px,.25em);color:inherit}
   .poster .pc{font-weight:650;font-size:13.5px;opacity:.92}
   .poster .pn{font-weight:750;line-height:1.12;letter-spacing:-.01em}
 

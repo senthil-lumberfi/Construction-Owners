@@ -17,7 +17,7 @@ export function EventRow({ event }: { event: Event }) {
   const href = routes.event(event.slug)
   return (
     <article className="ev">
-      <Link href={href} tabIndex={-1}>
+      <Link className="poster-link" href={href} tabIndex={-1}>
         <Poster event={event} city={false} />
       </Link>
       <div>

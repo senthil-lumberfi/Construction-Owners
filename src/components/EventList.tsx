@@ -59,7 +59,7 @@ export function RankedList({ items }: { items: GuideItem[] }) {
         return (
           <li key={e.id}>
             <span className="n">{i + 1}</span>
-            <Link href={href} tabIndex={-1}>
+            <Link className="poster-link" href={href} tabIndex={-1}>
               <Poster event={e} city={false} />
             </Link>
             <div>

@@ -49,7 +49,11 @@ export function Hero({
       {hero ? (
         <div className="feature">
           {hero.badge ? <span className="flabel">{hero.badge}</span> : null}
-          <Link href={routes.event(hero.event.slug)} aria-label={hero.event.name}>
+          <Link
+            className="poster-link"
+            href={routes.event(hero.event.slug)}
+            aria-label={hero.event.name}
+          >
             <Poster event={hero.event} name />
           </Link>
           <div className="fmeta">
