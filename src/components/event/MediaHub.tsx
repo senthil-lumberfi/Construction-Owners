@@ -10,7 +10,7 @@ import { useState, type ReactNode } from 'react'
 
 import { SceneArt } from '@/components/event/SceneArt'
 import { UiIcon } from '@/components/icons'
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import type { GalleryItem, VideoItem } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -33,7 +33,7 @@ function SecHead({
     <div className="ev-sec" id={id}>
       <div className="sec-head">
         <h2>
-          <span className="hic">
+          <span className="ic">
             <UiIcon name={icon} />
           </span>
           {title}
@@ -55,12 +55,12 @@ function Thumb({ v, index, eventKey }: { v: VideoItem; index: number; eventKey: 
           <SceneArt index={index + 3} id={`${eventKey}-v`} />
         </span>
       )}
-      <span className="vlbl">Interview</span>
+      <span className="lbl">Interview</span>
       <span className="play">
         <UiIcon name="play" />
       </span>
       {v.duration ? <span className="dur">{v.duration}</span> : null}
-      {v.who ? <span className="vwho">{v.who}</span> : null}
+      {v.who ? <span className="who">{v.who}</span> : null}
     </span>
   )
 }
@@ -161,7 +161,7 @@ export function MediaHub({
                 <button
                   key={p.id}
                   type="button"
-                  className={cn(p.size !== 'normal' && p.size)}
+                  className={cn(p.size === 'wide' && 'w', p.size === 'tall' && 't')}
                   aria-label={`Open photo: ${p.caption}`}
                   onClick={() => setOpen({ kind: 'photo', index: i })}
                 >
@@ -181,7 +181,9 @@ export function MediaHub({
                 </button>
               ))}
             </div>
-            <div className="gal-more">{gallery.length} photos · Photos by Construction Owners</div>
+            <div className="gal-more">
+              <span>{gallery.length} photos · Photos by Construction Owners</span>
+            </div>
           </>
         ) : (
           <div className="empty">Photos from the floor will appear here during the event.</div>
@@ -191,84 +193,76 @@ export function MediaHub({
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent
           className="media"
-          showCloseButton
           aria-describedby={undefined}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') step(1)
             if (e.key === 'ArrowLeft') step(-1)
           }}
         >
-          <div className="stage">
-            {video ? (
-              video.embedUrl ? (
-                /\.mp4($|\?)/.test(video.embedUrl) ? (
-                  <video src={video.embedUrl} controls autoPlay playsInline />
+          <div className="media-in">
+            <DialogClose className="x" aria-label="Close">
+              ×
+            </DialogClose>
+            <div className="stage">
+              {video ? (
+                video.embedUrl ? (
+                  /\.mp4($|\?)/.test(video.embedUrl) ? (
+                    <video src={video.embedUrl} controls autoPlay playsInline />
+                  ) : (
+                    <iframe
+                      src={video.embedUrl}
+                      title={video.title}
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )
                 ) : (
-                  <iframe
-                    src={video.embedUrl}
-                    title={video.title}
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                  />
-                )
-              ) : (
-                <>
-                  <SceneArt index={(open?.index ?? 0) + 3} id={`${eventKey}-lb`} />
-                  <div className="soon">
-                    <div>
-                      <b>Interview video coming soon</b>
-                      <span>
-                        This interview publishes once it’s recorded on the floor at {shortName}.
-                      </span>
+                  <>
+                    <SceneArt index={(open?.index ?? 0) + 3} id={`${eventKey}-lb`} />
+                    <div className="soon">
+                      <div>
+                        <b>Interview video coming soon</b>
+                        <span>
+                          This interview publishes once it’s recorded on the floor at {shortName}.
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </>
-              )
-            ) : photo ? (
-              photo.image ? (
-                <Image
-                  src={photo.image.url}
-                  alt={photo.image.alt || photo.caption}
-                  fill
-                  sizes="960px"
-                />
-              ) : (
-                <SceneArt index={open?.index ?? 0} id={`${eventKey}-lbp`} />
-              )
-            ) : null}
-          </div>
-          <div className="meta">
-            <div>
-              <DialogTitle asChild>
-                <b>{video ? video.title : photo?.caption}</b>
-              </DialogTitle>
-              <small>
-                {video
-                  ? `${video.who}${video.duration ? ` · ${video.duration}` : ''}`
-                  : `Photo ${(open?.index ?? 0) + 1} of ${gallery.length} · Construction Owners`}{' '}
-                · {eventName}
-              </small>
+                  </>
+                )
+              ) : photo ? (
+                photo.image ? (
+                  <Image
+                    src={photo.image.url}
+                    alt={photo.image.alt || photo.caption}
+                    fill
+                    sizes="960px"
+                  />
+                ) : (
+                  <SceneArt index={open?.index ?? 0} id={`${eventKey}-lbp`} />
+                )
+              ) : null}
             </div>
-            {list.length > 1 ? (
-              <div className="mnav">
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  onClick={() => step(-1)}
-                  aria-label="Previous"
-                >
+            <div className="meta">
+              <div>
+                <DialogTitle asChild>
+                  <b>{video ? video.title : photo?.caption}</b>
+                </DialogTitle>
+                <small>
+                  {video
+                    ? `${video.who}${video.duration ? ` · ${video.duration}` : ''}`
+                    : `Photo ${(open?.index ?? 0) + 1} of ${gallery.length} · Construction Owners`}{' '}
+                  · {eventName}
+                </small>
+              </div>
+              <div className="nav">
+                <button type="button" onClick={() => step(-1)} aria-label="Previous">
                   ← Prev
                 </button>
-                <button
-                  type="button"
-                  className="btn ghost sm"
-                  onClick={() => step(1)}
-                  aria-label="Next"
-                >
+                <button type="button" onClick={() => step(1)} aria-label="Next">
                   Next →
                 </button>
               </div>
-            ) : null}
+            </div>
           </div>
         </DialogContent>
       </Dialog>

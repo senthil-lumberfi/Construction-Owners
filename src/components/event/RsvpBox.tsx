@@ -1,43 +1,39 @@
 'use client'
 
 /**
- * "Planning to attend?" box (live site `.rsvp`): going toggle, planning guide
- * download (profile-gated) and one official-site or coverage link.
+ * "Planning to attend?" box (design `.plan`): going toggle, planning guide download
+ * (profile-gated), the organizer's site and our coverage when there are links.
  */
 import { GoingButton } from '@/components/GoingButton'
 import { useGuideDownload } from '@/components/event/useDownloads'
-import { useVisitor } from '@/components/VisitorProvider'
 import type { Event } from '@/lib/types'
 
 export function RsvpBox({ event }: { event: Event }) {
-  const { isGoing, guides } = useVisitor()
-  const going = isGoing(event.id)
-  const downloaded = guides.includes(event.id)
-
-  // Live site: one button. Coverage events link to our coverage, others to the organizer.
-  const coverage = event.partnerType === 'coverage' && event.coverageUrl
-  const siteUrl = coverage ? event.coverageUrl : event.websiteUrl
-
   const downloadGuide = useGuideDownload()
+  const site =
+    event.websiteUrl && !/constructionowners\.com/i.test(event.websiteUrl) ? event.websiteUrl : null
 
   return (
-    <div className="rsvp">
-      <div className="rh">Planning to attend?</div>
-      <div className="rb">
-        <p>
-          {going
-            ? 'You’re on the list. Grab the planning guide before you book travel.'
-            : 'Let us know you’re going and get a free planning guide for this event.'}
-        </p>
-        <GoingButton eventId={event.id} eventName={event.name} small={false} />
-        <button type="button" className="btn ghost" onClick={() => downloadGuide(event)}>
-          {downloaded ? 'Download the guide again' : 'Download event guide'}
-        </button>
-        {siteUrl ? (
-          <a className="btn ghost" href={siteUrl} target="_blank" rel="noopener">
-            {coverage ? 'Read our coverage' : 'Official site'}
-          </a>
-        ) : null}
+    <div className="plan">
+      <div className="ph">Planning to attend?</div>
+      <div className="pb">
+        <p>Let us know you’re going and get a free planning guide for this event.</p>
+        <div className="btns">
+          <GoingButton eventId={event.id} eventName={event.name} small={false} />
+          <button type="button" className="btn sec" onClick={() => downloadGuide(event)}>
+            Download event guide
+          </button>
+          {site ? (
+            <a className="btn sec" href={site} target="_blank" rel="noopener">
+              Official site
+            </a>
+          ) : null}
+          {event.coverageUrl ? (
+            <a className="btn sec" href={event.coverageUrl} target="_blank" rel="noopener">
+              Read our coverage
+            </a>
+          ) : null}
+        </div>
       </div>
     </div>
   )

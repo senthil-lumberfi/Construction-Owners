@@ -12,7 +12,7 @@ import { JsonLd, siteJsonLd } from '@/components/JsonLd'
 import { siteUrl } from '@/lib/site-url'
 
 // Archivo variable: weight 400–900 plus the width axis (62–125) used by `.display`
-// (font-stretch: 118%) and the poster numerals.
+// (font-stretch: 118%) and the poster numerals, as in the design.
 const archivo = Archivo({
   subsets: ['latin'],
   axes: ['wdth'],
@@ -35,14 +35,15 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  colorScheme: 'light dark',
+  colorScheme: 'light',
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
   const [segmentList, site] = await Promise.all([getSegments(), getSiteSettings()])
   const segments = segmentList.map((s) => ({ slug: s.slug, label: s.label }))
   return (
-    <html lang="en" className={archivo.variable}>
+    // data-scroll-behavior: the design uses smooth scrolling; Next turns it off while navigating.
+    <html lang="en" className={archivo.variable} data-scroll-behavior="smooth">
       <body>
         <JsonLd data={siteJsonLd(site, siteUrl())} />
         <a className="sr skip" href="#app">

@@ -1,13 +1,13 @@
 /**
- * Live site chips and tags: `.chip` (link pill: quick links, related, featured in)
- * and `.tag` (row/event tags: segment dot, format, media partner, dates to confirm).
+ * Design chips (`.chip`): link pills (quick links, "Featured in"), the segment chip
+ * with its color dot, format, "Dates to confirm" and the media partner chip.
  * Shared component.
  */
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { UiIcon } from '@/components/icons'
 import type { Event, Segment } from '@/lib/types'
-import { cn } from '@/lib/utils'
 
 export function Chip({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -17,38 +17,34 @@ export function Chip({ href, children }: { href: string; children: ReactNode }) 
   )
 }
 
-export function Tag({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn('tag', className)}>{children}</span>
-}
-
-export function SegmentTag({ segment }: { segment: Pick<Segment, 'label' | 'color'> }) {
+export function SegmentChip({ segment }: { segment: Pick<Segment, 'label' | 'color'> }) {
   return (
-    <Tag>
+    <span className="chip">
       <span className="dot" style={{ background: segment.color }} />
       {segment.label}
-    </Tag>
+    </span>
   )
 }
 
-/** Segment, format, media partner and (optionally) dates-to-confirm tags. */
-export function EventTags({
-  event,
-  showUnconfirmed = true,
-}: {
-  event: Event
-  showUnconfirmed?: boolean
-}) {
+/** Design `mpChip()`. */
+export function PartnerChip() {
   return (
-    <div className="tags">
-      <SegmentTag segment={event.segment} />
-      <Tag>{event.format}</Tag>
-      {event.partnerType === 'partner' ? (
-        <Tag className="co">Construction Owners media partner</Tag>
-      ) : null}
-      {event.status === 'cancelled' ? <Tag className="warn">Cancelled</Tag> : null}
-      {showUnconfirmed && !event.datesConfirmed ? (
-        <Tag className="warn">Dates to confirm</Tag>
-      ) : null}
-    </div>
+    <span className="chip partner">
+      <UiIcon name="mic" />
+      Construction Owners media partner
+    </span>
+  )
+}
+
+/** Segment, format, cancelled, "Dates to confirm" and media partner chips (design order). */
+export function EventChips({ event }: { event: Event }) {
+  return (
+    <>
+      <SegmentChip segment={event.segment} />
+      <span className="chip">{event.format}</span>
+      {event.status === 'cancelled' ? <span className="chip cancel">Cancelled</span> : null}
+      {event.datesConfirmed ? null : <span className="chip">Dates to confirm</span>}
+      {event.partnerType === 'partner' ? <PartnerChip /> : null}
+    </>
   )
 }

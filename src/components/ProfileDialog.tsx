@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * "Tell us who you are" (live site `#leadDlg`). Radix Dialog handles the focus
+ * "Tell us who you are" (design `#lead`). Radix Dialog handles the focus
  * trap, Escape and focus return; React Hook Form + Zod validate with the schema
- * the server uses from Phase 2. Message and submit label depend on the action.
+ * the server uses.
  */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
@@ -25,19 +25,6 @@ export interface SegmentOption {
 
 export type ProfileReason = 'going' | 'guide'
 
-const COPY: Record<ProfileReason, { message: string; submit: string }> = {
-  going: {
-    message:
-      'You only need to do this once. It lets us send you event updates and powers the “who’s going” counts on each event.',
-    submit: 'Mark me as going',
-  },
-  guide: {
-    message:
-      'Your guide downloads right after this. You only need to do this once, and it powers the “who’s going” counts on each event.',
-    submit: 'Download guide',
-  },
-}
-
 const DEFAULTS: ProfileInput = {
   fullName: '',
   email: '',
@@ -50,12 +37,12 @@ const DEFAULTS: ProfileInput = {
 
 export function ProfileDialog({
   open,
-  reason,
   onOpenChange,
   onSubmit,
   segments,
 }: {
   open: boolean
+  /** Why it opened (going / guide); the design uses the same text for both. */
   reason: ProfileReason
   onOpenChange: (open: boolean) => void
   /** Saves the profile; `website` is the honeypot (bots fill it, people never see it). */
@@ -79,7 +66,6 @@ export function ProfileDialog({
   }, [open, reset])
 
   const firstError = PROFILE_FIELD_ORDER.map((k) => errors[k]?.message).find(Boolean) ?? ''
-  const copy = COPY[reason]
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -104,96 +90,90 @@ export function ProfileDialog({
             <input id="fWebsite" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
           <DialogTitle asChild>
-            <h2 id="leadTitle">Tell us who you are</h2>
+            <h2 id="leadH" className="display">
+              Tell us who you are
+            </h2>
           </DialogTitle>
-          <DialogDescription id="leadMsg" className="m">
-            {copy.message}
+          <DialogDescription id="leadMsg" className="sub">
+            You only need to do this once.
           </DialogDescription>
+          <label htmlFor="lName">Full name</label>
+          <input
+            type="text"
+            id="lName"
+            autoComplete="name"
+            required
+            aria-invalid={errors.fullName ? true : undefined}
+            {...register('fullName')}
+          />
+          <label htmlFor="lEmail">Work email</label>
+          <input
+            type="email"
+            id="lEmail"
+            autoComplete="email"
+            required
+            aria-invalid={errors.email ? true : undefined}
+            {...register('email')}
+          />
+          <label htmlFor="lCo">Company</label>
+          <input
+            type="text"
+            id="lCo"
+            autoComplete="organization"
+            required
+            aria-invalid={errors.company ? true : undefined}
+            {...register('company')}
+          />
+          <label htmlFor="lRole">Your role</label>
+          <select
+            id="lRole"
+            required
+            aria-invalid={errors.role ? true : undefined}
+            {...register('role')}
+          >
+            <option value="">Choose one</option>
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
           <div className="two">
-            <div className="field">
-              <label htmlFor="fName">Full name</label>
-              <input
-                id="fName"
-                autoComplete="name"
-                required
-                aria-invalid={errors.fullName ? true : undefined}
-                {...register('fullName')}
-              />
+            <div>
+              <label htmlFor="lSize">Field employees</label>
+              <select id="lSize" {...register('fieldEmployees')}>
+                {SIZES.map((x) => (
+                  <option key={x} value={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="field">
-              <label htmlFor="fEmail">Work email</label>
-              <input
-                id="fEmail"
-                type="email"
-                autoComplete="email"
-                required
-                aria-invalid={errors.email ? true : undefined}
-                {...register('email')}
-              />
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="fCompany">Company</label>
-            <input
-              id="fCompany"
-              autoComplete="organization"
-              required
-              aria-invalid={errors.company ? true : undefined}
-              {...register('company')}
-            />
-          </div>
-          <div className="two">
-            <div className="field">
-              <label htmlFor="fRole">Your role</label>
-              <select
-                id="fRole"
-                required
-                aria-invalid={errors.role ? true : undefined}
-                {...register('role')}
-              >
+            <div>
+              <label htmlFor="lSeg">Main segment</label>
+              <select id="lSeg" {...register('mainSegment')}>
                 <option value="">Choose one</option>
-                {ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="fCrew">Field employees</label>
-              <select id="fCrew" {...register('fieldEmployees')}>
-                {SIZES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
+                {segments.map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {x.label}
                   </option>
                 ))}
               </select>
             </div>
           </div>
-          <div className="field">
-            <label htmlFor="fTrade">Main segment</label>
-            <select id="fTrade" {...register('mainSegment')}>
-              <option value="">Choose one</option>
-              {segments.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <label className="chk">
-            <input type="checkbox" {...register('emailOptIn')} /> Send me updates about the events I
-            pick
+          <label className="opt">
+            <input type="checkbox" id="lOpt" {...register('emailOptIn')} /> Send me updates about
+            the events I pick
           </label>
-          <div className="err" role="alert">
+          <div className="err" id="leadErr" role="alert">
             {firstError}
           </div>
-          <div className="row">
-            <button type="button" className="btn ghost" onClick={() => onOpenChange(false)}>
+          <div className="foot">
+            <button type="button" className="btn sec" onClick={() => onOpenChange(false)}>
               Cancel
             </button>
-            <button type="submit" className="btn" disabled={isSubmitting}>
-              {copy.submit}
+            <button type="submit" className="btn pri" disabled={isSubmitting}>
+              Continue
             </button>
           </div>
         </form>

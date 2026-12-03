@@ -31,41 +31,43 @@ export default async function UnsubscribePage({ searchParams }: PageProps<'/unsu
   }
 
   return (
-    <div className="wrap page">
-      {done ? (
-        <>
-          <h1>You’re unsubscribed</h1>
-          <p className="lead">
-            {done === 'all'
-              ? 'We won’t send you any more event emails. Your saved events stay in My events.'
-              : 'We won’t email you about this event anymore.'}
-          </p>
-        </>
-      ) : valid ? (
-        <>
-          <h1>Unsubscribe from event emails</h1>
-          <p className="lead">
-            {token.startsWith('v.')
-              ? 'Stop all emails about the events you saved and the alerts you set up. Your saved events stay in My events.'
-              : 'Stop emails about this event.'}
-          </p>
-          <form action={confirm} style={{ marginTop: 20 }}>
-            <input type="hidden" name="token" value={token} />
-            <button type="submit" className="btn">
-              Unsubscribe
-            </button>
-          </form>
-        </>
-      ) : (
-        <>
-          <h1>This link doesn’t work</h1>
-          <p className="lead">
-            The unsubscribe link is incomplete or has expired. Use the link in your most recent
-            email, or reply to it and we’ll take you off the list.
-          </p>
-        </>
-      )}
-      <div className="related" style={{ marginTop: 28 }}>
+    <div className="wrap">
+      <div className="page-h">
+        {done ? (
+          <>
+            <h1 className="display">You’re unsubscribed</h1>
+            <p>
+              {done === 'all'
+                ? 'We won’t send you any more event emails. Your saved events stay in My events.'
+                : 'We won’t email you about this event anymore.'}
+            </p>
+          </>
+        ) : valid ? (
+          <>
+            <h1 className="display">Unsubscribe from event emails</h1>
+            <p>
+              {token.startsWith('v.')
+                ? 'Stop all emails about the events you saved and the alerts you set up. Your saved events stay in My events.'
+                : 'Stop emails about this event.'}
+            </p>
+            <form action={confirm} style={{ marginTop: 20 }}>
+              <input type="hidden" name="token" value={token} />
+              <button type="submit" className="btn pri">
+                Unsubscribe
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1 className="display">This link doesn’t work</h1>
+            <p>
+              The unsubscribe link is incomplete or has expired. Use the link in your most recent
+              email, or reply to it and we’ll take you off the list.
+            </p>
+          </>
+        )}
+      </div>
+      <div className="ev-tags" style={{ marginTop: 8 }}>
         <Chip href={routes.home()}>Explore events</Chip>
         <Chip href={routes.myEvents()}>My events</Chip>
       </div>

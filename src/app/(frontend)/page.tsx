@@ -1,3 +1,4 @@
+import { FeaturedEvents } from '@/components/home/FeaturedEvents'
 import { Hero } from '@/components/home/Hero'
 import {
   MonthsSection,
@@ -26,18 +27,31 @@ export async function generateMetadata(): Promise<Metadata> {
 // revalidate on save from Phase 2.
 export const revalidate = 3600
 
-/** Home / Explore (live site `renderHome`), sections in live order. */
+/** Home / Explore (design `renderHome`), sections in the design's order. */
 export default async function HomePage() {
   const home = await getHomeData()
+  const c = home.copy.sections
   return (
-    <div className="wrap">
-      <Hero eventCount={home.eventCount} hero={home.hero} quickLinks={home.quickLinks} />
-      <Top10 guide={home.top10} />
-      <SegmentsSection segments={home.segments} />
-      <UpcomingSection events={home.upcoming} />
-      <SponsoredAd sponsor={home.sponsor} />
-      <StatesSection regions={home.regions} />
-      <MonthsSection months={home.months} />
-    </div>
+    <>
+      <Hero
+        eventCount={home.eventCount}
+        hero={home.hero}
+        quickLinks={home.quickLinks}
+        copy={home.copy.hero}
+      />
+      <FeaturedEvents events={home.featured} copy={home.copy.featured} />
+      <div className="wrap">
+        <Top10 guide={home.top10} title={c.top10Title} sub={c.top10Subtitle} />
+        <SegmentsSection
+          segments={home.segments}
+          title={c.segmentsTitle}
+          sub={c.segmentsSubtitle}
+        />
+        <UpcomingSection events={home.upcoming} title={c.upcomingTitle} sub={c.upcomingSubtitle} />
+        <SponsoredAd sponsor={home.sponsor} />
+        <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
+        <MonthsSection months={home.months} title={c.monthsTitle} />
+      </div>
+    </>
   )
 }

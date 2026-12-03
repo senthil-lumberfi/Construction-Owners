@@ -1,66 +1,54 @@
 /**
- * The signature event tile (live site `poster()`): segment-colored block with a
- * brand stripe, faint segment icon, optional rank, month + day range, optional
- * short name, and city. Size is set by the container's CSS (.feature, .tcard,
- * .urow, .ev, .ranked, .detail, .rel). Shared component: no hooks.
+ * The event tile (design `poster()`): segment-colored block with a brand stripe,
+ * month + day range, faint segment icon and, on full-size posters, the short name
+ * and city. `mini` (list rows, "Coming up next") and `tile` (Top 10, related) drop
+ * the name. Sizes scale with the poster's own width (container queries in the CSS).
+ * Shared component: no hooks.
  */
+import type { CSSProperties } from 'react'
+
 import { SegmentIcon } from '@/components/icons'
 import { posterDays, posterMonth } from '@/lib/dates'
+import { shortName } from '@/lib/format'
 import type { Event } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-export type PosterEvent = Pick<
-  Event,
-  'name' | 'startDate' | 'endDate' | 'segment' | 'city' | 'region'
->
-
-/** Live site `shortName`: drop a trailing year, cap at ~46 characters on a word break. */
-export function posterName(name: string): string {
-  const n = name.replace(/ 20\d\d$/, '')
-  if (n.length <= 46) return n
-  return n.slice(0, 46).replace(/\s\S*$/, '') + '…'
-}
+export type PosterEvent = Pick<Event, 'name' | 'startDate' | 'endDate' | 'segment' | 'city'>
 
 export function Poster({
   event,
-  name = false,
-  city = true,
-  rank,
-  className,
+  badge,
+  variant,
 }: {
   event: PosterEvent
-  /** Show the short event name (hero feature, event page). */
-  name?: boolean
-  /** Show the city line (default true). */
-  city?: boolean
-  /** Rank number inside the tile (home top 10). */
-  rank?: number
-  className?: string
+  /** "mp" shows the "Media partner" badge; any other text is shown as is. */
+  badge?: string | null
+  variant?: 'mini' | 'tile'
 }) {
   return (
-    <div
-      className={cn('poster', event.segment.lightBackground && 'light', className)}
-      style={{ background: event.segment.color }}
+    <span
+      className={cn('poster', event.segment.lightBackground && 'light', variant)}
+      style={{ '--seg': event.segment.color } as CSSProperties}
       aria-hidden="true"
     >
-      <span className="stripe" />
-      <span className="ic">
+      {badge ? (
+        <span className={cn('badge', badge === 'mp' && 'mp')}>
+          {badge === 'mp' ? 'Media partner' : badge}
+        </span>
+      ) : null}
+      <span className="when">
+        <span className="m">{posterMonth(event)}</span>
+        <span className="d">{posterDays(event)}</span>
+      </span>
+      <span className="art">
         <SegmentIcon name={event.segment.icon} />
       </span>
-      {rank ? <span className="rank">{rank}</span> : null}
-      <div className="pd">
-        <span className="mo">{posterMonth(event)}</span>
-        {posterDays(event)}
-      </div>
-      <div>
-        {name ? <div className="pn">{posterName(event.name)}</div> : null}
-        {city ? (
-          <div className="pc">
-            {event.city.name}
-            {event.region.country === 'CA' ? ', Canada' : ''}
-          </div>
-        ) : null}
-      </div>
-    </div>
+      {variant ? null : (
+        <span className="nm">
+          <b>{shortName(event)}</b>
+          <small>{event.city.name}</small>
+        </span>
+      )}
+    </span>
   )
 }

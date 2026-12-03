@@ -55,21 +55,21 @@ export function todayISO(timeZone = 'America/New_York', now = new Date()): strin
 }
 
 /**
- * "Jan 19–21, 2027", "Jan 30 – Feb 2, 2027" or "Jan 5, 2027" (live site `range`).
+ * "Jan 19–21, 2027", "Jan 30–Feb 2, 2027" or "Jan 5, 2027".
  */
 export function range(e: Dated): string {
   const year = e.startDate.slice(0, 4)
   return `${shortRange(e)}, ${year}`
 }
 
-/** "Jan 19–21", "Jan 30 – Feb 2" or "Jan 5" (live site `shortRange`). */
+/** "Jan 19–21", "Jan 30–Feb 2" or "Jan 5" (design `shortRange` / `dayPart`). */
 export function shortRange(e: Dated): string {
   const s = parseDate(e.startDate)
   const t = parseDate(e.endDate)
   const a = `${MON[s.getUTCMonth()]} ${s.getUTCDate()}`
   if (e.startDate === e.endDate) return a
   if (s.getUTCMonth() === t.getUTCMonth()) return `${a}–${t.getUTCDate()}`
-  return `${a} – ${MON[t.getUTCMonth()]} ${t.getUTCDate()}`
+  return `${a}–${MON[t.getUTCMonth()]} ${t.getUTCDate()}`
 }
 
 /** "Tuesday, January 19 to Thursday, January 21, 2027" (reference `longRange`). */

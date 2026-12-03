@@ -53,6 +53,7 @@ export function HubNav({ counts }: { counts: { news: number; videos: number; pho
         <button
           key={s.id}
           type="button"
+          className={active === s.id ? 'on' : undefined}
           aria-current={active === s.id ? 'true' : undefined}
           onClick={() => jump(s.id)}
         >

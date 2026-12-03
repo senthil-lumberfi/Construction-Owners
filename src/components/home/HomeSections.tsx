@@ -1,61 +1,62 @@
-/** Home sections below the hero (live site `renderHome`). */
+/** Home sections below the hero and Featured events (design `renderHome`). */
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
-import { MonthLink, SegmentTile, StateLink } from '@/components/ExploreLinks'
-import { GoingShort } from '@/components/GoingButton'
+import { PartnerChip } from '@/components/Chip'
+import { SegmentIcon } from '@/components/icons'
 import { Poster } from '@/components/Poster'
 import { shortRange } from '@/lib/dates'
-import { place } from '@/lib/format'
+import { isPartner, place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event, Guide, MonthCount, Region, Segment, WithCount } from '@/lib/types'
+import { cn } from '@/lib/utils'
 
 function Section({
-  id,
   title,
   sub,
   link,
   children,
 }: {
-  id: string
   title: string
   sub?: string
   link?: { href: string; label: string }
   children: ReactNode
 }) {
   return (
-    <section className="sec" aria-labelledby={id}>
+    <section className="blk">
       <div className="sec-h">
         <div>
-          <h2 id={id}>{title}</h2>
+          <h2 className="display">{title}</h2>
           {sub ? <p>{sub}</p> : null}
         </div>
-        {link ? <Link href={link.href}>{link.label}</Link> : null}
+        {link ? (
+          <Link className="link" href={link.href}>
+            {link.label}
+          </Link>
+        ) : null}
       </div>
       {children}
     </section>
   )
 }
 
-export function Top10({ guide }: { guide: Guide | null }) {
+export function Top10({ guide, title, sub }: { guide: Guide | null; title: string; sub: string }) {
   if (!guide || !guide.items.length) return null
   return (
     <Section
-      id="h-top"
-      title="Top 10 must-attend events of 2027"
-      sub="Where you’ll find the most construction owners and senior leaders."
+      title={title}
+      sub={sub}
       link={{ href: routes.guide(guide.slug), label: 'See the full list' }}
     >
-      <div className="rail">
+      <div className="scroller">
         {guide.items.slice(0, 10).map(({ event: e }, i) => (
-          <Link key={e.id} className="tcard" href={routes.event(e.slug)}>
-            <Poster event={e} rank={i + 1} />
-            <div className="tm">
-              <b>{e.name}</b>
-              <span>
-                {shortRange(e)}, {e.city.name}
-              </span>
-            </div>
+          <Link key={e.id} href={routes.event(e.slug)}>
+            <div className="rank">{i + 1}</div>
+            <Poster event={e} variant="tile" badge={isPartner(e) ? 'mp' : null} />
+            <h3>{e.name}</h3>
+            <p>
+              {shortRange(e)}, {e.city.name}
+            </p>
           </Link>
         ))}
       </div>
@@ -63,43 +64,67 @@ export function Top10({ guide }: { guide: Guide | null }) {
   )
 }
 
-export function SegmentsSection({ segments }: { segments: WithCount<Segment>[] }) {
+export function SegmentsSection({
+  segments,
+  title,
+  sub,
+}: {
+  segments: WithCount<Segment>[]
+  title: string
+  sub: string
+}) {
   return (
-    <Section
-      id="h-seg"
-      title="Explore by segment"
-      sub="Find the events built for your trade."
-      link={{ href: routes.events(), label: 'Browse all events' }}
-    >
-      <div className="segs">
-        {segments.map((s) => (
-          <SegmentTile key={s.item.id} segment={s.item} count={s.count} />
-        ))}
+    <Section title={title} sub={sub} link={{ href: routes.events(), label: 'Browse all events' }}>
+      <div className="seg-grid">
+        {/* A segment with no published events yet would lead to an empty page. */}
+        {segments
+          .filter(({ count }) => count > 0)
+          .map(({ item: s, count }) => (
+            <Link key={s.id} className="seg-card" href={routes.segment(s.slug)}>
+              <span
+                className={cn('ic', s.lightBackground && 'light')}
+                style={{ '--seg': s.color } as CSSProperties}
+              >
+                <SegmentIcon name={s.icon} />
+              </span>
+              <span>
+                <b>{s.label}</b>
+                <small>{count} events</small>
+              </span>
+            </Link>
+          ))}
       </div>
     </Section>
   )
 }
 
-export function UpcomingSection({ events }: { events: Event[] }) {
+export function UpcomingSection({
+  events,
+  title,
+  sub,
+}: {
+  events: Event[]
+  title: string
+  sub: string
+}) {
   if (!events.length) return null
   return (
-    <Section
-      id="h-up"
-      title="Coming up next"
-      sub="The first events on the 2027 calendar."
-      link={{ href: routes.events(), label: 'See all' }}
-    >
-      <div className="upnext">
+    <Section title={title} sub={sub} link={{ href: routes.events(), label: 'See all' }}>
+      <div className="up-grid">
         {events.map((e) => (
-          <Link key={e.id} className="urow" href={routes.event(e.slug)}>
-            <Poster event={e} city={false} />
-            <div>
+          <Link key={e.id} className="up-card" href={routes.event(e.slug)}>
+            <Poster event={e} variant="mini" />
+            <span>
               <b>{e.name}</b>
-              <span>
+              <small>
                 {shortRange(e)}, {place(e)}
-              </span>
-              <GoingShort eventId={e.id} />
-            </div>
+              </small>
+              {isPartner(e) ? (
+                <div style={{ marginTop: 6 }}>
+                  <PartnerChip />
+                </div>
+              ) : null}
+            </span>
           </Link>
         ))}
       </div>
@@ -107,34 +132,41 @@ export function UpcomingSection({ events }: { events: Event[] }) {
   )
 }
 
-export function StatesSection({ regions }: { regions: WithCount<Region>[] }) {
+export function StatesSection({
+  regions,
+  title,
+  sub,
+}: {
+  regions: WithCount<Region>[]
+  title: string
+  sub: string
+}) {
   if (!regions.length) return null
   return (
-    <Section
-      id="h-st"
-      title="Explore by state and province"
-      sub="Plan around the places you can reach."
-    >
-      <div className="states">
-        {regions.map((r) => (
-          <StateLink key={r.item.id} region={r.item} count={r.count} />
+    <Section title={title} sub={sub}>
+      <div className="st-grid">
+        {regions.map(({ item: r, count }) => (
+          <Link key={r.id} className="st" href={routes.region(r.slug)}>
+            <span className="ab">{r.code}</span>
+            {r.name}
+            <span className="n">{count}</span>
+          </Link>
         ))}
       </div>
     </Section>
   )
 }
 
-export function MonthsSection({ months }: { months: MonthCount[] }) {
+export function MonthsSection({ months, title }: { months: MonthCount[]; title: string }) {
   if (!months.length) return null
   return (
-    <Section
-      id="h-mo"
-      title="Explore by month"
-      link={{ href: routes.calendar(), label: 'Open the calendar' }}
-    >
+    <Section title={title} link={{ href: routes.calendar(), label: 'Open the calendar' }}>
       <div className="months">
         {months.map((m) => (
-          <MonthLink key={m.index} month={m} />
+          <Link key={m.index} href={routes.month(m.slug)}>
+            {m.short}
+            <span>{m.count}</span>
+          </Link>
         ))}
       </div>
     </Section>

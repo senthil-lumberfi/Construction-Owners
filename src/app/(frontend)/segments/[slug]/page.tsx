@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
-import { getEventsBySegment, getSegmentSlugs, getSegments, getSponsor } from '@/lib/data'
+import { getEventsBySegment, getSegmentSlugs } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
@@ -28,24 +28,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** Segment landing (live site `renderSegment`). Segments with no events show the empty state. */
+/** Segment landing (design `renderSegment`). Segments with no events show the empty state. */
 export default async function SegmentPage({ params }: Props) {
   const { slug } = await params
   const data = await getEventsBySegment(slug)
   if (!data) return redirectOrNotFound(routes.segment(slug))
   const { segment, events } = data
-  const [segments, sponsor] = await Promise.all([getSegments(), getSponsor('listing')])
   return (
     <ListingPage
       crumb="Segments"
       path={routes.segment(segment.slug)}
       title={`${segment.label} events in 2027`}
-      lead={`${segment.description} ${plural(events.length, 'event')} on the calendar.`}
-      related={segments
-        .filter((s) => s.id !== segment.id)
-        .map((s) => ({ href: routes.segment(s.slug), label: s.label }))}
+      intro={`${segment.description} ${plural(events.length, 'event')} on the calendar.`}
     >
-      <MonthGroupedList events={events} sponsor={sponsor} empty="No events listed here yet." />
+      <MonthGroupedList events={events} />
     </ListingPage>
   )
 }

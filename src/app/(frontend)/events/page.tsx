@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { EventsBrowser, type BrowserFilters } from '@/components/events/EventsBrowser'
 import { MONTH_SLUGS } from '@/data/options'
-import { getEvents, getPageSeo, getRegionsWithCounts, getSegments, getSponsor } from '@/lib/data'
+import { getEvents, getPageSeo, getRegionsWithCounts, getSegments } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
 import { resolveSeo } from '@/lib/seo'
@@ -25,14 +25,13 @@ function listFields(e: Event): Event {
   return { ...e, about: '', hubBlurb: null, news: [], videos: [], gallery: [], seo: null }
 }
 
-/** All events (live site `renderEvents`). Dynamic: reads the filters from the URL. */
+/** All events (design `renderEvents`). Dynamic: reads the filters from the URL. */
 export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams
-  const [events, segments, regions, sponsor] = await Promise.all([
+  const [events, segments, regions] = await Promise.all([
     getEvents(),
     getSegments(),
     getRegionsWithCounts(),
-    getSponsor('listing'),
   ])
   const states = regions
     .map((r) => ({ slug: r.item.slug, name: r.item.name }))
@@ -51,19 +50,20 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   }
 
   return (
-    <div className="wrap page">
-      <h1>All 2027 construction events</h1>
-      <p className="lead">
-        Every event in the hub, by month. Filter by segment, state or month, or search for an
-        association.
-      </p>
+    <div className="wrap">
+      <div className="page-h" style={{ paddingBottom: 0 }}>
+        <h1 className="display">All 2027 construction events</h1>
+        <p>
+          Every event in the hub, by month. Filter by segment, state or month, or search for an
+          association.
+        </p>
+      </div>
       <EventsBrowser
         // A real navigation to /events (nav link, home search) resets the filters.
         key={JSON.stringify(initial)}
         events={events.map(listFields)}
         segments={segments.map((s) => ({ slug: s.slug, label: s.label }))}
         states={states}
-        sponsor={sponsor}
         initial={initial}
       />
     </div>

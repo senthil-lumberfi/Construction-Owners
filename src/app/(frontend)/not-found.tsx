@@ -9,17 +9,19 @@ export const metadata: Metadata = {
 }
 
 /**
- * 404 for the public site (unknown URLs, unpublished events, states and cities
- * with no events). The live site has no 404, so this uses its page styles.
+ * 404 for the public site (unknown URLs, unpublished events, states and cities with
+ * no events). The design has no 404, so this uses its page header and chips.
  */
 export default function NotFound() {
   return (
-    <div className="wrap page">
-      <h1>We couldn’t find that page</h1>
-      <p className="lead">
-        The event or page may have moved, or the link may be mistyped. Try one of these instead.
-      </p>
-      <div className="related" style={{ marginTop: 20 }}>
+    <div className="wrap">
+      <div className="page-h">
+        <h1 className="display">We couldn’t find that page</h1>
+        <p>
+          The event or page may have moved, or the link may be mistyped. Try one of these instead.
+        </p>
+      </div>
+      <div className="ev-tags" style={{ marginTop: 8 }}>
         <Chip href={routes.home()}>Explore events</Chip>
         <Chip href={routes.events()}>All 2027 events</Chip>
         <Chip href={routes.calendar()}>2027 calendar</Chip>

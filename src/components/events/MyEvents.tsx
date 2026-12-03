@@ -1,16 +1,14 @@
 'use client'
 
 /**
- * My events (live site `renderMine`): the visitor's list as a table, plus the
- * spec's "Add to my calendar (.ics)" button above it. The list is the visitor's
- * RSVPs (cookie + database), filled in after hydration from /api/visitor.
+ * My events (design `renderMine`): "{N} events on your list, {first name}", the
+ * "Add to my calendar (.ics)" button and the visitor's events grouped by month.
+ * The list is the visitor's RSVPs (cookie + database), filled in after hydration.
  */
 import Link from 'next/link'
 
-import { useGuideDownload } from '@/components/event/useDownloads'
+import { MonthGroupedList } from '@/components/EventList'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
-import { range } from '@/lib/dates'
-import { place } from '@/lib/format'
 import { ICS_FILENAME } from '@/lib/ics'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
@@ -23,81 +21,53 @@ export function MyEvents({
   events: Event[]
   top10Href: string | null
 }) {
-  const { ready, going, requestRemove, goingCount } = useVisitor()
+  const { ready, going, me } = useVisitor()
   const toast = useToast()
-  const downloadGuide = useGuideDownload()
+  const mine = ready ? events.filter((e) => going.includes(e.id)) : []
+  const first = me?.fullName.trim().split(/\s+/)[0]
 
-  if (!ready) return null
-  const mine = events.filter((e) => going.includes(e.id))
-
-  return (
-    <>
-      <p className="lead">
-        {mine.length
-          ? `You’re going to ${mine.length} ${mine.length === 1 ? 'event' : 'events'}. Download a guide for each before you book travel.`
-          : 'You haven’t marked any events yet.'}
-      </p>
-      {mine.length ? (
-        <>
-          <div style={{ marginTop: 20 }}>
-            <a
-              className="btn ghost"
-              href="/api/my-events/ics"
-              download={ICS_FILENAME}
-              onClick={() => toast('Calendar file downloaded.')}
-            >
-              Add to my calendar (.ics)
-            </a>
-          </div>
-          <div className="tbl-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Event</th>
-                  <th>Dates</th>
-                  <th>Where</th>
-                  <th className="num">Going</th>
-                  <th>
-                    <span className="sr">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {mine.map((e) => (
-                  <tr key={e.id}>
-                    <td>
-                      <Link href={routes.event(e.slug)}>{e.name}</Link>
-                    </td>
-                    <td>{range(e)}</td>
-                    <td>{place(e)}</td>
-                    <td className="num">{goingCount(e.id)}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <button type="button" className="linkbtn" onClick={() => downloadGuide(e)}>
-                        Guide
-                      </button>{' '}
-                      &nbsp;{' '}
-                      <button
-                        type="button"
-                        className="linkbtn"
-                        onClick={() => void requestRemove(e.id, e.name)}
-                      >
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      ) : (
+  if (ready && !mine.length) {
+    return (
+      <>
+        <div className="page-h">
+          <h1 className="display">My 2027 events</h1>
+          <p>You haven’t marked any events yet.</p>
+        </div>
         <div className="empty">
           Start with the{' '}
           {top10Href ? <Link href={top10Href}>top 10 must-attend events</Link> : 'top 10'} or{' '}
           <Link href={routes.events()}>browse them all</Link>, and select “I’m going” on the ones
           you plan to attend.
         </div>
-      )}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <div className="page-h">
+        <h1 className="display">My 2027 events</h1>
+        {ready ? (
+          <>
+            <p>
+              {mine.length} event{mine.length === 1 ? '' : 's'} on your list
+              {first ? `, ${first}` : ''}.
+            </p>
+            <div style={{ marginTop: 16 }}>
+              <a
+                className="btn sec"
+                id="ics"
+                href="/api/my-events/ics"
+                download={ICS_FILENAME}
+                onClick={() => toast('Calendar file downloading')}
+              >
+                Add to my calendar (.ics)
+              </a>
+            </div>
+          </>
+        ) : null}
+      </div>
+      {ready ? <MonthGroupedList events={mine} /> : null}
     </>
   )
 }

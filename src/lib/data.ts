@@ -106,13 +106,15 @@ export async function getRelatedEvents(event: Event, limit = 6): Promise<Event[]
     .slice(0, limit)
 }
 
-/** Calendar rows: one per segment in sort order, each with its events by date. */
+/** Calendar rows: one per segment with published events, in sort order, events by date. */
 export const getCalendarEvents = cache(async (): Promise<CalendarRow[]> => {
   const events = await publishedEvents()
-  return (await getSegments()).map((segment) => ({
-    segment,
-    events: events.filter((e) => e.segment.id === segment.id),
-  }))
+  return (await getSegments())
+    .map((segment) => ({
+      segment,
+      events: events.filter((e) => e.segment.id === segment.id),
+    }))
+    .filter((row) => row.events.length > 0)
 })
 
 /* ---------------- guides ---------------- */
@@ -250,9 +252,10 @@ export const getFooterData = cache(async (): Promise<FooterData> => {
   ])
   // Home settings order (HTML `FOOT_STATES`), skipping states with no published events.
   const withEvents = new Set(events.map((e) => e.region.id))
+  const segmentsWithEvents = new Set(events.map((e) => e.segment.id))
   return {
     guides: guides.filter((g) => g.showInFooter),
-    segments,
+    segments: segments.filter((s) => segmentsWithEvents.has(s.id)),
     states: home.footerStates.filter((r) => withEvents.has(r.id)),
     cities: cities.slice(0, 9),
   }

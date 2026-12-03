@@ -1,11 +1,12 @@
 /**
- * List row (live site `rowHTML`): poster, name, date + place, tags, attendance
- * label and going button. Shared component: server-rendered on listing pages and
- * rendered in the browser for the filtered All events list.
+ * List row (design `rowHTML`): mini poster, name, dates + place, chips, going count
+ * and button. Ranked guides add the rank number and the "why" line (or the audience).
+ * Shared component: server-rendered on listing pages, rendered in the browser on
+ * All events and My events.
  */
 import Link from 'next/link'
 
-import { EventTags } from '@/components/Chip'
+import { EventChips } from '@/components/Chip'
 import { GoingButton, GoingLabel } from '@/components/GoingButton'
 import { Poster } from '@/components/Poster'
 import { shortRange } from '@/lib/dates'
@@ -13,26 +14,39 @@ import { fullPlace } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
 
-export function EventRow({ event }: { event: Event }) {
+export function EventRow({
+  event,
+  rank,
+  why,
+}: {
+  event: Event
+  rank?: number
+  /** Ranked guides: "why it made the list"; falls back to the audience. */
+  why?: string | null
+}) {
   const href = routes.event(event.slug)
   return (
-    <article className="ev">
-      <Link className="poster-link" href={href} tabIndex={-1}>
-        <Poster event={event} city={false} />
+    <div className="row">
+      {rank ? <span className="rk">{rank}</span> : null}
+      <Link href={href} tabIndex={-1} aria-hidden="true">
+        <Poster event={event} variant="mini" />
       </Link>
-      <div>
-        <h4>
+      <div className="info">
+        <h3>
           <Link href={href}>{event.name}</Link>
-        </h4>
-        <p className="where">
+        </h3>
+        <p>
           {shortRange(event)}, {fullPlace(event)}
+          {rank ? `. ${why || `${event.audience}.`}` : ''}
         </p>
-        <EventTags event={event} />
+        <div className="tags">
+          <EventChips event={event} />
+        </div>
       </div>
       <div className="act">
         <GoingLabel eventId={event.id} />
         <GoingButton eventId={event.id} eventName={event.name} />
       </div>
-    </article>
+    </div>
   )
 }

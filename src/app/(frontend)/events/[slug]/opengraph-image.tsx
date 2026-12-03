@@ -5,7 +5,7 @@
 import { ImageResponse } from 'next/og'
 
 import { SegmentIcon } from '@/components/icons'
-import { posterName } from '@/components/Poster'
+import { shortName } from '@/lib/format'
 import { getEventBySlug } from '@/lib/data'
 import { posterDays, posterMonth } from '@/lib/dates'
 
@@ -135,7 +135,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 900 }}>
-        <div style={{ fontSize: 56, fontWeight: 750, lineHeight: 1.08 }}>{posterName(e.name)}</div>
+        <div style={{ fontSize: 56, fontWeight: 750, lineHeight: 1.08 }}>{shortName(e)}</div>
         <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, opacity: 0.92 }}>
           {`${e.city.name}, ${e.region.code}${e.region.country === 'CA' ? ', Canada' : ''}`}
         </div>

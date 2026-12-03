@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * All events filter bar + list (live site `renderEvents` / `renderList`).
+ * All events filter bar + list (design `renderEvents`).
  * Filtering runs in the browser as you type; the URL keeps the filters
  * (?q=&segment=&state=&month=&mine=1) so a filtered view can be shared.
  */
@@ -11,7 +11,7 @@ import { MonthGroupedList } from '@/components/EventList'
 import { useVisitor } from '@/components/VisitorProvider'
 import { MONTHS, MONTH_SLUGS } from '@/data/options'
 import { filterEvents } from '@/lib/filters'
-import type { Event, Sponsor } from '@/lib/types'
+import type { Event } from '@/lib/types'
 
 export interface BrowserFilters {
   q: string
@@ -39,13 +39,11 @@ export function EventsBrowser({
   events,
   segments,
   states,
-  sponsor,
   initial,
 }: {
   events: Event[]
   segments: { slug: string; label: string }[]
   states: { slug: string; name: string }[]
-  sponsor: Sponsor | null
   initial: BrowserFilters
 }) {
   const { going, ready } = useVisitor()
@@ -74,23 +72,17 @@ export function EventsBrowser({
 
   return (
     <>
-      <div className="filters" role="search">
-        <label className="sr" htmlFor="q">
-          Search events
-        </label>
+      <div className="filters" id="filters" role="search">
         <input
-          id="q"
-          type="search"
+          id="fq"
           placeholder="Search by event, city or organizer"
           value={f.q}
+          aria-label="Search"
           onChange={(e) => update({ q: e.target.value })}
         />
-        <label className="sr" htmlFor="fg">
-          Segment
-        </label>
         <select
-          id="fg"
-          className="sel"
+          id="fseg"
+          aria-label="Segment"
           value={f.segment}
           onChange={(e) => update({ segment: e.target.value })}
         >
@@ -101,12 +93,9 @@ export function EventsBrowser({
             </option>
           ))}
         </select>
-        <label className="sr" htmlFor="fs">
-          State or province
-        </label>
         <select
-          id="fs"
-          className="sel"
+          id="fst"
+          aria-label="State or province"
           value={f.state}
           onChange={(e) => update({ state: e.target.value })}
         >
@@ -117,12 +106,9 @@ export function EventsBrowser({
             </option>
           ))}
         </select>
-        <label className="sr" htmlFor="fm">
-          Month
-        </label>
         <select
-          id="fm"
-          className="sel"
+          id="fmo"
+          aria-label="Month"
           value={f.month}
           onChange={(e) => update({ month: e.target.value })}
         >
@@ -133,7 +119,7 @@ export function EventsBrowser({
             </option>
           ))}
         </select>
-        <label className="chk">
+        <label className="ck">
           <input
             type="checkbox"
             id="fmine"
@@ -143,27 +129,17 @@ export function EventsBrowser({
           Only my events
         </label>
       </div>
-      <div className="result-meta">
+      <div className="count-row">
         <span aria-live="polite">
           {waiting
             ? ''
-            : shown.length === events.length
-              ? `Showing all ${events.length} events`
-              : `Showing ${shown.length} of ${events.length} events`}
+            : `Showing ${shown.length === events.length ? 'all ' : ''}${shown.length} event${shown.length === 1 ? '' : 's'}`}
         </span>
-        <button className="linkbtn" type="button" onClick={() => update(NO_FILTERS)}>
+        <button id="fclear" type="button" onClick={() => update(NO_FILTERS)}>
           Clear filters
         </button>
       </div>
-      <div>
-        {waiting ? null : (
-          <MonthGroupedList
-            events={shown}
-            sponsor={sponsor}
-            empty="No events match these filters. Try another segment or state, or clear the search."
-          />
-        )}
-      </div>
+      <div id="list">{waiting ? null : <MonthGroupedList events={shown} />}</div>
     </>
   )
 }

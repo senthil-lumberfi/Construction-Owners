@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
-import { Chip, SegmentTag, Tag } from '@/components/Chip'
+import { Chip, EventChips } from '@/components/Chip'
 import { AlertBox } from '@/components/event/AlertBox'
 import { HubNav } from '@/components/event/HubNav'
 import { MediaHub } from '@/components/event/MediaHub'
@@ -56,88 +56,79 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** Event detail (live site `renderEvent`). */
+/** Event detail (design `renderEvent`), plus the media partner hub for partner events. */
 export default async function EventPage({ params }: Props) {
   const { slug } = await params
   const event = await getEventBySlug(slug)
   if (!event) return redirectOrNotFound(routes.event(slug))
   const [related, guides, sponsor, going] = await Promise.all([
-    getRelatedEvents(event, 4),
+    getRelatedEvents(event, 6),
     getGuidesForEvent(event.id),
     getSponsor('event-sidebar'),
     getGoingSummary(event.id),
   ])
   const startDay = Number(event.startDate.slice(8, 10))
-  // Media partner hub: only for partner events; otherwise the page matches the live site.
   const partner = isPartner(event)
 
   const base = siteUrl()
   return (
     <div className="wrap">
       <JsonLd data={eventJsonLd(event, base, `${base}/events/${event.slug}/opengraph-image`)} />
-      <div className="detail">
-        <div className="left">
-          <Poster event={event} name />
+      <div className="ev-grid">
+        <aside className="ev-side">
+          <Poster event={event} badge={partner ? 'mp' : null} />
           <WhoGoing eventId={event.id} summary={going} expected={event.expectedAttendance} />
-          <SponsoredAd sponsor={sponsor} stack />
-        </div>
-        <article id="ev-top">
+          <SponsoredAd sponsor={sponsor} side />
+        </aside>
+        <article className="ev-main" id="ev-top">
           <Breadcrumbs
             items={[{ label: event.segment.label, href: routes.segment(event.segment.slug) }]}
           />
-          <div className="tags">
-            <SegmentTag segment={event.segment} />
-            <Tag>{event.format}</Tag>
-            {event.partnerType === 'partner' ? (
-              <Tag className="co">Construction Owners media partner</Tag>
-            ) : null}
+          <div className="ev-tags">
+            <EventChips event={event} />
           </div>
-          <h1>{event.name}</h1>
-          <div className="info">
-            <div className="row">
-              <div className="ib">
-                <small>{MON[monthIndex(event.startDate)]}</small>
-                <b>{startDay}</b>
-              </div>
+          <h1 className="display">{event.name}</h1>
+          <div className="facts">
+            <div className="fact">
+              <span className="ic">
+                <span>
+                  <small>{MON[monthIndex(event.startDate)]}</small>
+                  <b>{startDay}</b>
+                </span>
+              </span>
               <div>
-                <strong>{longRange(event)}</strong>
+                <b>{longRange(event)}</b>
                 <span>{daysUntil(event)}</span>
               </div>
             </div>
-            <div className="row">
-              <div className="ib">
+            <div className="fact">
+              <span className="ic">
                 <UiIcon name="pin" />
-              </div>
+              </span>
               <div>
                 {event.venue ? (
                   <>
-                    <strong>{event.venue}</strong>
+                    <b>{event.venue}</b>
                     <span>{place(event)}</span>
                   </>
                 ) : (
                   <>
-                    <strong>{place(event)}</strong>
+                    <b>{place(event)}</b>
                     <span>Venue to be announced</span>
                   </>
                 )}
               </div>
             </div>
-            <div className="row">
-              <div className="ib">
+            <div className="fact">
+              <span className="ic">
                 <UiIcon name="org" />
-              </div>
+              </span>
               <div>
-                <strong>{event.organizer}</strong>
+                <b>{event.organizer}</b>
                 <span>Organizer</span>
               </div>
             </div>
           </div>
-          {event.datesConfirmed ? null : (
-            <p className="notice">
-              These dates come from a third-party listing. Confirm with the organizer before you
-              book travel.
-            </p>
-          )}
           {partner ? (
             <>
               <PartnerBanner shortName={shortName(event)} />
@@ -151,9 +142,11 @@ export default async function EventPage({ params }: Props) {
             </>
           ) : null}
           <RsvpBox event={event} />
-          <AlertBox eventId={event.id} eventName={event.name} partner={partner} />
-          <h2>About the event</h2>
-          <p className="about">{event.about}</p>
+          <AlertBox eventId={event.id} partner={partner} />
+          <div className="ev-sec">
+            <h2>About the event</h2>
+            <p>{event.about}</p>
+          </div>
           {partner ? (
             <>
               <NewsFeed news={event.news} live={isHappeningNow(event)} />
@@ -166,59 +159,73 @@ export default async function EventPage({ params }: Props) {
               />
             </>
           ) : null}
-          <h2>Who you’ll meet</h2>
-          <p className="about">{event.audience}.</p>
-          <h2>At a glance</h2>
-          <dl className="facts">
-            <dt>Format</dt>
-            <dd>{event.format}</dd>
-            <dt>Trade focus</dt>
-            <dd>{event.tradeFocus}</dd>
-            <dt>Exhibit floor</dt>
-            <dd>{event.exhibitFloor}</dd>
-            {event.laborModel !== 'n/a' ? (
-              <>
-                <dt>Labor model</dt>
-                <dd>{event.laborModel}</dd>
-              </>
-            ) : null}
-            <dt>Date status</dt>
-            <dd>
-              {event.datesConfirmed
-                ? 'Confirmed by the organizer'
-                : 'To confirm with the organizer'}
-            </dd>
-            {partner ? (
-              <>
-                <dt>Media partner</dt>
-                <dd>Construction Owners</dd>
-              </>
-            ) : null}
-          </dl>
-          <h2>Featured in</h2>
-          <div className="related">
-            {guides.map((g) => (
-              <Chip key={g.id} href={routes.guide(g.slug)}>
-                {g.tag}
-              </Chip>
-            ))}
-            <Chip href={routes.region(event.region.slug)}>Events in {event.region.name}</Chip>
+          <div className="ev-sec">
+            <h2>Who you’ll meet</h2>
+            <p>{event.audience}.</p>
+          </div>
+          <div className="ev-sec">
+            <h2>At a glance</h2>
+            <table className="glance">
+              <tbody>
+                <tr>
+                  <td>Format</td>
+                  <td>{event.format}</td>
+                </tr>
+                <tr>
+                  <td>Trade focus</td>
+                  <td>{event.tradeFocus}</td>
+                </tr>
+                <tr>
+                  <td>Exhibit floor</td>
+                  <td>{event.exhibitFloor}</td>
+                </tr>
+                <tr>
+                  <td>Labor model</td>
+                  <td>{event.laborModel}</td>
+                </tr>
+                <tr>
+                  <td>Date status</td>
+                  <td>
+                    {event.datesConfirmed
+                      ? 'Confirmed by the organizer'
+                      : 'Dates to confirm. Check with the organizer before booking travel.'}
+                  </td>
+                </tr>
+                {partner ? (
+                  <tr>
+                    <td>Media partner</td>
+                    <td>Construction Owners</td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+          <div className="ev-sec">
+            <h2>Featured in</h2>
+            <div className="ev-tags">
+              {guides.map((g) => (
+                <Chip key={g.id} href={routes.guide(g.slug)}>
+                  {g.tag}
+                </Chip>
+              ))}
+              <Chip href={routes.region(event.region.slug)}>Events in {event.region.name}</Chip>
+            </div>
           </div>
           {related.length ? (
-            <>
+            <div className="ev-sec">
               <h2>More {event.segment.label.toLowerCase()} events</h2>
-              <div className="rel">
+              <div className="more">
                 {related.map((r) => (
                   <Link key={r.id} href={routes.event(r.slug)}>
-                    <Poster event={r} city={false} />
+                    <Poster event={r} variant="tile" badge={isPartner(r) ? 'mp' : null} />
                     <b>{r.name}</b>
-                    <span>
+                    <small>
                       {shortRange(r)}, {r.city.name}
-                    </span>
+                    </small>
                   </Link>
                 ))}
               </div>
-            </>
+            </div>
           ) : null}
         </article>
       </div>

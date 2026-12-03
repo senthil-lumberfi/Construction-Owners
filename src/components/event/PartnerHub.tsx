@@ -1,17 +1,17 @@
 /**
- * Media partner hub pieces (spec §4a, reference `hubHTML`): banner and the News
+ * Media partner hub pieces (spec §4a, design `hubHTML`): banner and the News
  * feed section. Rendered only when the event's partnerType is "partner".
  */
-import { UiIcon, LogoMark } from '@/components/icons'
+import Image from 'next/image'
+
+import { UiIcon } from '@/components/icons'
 import { fmtDate } from '@/lib/dates'
 import type { NewsItem } from '@/lib/types'
 
 export function PartnerBanner({ shortName }: { shortName: string }) {
   return (
     <div className="mp-banner">
-      <span className="co" aria-hidden="true">
-        <LogoMark />
-      </span>
+      <Image className="co" src="/brand/logo-icon.png" alt="" width={44} height={44} unoptimized />
       <div>
         <b>Construction Owners is the official media partner of {shortName} 2027</b>
         <span>News, on-site interviews and photos from the floor, all in one place.</span>
@@ -26,7 +26,7 @@ export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
     <div className="ev-sec" id="hub-news">
       <div className="sec-head">
         <h2>
-          <span className="hic">
+          <span className="ic">
             <UiIcon name="news" />
           </span>
           News feed
@@ -56,7 +56,7 @@ export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
                     </div>
                   )}
                   <div>
-                    <span className="nk">{lead ? `${n.tag} · ${fmtDate(n.date)}` : n.tag}</span>
+                    <span className="tag">{lead ? `${n.tag} · ${fmtDate(n.date)}` : n.tag}</span>
                     <h3>{n.title}</h3>
                     {n.excerpt ? <p>{n.excerpt}</p> : null}
                   </div>
@@ -75,7 +75,12 @@ export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
             })}
           </div>
           <div className="news-more">
-            <a href="https://www.constructionowners.com/news" target="_blank" rel="noopener">
+            <a
+              className="link"
+              href="https://www.constructionowners.com/news"
+              target="_blank"
+              rel="noopener"
+            >
               More news on ConstructionOwners.com →
             </a>
           </div>

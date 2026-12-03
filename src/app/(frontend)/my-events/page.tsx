@@ -16,18 +16,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...meta, robots: { index: false, follow: true } }
 }
 
-/** The table needs summary fields only; leave the hub content out. */
+/** The rows need summary fields only; leave the hub content out. */
 function listFields(e: Event): Event {
   return { ...e, hubBlurb: null, news: [], videos: [], gallery: [], seo: null }
 }
 
-/** My events (live site `renderMine`). The list comes from the visitor's RSVPs. */
+/** My events (design `renderMine`). The list comes from the visitor's RSVPs. */
 export default async function MyEventsPage() {
   const [events, guides] = await Promise.all([getEvents(), getGuides()])
   const top10 = guides.find((g) => g.isHomepageTop10)
   return (
-    <div className="wrap page">
-      <h1>My 2027 events</h1>
+    <div className="wrap">
       <MyEvents
         events={events.map(listFields)}
         top10Href={top10 ? routes.guide(top10.slug) : null}

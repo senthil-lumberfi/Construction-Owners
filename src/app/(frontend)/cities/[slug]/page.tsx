@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
-import { getCitySlugs, getEventsByCity, getFeaturedCities, getSponsor } from '@/lib/data'
+import { getCitySlugs, getEventsByCity } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { City } from '@/lib/types'
@@ -34,28 +34,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** City landing (live site `renderCity`). */
+/** City landing (design `renderCity`). The travel tip shows only where one is set. */
 export default async function CityPage({ params }: Props) {
   const { slug } = await params
   const data = await getEventsByCity(slug)
   if (!data) return redirectOrNotFound(routes.city(slug))
   const { city, events } = data
-  const [featured, sponsor] = await Promise.all([getFeaturedCities(), getSponsor('listing')])
   return (
     <ListingPage
       crumb="Cities"
       path={routes.city(city.slug)}
       title={`${city.name} construction events and trade shows, 2027`}
-      lead={lead(city, events.length)}
-      related={[
-        { href: routes.region(city.region.slug), label: `All events in ${city.region.name}` },
-        ...featured
-          .filter((c) => c.id !== city.id)
-          .slice(0, 6)
-          .map((c) => ({ href: routes.city(c.slug), label: c.name })),
-      ]}
+      intro={lead(city, events.length)}
     >
-      <MonthGroupedList events={events} sponsor={sponsor} empty="No events listed here yet." />
+      <MonthGroupedList events={events} />
     </ListingPage>
   )
 }

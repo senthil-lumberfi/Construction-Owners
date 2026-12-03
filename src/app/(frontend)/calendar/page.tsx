@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
-import { CalendarBar } from '@/components/calendar/CalendarBar'
+import { CalendarBar, CalendarTip } from '@/components/calendar/CalendarBar'
 import { MON } from '@/data/options'
 import { layoutRow } from '@/lib/calendar'
 import { getCalendarEvents, getPageSeo } from '@/lib/data'
-import { range } from '@/lib/dates'
-import { isPartner, place } from '@/lib/format'
+import { shortRange } from '@/lib/dates'
+import { isPartner } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 import { resolveSeo } from '@/lib/seo'
@@ -22,85 +21,81 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-/** Calendar (live site `renderCalendar` / `renderSched`): one row per segment. */
+/** Calendar (design `renderCalendar`): one row per segment, bars across the year. */
 export default async function CalendarPage() {
   const rows = await getCalendarEvents()
-  const hasPartner = rows.some((r) => r.events.some(isPartner))
   return (
-    <div className="wrap page">
-      <h1>2027 calendar</h1>
-      <p className="lead">
-        Every event as a bar across the year, by segment. Select a bar to open the event.
-      </p>
-      <div className="sched-wrap">
-        <div className="sched-scroll">
-          <div className="sched">
-            <div />
-            <div className="mh">
+    <div className="wrap">
+      <div className="page-h" style={{ paddingBottom: 0 }}>
+        <h1 className="display">2027 calendar</h1>
+        <p>Every event as a bar across the year, by segment. Select a bar to open the event.</p>
+      </div>
+      <div className="cal">
+        <div className="cal-in">
+          <div className="cal-hd">
+            <span />
+            <div className="mths">
               {MON.map((m) => (
                 <span key={m}>{m}</span>
               ))}
             </div>
-            {rows.map(({ segment, events }) => {
-              const { bars, height } = layoutRow(events)
-              return [
-                <Link
-                  key={`${segment.id}-label`}
-                  className="rowlabel"
-                  href={routes.segment(segment.slug)}
-                  style={{ textDecoration: 'none' }}
-                >
-                  <span className="sw" style={{ background: segment.color }} />
+          </div>
+          {rows.map(({ segment, events }) => {
+            const { bars, height } = layoutRow(events)
+            return (
+              <div key={segment.id} className="cal-row">
+                <div className="lab">
+                  <i style={{ background: segment.color }} />
                   {segment.label}
-                </Link>,
-                <div key={`${segment.id}-track`} className="track" style={{ minHeight: height }}>
+                </div>
+                <div className="track" style={{ height }}>
                   {bars.map(({ event: e, leftPct, widthPct, top }) => (
                     <CalendarBar
                       key={e.id}
                       eventId={e.id}
                       href={routes.event(e.slug)}
-                      className={cn(
-                        'bar',
-                        !e.datesConfirmed && 'unconfirmed',
-                        isPartner(e) && 'partner',
-                      )}
+                      className={cn('bar', !e.datesConfirmed && 'v', isPartner(e) && 'mp')}
                       style={{
                         left: `${leftPct}%`,
                         width: `${widthPct}%`,
                         top,
-                        backgroundColor: segment.color,
+                        background: segment.color,
                       }}
-                      title={`${e.name}, ${range(e)}, ${place(e)}`}
-                      label={`${e.name}, ${range(e)}${isPartner(e) ? ', Construction Owners media partner' : ''}`}
+                      tip={`${e.name} · ${shortRange(e)} · ${e.city.name}${isPartner(e) ? ' · CO media partner' : ''}`}
+                      label={`${e.name}, ${shortRange(e)}`}
                     />
                   ))}
-                </div>,
-              ]
-            })}
-          </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
-        <div className="legend">
+        {/* Outside .cal-in, as in the design: wraps within the card on phones. */}
+        <div className="cal-legend">
           <span>
             <i />
             Confirmed dates
           </span>
           <span>
-            <i className="u" />
+            <i
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 2px,transparent 2px 5px)',
+              }}
+            />
             Dates to confirm
           </span>
           <span>
-            <i className="g" />
+            <i style={{ outline: '2px solid var(--brand)', outlineOffset: 1 }} />
             You’re going
           </span>
-          {/* Only when an event is a media partner; otherwise identical to the live legend. */}
-          {hasPartner ? (
-            <span>
-              <i className="p" />
-              Construction Owners media partner
-            </span>
-          ) : null}
+          <span>
+            <i style={{ boxShadow: '0 0 0 2px var(--bg),0 0 0 4px var(--brand)' }} />
+            Construction Owners media partner
+          </span>
         </div>
       </div>
+      <CalendarTip />
     </div>
   )
 }

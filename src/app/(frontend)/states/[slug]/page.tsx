@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
-import { getEventsByRegion, getFeaturedCities, getRegionSlugs, getSponsor } from '@/lib/data'
+import { getEventsByRegion, getRegionSlugs } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
@@ -38,29 +38,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** State / province landing (live site `renderState`). */
+/** State / province landing (design `renderState`). */
 export default async function StatePage({ params }: Props) {
   const { slug } = await params
   const data = await getEventsByRegion(slug)
   if (!data) return redirectOrNotFound(routes.region(slug))
   const { region, events, cities } = data
-  const [featured, sponsor] = await Promise.all([getFeaturedCities(), getSponsor('listing')])
-  const here = new Set(cities.map((c) => c.id))
   return (
     <ListingPage
       crumb="States and provinces"
       path={routes.region(region.slug)}
       title={`Construction events in ${region.name}, 2027`}
-      lead={lead(
+      intro={lead(
         region.name,
         events.length,
         cities.map((c) => c.name),
       )}
-      related={featured
-        .filter((c) => here.has(c.id))
-        .map((c) => ({ href: routes.city(c.slug), label: `${c.name} construction events` }))}
     >
-      <MonthGroupedList events={events} sponsor={sponsor} empty="No events listed here yet." />
+      <MonthGroupedList events={events} />
     </ListingPage>
   )
 }

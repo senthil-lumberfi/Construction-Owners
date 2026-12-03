@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 
-import { RankedList } from '@/components/EventList'
+import { MonthGroupedList, RankedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
-import { SponsoredAd } from '@/components/SponsoredAd'
-import { getGuide, getGuideSlugs, getGuides, getSponsor } from '@/lib/data'
+import { getGuide, getGuideSlugs } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
@@ -30,28 +29,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** Guide (live site `renderGuide`): numbered list, ad, then the other guides. */
+/**
+ * Guide (design `renderGuide`). Ranked guides show rank numbers and each event's
+ * "why" line; the others list their events by date, grouped by month.
+ */
 export default async function GuidePage({ params }: Props) {
   const { slug } = await params
   const guide = await getGuide(slug)
   if (!guide) return redirectOrNotFound(routes.guide(slug))
-  const [guides, sponsor] = await Promise.all([getGuides(), getSponsor('listing')])
   return (
     <ListingPage
       crumb="Guides"
       path={routes.guide(guide.slug)}
       title={guide.title}
-      lead={guide.intro}
-      relatedTitle="More guides"
-      related={guides
-        .filter((g) => g.id !== guide.id)
-        .map((g) => ({ href: routes.guide(g.slug), label: g.tag }))}
+      intro={guide.intro}
     >
       <JsonLd
         data={itemListJsonLd(guide.title, routes.guide(guide.slug), guide.items, siteUrl())}
       />
-      <RankedList items={guide.items} />
-      <SponsoredAd sponsor={sponsor} />
+      {guide.ranked ? (
+        <RankedList items={guide.items} />
+      ) : (
+        <MonthGroupedList
+          events={guide.items
+            .map((i) => i.event)
+            .sort((a, b) => a.startDate.localeCompare(b.startDate))}
+        />
+      )}
     </ListingPage>
   )
 }

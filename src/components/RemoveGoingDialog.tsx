@@ -72,7 +72,7 @@ export function RemoveGoingDialog({
       >
         <form className="dlg" noValidate onSubmit={submit}>
           <DialogTitle asChild>
-            <h2>Remove “{eventName}” from My events?</h2>
+            <h2 className="display">Remove “{eventName}” from My events?</h2>
           </DialogTitle>
           <fieldset className="reasons">
             <legend id="rmLegend">Why are you removing it?</legend>
@@ -102,9 +102,10 @@ export function RemoveGoingDialog({
               ))}
             </div>
             {reason === 'other' ? (
-              <div className="field other">
+              <div>
                 <label htmlFor="rmOther">Tell us briefly (optional)</label>
                 <input
+                  type="text"
                   id="rmOther"
                   ref={noteRef}
                   maxLength={CANCEL_NOTE_MAX}
@@ -119,23 +120,23 @@ export function RemoveGoingDialog({
               </div>
             ) : null}
           </fieldset>
-          <DialogDescription className="m note">
+          <DialogDescription className="note">
             You’ll stop getting reminders and updates for this event.
           </DialogDescription>
           <div className="err" role="alert" id="rmErr">
             {error}
           </div>
-          <div className="row">
+          <div className="foot">
             <button
               ref={keepRef}
               type="button"
-              className="btn ghost"
+              className="btn sec"
               disabled={busy}
               onClick={() => onOpenChange(false)}
             >
               Keep it
             </button>
-            <button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined}>
+            <button type="submit" className="btn pri" disabled={busy} aria-busy={busy || undefined}>
               {busy ? 'Removing…' : 'Remove'}
             </button>
           </div>
