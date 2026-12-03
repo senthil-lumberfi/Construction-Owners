@@ -63,7 +63,8 @@
   a{color:inherit}
   :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
   button,input,select{font:inherit;color:inherit}
-  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  /* 1200px of content on large screens, plus side gutters (32px, 24px below 1024px, 16px on phones). */
+  .wrap{box-sizing:border-box;max-width:1264px;margin:0 auto;padding-left:32px;padding-right:32px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
   /* Skip link (spec §11): hidden like .sr until focused. Not in the live site. */
@@ -205,7 +206,7 @@
   .ad.stack{grid-template-columns:1fr;gap:10px;margin:18px 0 0}
 
   /* listing */
-  .page{padding:32px 0 56px}
+  .page{padding-top:32px;padding-bottom:56px}
   .page h1{margin:0;font-weight:850;font-stretch:110%;font-size:clamp(30px,4.2vw,48px);letter-spacing:-.025em;line-height:1.05}
   .page .lead{color:var(--muted);max-width:70ch;margin:12px 0 0;font-size:17.5px}
   .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px;margin-top:22px;background:var(--bg2);border-radius:14px}
@@ -377,6 +378,9 @@
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100% - 32px)}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  @media (max-width:1023.98px){
+    .wrap{padding-left:24px;padding-right:24px}
+  }
   @media (max-width:980px){
     .segs{grid-template-columns:repeat(2,1fr)}
     .seo-cols{grid-template-columns:repeat(2,1fr)}
@@ -398,7 +402,7 @@
     .menu-btn{display:inline-flex}
   }
   @media (max-width:640px){
-    .wrap{padding:0 16px}
+    .wrap{padding-left:16px;padding-right:16px}
     .segs{grid-template-columns:1fr}
     .ev{grid-template-columns:76px 1fr;gap:12px}
     .ev .act{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:center;min-width:0;padding:0}
