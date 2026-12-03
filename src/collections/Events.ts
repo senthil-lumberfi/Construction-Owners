@@ -41,7 +41,7 @@ export const Events: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'startDate', 'city', 'segment', 'partnerType', '_status'],
+    defaultColumns: ['name', 'startDate', 'city', 'segment', 'partnerType', 'featured', '_status'],
     listSearchableFields: ['name', 'slug', 'organizer'],
     preview: (doc) => (doc?.slug ? `/events/${doc.slug}` : null),
   },
@@ -142,6 +142,13 @@ export const Events: CollectionConfig = {
             },
             { name: 'about', type: 'textarea', required: true },
             { name: 'image', type: 'upload', relationTo: 'media' },
+            {
+              // Replaces the auto-generated planning guide PDF when set.
+              name: 'guidePdf',
+              type: 'upload',
+              relationTo: 'media',
+              filterOptions: { mimeType: { equals: 'application/pdf' } },
+            },
           ],
         },
         {
@@ -230,6 +237,18 @@ export const Events: CollectionConfig = {
         { label: 'Coverage', value: 'coverage' },
       ],
       admin: { position: 'sidebar' },
+    },
+    {
+      name: 'featured',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'featuredOrder',
+      type: 'number',
+      admin: { position: 'sidebar', condition: (data) => Boolean(data?.featured) },
     },
     {
       name: 'notifyAttendees',

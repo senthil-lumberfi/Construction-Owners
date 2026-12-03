@@ -20,6 +20,7 @@ import type {
   Segment as SegmentDoc,
 } from '@/payload-types'
 import type { NormalizedData } from '@/data/normalize'
+import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
 import { SITE_SETTINGS } from '@/data/site'
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
 import type {
@@ -42,6 +43,19 @@ const relId = <T extends { id: number }>(v: Rel<T>): string | null =>
   v == null ? null : String(typeof v === 'object' ? v.id : v)
 /** Date-only value from a Payload date (stored as a timestamp). */
 const day = (v: string | null | undefined) => (v ? v.slice(0, 10) : null)
+
+/** Each key from `saved` when it has text, else the design's default. */
+function withDefaults<T extends Record<string, string>>(
+  defaults: T,
+  saved: Partial<Record<keyof T, string | null>> | null | undefined,
+): T {
+  const out = { ...defaults }
+  for (const k of Object.keys(defaults) as (keyof T)[]) {
+    const v = saved?.[k]?.trim()
+    if (v) out[k] = v as T[keyof T]
+  }
+  return out
+}
 
 type MetaDoc = {
   meta?: {
@@ -213,6 +227,9 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           })
         : [],
       notifyAttendees: e.notifyAttendees !== false,
+      featured: Boolean(e.featured),
+      featuredOrder: typeof e.featuredOrder === 'number' ? e.featuredOrder : null,
+      guidePdf: mediaRef(e.guidePdf),
       seo: seo(e),
       updatedAt: e.updatedAt,
     })
@@ -247,6 +264,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       items: resolveGuideItems(pinned, filter, events),
       showInFooter: g.showInFooter !== false,
       isHomepageTop10: Boolean(g.isHomepageTop10),
+      ranked: Boolean(g.ranked),
       seo: seo(g),
       updatedAt: g.updatedAt,
     }
@@ -266,6 +284,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     endDate: day(s.endDate),
   }))
 
+  const steps = (site.planningGuide?.beforeYouGo ?? []).map((i) => i.text.trim()).filter(Boolean)
+
   return {
     segments,
     regions,
@@ -281,6 +301,15 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
         const city = cityById.get(relId(c) ?? '')
         return city ? [city] : []
       }),
+      footerStates: (home.footerStates ?? []).flatMap((r) => {
+        const region = regById.get(relId(r) ?? '')
+        return region ? [region] : []
+      }),
+      copy: {
+        hero: withDefaults(HOME_COPY.hero, home.heroCopy),
+        featured: withDefaults(HOME_COPY.featured, home.featuredCopy),
+        sections: withDefaults(HOME_COPY.sections, home.sectionCopy),
+      },
     },
     // Fresh database before the seed: fall back to the reference settings.
     site: !site.siteName
@@ -294,6 +323,11 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           footerHeading: site.footerHeading,
           footerSubheading: site.footerSubheading,
           footerDisclaimer: site.footerDisclaimer,
+          planningGuide: {
+            kicker: site.planningGuide?.kicker?.trim() || PLANNING_GUIDE_COPY.kicker,
+            beforeYouGo: steps.length ? steps : PLANNING_GUIDE_COPY.beforeYouGo,
+            partnerNote: site.planningGuide?.partnerNote?.trim() || PLANNING_GUIDE_COPY.partnerNote,
+          },
         },
     pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title, seo: seo(p) })),
   }

@@ -132,6 +132,7 @@ async function main() {
       videos: e.videos.map(({ id: _id, thumbnail: _t, ...v }) => v),
       gallery: e.gallery.map(({ id: _id, image: _i, ...g }) => g),
       notifyAttendees: e.notifyAttendees,
+      featured: e.featured,
       _status: 'published',
     }
     eventIds.set(e.id, await upsert('events', { slug: { equals: e.slug } }, doc))
@@ -159,6 +160,7 @@ async function main() {
         sortOrder: i,
         showInFooter: g.showInFooter,
         isHomepageTop10: g.isHomepageTop10,
+        ranked: g.ranked,
       },
     )
   }
@@ -184,12 +186,27 @@ async function main() {
         heroBadge: data.home.heroBadge,
         quickLinks: data.home.quickLinks,
         featuredCities: data.home.featuredCities.map((c) => cityIds.get(c.id) as number),
+        footerStates: data.home.footerStates.map((r) => regionIds.get(r.id) as number),
+        heroCopy: data.home.copy.hero,
+        featuredCopy: data.home.copy.featured,
+        sectionCopy: data.home.copy.sections,
       },
     })
   }
   const site = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
   if (overwrite || !site.siteName) {
-    await payload.updateGlobal({ slug: 'site-settings', context, data: SITE_SETTINGS })
+    const { planningGuide, ...rest } = SITE_SETTINGS
+    await payload.updateGlobal({
+      slug: 'site-settings',
+      context,
+      data: {
+        ...rest,
+        planningGuide: {
+          ...planningGuide,
+          beforeYouGo: planningGuide.beforeYouGo.map((text) => ({ text })),
+        },
+      },
+    })
   }
 
   const email = process.env.SEED_ADMIN_EMAIL

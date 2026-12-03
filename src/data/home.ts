@@ -1,5 +1,5 @@
 /**
- * Home and footer settings from design/reference-live.html (`renderHome`, `CITY_GUIDES`). Hash routes are mapped to the real routes (spec §4a).
+ * Home and footer settings from design/reference-ui.html (`renderHome`, `FOOT_CITIES`). Hash routes are mapped to the real routes (spec §4a).
  * Becomes the `home-settings` global and `cities.tip` in Phase 2.
  */
 
@@ -14,13 +14,7 @@ export const QUICK_LINKS: { label: string; path: string }[] = [
   { label: 'See the full calendar', path: '/calendar' },
 ]
 
-/**
- * Live city landings give every city the same travel tip. Phase 2: `cities.tip` is a
- * per-city Payload field whose default value is this text (seeded onto every city).
- */
-export const CITY_TIP = 'Book hotels early: room blocks near the big venues fill first.'
-
-/** Live `CITY_GUIDES`: cities with linked guide pages; the footer shows the first 9. */
+/** Footer cities (HTML `FOOT_CITIES`, plus the other host cities); the footer shows the first 9. */
 export const CITY_GUIDES = [
   'Las Vegas',
   'Orlando',

@@ -22,7 +22,8 @@ import { resolveGuideItems } from '@/lib/guides'
 import { EVENTS } from './events'
 import { FEATURED } from './featured'
 import { GUIDES, HOMEPAGE_TOP10_GUIDE } from './guides'
-import { CITY_GUIDES, CITY_TIP, HERO_BADGE, HERO_EVENT, QUICK_LINKS } from './home'
+import { CITY_TIPS, FEATURED_EVENTS, FOOTER_STATE_CODES, HOME_COPY, RANKED_GUIDES } from './copy'
+import { CITY_GUIDES, HERO_BADGE, HERO_EVENT, QUICK_LINKS } from './home'
 import { REGIONS } from './regions'
 import { SEGMENTS } from './segments'
 import { SPONSORS } from './sponsors'
@@ -70,7 +71,7 @@ function buildCities(regionsByKey: Map<string, Region>): City[] {
       name: e.city,
       slug,
       region,
-      tip: CITY_TIP,
+      tip: CITY_TIPS[e.city] ?? null,
       seo: null,
     })
   }
@@ -147,6 +148,9 @@ function mapEvent(
     image: null,
     ...mapHub(e.id, e.co === 'partner' ? FEATURED[e.id] : undefined),
     notifyAttendees: true,
+    featured: FEATURED_EVENTS.includes(e.id),
+    featuredOrder: null,
+    guidePdf: null,
     seo: null,
     updatedAt: SEED_UPDATED_AT,
   }
@@ -184,7 +188,10 @@ export function normalize(): NormalizedData {
   }
   const guides: Guide[] = GUIDES.map((g) => {
     const f = g.filter ?? {}
-    const pinned = (g.pinned ?? []).map((p) => ({ event: eventRef(g.key, p.id), why: p.why ?? null }))
+    const pinned = (g.pinned ?? []).map((p) => ({
+      event: eventRef(g.key, p.id),
+      why: p.why ?? null,
+    }))
     const filter: GuideFilter = {
       segments: f.segments ?? [],
       countries: f.countries ?? [],
@@ -205,6 +212,7 @@ export function normalize(): NormalizedData {
       items: resolveGuideItems(pinned, filter, events),
       showInFooter: true,
       isHomepageTop10: g.key === HOMEPAGE_TOP10_GUIDE,
+      ranked: RANKED_GUIDES.includes(g.key),
       seo: null,
       updatedAt: SEED_UPDATED_AT,
     }
@@ -219,6 +227,10 @@ export function normalize(): NormalizedData {
     featuredCities: CITY_GUIDES.map((c) => citiesBySlug.get(slugify(c))).filter(
       (c): c is City => !!c,
     ),
+    footerStates: FOOTER_STATE_CODES.map((code) => regions.find((r) => r.code === code)).filter(
+      (r): r is Region => !!r,
+    ),
+    copy: HOME_COPY,
   }
 
   return { segments, regions, cities, events, guides, sponsors, home }

@@ -4,12 +4,13 @@
  */
 import type { PageSeo, SiteSettings } from '@/lib/types'
 
+import { HOME_META_DESCRIPTION, PLANNING_GUIDE_COPY } from './copy'
+
 export const SITE_SETTINGS: SiteSettings = {
   siteName: 'Construction Owners Events',
   titleTemplate: '%s | Construction Owners Events',
   defaultTitle: 'Construction Owners Events 2027 | Find construction events worth the trip',
-  defaultDescription:
-    'Discover 2027 construction trade shows, conventions and association meetings across the US and Canada. Explore by segment, state and month.',
+  defaultDescription: HOME_META_DESCRIPTION,
   organization: {
     name: 'Construction Owners',
     url: 'https://www.constructionowners.com',
@@ -19,6 +20,7 @@ export const SITE_SETTINGS: SiteSettings = {
   footerSubheading: 'Guides to the 2027 construction event calendar by trade, place and audience.',
   footerDisclaimer:
     'Listings come from organizer sites and industry calendars. Events marked “Dates to confirm” come from third-party listings, so check with the organizer before booking travel. When you mark yourself as going or download a guide, we keep your name, company and role to send event updates and show attendance by role. Names are never shown publicly.',
+  planningGuide: PLANNING_GUIDE_COPY,
 }
 
 export const PAGES: PageSeo[] = [

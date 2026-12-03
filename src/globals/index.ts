@@ -1,7 +1,8 @@
 /** Globals: home settings and site settings (spec §5). */
-import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
+import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
+import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -9,6 +10,19 @@ const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
 }
 
 const access = { read: () => true, update: staffOnly }
+
+/** A group of text fields whose defaults are the design's wording (src/data/copy.ts). */
+function copyGroup(name: string, defaults: Record<string, string>, long: string[] = []): Field {
+  return {
+    name,
+    type: 'group',
+    fields: Object.entries(defaults).map(([key, value]): Field =>
+      long.includes(key)
+        ? { name: key, type: 'textarea', defaultValue: value }
+        : { name: key, type: 'text', defaultValue: value },
+    ),
+  }
+}
 
 export const HomeSettings: GlobalConfig = {
   slug: 'home-settings',
@@ -54,6 +68,15 @@ export const HomeSettings: GlobalConfig = {
       relationTo: 'cities',
       hasMany: true,
     },
+    {
+      name: 'footerStates',
+      type: 'relationship',
+      relationTo: 'regions',
+      hasMany: true,
+    },
+    copyGroup('heroCopy', HOME_COPY.hero, ['lede']),
+    copyGroup('featuredCopy', HOME_COPY.featured),
+    copyGroup('sectionCopy', HOME_COPY.sections),
   ],
   hooks: { afterChange: [revalidate] },
 }
@@ -99,6 +122,20 @@ export const SiteSettings: GlobalConfig = {
     { name: 'footerHeading', type: 'text', required: true },
     { name: 'footerSubheading', type: 'text', required: true },
     { name: 'footerDisclaimer', type: 'textarea', required: true },
+    {
+      name: 'planningGuide',
+      type: 'group',
+      fields: [
+        { name: 'kicker', type: 'text', defaultValue: PLANNING_GUIDE_COPY.kicker },
+        {
+          name: 'beforeYouGo',
+          type: 'array',
+          defaultValue: PLANNING_GUIDE_COPY.beforeYouGo.map((text) => ({ text })),
+          fields: [{ name: 'text', type: 'text', required: true }],
+        },
+        { name: 'partnerNote', type: 'textarea', defaultValue: PLANNING_GUIDE_COPY.partnerNote },
+      ],
+    },
   ],
   hooks: { afterChange: [revalidate] },
 }

@@ -48,7 +48,7 @@ export const Guides: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'showInFooter', 'isHomepageTop10', 'sortOrder'],
+    defaultColumns: ['title', 'slug', 'ranked', 'showInFooter', 'isHomepageTop10', 'sortOrder'],
     preview: (doc) => (doc?.slug ? `/guides/${doc.slug}` : null),
   },
   fields: [
@@ -147,6 +147,7 @@ export const Guides: CollectionConfig = {
     },
     { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     { name: 'showInFooter', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+    { name: 'ranked', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
     {
       name: 'isHomepageTop10',
       label: 'Homepage Top 10',
@@ -244,7 +245,7 @@ export const Media: CollectionConfig = {
   admin: { group: GROUP.content },
   fields: [{ name: 'alt', type: 'text', required: true }],
   upload: {
-    mimeTypes: ['image/*', 'video/mp4'],
+    mimeTypes: ['image/*', 'video/mp4', 'application/pdf'],
     imageSizes: [{ name: 'card', width: 800 }],
   },
 }

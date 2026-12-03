@@ -217,7 +217,14 @@ export const getHomeData = cache(async (): Promise<HomeData> => {
     eventCount: events.length,
     hero: heroEvent ? { event: heroEvent, badge: home.heroBadge } : null,
     quickLinks: home.quickLinks,
-    partnerEvents: events.filter((e) => e.partnerType === 'partner'),
+    featured: events
+      .filter((e) => e.featured)
+      .sort(
+        (a, b) =>
+          (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) ||
+          a.startDate.localeCompare(b.startDate),
+      ),
+    copy: home.copy,
     top10: guides.find((g) => g.isHomepageTop10) ?? null,
     segments,
     upcoming,
@@ -234,26 +241,19 @@ export const getFeaturedCities = cache(async (): Promise<City[]> => {
 })
 
 export const getFooterData = cache(async (): Promise<FooterData> => {
-  const [guides, segments, events, cities] = await Promise.all([
+  const [guides, segments, events, cities, { home }] = await Promise.all([
     getGuides(),
     getSegments(),
     publishedEvents(),
     getFeaturedCities(),
+    db(),
   ])
-  // Live footer: most events first; ties keep the order the region first appears in
-  // the date-sorted list (the home grid breaks ties by name instead).
-  const counts = new Map<ID, WithCount<Region>>()
-  for (const e of events) {
-    const c = counts.get(e.region.id)
-    if (c) c.count++
-    else counts.set(e.region.id, { item: e.region, count: 1 })
-  }
-  const regions = [...counts.values()].sort((a, b) => b.count - a.count)
+  // Home settings order (HTML `FOOT_STATES`), skipping states with no published events.
+  const withEvents = new Set(events.map((e) => e.region.id))
   return {
     guides: guides.filter((g) => g.showInFooter),
     segments,
-    // Live footer: the 9 states/provinces with the most events, automatically.
-    states: regions.slice(0, 9).map((r) => r.item),
+    states: home.footerStates.filter((r) => withEvents.has(r.id)),
     cities: cities.slice(0, 9),
   }
 })

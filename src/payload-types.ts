@@ -240,6 +240,10 @@ export interface Event {
    */
   image?: (number | null) | Media;
   /**
+   * Optional. Upload a PDF to replace the automatic planning guide: visitors who select “Download event guide” get this file instead. Leave empty to use the automatic guide (event details plus the wording under SEO defaults → Planning guide). Only PDF files can be picked here.
+   */
+  guidePdf?: (number | null) | Media;
+  /**
    * A short introduction to the media hub. Shows on: nowhere yet (it isn’t displayed on the site); kept for later use.
    */
   hubBlurb?: string | null;
@@ -350,6 +354,14 @@ export interface Event {
    * Required. None: a normal listing. Media partner: shows the “Construction Owners media partner” tag, the media hub (news, videos, photos), a “Media partner” row in “At a glance” and a ring on the calendar. Coverage: the event page button becomes “Read our coverage” and links to “Our coverage URL”.
    */
   partnerType: 'none' | 'partner' | 'coverage';
+  /**
+   * Shows this event in the “Featured events” section on the homepage. Turn off to remove it. Works for any event; media partner events also show their news, video and photo hub tiles.
+   */
+  featured?: boolean | null;
+  /**
+   * Lower numbers show first. Leave empty to sort by date.
+   */
+  featuredOrder?: number | null;
   /**
    * When ticked, publishing a change to the dates, “Dates confirmed”, venue, city or status emails everyone going and everyone with alerts on. Untick to publish one change without emailing; it ticks itself again after the save. Saving a draft never sends email.
    */
@@ -463,7 +475,7 @@ export interface Region {
   createdAt: string;
 }
 /**
- * Images and videos uploaded for share images, media hub photos and video thumbnails. Files are stored in Vercel Blob and anyone with the link can view them.
+ * Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Files are stored in Vercel Blob and anyone with the link can view them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -637,6 +649,10 @@ export interface Guide {
    * Tick to list this guide in the footer “Popular guides” column.
    */
   showInFooter?: boolean | null;
+  /**
+   * Tick to show big rank numbers (1, 2, 3…) and each event’s “why it made the list” text (or who you’ll meet). Unticked, the guide lists its events by date, grouped by month.
+   */
+  ranked?: boolean | null;
   /**
    * Tick to feature this guide in the homepage Top 10 section. Only one guide can have it: ticking it here unticks the others.
    */
@@ -1219,6 +1235,7 @@ export interface EventsSelect<T extends boolean = true> {
   coverageUrl?: T;
   about?: T;
   image?: T;
+  guidePdf?: T;
   hubBlurb?: T;
   news?:
     | T
@@ -1260,6 +1277,8 @@ export interface EventsSelect<T extends boolean = true> {
       };
   slug?: T;
   partnerType?: T;
+  featured?: T;
+  featuredOrder?: T;
   notifyAttendees?: T;
   deleteAttendeeData?: T;
   updatedAt?: T;
@@ -1294,6 +1313,7 @@ export interface GuidesSelect<T extends boolean = true> {
       };
   sortOrder?: T;
   showInFooter?: T;
+  ranked?: T;
   isHomepageTop10?: T;
   slug?: T;
   meta?:
@@ -1614,7 +1634,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The homepage hero card, the quick links under the search and the featured city guides. Changes go live when you save.
+ * The homepage text, hero card and quick links, plus the footer’s state and city links. Changes go live when you save.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-settings".
@@ -1646,9 +1666,92 @@ export interface HomeSetting {
       }[]
     | null;
   /**
-   * Shows on: the footer city links (first 9) and the city pages. The footer’s state links pick themselves: the 9 states with the most events.
+   * Shows on: the footer “By city” links (first 9, cities with published events only).
    */
   featuredCities?: (number | City)[] | null;
+  /**
+   * Shows on: the footer “By state and province” links, in this order. States with no published events are skipped.
+   */
+  footerStates?: (number | Region)[] | null;
+  /**
+   * The heading, intro and search box at the top of the homepage.
+   */
+  heroCopy?: {
+    /**
+     * Shows on: the big homepage heading. Leave empty to use the default.
+     */
+    title?: string | null;
+    /**
+     * Shows on: under the homepage heading. {count} is replaced by the number of published events. Leave empty to use the default.
+     */
+    lede?: string | null;
+    /**
+     * Grey hint text inside the homepage search box.
+     */
+    searchPlaceholder?: string | null;
+  };
+  /**
+   * Heading of the “Featured events” section. The section only shows when at least one published event has “Featured on homepage” ticked.
+   */
+  featuredCopy?: {
+    /**
+     * The small orange label above the heading.
+     */
+    kicker?: string | null;
+    /**
+     * The section heading.
+     */
+    title?: string | null;
+    /**
+     * Used when at least one featured event is a media partner.
+     */
+    partnerSubtitle?: string | null;
+    /**
+     * Used when none of the featured events is a media partner.
+     */
+    subtitle?: string | null;
+  };
+  /**
+   * Headings and subtitles of the other homepage sections. Leave any empty to use the default.
+   */
+  sectionCopy?: {
+    /**
+     * Heading of the homepage Top 10 section.
+     */
+    top10Title?: string | null;
+    /**
+     * Line under the heading of the homepage Top 10 section.
+     */
+    top10Subtitle?: string | null;
+    /**
+     * Heading of the “Explore by segment” section.
+     */
+    segmentsTitle?: string | null;
+    /**
+     * Line under the heading of the “Explore by segment” section.
+     */
+    segmentsSubtitle?: string | null;
+    /**
+     * Heading of the “Coming up next” section.
+     */
+    upcomingTitle?: string | null;
+    /**
+     * Line under the heading of the “Coming up next” section.
+     */
+    upcomingSubtitle?: string | null;
+    /**
+     * Heading of the “Explore by state and province” section.
+     */
+    statesTitle?: string | null;
+    /**
+     * Line under the heading of the “Explore by state and province” section.
+     */
+    statesSubtitle?: string | null;
+    /**
+     * Heading of the “Explore by month” section.
+     */
+    monthsTitle?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1706,6 +1809,31 @@ export interface SiteSetting {
    */
   footerDisclaimer: string;
   /**
+   * Wording of the automatic planning guide PDF (“Download event guide”). Events with their own uploaded PDF use that file instead.
+   */
+  planningGuide?: {
+    /**
+     * The small line above the event name. Leave empty to use the default.
+     */
+    kicker?: string | null;
+    /**
+     * The checklist under “Before you go”, in this order. Leave empty to use the default list.
+     */
+    beforeYouGo?:
+      | {
+          /**
+           * Required. One short sentence.
+           */
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to use the default.
+     */
+    partnerNote?: string | null;
+  };
+  /**
    * Not used by the site; see “Default title” and “Default meta description”.
    */
   meta?: {
@@ -1746,6 +1874,35 @@ export interface HomeSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   featuredCities?: T;
+  footerStates?: T;
+  heroCopy?:
+    | T
+    | {
+        title?: T;
+        lede?: T;
+        searchPlaceholder?: T;
+      };
+  featuredCopy?:
+    | T
+    | {
+        kicker?: T;
+        title?: T;
+        partnerSubtitle?: T;
+        subtitle?: T;
+      };
+  sectionCopy?:
+    | T
+    | {
+        top10Title?: T;
+        top10Subtitle?: T;
+        segmentsTitle?: T;
+        segmentsSubtitle?: T;
+        upcomingTitle?: T;
+        upcomingSubtitle?: T;
+        statesTitle?: T;
+        statesSubtitle?: T;
+        monthsTitle?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1769,6 +1926,18 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   footerHeading?: T;
   footerSubheading?: T;
   footerDisclaimer?: T;
+  planningGuide?:
+    | T
+    | {
+        kicker?: T;
+        beforeYouGo?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        partnerNote?: T;
+      };
   meta?:
     | T
     | {

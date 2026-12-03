@@ -7,6 +7,7 @@
 import type { SegmentIconKey } from '@/components/icons'
 import type { CountryCode } from '@/data/types'
 import type { Role } from '@/data/options'
+import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
 
 export type ID = string
 
@@ -124,6 +125,12 @@ export interface Event {
   videos: VideoItem[]
   gallery: GalleryItem[]
   notifyAttendees: boolean
+  /** Shown in the homepage "Featured events" section. */
+  featured: boolean
+  /** Lower first; null sorts after numbered ones, by date. */
+  featuredOrder: number | null
+  /** Uploaded PDF that replaces the automatic planning guide. */
+  guidePdf: MediaRef | null
   seo: SeoFields | null
   updatedAt: string
 }
@@ -166,6 +173,8 @@ export interface Guide {
   items: GuideItem[]
   showInFooter: boolean
   isHomepageTop10: boolean
+  /** Numbered list with rank numbers; otherwise by date, grouped by month. */
+  ranked: boolean
   seo: SeoFields | null
   updatedAt: string
 }
@@ -192,6 +201,10 @@ export interface HomeSettings {
   quickLinks: { label: string; path: string }[]
   /** Cities with guide pages (live `CITY_GUIDES`): footer shows the first 9, landings link them. */
   featuredCities: City[]
+  /** Footer "By state and province" links, in this order (HTML `FOOT_STATES`). */
+  footerStates: Region[]
+  /** Homepage wording (defaults from the design). */
+  copy: HomeCopy
 }
 
 export interface SiteSettings {
@@ -203,6 +216,8 @@ export interface SiteSettings {
   footerHeading: string
   footerSubheading: string
   footerDisclaimer: string
+  /** Automatic planning guide wording (HTML `downloadGuide`). */
+  planningGuide: PlanningGuideCopy
 }
 
 export interface PageSeo {
@@ -250,7 +265,9 @@ export interface HomeData {
   eventCount: number
   hero: { event: Event; badge: string } | null
   quickLinks: { label: string; path: string }[]
-  partnerEvents: Event[]
+  /** "Featured events": featured, by featuredOrder then date. */
+  featured: Event[]
+  copy: HomeCopy
   top10: Guide | null
   segments: WithCount<Segment>[]
   upcoming: Event[]

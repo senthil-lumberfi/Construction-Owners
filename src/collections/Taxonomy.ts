@@ -1,8 +1,6 @@
 /** Segments, regions (states and provinces) and cities. */
 import type { CollectionConfig } from 'payload'
 
-import { CITY_TIP } from '@/data/home'
-
 import {
   GROUP,
   anyone,
@@ -153,11 +151,7 @@ export const Cities: CollectionConfig = {
     { name: 'name', type: 'text', required: true },
     slugField('name'),
     { name: 'region', type: 'relationship', relationTo: 'regions', required: true },
-    {
-      name: 'tip',
-      type: 'textarea',
-      defaultValue: CITY_TIP,
-    },
+    { name: 'tip', type: 'textarea' },
   ],
   hooks: {
     afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/cities/${s}`)],

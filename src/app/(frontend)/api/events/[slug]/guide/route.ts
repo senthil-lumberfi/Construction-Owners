@@ -1,11 +1,11 @@
 /**
  * Planning guide PDF (spec §7b). Needs the visitor cookie (the browser opens the
- * profile dialog first) and records a guide-downloads row.
+ * profile dialog first) and records a guide-downloads row. Serves the event's
+ * uploaded PDF when there is one, otherwise the automatic guide.
  */
 import { getPayloadClient } from '@/lib/cms'
-import { getEventBySlug, getRelatedEvents, getSponsor } from '@/lib/data'
+import { getEventBySlug, getSiteSettings } from '@/lib/data'
 import { guidePdfFilename, renderGuidePdf } from '@/lib/guide-pdf'
-import { siteUrl } from '@/lib/site-url'
 import { getCurrentVisitor } from '@/lib/visitor'
 
 export const dynamic = 'force-dynamic'
@@ -17,22 +17,27 @@ export async function GET(req: Request, ctx: RouteContext<'/api/events/[slug]/gu
   const event = await getEventBySlug(slug)
   if (!event) return Response.json({ error: 'This event is no longer available.' }, { status: 404 })
 
-  const [related, sponsor] = await Promise.all([
-    getRelatedEvents(event, 4),
-    getSponsor('event-sidebar'),
-  ])
-  const pdf = await renderGuidePdf({
-    event,
-    related,
-    sponsor,
-    preparedFor: { name: visitor.fullName, company: visitor.company },
-    siteUrl: siteUrl(req),
-  })
-
   const payload = await getPayloadClient()
   await payload.create({
     collection: 'guide-downloads',
     data: { visitor: visitor.id, event: Number(event.id) },
+  })
+
+  // An uploaded PDF replaces the automatic guide.
+  if (event.guidePdf) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: new URL(event.guidePdf.url, req.url).toString(),
+        'Cache-Control': 'private, no-store',
+      },
+    })
+  }
+
+  const pdf = await renderGuidePdf({
+    event,
+    copy: (await getSiteSettings()).planningGuide,
+    preparedFor: { name: visitor.fullName, company: visitor.company },
   })
 
   return new Response(new Uint8Array(pdf), {

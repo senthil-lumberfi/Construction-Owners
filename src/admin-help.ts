@@ -289,6 +289,21 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
           coverage: 'Coverage (“Read our coverage” button)',
         },
       },
+      featured: {
+        label: 'Featured on homepage',
+        description:
+          'Shows this event in the “Featured events” section on the homepage. Turn off to remove it. Works for any event; media partner events also show their news, video and photo hub tiles.',
+      },
+      featuredOrder: {
+        label: 'Featured order',
+        description: 'Lower numbers show first. Leave empty to sort by date.',
+        placeholder: '1',
+      },
+      guidePdf: {
+        label: 'Planning guide PDF',
+        description:
+          'Optional. Upload a PDF to replace the automatic planning guide: visitors who select “Download event guide” get this file instead. Leave empty to use the automatic guide (event details plus the wording under SEO defaults → Planning guide). Only PDF files can be picked here.',
+      },
       notifyAttendees: {
         label: 'Notify attendees',
         description:
@@ -393,6 +408,11 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       showInFooter: {
         label: 'Show in footer',
         description: 'Tick to list this guide in the footer “Popular guides” column.',
+      },
+      ranked: {
+        label: 'Numbered list',
+        description:
+          'Tick to show big rank numbers (1, 2, 3…) and each event’s “why it made the list” text (or who you’ll meet). Unticked, the guide lists its events by date, grouped by month.',
       },
       isHomepageTop10: {
         label: 'Homepage Top 10',
@@ -518,7 +538,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 
   media: {
     description:
-      'Images and videos uploaded for share images, media hub photos and video thumbnails. Files are stored in Vercel Blob and anyone with the link can view them.',
+      'Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Files are stored in Vercel Blob and anyone with the link can view them.',
     fields: {
       alt: {
         label: 'Alt text',
@@ -842,7 +862,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 export const GLOBAL_HELP: Record<string, EntityHelp> = {
   'home-settings': {
     description:
-      'The homepage hero card, the quick links under the search and the featured city guides. Changes go live when you save.',
+      'The homepage text, hero card and quick links, plus the footer’s state and city links. Changes go live when you save.',
     fields: {
       heroEvent: {
         label: 'Hero event',
@@ -871,7 +891,88 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       featuredCities: {
         label: 'Featured cities',
         description:
-          'Shows on: the footer city links (first 9) and the city pages. The footer’s state links pick themselves: the 9 states with the most events.',
+          'Shows on: the footer “By city” links (first 9, cities with published events only).',
+      },
+      footerStates: {
+        label: 'Footer states and provinces',
+        description:
+          'Shows on: the footer “By state and province” links, in this order. States with no published events are skipped.',
+      },
+      heroCopy: {
+        label: 'Hero text',
+        description: 'The heading, intro and search box at the top of the homepage.',
+      },
+      'heroCopy.title': {
+        label: 'Heading',
+        description: 'Shows on: the big homepage heading. Leave empty to use the default.',
+      },
+      'heroCopy.lede': {
+        label: 'Intro',
+        description:
+          'Shows on: under the homepage heading. {count} is replaced by the number of published events. Leave empty to use the default.',
+      },
+      'heroCopy.searchPlaceholder': {
+        label: 'Search box hint',
+        description: 'Grey hint text inside the homepage search box.',
+      },
+      featuredCopy: {
+        label: 'Featured events text',
+        description:
+          'Heading of the “Featured events” section. The section only shows when at least one published event has “Featured on homepage” ticked.',
+      },
+      'featuredCopy.kicker': {
+        label: 'Small label',
+        description: 'The small orange label above the heading.',
+      },
+      'featuredCopy.title': { label: 'Heading', description: 'The section heading.' },
+      'featuredCopy.partnerSubtitle': {
+        label: 'Subtitle (media partner)',
+        description: 'Used when at least one featured event is a media partner.',
+      },
+      'featuredCopy.subtitle': {
+        label: 'Subtitle',
+        description: 'Used when none of the featured events is a media partner.',
+      },
+      sectionCopy: {
+        label: 'Section headings',
+        description:
+          'Headings and subtitles of the other homepage sections. Leave any empty to use the default.',
+      },
+      'sectionCopy.top10Title': {
+        label: 'Top 10 heading',
+        description: 'Heading of the homepage Top 10 section.',
+      },
+      'sectionCopy.top10Subtitle': {
+        label: 'Top 10 subtitle',
+        description: 'Line under the heading of the homepage Top 10 section.',
+      },
+      'sectionCopy.segmentsTitle': {
+        label: 'Segments heading',
+        description: 'Heading of the “Explore by segment” section.',
+      },
+      'sectionCopy.segmentsSubtitle': {
+        label: 'Segments subtitle',
+        description: 'Line under the heading of the “Explore by segment” section.',
+      },
+      'sectionCopy.upcomingTitle': {
+        label: 'Coming up next heading',
+        description: 'Heading of the “Coming up next” section.',
+      },
+      'sectionCopy.upcomingSubtitle': {
+        label: 'Coming up next subtitle',
+        description: 'Line under the heading of the “Coming up next” section.',
+      },
+      'sectionCopy.statesTitle': {
+        label: 'States and provinces heading',
+        description: 'Heading of the “Explore by state and province” section.',
+      },
+      'sectionCopy.statesSubtitle': {
+        label: 'States and provinces subtitle',
+        description: 'Line under the heading of the “Explore by state and province” section.',
+      },
+      'sectionCopy.monthsTitle': {
+        label: 'Months heading',
+        description: 'Heading of the “Explore by month” section.',
       },
     },
   },
@@ -945,6 +1046,29 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       footerDisclaimer: {
         label: 'Footer disclaimer',
         description: 'Required. Shows on: the small print at the bottom of the footer.',
+      },
+      planningGuide: {
+        label: 'Planning guide',
+        description:
+          'Wording of the automatic planning guide PDF (“Download event guide”). Events with their own uploaded PDF use that file instead.',
+      },
+      'planningGuide.kicker': {
+        label: 'Top line',
+        description: 'The small line above the event name. Leave empty to use the default.',
+      },
+      'planningGuide.beforeYouGo': {
+        label: 'Before you go',
+        description:
+          'The checklist under “Before you go”, in this order. Leave empty to use the default list.',
+      },
+      'planningGuide.beforeYouGo.text': {
+        label: 'Item',
+        description: 'Required. One short sentence.',
+      },
+      'planningGuide.partnerNote': {
+        label: 'Media partner note',
+        description:
+          'Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to use the default.',
       },
       meta: {
         label: 'Search and sharing',
