@@ -1,35 +1,45 @@
-# Intentional differences from the live site
+# Intentional differences from the design
 
-The visual reference is the live site, <https://co-events-2027.netlify.app/>, saved as `design/reference-live.html`. Pages follow it exactly unless they're listed here.
+The design reference is the client's HTML, `design/reference-ui.html`. Pages use its markup, class names and styles and match it at desktop (1280px) and phone (390px) widths, except for the points below.
 
 ## Pages and layout
 
-1. **Real page addresses instead of `#` links**, as the spec requires: `/events/<slug>`, `/states/nevada`, `/cities/las-vegas` and so on. Old addresses keep working through 301 redirects when a URL slug changes.
-2. **Media partner events** (`Media partner type` = Media partner; currently SRC Convention 2027):
-   - The event page adds the partner banner, a sticky section nav, the news feed, interview videos, a photo gallery with a lightbox, partner wording in the email box and a "Media partner" row in "At a glance".
-   - On the calendar, the event's bar gets a navy double ring with an orange star, and the legend gets a matching entry.
-   - Events that aren't media partners look exactly like live.
-3. **My events** adds an "Add to my calendar (.ics)" button above the table. The list is saved on the server for the visitor, so live's "Your list is saved on this device only" note isn't shown.
-4. **404 page**: live has none, so there's a short one in the live page style.
-5. **All events**:
-   - Search also matches the venue and segment name.
-   - Filters stay in the URL, so a filtered view can be shared. Search engines are pointed at `/events`.
-   - Unknown filter values in the URL are ignored.
-6. **"1 event"**: a count of one reads "1 event", where live would say "1 events".
-7. **Insights link** in the header: hidden for visitors and shown to people signed in to the admin.
-8. **"Explore by segment" icons are white** (navy on Electrical's light yellow). On live they render muted grey (#5B6676) because `.seg-tile span` (specificity 0,1,1) overrides `.seg-ic { color: #fff }` (0,1,0). The rule is now scoped as `.seg-tile .seg-ic` (0,2,0), with a `.light` modifier for light segment colours.
-9. **Poster month labels are white** (navy on light segment colours) in the homepage "Coming up next" list and the event page "More … events" list. On live, `.urow span` and `.rel span` (0,1,1) turn the month label, and the faint background icon, muted grey there. `.poster .pd .mo` and `.poster .ic` now set `color: inherit`, so both follow the poster's colour. The icon keeps its low opacity (0.17).
-10. **Only real attendance numbers.** When no one has said they're going, the event page has no "Who's going" box (live shows "No one yet…"), and list rows show just the "I'm going" button (live shows "Be the first to say you're going"). From one person up, the count and role breakdown show as on live. Events can also carry the organizer's own figure in a new "Expected attendance" field (for example "12,000+ attendees"), shown in the sidebar box even before anyone says they're going. It's filled in for SRC Convention, Canadian Concrete Expo, FENCETECH and Payroll University, using the figures in their listing text. On tablets, when the box is hidden, the sponsored card moves up beside the poster.
-11. **Side gutters at every width.** On live, `.page { padding: 32px 0 56px }` comes after `.wrap` and resets its side padding to 0. On All events, Calendar, My events, the state, city, segment, month and guide pages, the 404 and Unsubscribe, content touches the screen edges between about 641px and 1250px. Those pages also lose their top and bottom spacing on phones. `.wrap` is now 1264px max with 32px side padding (24px below 1024px, 16px on phones), so content is 1200px wide on large screens. `.page` now sets only top and bottom padding. The header, footer, home page and event pages used to be 1152px wide (24px padding inside 1200px). They're now 1200px too, so every page lines up.
-12. **Removing an event asks first.** On live, clicking “You’re going ✓” (or Remove in My events) removes the event straight away. Here it opens a “Remove … from My events?” dialog with a required reason (“Other” adds a short note, up to 200 characters), with “Keep it” focused and Escape meaning Keep it. Removing deletes the RSVP, so attendee reminders and update emails for that event stop; a separate email alert for the event keeps working. The reason is saved in the admin’s RSVP cancellations list, shown in Insights and the CSV export. A toast, “Removed from your events”, offers Undo for about 6 seconds (longer while it’s hovered or focused), which restores the RSVP and deletes the cancellation record.
+1. **Real page addresses instead of `#` links**: `/events/<slug>`, `/segments/roofing-and-exteriors`, `/states/nevada`, `/cities/las-vegas`, `/months/january`, `/guides/canada`, `/calendar`, `/my-events`. Old addresses keep working through 301 redirects when a slug changes. Filters on All events stay in the URL, so a filtered view can be shared.
+2. **Only real attendance numbers.**
+   - List rows show "I’m going" on its own until someone has said they're going. The design shows "Be the first to say you’re going".
+   - The event page hides "Who’s going" until then. The design shows "No one yet…".
+   - From one person up, the count shows as in the design.
+   - Events can also carry the organizer's own figure in an "Expected attendance" field (for example "12,000+ attendees (organizer’s figure)"). It shows in the sidebar box even before anyone has said they're going.
+3. **Posters**: a little more space between the month and the day numbers, and no underline under poster links.
+4. **Removing an event asks first.** In the design, clicking "✓ Going" removes the event straight away. Here it opens a "Remove … from My events?" dialog that asks for a reason. After removing, a toast offers Undo for a few seconds. The reasons show in Insights and the CSV export.
+5. **Calendar**: an event that is both a media partner and on your list shows both marks (the orange double ring and the going colour). In the design, the going outline hides the ring.
+6. **Cancelled events** get a "Cancelled" chip, and a notice in the planning guide. The design has no cancelled status.
+7. **Email alerts**: after subscribing, the box offers a "Turn off alerts" link.
+8. **Profile dialog**: the error message names the first missing or invalid field (for example "Add your name."), not one combined message.
+9. **Empty segments are hidden** on the homepage and in the footer, so a new segment only appears once it has a published event.
+10. **404 and unsubscribe pages**: the design has neither, so both use the design's page styles.
 
-## Features live doesn't have
+## Managed in Payload
 
-13. **Planning guide** downloads as a PDF built on the server; live saves an HTML file. When the venue is still to be announced, the location shows the city once (live prints "Irving, TX, Irving, TX").
-14. **Emails**: RSVP confirmation, alerts confirmation, reminders 14 and 2 days before, and update emails when a published event's dates, venue, city or status change. Each has an unsubscribe link that opens a confirm page at `/unsubscribe`.
-15. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt`, and an automatic share image for each event.
+These follow the design by default and can be changed by editors:
+
+11. **Featured events** on the homepage come from the "Featured on homepage" switch on each event (with an optional order), not from the media partner setting. One featured event fills the width; two or more show as a grid. A media partner shows the hub tiles; any other event shows its description and a "View event" button.
+12. **Homepage wording**: hero title, lede and search placeholder; the Featured section's kicker, title and both subtitles; and every section title and subtitle (Home settings).
+13. **Footer states** (Home settings), **city tips** (only Las Vegas has one), **numbered guides** (the "Numbered list" switch on a guide) and the **sponsor link**.
+14. **Planning guide** downloads as a PDF built on the server. The design saves an HTML file. Its kicker, "Before you go" list and partner note are in SEO defaults → Planning guide. An event can also have its own uploaded PDF, which is used instead.
+
+## Features the design doesn't have
+
+15. **Emails**:
+    - RSVP confirmation and alerts confirmation;
+    - reminders 14 and 2 days before an event;
+    - update emails when a published event's dates, venue, city or status change.
+
+    Each email has an unsubscribe link.
+
+16. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt` and an automatic share image for each event.
 
 ## Notes on the visual comparison
 
-- **Text-edge rendering**: Chrome draws font edges slightly differently between the two sites. This is ignored in pixel comparisons.
-- **Netlify toolbar**: removed from the saved reference copy before comparing.
+- **Text edges**: Chrome draws font edges slightly differently between the two pages. This is ignored in pixel comparisons.
+- **Content**: the app shows whatever is published in Payload. Any events or segments added after the design was made move the content below them down the page, so compare the layout, not the exact pixel positions.
