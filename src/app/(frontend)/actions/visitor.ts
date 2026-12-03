@@ -209,6 +209,7 @@ export async function removeGoing(input: {
     if (visitorId === null || !Number.isInteger(id) || id <= 0)
       return { ok: true, going: [], summary: emptySummary(), cancellationId: null }
     const payload = await getPayloadClient()
+    const event = await publishedEvent(id)
     const removed = await payload.delete({
       collection: 'rsvps',
       where: { and: [{ visitor: { equals: visitorId } }, { event: { equals: id } }] },
@@ -221,6 +222,7 @@ export async function removeGoing(input: {
           data: {
             visitor: visitorId,
             event: id,
+            eventName: event?.name ?? null,
             reason: parsed.data.reason,
             note: parsed.data.note || null,
             cancelledAt: new Date().toISOString(),
@@ -228,7 +230,6 @@ export async function removeGoing(input: {
           depth: 0,
         })
       : null
-    const event = await publishedEvent(id)
     if (event) revalidateEventPages(event)
     return {
       ok: true,

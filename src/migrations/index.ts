@@ -3,6 +3,7 @@ import * as migration_20261203_052104_blob_object_key from './20261203_052104_bl
 import * as migration_20261203_052204_blob_prefix from './20261203_052204_blob_prefix';
 import * as migration_20261203_072613_expected_attendance from './20261203_072613_expected_attendance';
 import * as migration_20261203_083218_rsvp_cancellations from './20261203_083218_rsvp_cancellations';
+import * as migration_20261203_094702_safe_deletes from './20261203_094702_safe_deletes';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261203_083218_rsvp_cancellations.up,
     down: migration_20261203_083218_rsvp_cancellations.down,
-    name: '20261203_083218_rsvp_cancellations'
+    name: '20261203_083218_rsvp_cancellations',
+  },
+  {
+    up: migration_20261203_094702_safe_deletes.up,
+    down: migration_20261203_094702_safe_deletes.down,
+    name: '20261203_094702_safe_deletes'
   },
 ];

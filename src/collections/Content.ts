@@ -5,6 +5,7 @@ import {
   GROUP,
   adminOnly,
   anyone,
+  cleanRedirectsOnDelete,
   isAdmin,
   redirectOnSlugChange,
   revalidateAfterChange,
@@ -158,7 +159,7 @@ export const Guides: CollectionConfig = {
   hooks: {
     beforeChange: [singleTop10],
     afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/guides/${s}`)],
-    afterDelete: [revalidateAfterDelete],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/guides/${s}`)],
   },
 }
 

@@ -343,7 +343,7 @@ export interface Event {
     includeInSitemap?: boolean | null;
   };
   /**
-   * Required. The last part of the page address: /events/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the event name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /events/<slug>. On a new item it fills in from the event name as you type. Select “Edit” to type your own, or “Use name” to fill it from the event name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the event name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
   /**
@@ -354,6 +354,10 @@ export interface Event {
    * When ticked, publishing a change to the dates, “Dates confirmed”, venue, city or status emails everyone going and everyone with alerts on. Untick to publish one change without emailing; it ticks itself again after the save. Saving a draft never sends email.
    */
   notifyAttendees?: boolean | null;
+  /**
+   * Admins only, and only used when deleting this event. An event with RSVPs or active email alerts can’t be deleted; usually you should unpublish it instead (or set its status to Cancelled to email attendees). To delete it anyway, tick this, save, then delete: its RSVPs, alert sign-ups and guide downloads are deleted too, and it’s removed from guide pinned lists. The email log and RSVP cancellations keep their history. Nobody is emailed.
+   */
+  deleteAttendeeData?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -371,7 +375,7 @@ export interface City {
    */
   name: string;
   /**
-   * Required. The last part of the page address: /cities/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the city name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /cities/<slug>. On a new item it fills in from the city name as you type. Select “Edit” to type your own, or “Use name” to fill it from the city name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the city name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
   /**
@@ -429,7 +433,7 @@ export interface Region {
    */
   country: 'US' | 'CA';
   /**
-   * Required. The last part of the page address: /states/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /states/<slug>. On a new item it fills in from the name as you type. Select “Edit” to type your own, or “Use name” to fill it from the name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
   /**
@@ -507,7 +511,7 @@ export interface Segment {
    */
   label: string;
   /**
-   * Required. The last part of the page address: /segments/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the segment name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /segments/<slug>. On a new item it fills in from the segment name as you type. Select “Edit” to type your own, or “Use name” to fill it from the segment name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the segment name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
   /**
@@ -638,7 +642,7 @@ export interface Guide {
    */
   isHomepageTop10?: boolean | null;
   /**
-   * Required. The last part of the page address: /guides/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the guide title. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /guides/<slug>. On a new item it fills in from the guide title as you type. Select “Edit” to type your own, or “Use name” to fill it from the guide title again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the guide title when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
   /**
@@ -719,7 +723,7 @@ export interface Sponsor {
   createdAt: string;
 }
 /**
- * People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "visitors".
@@ -808,9 +812,13 @@ export interface RsvpCancellation {
    */
   visitor: number | Visitor;
   /**
-   * The event they removed from My events.
+   * The event they removed from My events. Empty if the event has since been deleted.
    */
-  event: number | Event;
+  event?: (number | null) | Event;
+  /**
+   * The event’s name when they removed it, kept after the event is deleted.
+   */
+  eventName?: string | null;
   /**
    * The reason they picked in the “Remove from My events?” dialog.
    */
@@ -1253,6 +1261,7 @@ export interface EventsSelect<T extends boolean = true> {
   slug?: T;
   partnerType?: T;
   notifyAttendees?: T;
+  deleteAttendeeData?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1456,6 +1465,7 @@ export interface RsvpsSelect<T extends boolean = true> {
 export interface RsvpCancellationsSelect<T extends boolean = true> {
   visitor?: T;
   event?: T;
+  eventName?: T;
   reason?: T;
   cancelledAt?: T;
   note?: T;

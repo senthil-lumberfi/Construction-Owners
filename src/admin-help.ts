@@ -33,7 +33,7 @@ const LEADS_NOTE =
 /** URL slug help, per public path. */
 const slug = (path: string, from: string, example: string): FieldHelp => ({
   label: 'URL slug',
-  description: `Required. The last part of the page address: ${path}<slug>. Lowercase words joined by hyphens. Leave empty to create it from the ${from}. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.`,
+  description: `The last part of the page address: ${path}<slug>. On a new item it fills in from the ${from} as you type. Select “Edit” to type your own, or “Use name” to fill it from the ${from} again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the ${from} when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.`,
   placeholder: example,
 })
 
@@ -293,6 +293,11 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         label: 'Notify attendees',
         description:
           'When ticked, publishing a change to the dates, “Dates confirmed”, venue, city or status emails everyone going and everyone with alerts on. Untick to publish one change without emailing; it ticks itself again after the save. Saving a draft never sends email.',
+      },
+      deleteAttendeeData: {
+        label: 'Also delete RSVPs and subscriptions',
+        description:
+          'Admins only, and only used when deleting this event. An event with RSVPs or active email alerts can’t be deleted; usually you should unpublish it instead (or set its status to Cancelled to email attendees). To delete it anyway, tick this, save, then delete: its RSVPs, alert sign-ups and guide downloads are deleted too, and it’s removed from guide pinned lists. The email log and RSVP cancellations keep their history. Nobody is emailed.',
       },
     },
   },
@@ -642,7 +647,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
   },
 
   visitors: {
-    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. ${LEADS_NOTE}`,
+    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. ${LEADS_NOTE}`,
     fields: {
       email: {
         label: 'Email',
@@ -707,7 +712,15 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
     description: `One row each time a visitor removes an event from My events, with the reason they chose. Their RSVP is deleted and attendee reminders and update emails for that event stop (a separate email alert for the event keeps working). If they select Undo within a few seconds, the RSVP comes back and this row is deleted. Shows on: the “Removed” counts and reasons in Insights and the CSV export. Editors and admins can view them; only admins can delete them (nobody can edit them). ${LEADS_NOTE}`,
     fields: {
       visitor: { label: 'Visitor', description: 'The person who removed the event.' },
-      event: { label: 'Event', description: 'The event they removed from My events.' },
+      event: {
+        label: 'Event',
+        description:
+          'The event they removed from My events. Empty if the event has since been deleted.',
+      },
+      eventName: {
+        label: 'Event name',
+        description: 'The event’s name when they removed it, kept after the event is deleted.',
+      },
       reason: {
         label: 'Reason',
         description: 'The reason they picked in the “Remove from My events?” dialog.',

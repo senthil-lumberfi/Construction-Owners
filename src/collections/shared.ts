@@ -2,12 +2,17 @@
  * Shared access rules, fields and hooks for the Payload collections.
  * Roles: admin (everything, incl. visitor data) and editor (content only).
  */
+import { APIError } from 'payload'
 import type {
   Access,
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
+  CollectionBeforeDeleteHook,
+  CollectionSlug,
   Field,
   FieldHook,
+  PayloadRequest,
+  Where,
 } from 'payload'
 
 import { slugify } from '@/lib/format'
@@ -25,15 +30,42 @@ export const anyone: Access = () => true
 export const publishedOrStaff: Access = ({ req }) =>
   isStaff(req.user as RoleUser) ? true : { _status: { equals: 'published' } }
 
-/** Fills an empty slug from another field (e.g. name) and normalizes it. */
+/**
+ * Fills an empty slug from another field (e.g. name), normalizes it, and makes it
+ * unique in the collection by adding -2, -3… (spec §7f).
+ */
 const formatSlug =
   (from: string): FieldHook =>
-  ({ value, data, originalDoc }) => {
-    if (typeof value === 'string' && value.trim()) return slugify(value)
+  async ({ value, data, originalDoc, collection, req }) => {
     const source = data?.[from] ?? originalDoc?.[from]
-    return typeof source === 'string' ? slugify(source) : value
+    const base =
+      typeof value === 'string' && value.trim()
+        ? slugify(value)
+        : typeof source === 'string'
+          ? slugify(source)
+          : ''
+    if (!base || !collection) return base || value
+    const id = originalDoc?.id
+    const taken = async (candidate: string) =>
+      (
+        await req.payload.count({
+          collection: collection.slug as CollectionSlug,
+          where: {
+            and: [{ slug: { equals: candidate } }, ...(id ? [{ id: { not_equals: id } }] : [])],
+          },
+          req,
+        })
+      ).totalDocs > 0
+    let candidate = base
+    for (let n = 2; await taken(candidate); n++) candidate = `${base}-${n}`
+    return candidate
   }
 
+/**
+ * URL slug. In the admin it fills in from `from` as the editor types on a new
+ * document (SlugField component, with an Edit/Lock toggle for a custom slug);
+ * on save an empty slug is generated, and duplicates get -2, -3….
+ */
 export function slugField(from = 'name'): Field {
   return {
     name: 'slug',
@@ -43,8 +75,127 @@ export function slugField(from = 'name'): Field {
     index: true,
     admin: {
       position: 'sidebar',
+      components: {
+        Field: { path: '/components/admin/SlugField#SlugField', clientProps: { from } },
+      },
     },
     hooks: { beforeValidate: [formatSlug(from)] },
+  }
+}
+
+/** A delete that would break other content: shown to the editor as-is (not "Something went wrong"). */
+export function blockDelete(message: string): never {
+  throw new APIError(message, 400, undefined, true)
+}
+
+/** "1 city", "3 cities", "2 events". */
+const plural = (n: number, one: string) =>
+  `${n} ${n === 1 ? one : /[^aeiou]y$/.test(one) ? `${one.slice(0, -1)}ies` : `${one}s`}`
+
+/** "3 events and 1 guide" from [[3,'event'],[1,'guide']], skipping zeros. */
+export function usageList(counts: [number, string][]): string {
+  const parts = counts.filter(([n]) => n > 0).map(([n, label]) => plural(n, label))
+  return parts.length > 1
+    ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+    : (parts[0] ?? '')
+}
+
+/** A relationship field that still points at the document being deleted. */
+export type DeleteUsage = {
+  collection: CollectionSlug
+  /** Field path, e.g. `city` or `filter.segments`. */
+  field: string
+  hasMany?: boolean
+  label: string
+}
+
+/**
+ * Documents in `c.collection` that use `id`: the saved (published) version plus,
+ * for collections with drafts, the latest unpublished draft, counted once each.
+ */
+async function usedBy(req: PayloadRequest, c: DeleteUsage, id: number | string) {
+  const cond = c.hasMany ? { in: [id] } : { equals: id }
+  const ids = new Set<string>()
+  const main = await req.payload.find({
+    collection: c.collection,
+    where: { [c.field]: cond } as Where,
+    pagination: false,
+    depth: 0,
+    select: {},
+    req,
+  })
+  for (const d of main.docs) ids.add(String(d.id))
+  if (req.payload.collections[c.collection]?.config.versions?.drafts) {
+    const drafts = await req.payload.findVersions({
+      collection: c.collection,
+      where: { and: [{ [`version.${c.field}`]: cond }, { latest: { equals: true } }] } as Where,
+      pagination: false,
+      depth: 0,
+      req,
+    })
+    for (const v of drafts.docs) {
+      const parent = v.parent as unknown
+      ids.add(
+        String(parent && typeof parent === 'object' ? (parent as { id: unknown }).id : parent),
+      )
+    }
+  }
+  return ids.size
+}
+
+/**
+ * Blocks deleting a segment, state or city that content still uses (the database
+ * would otherwise leave events without one, or refuse with a foreign-key error).
+ */
+export function blockDeleteWhileUsed(
+  kind: string,
+  usages: DeleteUsage[],
+  fix: string,
+): CollectionBeforeDeleteHook {
+  return async ({ id, req, collection }) => {
+    const counts = await Promise.all(
+      usages.map(async (c) => [await usedBy(req, c, id), c.label] as [number, string]),
+    )
+    const used = usageList(counts)
+    if (!used) return
+    const doc = await req.payload.findByID({
+      collection: collection.slug as CollectionSlug,
+      id,
+      depth: 0,
+      req,
+    })
+    const title =
+      (doc as { name?: string; label?: string }).name ?? (doc as { label?: string }).label ?? kind
+    blockDelete(`“${title}” is used by ${used}, so it can’t be deleted. ${fix}`)
+  }
+}
+
+/**
+ * After a delete, drop redirects that lead to the deleted page (they would 404),
+ * whether they point at its address or at the document itself.
+ */
+export function cleanRedirectsOnDelete(
+  pathFor: (slug: string) => string,
+): CollectionAfterDeleteHook {
+  return async ({ doc, req, collection }) => {
+    if (doc?.slug) {
+      await req.payload.delete({
+        collection: 'redirects',
+        where: { 'to.url': { equals: pathFor(doc.slug) } },
+        req,
+      })
+    }
+    await req.payload.delete({
+      collection: 'redirects',
+      where: {
+        and: [
+          { 'to.reference.relationTo': { equals: collection.slug } },
+          { 'to.reference.value': { equals: doc.id } },
+        ],
+      },
+      req,
+    })
+    return doc
   }
 }
 

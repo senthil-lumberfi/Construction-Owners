@@ -22,6 +22,18 @@ export const Visitors: CollectionConfig = {
     useAsTitle: 'email',
     defaultColumns: ['email', 'fullName', 'company', 'role', 'fieldEmployees', 'emailOptIn'],
   },
+  hooks: {
+    // Deleting a visitor (e.g. a privacy request) also deletes their RSVPs, guide
+    // downloads and cancellations, which require a visitor; alert sign-ups and the
+    // email log keep their rows with the visitor link cleared.
+    beforeDelete: [
+      async ({ id, req }) => {
+        for (const collection of ['rsvps', 'guide-downloads', 'rsvp-cancellations'] as const) {
+          await req.payload.delete({ collection, where: { visitor: { equals: id } }, req })
+        }
+      },
+    ],
+  },
   fields: [
     {
       name: 'email',
@@ -111,13 +123,14 @@ export const RsvpCancellations: CollectionConfig = {
           admin: { readOnly: true },
         },
         {
+          // Empty once the event is deleted; `eventName` keeps the name.
           name: 'event',
           type: 'relationship',
           relationTo: 'events',
-          required: true,
           index: true,
           admin: { readOnly: true },
         },
+        { name: 'eventName', type: 'text', admin: { readOnly: true } },
       ],
     },
     {

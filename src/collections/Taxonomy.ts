@@ -6,6 +6,8 @@ import { CITY_TIP } from '@/data/home'
 import {
   GROUP,
   anyone,
+  blockDeleteWhileUsed,
+  cleanRedirectsOnDelete,
   redirectOnSlugChange,
   revalidateAfterChange,
   revalidateAfterDelete,
@@ -75,7 +77,17 @@ export const Segments: CollectionConfig = {
   ],
   hooks: {
     afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/segments/${s}`)],
-    afterDelete: [revalidateAfterDelete],
+    beforeDelete: [
+      blockDeleteWhileUsed(
+        'This segment',
+        [
+          { collection: 'events', field: 'segment', label: 'event' },
+          { collection: 'guides', field: 'filter.segments', hasMany: true, label: 'guide filter' },
+        ],
+        'Move them to another segment, or remove it from those guide filters, first.',
+      ),
+    ],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/segments/${s}`)],
   },
 }
 
@@ -112,7 +124,18 @@ export const Regions: CollectionConfig = {
   indexes: [{ fields: ['country', 'code'], unique: true }],
   hooks: {
     afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/states/${s}`)],
-    afterDelete: [revalidateAfterDelete],
+    beforeDelete: [
+      blockDeleteWhileUsed(
+        'This state',
+        [
+          { collection: 'events', field: 'region', label: 'event' },
+          { collection: 'cities', field: 'region', label: 'city' },
+          { collection: 'guides', field: 'filter.regions', hasMany: true, label: 'guide filter' },
+        ],
+        'Move them to another state, or remove it from those guide filters, first.',
+      ),
+    ],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/states/${s}`)],
   },
 }
 
@@ -138,6 +161,13 @@ export const Cities: CollectionConfig = {
   ],
   hooks: {
     afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/cities/${s}`)],
-    afterDelete: [revalidateAfterDelete],
+    beforeDelete: [
+      blockDeleteWhileUsed(
+        'This city',
+        [{ collection: 'events', field: 'city', label: 'event' }],
+        'Move them to another city first.',
+      ),
+    ],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/cities/${s}`)],
   },
 }

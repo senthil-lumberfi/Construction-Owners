@@ -2,7 +2,9 @@
 import type { CollectionConfig, Condition } from 'payload'
 
 import {
+  cleanRedirectsOnDelete,
   GROUP,
+  isAdmin,
   publishedOrStaff,
   redirectOnSlugChange,
   revalidateAfterChange,
@@ -10,6 +12,7 @@ import {
   slugField,
   staffOnly,
 } from './shared'
+import { prepareEventDelete } from './eventDeleteHooks'
 import { captureBeforePublish, notifyOnChange } from './eventUpdateHooks'
 
 const isPartner: Condition = (data) => data?.partnerType === 'partner'
@@ -236,6 +239,18 @@ export const Events: CollectionConfig = {
         position: 'sidebar',
       },
     },
+    {
+      // Only read when the event is deleted (see eventDeleteHooks).
+      name: 'deleteAttendeeData',
+      type: 'checkbox',
+      defaultValue: false,
+      access: { update: ({ req }) => isAdmin(req.user as { role?: string }) },
+      admin: {
+        position: 'sidebar',
+        condition: (_data, _sibling, { user, operation }) =>
+          operation === 'update' && isAdmin(user as { role?: string }),
+      },
+    },
   ],
   hooks: {
     beforeChange: [captureBeforePublish],
@@ -244,6 +259,7 @@ export const Events: CollectionConfig = {
       redirectOnSlugChange((s) => `/events/${s}`),
       notifyOnChange,
     ],
-    afterDelete: [revalidateAfterDelete],
+    beforeDelete: [prepareEventDelete],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/events/${s}`)],
   },
 }
