@@ -2,7 +2,8 @@
 
 /**
  * "Who's going" sidebar box (live site `#who`): total plus a count per role,
- * most first. Never names. The page renders the cached server summary; the browser
+ * most first, and the organizer's expected attendance when set. Never names.
+ * Hidden when no one is going and there's no organizer figure. The page renders the cached server summary; the browser
  * then loads the live one and adds the visitor's own unconfirmed pick (by role).
  */
 import { useEffect } from 'react'
@@ -11,7 +12,16 @@ import { useVisitor } from '@/components/VisitorProvider'
 import { ROLE_PLURALS, ROLES, type Role } from '@/data/options'
 import type { GoingSummary } from '@/lib/types'
 
-export function WhoGoing({ eventId, summary }: { eventId: string; summary: GoingSummary }) {
+export function WhoGoing({
+  eventId,
+  summary,
+  expected,
+}: {
+  eventId: string
+  summary: GoingSummary
+  /** Organizer's figure from the event ("12,000+ attendees"); shown even when no one is going. */
+  expected: string | null
+}) {
   const { me, synced, summaryFor, pendingDelta, loadSummary } = useVisitor()
   useEffect(() => loadSummary(eventId), [eventId, loadSummary])
   const live = summaryFor(eventId)
@@ -29,6 +39,8 @@ export function WhoGoing({ eventId, summary }: { eventId: string; summary: Going
     .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1])
 
+  // Only real numbers: the attendance count from the database and the organizer's own figure.
+  if (!total && !expected) return null
   return (
     <div className="side-box who">
       {total ? (
@@ -45,15 +57,15 @@ export function WhoGoing({ eventId, summary }: { eventId: string; summary: Going
             ))}
           </ul>
         </>
-      ) : (
-        <>
-          <h3>Who’s going</h3>
-          <div style={{ color: 'var(--muted)', fontSize: 14.5 }}>
-            No one yet. Say you’re going and we’ll show how many owners, finance leaders and others
-            will be there.
-          </div>
-        </>
-      )}
+      ) : null}
+      {expected ? (
+        <div className={total ? 'expected sep' : 'expected'}>
+          <h3>Expected attendance</h3>
+          <p>
+            {expected} <small>(organizer’s figure)</small>
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }

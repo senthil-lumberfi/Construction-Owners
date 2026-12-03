@@ -55,12 +55,9 @@ function useGoingCount(eventId: string) {
 /** Row label (live site `goingLabel`). */
 export function GoingLabel({ eventId }: { eventId: string }) {
   const { n, mine } = useGoingCount(eventId)
-  const text = !n
-    ? 'Be the first to say you’re going'
-    : mine && n === 1
-      ? 'You’re going'
-      : `${n} going`
-  return <span className="going-n">{text}</span>
+  // Nothing until someone is going: only real counts are shown.
+  if (!n) return null
+  return <span className="going-n">{mine && n === 1 ? 'You’re going' : `${n} going`}</span>
 }
 
 /** "Coming up next" line (live site `goingShort`): empty when nobody is going. */

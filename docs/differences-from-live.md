@@ -19,12 +19,13 @@ The visual reference is the live site, <https://co-events-2027.netlify.app/>, sa
 7. **Insights link** in the header: hidden for visitors and shown to people signed in to the admin.
 8. **"Explore by segment" icons are white** (navy on Electrical's light yellow). On live they render muted grey (#5B6676) because `.seg-tile span` (specificity 0,1,1) overrides `.seg-ic { color: #fff }` (0,1,0). The rule is now scoped as `.seg-tile .seg-ic` (0,2,0), with a `.light` modifier for light segment colours.
 9. **Poster month labels are white** (navy on light segment colours) in the homepage "Coming up next" list and the event page "More … events" list. On live, `.urow span` and `.rel span` (0,1,1) turn the month label, and the faint background icon, muted grey there. `.poster .pd .mo` and `.poster .ic` now set `color: inherit`, so both follow the poster's colour. The icon keeps its low opacity (0.17).
+10. **Only real attendance numbers.** When no one has said they're going, the event page has no "Who's going" box (live shows "No one yet…"), and list rows show just the "I'm going" button (live shows "Be the first to say you're going"). From one person up, the count and role breakdown show as on live. Events can also carry the organizer's own figure in a new "Expected attendance" field (for example "12,000+ attendees"), shown in the sidebar box even before anyone says they're going. It's filled in for SRC Convention, Canadian Concrete Expo, FENCETECH and Payroll University, using the figures in their listing text. On tablets, when the box is hidden, the sponsored card moves up beside the poster.
 
 ## Features live doesn't have
 
-10. **Planning guide** downloads as a PDF built on the server; live saves an HTML file. When the venue is still to be announced, the location shows the city once (live prints "Irving, TX, Irving, TX").
-11. **Emails**: RSVP confirmation, alerts confirmation, reminders 14 and 2 days before, and update emails when a published event's dates, venue, city or status change. Each has an unsubscribe link that opens a confirm page at `/unsubscribe`.
-12. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt`, and an automatic share image for each event.
+11. **Planning guide** downloads as a PDF built on the server; live saves an HTML file. When the venue is still to be announced, the location shows the city once (live prints "Irving, TX, Irving, TX").
+12. **Emails**: RSVP confirmation, alerts confirmation, reminders 14 and 2 days before, and update emails when a published event's dates, venue, city or status change. Each has an unsubscribe link that opens a confirm page at `/unsubscribe`.
+13. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt`, and an automatic share image for each event.
 
 ## Notes on the visual comparison
 

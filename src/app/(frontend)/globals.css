@@ -287,6 +287,9 @@
   .who ul{list-style:none;padding:0;margin:8px 0 0}
   .who li{display:flex;justify-content:space-between;padding:4px 0;color:var(--muted);font-size:14.5px}
   .who li span:last-child{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+  .who .expected p{margin:0;font-size:14.5px;font-weight:650}
+  .who .expected small{color:var(--muted);font-size:13px;font-weight:400}
+  .who .expected.sep{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
   .detail h1{margin:6px 0 0;font-weight:850;font-stretch:108%;font-size:clamp(30px,4.4vw,50px);line-height:1.04;letter-spacing:-.025em}
   .info{display:grid;gap:14px;margin:22px 0 0}
   .info .row{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}
@@ -382,6 +385,8 @@
     .detail .left .poster .pd{font-size:40px}
     .detail .left .side-box{margin-top:0}
     .detail .left .ad{grid-column:1 / -1}
+    /* No "Who's going" box (no one going, no organizer figure): the ad takes its place beside the poster. */
+    .detail .left:not(:has(.who)) .ad{grid-column:auto;margin-top:0}
   }
   @media (max-width:820px){
     .hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:36px}
@@ -397,6 +402,7 @@
     .segs{grid-template-columns:1fr}
     .ev{grid-template-columns:76px 1fr;gap:12px}
     .ev .act{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:center;min-width:0;padding:0}
+    .ev .act .btn{margin-left:auto}
     /* Narrow posters: the widest day range ("25–28") must fit 56px / 48px. The month keeps its size. */
     .ev .poster .pd{font-size:15px}
     .ev .poster .pd .mo{font-size:8.4px}

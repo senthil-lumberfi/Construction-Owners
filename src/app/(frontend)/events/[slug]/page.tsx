@@ -78,7 +78,7 @@ export default async function EventPage({ params }: Props) {
       <div className="detail">
         <div className="left">
           <Poster event={event} name />
-          <WhoGoing eventId={event.id} summary={going} />
+          <WhoGoing eventId={event.id} summary={going} expected={event.expectedAttendance} />
           <SponsoredAd sponsor={sponsor} stack />
         </div>
         <article id="ev-top">
