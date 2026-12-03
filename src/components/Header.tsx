@@ -9,12 +9,13 @@ import { cn } from '@/lib/utils'
 
 type NavKey = 'home' | 'events' | 'calendar' | 'mine'
 
-/** Design `navKey`: only top-level pages light up; everything else is "Explore". */
-function navKey(pathname: string): NavKey {
+/** Only the four top-level pages light up their link; every other page (events, guides, …) lights none. */
+function navKey(pathname: string): NavKey | null {
+  if (pathname === '/') return 'home'
   if (pathname === '/events') return 'events'
   if (pathname === '/calendar') return 'calendar'
   if (pathname === '/my-events') return 'mine'
-  return 'home'
+  return null
 }
 
 const NAV: { key: NavKey; href: string; label: string }[] = [

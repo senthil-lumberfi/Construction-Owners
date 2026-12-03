@@ -18,26 +18,27 @@ The design reference is the client's HTML, `design/reference-ui.html`. Pages use
 8. **Profile dialog**: the error message names the first missing or invalid field (for example "Add your name."), not one combined message.
 9. **Empty segments are hidden** on the homepage and in the footer, so a new segment only appears once it has a published event.
 10. **404 and unsubscribe pages**: the design has neither, so both use the design's page styles.
+11. **Header menu**: “Explore” is highlighted only on the homepage. In the design it stays highlighted on every page other than All events, Calendar and My events (event, guide, state, city, segment and month pages).
 
 ## Managed in Payload
 
 These follow the design by default and can be changed by editors:
 
-11. **Featured events** on the homepage come from the "Featured on homepage" switch on each event (with an optional order), not from the media partner setting. One featured event fills the width; two or more show as a grid. A media partner shows the hub tiles; any other event shows its description and a "View event" button.
-12. **Homepage wording**: hero title, lede and search placeholder; the Featured section's kicker, title and both subtitles; and every section title and subtitle (Home settings).
-13. **Footer states** (Home settings), **city tips** (only Las Vegas has one), **numbered guides** (the "Numbered list" switch on a guide) and the **sponsor link**.
-14. **Planning guide** downloads as a PDF built on the server. The design saves an HTML file. Its kicker, "Before you go" list and partner note are in SEO defaults → Planning guide. An event can also have its own uploaded PDF, which is used instead.
+12. **Featured events** on the homepage come from the "Featured on homepage" switch on each event (with an optional order), not from the media partner setting. One featured event fills the width; two or more show as a grid. A media partner shows the hub tiles; any other event shows its description and a "View event" button.
+13. **Homepage wording**: hero title, lede and search placeholder; the Featured section's kicker, title and both subtitles; and every section title and subtitle (Home settings).
+14. **Footer states** (Home settings), **city tips** (only Las Vegas has one), **numbered guides** (the "Numbered list" switch on a guide) and the **sponsor link**.
+15. **Planning guide** downloads as a PDF built on the server. The design saves an HTML file. Its kicker, "Before you go" list and partner note are in SEO defaults → Planning guide. An event can also have its own uploaded PDF, which is used instead.
 
 ## Features the design doesn't have
 
-15. **Emails**:
+16. **Emails**:
     - RSVP confirmation and alerts confirmation;
     - reminders 14 and 2 days before an event;
     - update emails when a published event's dates, venue, city or status change.
 
     Each email has an unsubscribe link.
 
-16. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt` and an automatic share image for each event.
+17. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt` and an automatic share image for each event.
 
 ## Notes on the visual comparison
 
