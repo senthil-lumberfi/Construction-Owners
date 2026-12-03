@@ -2,12 +2,22 @@ import 'server-only'
 
 /**
  * Insights (spec §7g): per published event, the going total broken down by role and
- * by company size, guide downloads and active subscribers. Used by the admin view
+ * by company size, guide downloads, active subscribers and RSVP cancellations
+ * ("removed from My events") by reason. Used by the admin view
  * and the CSV export. Local API only.
  */
 import type { Payload } from 'payload'
 
-import { MONTHS, ROLES, SIZES, type FieldEmployees, type Role } from '@/data/options'
+import {
+  CANCEL_REASON_KEYS,
+  CANCEL_REASONS,
+  MONTHS,
+  ROLES,
+  SIZES,
+  type CancelReason,
+  type FieldEmployees,
+  type Role,
+} from '@/data/options'
 
 export interface InsightsFilters {
   /** Segment slug */
@@ -27,6 +37,9 @@ export interface InsightsRow {
   bySize: Record<FieldEmployees, number>
   downloads: number
   subscribers: number
+  /** RSVPs removed from My events (Undo deletes the record again). */
+  removed: number
+  removedBy: Record<CancelReason, number>
 }
 
 export interface InsightsData {
@@ -57,7 +70,7 @@ export async function getInsights(
   filters: InsightsFilters,
 ): Promise<InsightsData> {
   const all = { pagination: false, depth: 0 } as const
-  const [segments, events, rsvps, downloads, subs] = await Promise.all([
+  const [segments, events, rsvps, downloads, subs, cancellations] = await Promise.all([
     payload.find({
       collection: 'segments',
       ...all,
@@ -86,6 +99,11 @@ export async function getInsights(
       where: { active: { equals: true } },
       select: { event: true },
     }),
+    payload.find({
+      collection: 'rsvp-cancellations',
+      ...all,
+      select: { event: true, reason: true },
+    }),
   ])
 
   const segById = new Map(segments.docs.map((s) => [s.id, s]))
@@ -106,6 +124,8 @@ export async function getInsights(
       bySize: zero(SIZES),
       downloads: 0,
       subscribers: 0,
+      removed: 0,
+      removedBy: zero(CANCEL_REASON_KEYS),
     })
   }
   for (const r of rsvps.docs) {
@@ -125,6 +145,12 @@ export async function getInsights(
     const row = rows.get(idOf(s.event))
     if (row) row.subscribers++
   }
+  for (const c of cancellations.docs) {
+    const row = rows.get(idOf(c.event))
+    if (!row) continue
+    row.removed++
+    if (c.reason in row.removedBy) row.removedBy[c.reason]++
+  }
 
   const list = [...rows.values()]
   const totals = {
@@ -133,11 +159,15 @@ export async function getInsights(
     bySize: zero(SIZES),
     downloads: 0,
     subscribers: 0,
+    removed: 0,
+    removedBy: zero(CANCEL_REASON_KEYS),
   }
   for (const r of list) {
     totals.going += r.going
     totals.downloads += r.downloads
     totals.subscribers += r.subscribers
+    totals.removed += r.removed
+    for (const k of CANCEL_REASON_KEYS) totals.removedBy[k] += r.removedBy[k]
     for (const k of ROLES) totals.byRole[k] += r.byRole[k]
     for (const k of SIZES) totals.bySize[k] += r.bySize[k]
   }
@@ -164,6 +194,8 @@ export function insightsCsv(data: InsightsData): string {
     ...SIZES.map((s) => `Field employees: ${s}`),
     'Guide downloads',
     'Subscribers',
+    'Removed from My events',
+    ...CANCEL_REASON_KEYS.map((k) => `Removed: ${CANCEL_REASONS[k]}`),
     'URL path',
   ]
   const lines = data.rows.map((r) => [
@@ -175,6 +207,8 @@ export function insightsCsv(data: InsightsData): string {
     ...SIZES.map((k) => r.bySize[k]),
     r.downloads,
     r.subscribers,
+    r.removed,
+    ...CANCEL_REASON_KEYS.map((k) => r.removedBy[k]),
     `/events/${r.slug}`,
   ])
   return [head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n') + '\r\n'

@@ -1,12 +1,12 @@
 /**
  * Insights admin view at /admin/insights (spec §7g): going counts per event by role
- * and company size, guide downloads and subscribers, filterable by segment and
- * month, with a CSV export. Admins and editors only.
+ * and company size, guide downloads, subscribers and removals from My events by
+ * reason, filterable by segment and month, with a CSV export. Admins and editors only.
  */
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 
-import { ROLE_PLURALS, ROLES, SIZES } from '@/data/options'
+import { CANCEL_REASON_KEYS, CANCEL_REASONS, ROLE_PLURALS, ROLES, SIZES } from '@/data/options'
 import { range } from '@/lib/dates'
 import { MONTH_OPTIONS, getInsights, parseInsightsFilters } from '@/lib/insights'
 
@@ -31,6 +31,23 @@ const group: React.CSSProperties = {
   textAlign: 'center',
   borderBottom: '1px solid var(--theme-elevation-150)',
   color: 'var(--theme-elevation-600)',
+}
+
+/** Reason breakdown for one event, most first: "Dates 2 · Travel 1". */
+function reasonList(by: Record<string, number>) {
+  return CANCEL_REASON_KEYS.filter((k) => by[k] > 0)
+    .sort((a, b) => by[b] - by[a])
+    .map((k) => `${REASON_SHORT[k]} ${by[k]}`)
+    .join(' · ')
+}
+
+const REASON_SHORT: Record<string, string> = {
+  'not-attending': 'Not attending',
+  dates: 'Dates',
+  travel: 'Travel',
+  mistake: 'Mistake',
+  'prefer-not': 'Not said',
+  other: 'Other',
 }
 
 const ROLE_SHORT: Record<string, string> = {
@@ -74,7 +91,8 @@ export default async function InsightsView(props: AdminViewServerProps) {
           <>
             <p style={{ color: 'var(--theme-elevation-600)', marginBottom: 20 }}>
               Who’s going to each published event, by role and company size, plus planning guide
-              downloads and active email alerts. Visitor names stay in the Leads collections.
+              downloads, active email alerts, and how many people removed each event from My events
+              and why. Visitor names stay in the Leads collections.
             </p>
             <form
               method="get"
@@ -134,7 +152,9 @@ export default async function InsightsView(props: AdminViewServerProps) {
             <p style={{ marginBottom: 12 }}>
               <strong>{data.rows.length}</strong> events · <strong>{data.totals.going}</strong>{' '}
               going · <strong>{data.totals.downloads}</strong> guide downloads ·{' '}
-              <strong>{data.totals.subscribers}</strong> subscribers
+              <strong>{data.totals.subscribers}</strong> subscribers ·{' '}
+              <strong>{data.totals.removed}</strong> removed
+              {data.totals.removed ? ` (${reasonList(data.totals.removedBy)})` : ''}
             </p>
             <div
               style={{
@@ -163,6 +183,13 @@ export default async function InsightsView(props: AdminViewServerProps) {
                     </th>
                     <th style={th} rowSpan={2}>
                       Subscribers
+                    </th>
+                    <th
+                      style={th}
+                      rowSpan={2}
+                      title={`Removed from My events. Reasons: ${CANCEL_REASON_KEYS.map((k) => CANCEL_REASONS[k]).join(', ')}`}
+                    >
+                      Removed (reasons)
                     </th>
                   </tr>
                   <tr>
@@ -200,11 +227,23 @@ export default async function InsightsView(props: AdminViewServerProps) {
                       ))}
                       <td style={num}>{r.downloads || ''}</td>
                       <td style={num}>{r.subscribers || ''}</td>
+                      <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                        {r.removed ? (
+                          <>
+                            <strong>{r.removed}</strong>{' '}
+                            <span style={{ color: 'var(--theme-elevation-500)' }}>
+                              {reasonList(r.removedBy)}
+                            </span>
+                          </>
+                        ) : (
+                          ''
+                        )}
+                      </td>
                     </tr>
                   ))}
                   {!data.rows.length ? (
                     <tr>
-                      <td style={td} colSpan={4 + ROLES.length + SIZES.length}>
+                      <td style={td} colSpan={5 + ROLES.length + SIZES.length}>
                         No published events match these filters.
                       </td>
                     </tr>
