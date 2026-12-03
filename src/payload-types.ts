@@ -150,80 +150,172 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Every event listed on the site: its page, cards, calendar entry and emails. “Save draft” keeps changes private; “Publish” puts them live on the site. Publishing a change to the dates, “Dates confirmed”, venue, city or status emails attendees (see “Notify attendees” in the sidebar).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
   id: number;
+  /**
+   * Required. The event’s official name, with the year if the organizer uses it. Shows on: the event page heading, event cards, the calendar, emails and the planning guide PDF.
+   */
   name: string;
+  /**
+   * Required. First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   */
   startDate: string;
+  /**
+   * Required. Last day of the event (the same as the start date for a one-day event). Shows on: the event page, event cards and the calendar. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   */
   endDate: string;
+  /**
+   * Required. Scheduled: listed normally. Cancelled: shows a red “Cancelled” tag on the event page and cards, and stops reminder emails. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   */
   status: 'scheduled' | 'cancelled';
   /**
-   * Unchecked shows “Dates to confirm” on the site.
+   * Tick once the organizer has confirmed the dates. Unticked shows a “Dates to confirm” tag and note, and no reminder emails are sent. Shows on: the event page, event cards, the calendar and the planning guide. Ticking it on a published event emails attendees that the dates are confirmed.
    */
   datesConfirmed?: boolean | null;
+  /**
+   * Required. The host city, picked from the Cities list (add a new city there first). Shows on: the location line on the event page and cards, and lists the event on that city’s page. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   */
   city: number | City;
+  /**
+   * Required. Must match the city’s state or province. Shows on: after the city name, e.g. “Las Vegas, NV”, and lists the event on that state’s page.
+   */
   region: number | Region;
   /**
-   * Leave empty to show “Venue to be announced”.
+   * The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to show “Venue to be announced”. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
   venue?: string | null;
   /**
-   * Primary segment
+   * Required. The main trade segment. Shows on: the event’s colour, icon and segment tag, the segment page it’s listed on, and “More … events” on the event page.
    */
   segment: number | Segment;
+  /**
+   * Required. Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide.
+   */
   tradeFocus: string;
+  /**
+   * Required. What kind of event it is. Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it, e.g. “trade show”.
+   */
   format: string;
   /**
-   * “Who you’ll meet”
+   * Required. One sentence on who attends, without a full stop at the end (the site adds it). Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.
    */
   audience: string;
+  /**
+   * Required. Size of the exhibit hall. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.
+   */
   exhibitFloor: string;
   /**
-   * “n/a” hides the row on the event page.
+   * Required. Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Type “n/a” to hide the row. Guide filters look for the words “union” and “merit”.
    */
   laborModel: string;
+  /**
+   * Required. The company or association running the event. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.
+   */
   organizer: string;
+  /**
+   * The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide the button.
+   */
   websiteUrl?: string | null;
+  /**
+   * Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide.
+   */
   coverageUrl?: string | null;
+  /**
+   * Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty.
+   */
   about: string;
+  /**
+   * Optional picture for link previews on social media and in search results (1200×630 works best). Shows on: link previews only, not on the event page. Leave empty to use an automatic poster with the dates and city.
+   */
   image?: (number | null) | Media;
+  /**
+   * A short introduction to the media hub. Shows on: nowhere yet (it isn’t displayed on the site); kept for later use.
+   */
   hubBlurb?: string | null;
+  /**
+   * Posts for the media hub’s news feed. Shows on: the event page media hub, in the order listed here.
+   */
   news?:
     | {
         /**
-         * e.g. Jan 5
+         * Required. The post date. Shows on: next to the tag on the post.
          */
         date: string;
+        /**
+         * Required. A short label above the headline. Shows on: the post.
+         */
         tag: string;
+        /**
+         * Required. Shows on: the post, in bold.
+         */
         title: string;
+        /**
+         * Required. One or two sentences. Shows on: under the headline.
+         */
         excerpt: string;
+        /**
+         * Optional link to the full article; opens in a new tab. Leave empty and the post isn’t clickable.
+         */
         url?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Interviews and clips from the show floor. Shows on: the media hub “From the floor” section.
+   */
   videos?:
     | {
+        /**
+         * Required. Shows on: under the video.
+         */
         title: string;
+        /**
+         * Required. Who is speaking. Shows on: under the video title.
+         */
         who: string;
+        /**
+         * Required. Running time. Shows on: the corner of the video thumbnail.
+         */
         duration: string;
         /**
-         * YouTube/Vimeo embed URL or an .mp4. Empty shows “Interview video coming soon”.
+         * A YouTube or Vimeo embed link, or an .mp4 file address. Shows on: the video player. Leave empty to show “Interview video coming soon”.
          */
         embedUrl?: string | null;
+        /**
+         * Still image shown before the video plays. Shows on: the video card.
+         */
         thumbnail?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Photos from the event. Shows on: the media hub photo grid; clicking a photo opens a larger view.
+   */
   gallery?:
     | {
+        /**
+         * Required. Shows on: under the photo and in the larger view.
+         */
         caption: string;
+        /**
+         * The photo itself. Shows on: the gallery grid.
+         */
         image?: (number | null) | Media;
+        /**
+         * Required. How much room the photo takes in the grid.
+         */
         size: 'normal' | 'wide' | 'tall';
         id?: string | null;
       }[]
     | null;
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Event name} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the start of “About the event”. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   */
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -232,19 +324,28 @@ export interface Event {
      */
     image?: (number | null) | Media;
     /**
-     * Leave empty to use this page’s own URL.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
      */
     canonicalURL?: string | null;
+    /**
+     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
+     */
     noindex?: boolean | null;
+    /**
+     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
+     */
     includeInSitemap?: boolean | null;
   };
   /**
-   * Used in the page URL. Leave empty to generate it from the name. Changing it adds a 301 redirect from the old URL.
+   * Required. The last part of the page address: /events/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the event name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
+  /**
+   * Required. None: a normal listing. Media partner: shows the “Construction Owners media partner” tag, the media hub (news, videos, photos), a “Media partner” row in “At a glance” and a ring on the calendar. Coverage: the event page button becomes “Read our coverage” and links to “Our coverage URL”.
+   */
   partnerType: 'none' | 'partner' | 'coverage';
   /**
-   * Email attendees and subscribers when dates, location or status change. Uncheck to publish without emailing; it switches back on after the save.
+   * When ticked, publishing a change to the dates, “Dates confirmed”, venue, city or status emails everyone going and everyone with alerts on. Untick to publish one change without emailing; it ticks itself again after the save. Saving a draft never sends email.
    */
   notifyAttendees?: boolean | null;
   updatedAt: string;
@@ -252,21 +353,32 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Host cities. Each city with events has a page at /cities/<slug>. Changes go live when you save.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cities".
  */
 export interface City {
   id: number;
+  /**
+   * Required. Shows on: event locations, the city page heading and the filters.
+   */
   name: string;
   /**
-   * Used in the page URL. Leave empty to generate it from the name. Changing it adds a 301 redirect from the old URL.
+   * Required. The last part of the page address: /cities/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the city name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
+  /**
+   * Required. Shows on: after the city name, e.g. “Las Vegas, NV”.
+   */
   region: number | Region;
   /**
-   * Travel tip shown on the city page. Leave empty to hide it.
+   * One or two practical sentences for visitors. Shows on: the city page. Leave empty to hide it.
    */
   tip?: string | null;
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{City name} construction events and trade shows, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   */
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -275,31 +387,48 @@ export interface City {
      */
     image?: (number | null) | Media;
     /**
-     * Leave empty to use this page’s own URL.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
      */
     canonicalURL?: string | null;
+    /**
+     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
+     */
     noindex?: boolean | null;
+    /**
+     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
+     */
     includeInSitemap?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * US states and Canadian provinces. Each one with events has a page at /states/<slug>. Changes go live when you save.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "regions".
  */
 export interface Region {
   id: number;
+  /**
+   * Required. The full name. Shows on: the state page heading and the filters.
+   */
   name: string;
   /**
-   * e.g. NV, ON
+   * Required. The 2-letter postal code. Shows on: after city names across the site, e.g. “Las Vegas, NV”.
    */
   code: string;
+  /**
+   * Required. Shows on: filters and location lines (Canadian events add “, Canada”).
+   */
   country: 'US' | 'CA';
   /**
-   * Used in the page URL. Leave empty to generate it from the name. Changing it adds a 301 redirect from the old URL.
+   * Required. The last part of the page address: /states/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “Construction events in {Name}, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   */
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -308,21 +437,32 @@ export interface Region {
      */
     image?: (number | null) | Media;
     /**
-     * Leave empty to use this page’s own URL.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
      */
     canonicalURL?: string | null;
+    /**
+     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
+     */
     noindex?: boolean | null;
+    /**
+     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
+     */
     includeInSitemap?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Images and videos uploaded for share images, media hub photos and video thumbnails. Files are stored in Vercel Blob and anyone with the link can view them.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * Required. Describes the image for people using screen readers and for search engines. Shows on: wherever the image is used, e.g. gallery photos and link previews.
+   */
   alt: string;
   prefix?: string | null;
   _objectKey?: string | null;
@@ -349,27 +489,44 @@ export interface Media {
   };
 }
 /**
+ * Trade segments such as “Electrical & energy”. Each one has a page at /segments/<slug> and sets the colour and icon of its events. Changes go live when you save.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "segments".
  */
 export interface Segment {
   id: number;
+  /**
+   * Required. Shows on: segment tags on events, the Explore menu and tiles, filters and the segment page heading.
+   */
   label: string;
   /**
-   * Used in the page URL. Leave empty to generate it from the label. Changing it adds a 301 redirect from the old URL.
+   * Required. The last part of the page address: /segments/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the segment name. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
+  /**
+   * One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty.
+   */
   description?: string | null;
   /**
-   * Hex color, e.g. #1F6FB2
+   * Required. A 6-digit hex colour code. Shows on: the posters, tags and share images of events in this segment.
    */
   color: string;
+  /**
+   * Required. Shows on: event posters, share images and the Explore tiles.
+   */
   icon: 'general' | 'electrical' | 'mechanical' | 'concrete' | 'roofing' | 'civil' | 'interiors' | 'fire' | 'finance';
+  /**
+   * Lower numbers come first. Shows on: the order of segments in menus, filters and the Explore tiles.
+   */
   sortOrder?: number | null;
   /**
-   * Use dark text on this color (light colors such as electrical yellow).
+   * Tick for light colours such as electrical yellow, so text on posters and tiles is dark navy instead of white.
    */
   lightBackground?: boolean | null;
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Segment name} events in 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the segment description. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   */
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -378,68 +535,109 @@ export interface Segment {
      */
     image?: (number | null) | Media;
     /**
-     * Leave empty to use this page’s own URL.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
      */
     canonicalURL?: string | null;
+    /**
+     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
+     */
     noindex?: boolean | null;
+    /**
+     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
+     */
     includeInSitemap?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Curated event lists, such as “The 10 must-attend construction events of 2027”. Each guide has its own page at /guides/<slug> and can appear in the footer and the homepage Top 10. Changes go live when you save.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "guides".
  */
 export interface Guide {
   id: number;
+  /**
+   * Required. Shows on: the guide page heading and the homepage Top 10 (if ticked). Also the automatic SEO title.
+   */
   title: string;
   /**
-   * Footer link text
+   * Required. A short name for links. Shows on: the footer “Popular guides” list.
    */
   linkLabel: string;
   /**
-   * Chip text on event pages (“Featured in”)
+   * Required. Short chip text. Shows on: the “Featured in” section of each event page in this guide.
    */
   tag: string;
+  /**
+   * Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty.
+   */
   intro: string;
   /**
-   * The guide lists every published event matching all of these rules, by date. Pinned events below override the rules.
+   * The guide lists every published event that matches all of these rules, in date order. Leave everything empty to include all events. Pinned events (below) replace these rules.
    */
   filter: {
+    /**
+     * Only events in these segments. Leave empty for every segment.
+     */
     segments?: (number | Segment)[] | null;
+    /**
+     * Only events in these countries. Leave empty for both.
+     */
     countries?: ('US' | 'CA')[] | null;
+    /**
+     * Only events in these states or provinces. Leave empty for all.
+     */
     regions?: (number | Region)[] | null;
+    /**
+     * Required. Matches the words in each event’s “Labor model”. Union: mentions union but not merit shop. Merit shop: mentions merit.
+     */
     labor: 'any' | 'union' | 'merit-shop';
     /**
-     * e.g. “trade show”
+     * Only events whose “Format” includes this text. Leave empty for any format.
      */
     formatContains?: string | null;
+    /**
+     * Tick to include only events whose “Exhibit floor” mentions “large” or “exhibitors”.
+     */
     largeExpoOnly?: boolean | null;
   };
   /**
-   * Optional. When set, the guide lists exactly these events in this order (drafts and removed events are skipped).
+   * Optional. When you add events here, the guide lists exactly these, in this order, and ignores the rules above. Drafts and deleted events are skipped.
    */
   pinned?:
     | {
+        /**
+         * Required. A published event.
+         */
         event: number | Event;
         /**
-         * Shown under the event. Empty uses the audience.
+         * One or two sentences. Shows on: under the event in the guide list. Leave empty to use the event’s “Who you’ll meet” text.
          */
         why?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Lower numbers come first. Shows on: the order of guides in the footer.
+   */
   sortOrder?: number | null;
+  /**
+   * Tick to list this guide in the footer “Popular guides” column.
+   */
   showInFooter?: boolean | null;
   /**
-   * Only one guide can have this.
+   * Tick to feature this guide in the homepage Top 10 section. Only one guide can have it: ticking it here unticks the others.
    */
   isHomepageTop10?: boolean | null;
   /**
-   * Used in the page URL. Leave empty to generate it from the title. Changing it adds a 301 redirect from the old URL.
+   * Required. The last part of the page address: /guides/<slug>. Lowercase words joined by hyphens. Leave empty to create it from the guide title. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
    */
   slug: string;
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Guide title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the intro. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   */
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -448,49 +646,95 @@ export interface Guide {
      */
     image?: (number | null) | Media;
     /**
-     * Leave empty to use this page’s own URL.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
      */
     canonicalURL?: string | null;
+    /**
+     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
+     */
     noindex?: boolean | null;
+    /**
+     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
+     */
     includeInSitemap?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Sponsored ads. In each placement, the site shows the first active sponsor whose dates include today. Changes go live when you save.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sponsors".
  */
 export interface Sponsor {
   id: number;
+  /**
+   * Required. The company name. Shows on: the planning guide PDF (“Sponsored by …”) and the admin list.
+   */
   name: string;
   /**
-   * e.g. Lumber
+   * Required. Short brand text shown in place of a logo. Shows on: the left of the ad.
    */
   wordmark: string;
+  /**
+   * Required. Shows on: the ad, in bold.
+   */
   headline: string;
+  /**
+   * Required. One or two sentences. Shows on: the ad after the headline, and the planning guide PDF.
+   */
   body: string;
+  /**
+   * Required. Shows on: the ad’s button.
+   */
   ctaLabel: string;
   /**
-   * Full URL including tracking parameters
+   * Required. The full address, with https:// and any tracking parameters. Shows on: the ad button and the planning guide PDF link.
    */
   url: string;
+  /**
+   * Required. Where the ad can appear. Pick one or more.
+   */
   placements: ('home' | 'listing' | 'event-sidebar')[];
+  /**
+   * First day the ad can show. Leave empty to start straight away.
+   */
   startDate?: string | null;
+  /**
+   * Last day the ad shows. Leave empty to keep it running.
+   */
   endDate?: string | null;
+  /**
+   * Untick to stop showing this ad everywhere, whatever its dates.
+   */
   active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "visitors".
  */
 export interface Visitor {
   id: number;
+  /**
+   * The visitor’s email address. One record per address. Shows on: not public.
+   */
   email: string;
+  /**
+   * As typed on the sign-up form. Shows on: emails (“Hi …”).
+   */
   fullName: string;
+  /**
+   * As typed on the sign-up form. Shows on: not public.
+   */
   company: string;
+  /**
+   * As chosen on the sign-up form. Shows on: the anonymous “Who’s going” counts on event pages, and Insights.
+   */
   role:
     | 'Owner or CEO'
     | 'CFO or controller'
@@ -499,81 +743,164 @@ export interface Visitor {
     | 'Project manager'
     | 'Vendor or partner'
     | 'Other';
+  /**
+   * Company size as chosen on the form. Shows on: Insights only.
+   */
   fieldEmployees: 'Prefer not to say' | '1–24' | '25–99' | '100–249' | '250–999' | '1,000+';
+  /**
+   * The segment they picked as their main interest. Shows on: not public.
+   */
   mainSegment?: (number | null) | Segment;
+  /**
+   * Ticked when the visitor agreed to event emails. Unticked automatically when they unsubscribe.
+   */
   emailOptIn?: boolean | null;
+  /**
+   * When they agreed to emails. Set by the site.
+   */
   optInAt?: string | null;
+  /**
+   * Set automatically from unsubscribes and bounce reports. Emails only go to “OK”.
+   */
   emailStatus: 'ok' | 'bounced' | 'unsubscribed';
+  /**
+   * Hidden. The private code in this visitor’s unsubscribe links.
+   */
   unsubscribeToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Who said they’re going to which event, one row per visitor and event. Shows on: the going counts on event pages and in Insights. Only admins can see this list. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rsvps".
  */
 export interface Rsvp {
   id: number;
+  /**
+   * The person who is going.
+   */
   visitor: number | Visitor;
+  /**
+   * The event they’re going to.
+   */
   event: number | Event;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Alert sign-ups for a single event (people who asked to hear about changes). Editors can view them; only admins can change them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "event-subscriptions".
  */
 export interface EventSubscription {
   id: number;
+  /**
+   * Where the alerts go.
+   */
   email: string;
+  /**
+   * The event they follow.
+   */
   event: number | Event;
+  /**
+   * Their visitor record, when they have one.
+   */
   visitor?: (number | null) | Visitor;
+  /**
+   * Unticked automatically when they unsubscribe. Inactive alerts get no email.
+   */
   active?: boolean | null;
+  /**
+   * Hidden. The private code in this subscription’s unsubscribe links.
+   */
   unsubscribeToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * One row each time a visitor downloads an event’s planning guide PDF. Shows on: the download counts in Insights. Editors can view them; only admins can change them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "guide-downloads".
  */
 export interface GuideDownload {
   id: number;
+  /**
+   * Who downloaded the guide.
+   */
   visitor: number | Visitor;
+  /**
+   * Which event’s guide they downloaded.
+   */
   event: number | Event;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Every email the site has sent, used to make sure nobody gets the same email twice. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "email-log".
  */
 export interface EmailLog {
   id: number;
+  /**
+   * The visitor the email went to, if any.
+   */
   visitor?: (number | null) | Visitor;
+  /**
+   * The address the email was sent to.
+   */
   email: string;
+  /**
+   * The event the email was about.
+   */
   event?: (number | null) | Event;
+  /**
+   * Which email this was.
+   */
   type: 'confirmation' | 'reminder_14d' | 'reminder_2d' | 'update' | 'subscribe_confirm';
   /**
-   * Identifies the change for update emails (no duplicate sends).
+   * For update emails: identifies the change, so the same change is never emailed twice.
    */
   changeKey?: string | null;
+  /**
+   * The email service’s ID for this message. Links bounce and spam reports back to this entry.
+   */
   resendId?: string | null;
+  /**
+   * Updated automatically from Resend’s reports.
+   */
   status: 'sent' | 'bounced' | 'complained';
+  /**
+   * When the email was sent.
+   */
   sentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Titles and SEO for the static pages.
+ * Browser-tab and search titles for the fixed pages: home, all events, calendar and my events. Changes go live when you save.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
 export interface Page {
   id: number;
+  /**
+   * Required. Which fixed page these settings are for. Each page can have one entry.
+   */
   route: '/' | '/events' | '/calendar' | '/my-events';
+  /**
+   * Required. Shows on: the browser tab and search results, followed by “ | Construction Owners Events” (the homepage title is used exactly as typed). Aim for about 60 characters in total.
+   */
   title: string;
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Page title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the default meta description from “SEO defaults”. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   */
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -582,25 +909,42 @@ export interface Page {
      */
     image?: (number | null) | Media;
     /**
-     * Leave empty to use this page’s own URL.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
      */
     canonicalURL?: string | null;
+    /**
+     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
+     */
     noindex?: boolean | null;
+    /**
+     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
+     */
     includeInSitemap?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * People who can sign in to this admin. Admins can do everything, including visitor data and users. Editors manage content only.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Their name, shown in the admin only.
+   */
   name?: string | null;
+  /**
+   * Required. Only admins can change roles.
+   */
   role: 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
+  /**
+   * Required. Used to sign in and to receive password reset emails.
+   */
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -620,14 +964,28 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Old addresses that forward visitors to new ones. Added automatically when you change a URL slug on a published page; you can also add your own.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
   id: number;
+  /**
+   * Required. The old path, starting with /.
+   */
   from: string;
+  /**
+   * Where visitors are sent instead.
+   */
   to?: {
+    /**
+     * Pick a page on this site, or type an address.
+     */
     type?: ('reference' | 'custom') | null;
+    /**
+     * The page to send visitors to.
+     */
     reference?:
       | ({
           relationTo: 'events';
@@ -649,8 +1007,14 @@ export interface Redirect {
           relationTo: 'guides';
           value: number | Guide;
         } | null);
+    /**
+     * A path such as /events/new-name, or a full https:// address.
+     */
     url?: string | null;
   };
+  /**
+   * Use 301 unless the move is temporary.
+   */
   type: '301' | '302';
   updatedAt: string;
   createdAt: string;
@@ -1185,60 +1549,100 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * The homepage hero card, the quick links under the search and the featured city guides. Changes go live when you save.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-settings".
  */
 export interface HomeSetting {
   id: number;
   /**
-   * The big card at the top of the homepage.
+   * The big card at the top of the homepage. Pick a published event. Leave empty to hide the card.
    */
   heroEvent?: (number | null) | Event;
+  /**
+   * Small label on the hero card. Leave empty to hide it.
+   */
   heroBadge?: string | null;
   /**
-   * Chips under the homepage search.
+   * Shows on: the chips under the homepage search, in this order.
    */
   quickLinks?:
     | {
+        /**
+         * Required. Shows on: the chip.
+         */
         label: string;
         /**
-         * Internal path, e.g. /cities/las-vegas
+         * Required. A page on this site, starting with /.
          */
         path: string;
         id?: string | null;
       }[]
     | null;
   /**
-   * City guides linked from the footer (first 9) and the city pages. Footer states are automatic: the 9 with the most events.
+   * Shows on: the footer city links (first 9) and the city pages. The footer’s state links pick themselves: the 9 states with the most events.
    */
   featuredCities?: (number | City)[] | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Site-wide name, default titles and description for search engines, and the footer text. Changes go live when you save.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Required. Shows on: link previews on social media, and as the app name when saved to a phone home screen.
+   */
   siteName: string;
   /**
-   * %s is replaced by the page title.
+   * Required. Added to every page title; %s is replaced by the page’s own title. Shows on: browser tabs and search results.
    */
   titleTemplate: string;
+  /**
+   * Required. The homepage title when there’s no “Page SEO” entry for it. Aim for about 60 characters. Shows on: the browser tab and search results.
+   */
   defaultTitle: string;
+  /**
+   * Required. Aim for about 155 characters. Shows on: search results for any page without its own description.
+   */
   defaultDescription: string;
   /**
-   * Used in structured data (JSON-LD).
+   * Who publishes the site, for search engines (structured data). Not shown on the page.
    */
   organization: {
+    /**
+     * Required.
+     */
     name: string;
+    /**
+     * Required. Full address with https://.
+     */
     url: string;
+    /**
+     * Required. A path on this site or a full URL.
+     */
     logoPath: string;
   };
+  /**
+   * Required. Shows on: the large heading at the top of the footer.
+   */
   footerHeading: string;
+  /**
+   * Required. Shows on: the line under the footer heading.
+   */
   footerSubheading: string;
+  /**
+   * Required. Shows on: the small print at the bottom of the footer.
+   */
   footerDisclaimer: string;
+  /**
+   * Not used by the site; see “Default title” and “Default meta description”.
+   */
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1247,10 +1651,16 @@ export interface SiteSetting {
      */
     image?: (number | null) | Media;
     /**
-     * Leave empty to use this page’s own URL.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
      */
     canonicalURL?: string | null;
+    /**
+     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
+     */
     noindex?: boolean | null;
+    /**
+     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
+     */
     includeInSitemap?: boolean | null;
   };
   updatedAt?: string | null;
