@@ -23,17 +23,19 @@ import type { ReactNode } from 'react'
 
 import {
   markGoing as markGoingAction,
+  removeGoing as removeGoingAction,
+  restoreGoing as restoreGoingAction,
   saveProfile,
   subscribeToEvent,
-  unmarkGoing as unmarkGoingAction,
   unsubscribeFromEvent,
 } from '@/app/(frontend)/actions/visitor'
 import { visitorStore, type ServerVisitorState, type VisitorState } from '@/lib/local-store'
 import type { GoingSummary } from '@/lib/types'
-import type { Profile } from '@/lib/validators'
+import type { Cancel, Profile } from '@/lib/validators'
 
 import { ProfileDialog, type ProfileReason, type SegmentOption } from './ProfileDialog'
-import { ToastProvider, useToast } from './Toast'
+import { RemoveGoingDialog } from './RemoveGoingDialog'
+import { ToastProvider, useToast, useToastActionRef } from './Toast'
 
 interface VisitorContextValue extends VisitorState {
   /** False until the browser has hydrated. */
@@ -49,7 +51,11 @@ interface VisitorContextValue extends VisitorState {
   isSubscribed: (eventId: string) => boolean
   requireProfile: (reason?: ProfileReason) => Promise<boolean>
   markGoing: (eventId: string) => Promise<boolean>
-  unmarkGoing: (eventId: string) => Promise<boolean>
+  /**
+   * Asks "Remove … from My events?" with a reason, then removes the RSVP and shows a
+   * toast with Undo. Resolves true when removed, false on "Keep it".
+   */
+  requestRemove: (eventId: string, eventName: string) => Promise<boolean>
   subscribe: (eventId: string, email: string, website?: string) => Promise<string | null>
   unsubscribe: (eventId: string) => Promise<void>
   /** Email the visitor last used to subscribe (prefills the next form). */
@@ -91,6 +97,14 @@ function VisitorStateProvider({
   const [reason, setReason] = useState<ProfileReason>('going')
   const [summaries, setSummaries] = useState<Record<string, GoingSummary>>({})
   const pending = useRef<((ok: boolean) => void) | null>(null)
+  // Remove confirmation: the event being removed (`n` remounts the dialog each time).
+  const [removing, setRemoving] = useState<{ eventId: string; name: string; n: number } | null>(
+    null,
+  )
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const removeResolve = useRef<((ok: boolean) => void) | null>(null)
+  const returnFocus = useRef<HTMLElement | null>(null)
+  const toastActionRef = useToastActionRef()
 
   // Load the server-side state once per page load.
   useEffect(() => {
@@ -155,14 +169,13 @@ function VisitorStateProvider({
     [settle],
   )
 
-  const toggleGoing = useCallback(
-    async (eventId: string, on: boolean): Promise<boolean> => {
-      visitorStore.setGoing(eventId, on)
-      const res = on
-        ? await markGoingAction({ eventId }).catch(() => null)
-        : await unmarkGoingAction({ eventId }).catch(() => null)
+  // Marking is optimistic; removing goes through the confirm dialog (requestRemove).
+  const markGoing = useCallback(
+    async (eventId: string): Promise<boolean> => {
+      visitorStore.setGoing(eventId, true)
+      const res = await markGoingAction({ eventId }).catch(() => null)
       if (!res?.ok) {
-        visitorStore.setGoing(eventId, !on)
+        visitorStore.setGoing(eventId, false)
         if (res && !res.ok && res.needProfile) visitorStore.forgetVisitor()
         toast(res && !res.ok ? res.error : FAILED)
         return false
@@ -172,6 +185,88 @@ function VisitorStateProvider({
       return true
     },
     [toast],
+  )
+
+  const settleRemove = useCallback((ok: boolean) => {
+    removeResolve.current?.(ok)
+    removeResolve.current = null
+  }, [])
+
+  const requestRemove = useCallback(
+    (eventId: string, name: string): Promise<boolean> => {
+      settleRemove(false)
+      returnFocus.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null
+      setRemoving((r) => ({ eventId, name, n: (r?.n ?? 0) + 1 }))
+      setRemoveOpen(true)
+      return new Promise<boolean>((resolve) => {
+        removeResolve.current = resolve
+      })
+    },
+    [settleRemove],
+  )
+
+  const undoRemove = useCallback(
+    async (eventId: string, cancellationId: number) => {
+      visitorStore.setGoing(eventId, true)
+      const res = await restoreGoingAction({ eventId, cancellationId }).catch(() => null)
+      if (!res?.ok) {
+        visitorStore.setGoing(eventId, false)
+        if (res && !res.ok && res.needProfile) visitorStore.forgetVisitor()
+        toast(res && !res.ok ? res.error : FAILED)
+        return
+      }
+      visitorStore.confirmGoing(res.going, eventId, res.summary.total)
+      setSummaries((m) => ({ ...m, [eventId]: res.summary }))
+      toast('Added back to your events.')
+    },
+    [toast],
+  )
+
+  const confirmRemove = useCallback(
+    async (cancel: Cancel): Promise<string | null> => {
+      if (!removing) return null
+      const { eventId } = removing
+      const res = await removeGoingAction({ eventId, ...cancel }).catch(() => null)
+      if (!res?.ok) return res && !res.ok ? res.error : FAILED
+      visitorStore.confirmGoing(res.going, eventId, res.summary.total)
+      setSummaries((m) => ({ ...m, [eventId]: res.summary }))
+      setRemoveOpen(false)
+      settleRemove(true)
+      const cancellationId = res.cancellationId
+      toast(
+        'Removed from your events',
+        cancellationId === null
+          ? undefined
+          : {
+              duration: 6000,
+              action: { label: 'Undo', onClick: () => void undoRemove(eventId, cancellationId) },
+            },
+      )
+      return null
+    },
+    [removing, settleRemove, toast, undoRemove],
+  )
+
+  const onRemoveOpenChange = useCallback(
+    (open: boolean) => {
+      setRemoveOpen(open)
+      if (!open) settleRemove(false)
+    },
+    [settleRemove],
+  )
+
+  // Focus goes back to the button that opened the dialog; when that has gone
+  // (the My events row disappears), to the toast's Undo button.
+  const onRemoveCloseAutoFocus = useCallback(
+    (e: Event) => {
+      const back = returnFocus.current
+      const target = back?.isConnected ? back : toastActionRef?.current
+      if (!target) return
+      e.preventDefault()
+      target.focus()
+    },
+    [toastActionRef],
   )
 
   const loadSummary = useCallback((eventId: string) => {
@@ -196,8 +291,8 @@ function VisitorStateProvider({
       loadSummary,
       isSubscribed: (id) => state.subs.some((s) => s.eventId === id),
       requireProfile,
-      markGoing: (id) => toggleGoing(id, true),
-      unmarkGoing: (id) => toggleGoing(id, false),
+      markGoing,
+      requestRemove,
       subscribe: async (eventId, email, website) => {
         const res = await subscribeToEvent({ eventId, email, website }).catch(() => null)
         if (!res?.ok) return res?.error ?? FAILED
@@ -214,7 +309,7 @@ function VisitorStateProvider({
         visitorStore.addGuide(eventId)
       },
     }
-  }, [state, ready, summaries, loadSummary, requireProfile, toggleGoing])
+  }, [state, ready, summaries, loadSummary, requireProfile, markGoing, requestRemove])
 
   return (
     <VisitorContext.Provider value={value}>
@@ -226,6 +321,16 @@ function VisitorStateProvider({
         onSubmit={onSubmit}
         segments={segments}
       />
+      {removing ? (
+        <RemoveGoingDialog
+          key={removing.n}
+          eventName={removing.name}
+          open={removeOpen}
+          onOpenChange={onRemoveOpenChange}
+          onConfirm={confirmRemove}
+          onCloseAutoFocus={onRemoveCloseAutoFocus}
+        />
+      ) : null}
     </VisitorContext.Provider>
   )
 }

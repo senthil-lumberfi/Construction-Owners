@@ -15,7 +15,7 @@ import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@
 import { monthIndex } from '@/lib/dates'
 import { routes } from '@/lib/routes'
 import type { GoingSummary } from '@/lib/types'
-import { profileSchema, subscribeSchema } from '@/lib/validators'
+import { cancelSchema, profileSchema, subscribeSchema } from '@/lib/validators'
 import { getCurrentVisitor, getVisitorId, newToken, setVisitorCookie } from '@/lib/visitor'
 import type { Event as EventDoc } from '@/payload-types'
 
@@ -188,27 +188,99 @@ export async function markGoing(input: {
   }
 }
 
-export async function unmarkGoing(input: { eventId: string }): Promise<GoingResult> {
+/**
+ * "Remove from My events" (after the confirm dialog). Deletes the RSVP, which also
+ * stops attendee reminders and update emails for the event (a separate alert
+ * subscription is untouched), and records the reason. Returns the cancellation id
+ * so the toast's Undo can restore the RSVP.
+ */
+export async function removeGoing(input: {
+  eventId: string
+  reason: unknown
+  note?: unknown
+}): Promise<
+  ActionResult<{ going: string[]; summary: GoingSummary; cancellationId: number | null }>
+> {
+  const parsed = cancelSchema.safeParse({ reason: input.reason, note: input.note })
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
   try {
     const visitorId = await getVisitorId()
-    const event = await publishedEvent(input.eventId)
-    if (visitorId === null) return { ok: true, going: [], summary: emptySummary() }
-    const payload = await getPayloadClient()
     const id = Number(input.eventId)
-    if (Number.isInteger(id)) {
-      await payload.delete({
-        collection: 'rsvps',
-        where: { and: [{ visitor: { equals: visitorId } }, { event: { equals: id } }] },
-      })
-    }
+    if (visitorId === null || !Number.isInteger(id) || id <= 0)
+      return { ok: true, going: [], summary: emptySummary(), cancellationId: null }
+    const payload = await getPayloadClient()
+    const removed = await payload.delete({
+      collection: 'rsvps',
+      where: { and: [{ visitor: { equals: visitorId } }, { event: { equals: id } }] },
+      depth: 0,
+    })
+    // Only record a cancellation when there was an RSVP to remove (not on a repeat click).
+    const cancellation = removed.docs.length
+      ? await payload.create({
+          collection: 'rsvp-cancellations',
+          data: {
+            visitor: visitorId,
+            event: id,
+            reason: parsed.data.reason,
+            note: parsed.data.note || null,
+            cancelledAt: new Date().toISOString(),
+          },
+          depth: 0,
+        })
+      : null
+    const event = await publishedEvent(id)
     if (event) revalidateEventPages(event)
     return {
       ok: true,
       going: await getRsvpEventIds(visitorId),
-      summary: await getEventGoingSummary(input.eventId),
+      summary: await getEventGoingSummary(id),
+      cancellationId: cancellation?.id ?? null,
     }
   } catch (err) {
-    console.error('unmarkGoing failed', err)
+    console.error('removeGoing failed', err)
+    return { ok: false, error: GENERIC }
+  }
+}
+
+/**
+ * Undo in the "Removed from your events" toast: restores the RSVP (no new
+ * confirmation email) and deletes the cancellation record.
+ */
+export async function restoreGoing(input: {
+  eventId: string
+  cancellationId: number
+}): Promise<GoingResult> {
+  try {
+    const visitorId = await getVisitorId()
+    if (visitorId === null) return { ok: false, error: GENERIC, needProfile: true }
+    const event = await publishedEvent(input.eventId)
+    if (!event) return { ok: false, error: 'This event is no longer available.' }
+    const payload = await getPayloadClient()
+    // Only the visitor's own cancellation for this event.
+    await payload.delete({
+      collection: 'rsvp-cancellations',
+      where: {
+        and: [
+          { id: { equals: Number(input.cancellationId) || 0 } },
+          { visitor: { equals: visitorId } },
+          { event: { equals: event.id } },
+        ],
+      },
+      depth: 0,
+    })
+    try {
+      await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
+    } catch (err) {
+      if (!/unique|duplicate/i.test(String(err))) throw err
+    }
+    revalidateEventPages(event)
+    return {
+      ok: true,
+      going: await getRsvpEventIds(visitorId),
+      summary: await getEventGoingSummary(event.id),
+    }
+  } catch (err) {
+    console.error('restoreGoing failed', err)
     return { ok: false, error: GENERIC }
   }
 }

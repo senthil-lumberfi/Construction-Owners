@@ -23,7 +23,7 @@ export function MyEvents({
   events: Event[]
   top10Href: string | null
 }) {
-  const { ready, going, unmarkGoing, goingCount } = useVisitor()
+  const { ready, going, requestRemove, goingCount } = useVisitor()
   const toast = useToast()
   const downloadGuide = useGuideDownload()
 
@@ -79,10 +79,7 @@ export function MyEvents({
                       <button
                         type="button"
                         className="linkbtn"
-                        onClick={() => {
-                          toast(`Removed ${e.name} from your events.`)
-                          void unmarkGoing(e.id)
-                        }}
+                        onClick={() => void requestRemove(e.id, e.name)}
                       >
                         Remove
                       </button>

@@ -4,6 +4,7 @@
  * "I'm going" / "You're going ✓" toggle (live site `toggleGoing`).
  * First use opens the profile dialog; the pick is saved once it's submitted.
  * The button flips straight away; the markGoing server action confirms it.
+ * When already going, it opens the "Remove from My events?" dialog instead.
  */
 import { useToast, useVisitor } from '@/components/VisitorProvider'
 import { cn } from '@/lib/utils'
@@ -19,14 +20,14 @@ export function GoingButton({
   small?: boolean
   className?: string
 }) {
-  const { isGoing, requireProfile, markGoing, unmarkGoing } = useVisitor()
+  const { isGoing, requireProfile, markGoing, requestRemove } = useVisitor()
   const toast = useToast()
   const going = isGoing(eventId)
 
   async function onClick() {
+    // Removing is never instant: confirm with a reason first (toast with Undo after).
     if (going) {
-      toast(`Removed ${eventName} from your events.`)
-      await unmarkGoing(eventId)
+      await requestRemove(eventId, eventName)
       return
     }
     if (!(await requireProfile('going'))) return
