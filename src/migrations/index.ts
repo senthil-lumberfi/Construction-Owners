@@ -1,5 +1,6 @@
 import * as migration_20261202_150619_initial from './20261202_150619_initial'
 import * as migration_20261203_052104_blob_object_key from './20261203_052104_blob_object_key'
+import * as migration_20261203_052204_blob_prefix from './20261203_052204_blob_prefix'
 
 export const migrations = [
   {
@@ -11,5 +12,10 @@ export const migrations = [
     up: migration_20261203_052104_blob_object_key.up,
     down: migration_20261203_052104_blob_object_key.down,
     name: '20261203_052104_blob_object_key',
+  },
+  {
+    up: migration_20261203_052204_blob_prefix.up,
+    down: migration_20261203_052204_blob_prefix.down,
+    name: '20261203_052204_blob_prefix',
   },
 ]
