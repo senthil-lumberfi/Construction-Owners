@@ -123,12 +123,14 @@
   /* posters (event covers) */
   .poster{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:18px;border-radius:14px;background:var(--navy);isolation:isolate}
   .poster.light{color:#13233A}
-  .poster .ic{position:absolute;right:-12%;bottom:-14%;width:72%;height:72%;opacity:.17;z-index:-1}
+  /* Deviation from live: card rules such as `.urow span` / `.rel span` (0,1,1) turned these
+     spans grey. `color:inherit` here (0,2,0 / 0,3,0) keeps the poster's white or navy. */
+  .poster .ic{position:absolute;right:-12%;bottom:-14%;width:72%;height:72%;opacity:.17;z-index:-1;color:inherit}
   .poster .ic svg{width:100%;height:100%}
   .poster .stripe{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--brand)}
   .poster.light .stripe{background:#13233A}
   .poster .pd{font-weight:850;font-stretch:118%;line-height:.9;letter-spacing:-.02em}
-  .poster .pd .mo{display:block;font-size:.42em;letter-spacing:.02em;font-weight:700;margin-bottom:.12em}
+  .poster .pd .mo{display:block;font-size:.42em;letter-spacing:.02em;font-weight:700;margin-bottom:.12em;color:inherit}
   .poster .pc{font-weight:650;font-size:13.5px;opacity:.92}
   .poster .pn{font-weight:750;line-height:1.12;letter-spacing:-.01em}
 
