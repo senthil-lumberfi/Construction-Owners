@@ -1,0 +1,1039 @@
+/**
+ * Admin help text: plain-English labels, descriptions, placeholders and option
+ * labels for every field editors see, in one place. Applied by the `adminHelp`
+ * plugin after the SEO and redirects plugins, so it also covers the fields and
+ * tabs they add. Labels only: nothing here changes the database schema.
+ *
+ * Keys are field paths through named fields (rows and unnamed tabs are skipped),
+ * e.g. `news.title` or `meta.canonicalURL`. `tabs` is keyed by the position of the
+ * tab in the top-level tabs field.
+ */
+import type { Config, Field, Tab } from 'payload'
+
+export interface FieldHelp {
+  label?: string
+  description?: string
+  placeholder?: string
+  /** Option value → label (labels only; values stay the same). */
+  options?: Record<string, string>
+}
+
+export interface EntityHelp {
+  description: string
+  tabs?: Record<number, { label?: string; description: string }>
+  fields: Record<string, FieldHelp>
+}
+
+const DRAFT_NOTE = '“Save draft” keeps changes private; “Publish” puts them live on the site.'
+const NOTIFY_NOTE =
+  'On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.'
+const LEADS_NOTE =
+  'Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.'
+
+/** URL slug help, per public path. */
+const slug = (path: string, from: string, example: string): FieldHelp => ({
+  label: 'URL slug',
+  description: `Required. The last part of the page address: ${path}<slug>. Lowercase words joined by hyphens. Leave empty to create it from the ${from}. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.`,
+  placeholder: example,
+})
+
+const SEO_TAB = {
+  label: 'SEO',
+  description:
+    'How this page appears in Google and in link previews on social media. Everything here is optional.',
+}
+
+/** The SEO group: the plugin's title/description/image inputs don't show field descriptions. */
+const seoGroup = (autoTitle: string, autoDescription: string): FieldHelp => ({
+  label: 'Search and sharing',
+  description: `Meta title: aim for about 60 characters. Leave it empty to use the auto title “${autoTitle} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use ${autoDescription}. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.`,
+})
+
+const seoExtras: Record<string, FieldHelp> = {
+  'meta.canonicalURL': {
+    label: 'Canonical URL',
+    description:
+      'Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.',
+    placeholder: 'https://construction-events.vercel.app/events/world-of-concrete',
+  },
+  'meta.noindex': {
+    label: 'Hide from search engines (noindex)',
+    description:
+      'Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.',
+  },
+  'meta.includeInSitemap': {
+    label: 'Include in sitemap',
+    description:
+      'Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.',
+  },
+}
+
+export const COLLECTION_HELP: Record<string, EntityHelp> = {
+  events: {
+    description: `Every event listed on the site: its page, cards, calendar entry and emails. ${DRAFT_NOTE} Publishing a change to the dates, “Dates confirmed”, venue, city or status emails attendees (see “Notify attendees” in the sidebar).`,
+    tabs: {
+      0: {
+        description:
+          'The event’s facts: name, dates, place, segment and the “At a glance” details.',
+      },
+      1: {
+        description:
+          'News, videos and photos for the event’s media hub. This tab only appears when “Media partner type” is “Media partner”.',
+      },
+      2: SEO_TAB,
+    },
+    fields: {
+      name: {
+        label: 'Event name',
+        description:
+          'Required. The event’s official name, with the year if the organizer uses it. Shows on: the event page heading, event cards, the calendar, emails and the planning guide PDF.',
+        placeholder: 'World of Concrete 2027',
+      },
+      startDate: {
+        label: 'Start date',
+        description: `Required. First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. ${NOTIFY_NOTE}`,
+      },
+      endDate: {
+        label: 'End date',
+        description: `Required. Last day of the event (the same as the start date for a one-day event). Shows on: the event page, event cards and the calendar. ${NOTIFY_NOTE}`,
+      },
+      status: {
+        label: 'Event status',
+        description: `Required. Scheduled: listed normally. Cancelled: shows a red “Cancelled” tag on the event page and cards, and stops reminder emails. ${NOTIFY_NOTE}`,
+        options: { scheduled: 'Scheduled', cancelled: 'Cancelled' },
+      },
+      datesConfirmed: {
+        label: 'Dates confirmed',
+        description:
+          'Tick once the organizer has confirmed the dates. Unticked shows a “Dates to confirm” tag and note, and no reminder emails are sent. Shows on: the event page, event cards, the calendar and the planning guide. Ticking it on a published event emails attendees that the dates are confirmed.',
+      },
+      city: {
+        label: 'City',
+        description: `Required. The host city, picked from the Cities list (add a new city there first). Shows on: the location line on the event page and cards, and lists the event on that city’s page. ${NOTIFY_NOTE}`,
+      },
+      region: {
+        label: 'State or province',
+        description:
+          'Required. Must match the city’s state or province. Shows on: after the city name, e.g. “Las Vegas, NV”, and lists the event on that state’s page.',
+      },
+      venue: {
+        label: 'Venue',
+        description: `The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to show “Venue to be announced”. ${NOTIFY_NOTE}`,
+        placeholder: 'Las Vegas Convention Center',
+      },
+      segment: {
+        label: 'Primary segment',
+        description:
+          'Required. The main trade segment. Shows on: the event’s colour, icon and segment tag, the segment page it’s listed on, and “More … events” on the event page.',
+      },
+      tradeFocus: {
+        label: 'Trade focus',
+        description:
+          'Required. Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide.',
+        placeholder: 'Concrete and masonry',
+      },
+      format: {
+        label: 'Format',
+        description:
+          'Required. What kind of event it is. Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it, e.g. “trade show”.',
+        placeholder: 'Trade show and conference',
+      },
+      audience: {
+        label: 'Who you’ll meet',
+        description:
+          'Required. One sentence on who attends, without a full stop at the end (the site adds it). Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.',
+        placeholder: 'Commercial concrete contractors, producers and equipment buyers',
+      },
+      exhibitFloor: {
+        label: 'Exhibit floor',
+        description:
+          'Required. Size of the exhibit hall. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.',
+        placeholder: 'Very large (1,500+ exhibitors)',
+      },
+      laborModel: {
+        label: 'Labor model',
+        description:
+          'Required. Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Type “n/a” to hide the row. Guide filters look for the words “union” and “merit”.',
+        placeholder: 'Union and merit shop',
+      },
+      organizer: {
+        label: 'Organizer',
+        description:
+          'Required. The company or association running the event. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.',
+        placeholder: 'Informa Markets',
+      },
+      websiteUrl: {
+        label: 'Official website',
+        description:
+          'The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide the button.',
+        placeholder: 'https://www.worldofconcrete.com',
+      },
+      coverageUrl: {
+        label: 'Our coverage URL',
+        description:
+          'Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide.',
+        placeholder: 'https://example.com/news/world-of-concrete-2027-recap',
+      },
+      about: {
+        label: 'About the event',
+        description:
+          'Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty.',
+        placeholder:
+          'The largest annual gathering for commercial concrete and masonry contractors, with three days of exhibits and education sessions.',
+      },
+      image: {
+        label: 'Share image',
+        description:
+          'Optional picture for link previews on social media and in search results (1200×630 works best). Shows on: link previews only, not on the event page. Leave empty to use an automatic poster with the dates and city.',
+      },
+      hubBlurb: {
+        label: 'Hub intro',
+        description:
+          'A short introduction to the media hub. Shows on: nowhere yet (it isn’t displayed on the site); kept for later use.',
+      },
+      news: {
+        label: 'News and updates',
+        description:
+          'Posts for the media hub’s news feed. Shows on: the event page media hub, in the order listed here.',
+      },
+      'news.date': {
+        label: 'Date',
+        description: 'Required. The post date. Shows on: next to the tag on the post.',
+        placeholder: 'Jan 5',
+      },
+      'news.tag': {
+        label: 'Tag',
+        description: 'Required. A short label above the headline. Shows on: the post.',
+        placeholder: 'Show news',
+      },
+      'news.title': {
+        label: 'Headline',
+        description: 'Required. Shows on: the post, in bold.',
+        placeholder: 'Registration opens for World of Concrete 2027',
+      },
+      'news.excerpt': {
+        label: 'Summary',
+        description: 'Required. One or two sentences. Shows on: under the headline.',
+      },
+      'news.url': {
+        label: 'Link',
+        description:
+          'Optional link to the full article; opens in a new tab. Leave empty and the post isn’t clickable.',
+        placeholder: 'https://example.com/news/registration-opens',
+      },
+      videos: {
+        label: 'Videos (From the floor)',
+        description:
+          'Interviews and clips from the show floor. Shows on: the media hub “From the floor” section.',
+      },
+      'videos.title': {
+        label: 'Video title',
+        description: 'Required. Shows on: under the video.',
+        placeholder: 'What’s new in decorative concrete',
+      },
+      'videos.who': {
+        label: 'Speaker',
+        description: 'Required. Who is speaking. Shows on: under the video title.',
+        placeholder: 'Jane Smith, CEO, Acme Concrete',
+      },
+      'videos.duration': {
+        label: 'Length',
+        description: 'Required. Running time. Shows on: the corner of the video thumbnail.',
+        placeholder: '4:32',
+      },
+      'videos.embedUrl': {
+        label: 'Video URL',
+        description:
+          'A YouTube or Vimeo embed link, or an .mp4 file address. Shows on: the video player. Leave empty to show “Interview video coming soon”.',
+        placeholder: 'https://www.youtube.com/embed/VIDEO_ID',
+      },
+      'videos.thumbnail': {
+        label: 'Thumbnail',
+        description: 'Still image shown before the video plays. Shows on: the video card.',
+      },
+      gallery: {
+        label: 'Photo gallery',
+        description:
+          'Photos from the event. Shows on: the media hub photo grid; clicking a photo opens a larger view.',
+      },
+      'gallery.caption': {
+        label: 'Caption',
+        description: 'Required. Shows on: under the photo and in the larger view.',
+        placeholder: 'Opening morning in the Central Hall',
+      },
+      'gallery.image': {
+        label: 'Photo',
+        description: 'The photo itself. Shows on: the gallery grid.',
+      },
+      'gallery.size': {
+        label: 'Tile size',
+        description: 'Required. How much room the photo takes in the grid.',
+        options: { normal: 'Normal', wide: 'Wide (two columns)', tall: 'Tall (two rows)' },
+      },
+      meta: seoGroup('{Event name}', 'the start of “About the event”'),
+      ...seoExtras,
+      slug: slug('/events/', 'event name', 'world-of-concrete'),
+      partnerType: {
+        label: 'Media partner type',
+        description:
+          'Required. None: a normal listing. Media partner: shows the “Construction Owners media partner” tag, the media hub (news, videos, photos), a “Media partner” row in “At a glance” and a ring on the calendar. Coverage: the event page button becomes “Read our coverage” and links to “Our coverage URL”.',
+        options: {
+          none: 'None',
+          partner: 'Media partner (hub, tag, calendar ring)',
+          coverage: 'Coverage (“Read our coverage” button)',
+        },
+      },
+      notifyAttendees: {
+        label: 'Notify attendees',
+        description:
+          'When ticked, publishing a change to the dates, “Dates confirmed”, venue, city or status emails everyone going and everyone with alerts on. Untick to publish one change without emailing; it ticks itself again after the save. Saving a draft never sends email.',
+      },
+    },
+  },
+
+  guides: {
+    description:
+      'Curated event lists, such as “The 10 must-attend construction events of 2027”. Each guide has its own page at /guides/<slug> and can appear in the footer and the homepage Top 10. Changes go live when you save.',
+    tabs: {
+      0: { label: 'Content', description: 'The guide’s title, intro and which events it lists.' },
+      1: SEO_TAB,
+    },
+    fields: {
+      title: {
+        label: 'Guide title',
+        description:
+          'Required. Shows on: the guide page heading and the homepage Top 10 (if ticked). Also the automatic SEO title.',
+        placeholder: 'The 10 must-attend construction events of 2027',
+      },
+      linkLabel: {
+        label: 'Footer link text',
+        description:
+          'Required. A short name for links. Shows on: the footer “Popular guides” list.',
+        placeholder: 'Must-attend events 2027',
+      },
+      tag: {
+        label: 'Event page chip',
+        description:
+          'Required. Short chip text. Shows on: the “Featured in” section of each event page in this guide.',
+        placeholder: 'Top 10 of 2027',
+      },
+      intro: {
+        label: 'Intro',
+        description:
+          'Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty.',
+        placeholder:
+          'Our editors’ shortlist: the events where you’ll meet the most construction owners per square foot.',
+      },
+      filter: {
+        label: 'Which events',
+        description:
+          'The guide lists every published event that matches all of these rules, in date order. Leave everything empty to include all events. Pinned events (below) replace these rules.',
+      },
+      'filter.segments': {
+        label: 'Segments',
+        description: 'Only events in these segments. Leave empty for every segment.',
+      },
+      'filter.countries': {
+        label: 'Countries',
+        description: 'Only events in these countries. Leave empty for both.',
+        options: { US: 'United States', CA: 'Canada' },
+      },
+      'filter.regions': {
+        label: 'States and provinces',
+        description: 'Only events in these states or provinces. Leave empty for all.',
+      },
+      'filter.labor': {
+        label: 'Labor model',
+        description:
+          'Required. Matches the words in each event’s “Labor model”. Union: mentions union but not merit shop. Merit shop: mentions merit.',
+        options: { any: 'Any', union: 'Union only (not merit shop)', 'merit-shop': 'Merit shop' },
+      },
+      'filter.formatContains': {
+        label: 'Format contains',
+        description: 'Only events whose “Format” includes this text. Leave empty for any format.',
+        placeholder: 'trade show',
+      },
+      'filter.largeExpoOnly': {
+        label: 'Large exhibit floors only',
+        description:
+          'Tick to include only events whose “Exhibit floor” mentions “large” or “exhibitors”.',
+      },
+      pinned: {
+        label: 'Pinned events',
+        description:
+          'Optional. When you add events here, the guide lists exactly these, in this order, and ignores the rules above. Drafts and deleted events are skipped.',
+      },
+      'pinned.event': {
+        label: 'Event',
+        description: 'Required. A published event.',
+      },
+      'pinned.why': {
+        label: 'Why it made the list',
+        description:
+          'One or two sentences. Shows on: under the event in the guide list. Leave empty to use the event’s “Who you’ll meet” text.',
+        placeholder: 'The biggest single gathering of concrete contractors in North America.',
+      },
+      meta: seoGroup('{Guide title}', 'the intro'),
+      ...seoExtras,
+      sortOrder: {
+        label: 'Sort order',
+        description: 'Lower numbers come first. Shows on: the order of guides in the footer.',
+      },
+      showInFooter: {
+        label: 'Show in footer',
+        description: 'Tick to list this guide in the footer “Popular guides” column.',
+      },
+      isHomepageTop10: {
+        label: 'Homepage Top 10',
+        description:
+          'Tick to feature this guide in the homepage Top 10 section. Only one guide can have it: ticking it here unticks the others.',
+      },
+      slug: slug('/guides/', 'guide title', 'must-attend-2027'),
+    },
+  },
+
+  segments: {
+    description:
+      'Trade segments such as “Electrical & energy”. Each one has a page at /segments/<slug> and sets the colour and icon of its events. Changes go live when you save.',
+    tabs: {
+      0: { label: 'Content', description: 'The segment’s name, description, colour and icon.' },
+      1: SEO_TAB,
+    },
+    fields: {
+      label: {
+        label: 'Segment name',
+        description:
+          'Required. Shows on: segment tags on events, the Explore menu and tiles, filters and the segment page heading.',
+        placeholder: 'Electrical & energy',
+      },
+      slug: slug('/segments/', 'segment name', 'electrical-and-energy'),
+      description: {
+        label: 'Description',
+        description:
+          'One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty.',
+        placeholder:
+          'Conventions and trade shows for electrical, low-voltage and solar contractors.',
+      },
+      color: {
+        label: 'Colour',
+        description:
+          'Required. A 6-digit hex colour code. Shows on: the posters, tags and share images of events in this segment.',
+        placeholder: '#1F6FB2',
+      },
+      icon: {
+        label: 'Icon',
+        description: 'Required. Shows on: event posters, share images and the Explore tiles.',
+      },
+      sortOrder: {
+        label: 'Sort order',
+        description:
+          'Lower numbers come first. Shows on: the order of segments in menus, filters and the Explore tiles.',
+      },
+      lightBackground: {
+        label: 'Light colour (use dark text)',
+        description:
+          'Tick for light colours such as electrical yellow, so text on posters and tiles is dark navy instead of white.',
+      },
+      meta: seoGroup('{Segment name} events in 2027', 'the segment description'),
+      ...seoExtras,
+    },
+  },
+
+  regions: {
+    description:
+      'US states and Canadian provinces. Each one with events has a page at /states/<slug>. Changes go live when you save.',
+    tabs: {
+      0: { label: 'Content', description: 'The name, abbreviation and country.' },
+      1: SEO_TAB,
+    },
+    fields: {
+      name: {
+        label: 'Name',
+        description: 'Required. The full name. Shows on: the state page heading and the filters.',
+        placeholder: 'Nevada',
+      },
+      code: {
+        label: 'Abbreviation',
+        description:
+          'Required. The 2-letter postal code. Shows on: after city names across the site, e.g. “Las Vegas, NV”.',
+        placeholder: 'NV',
+      },
+      country: {
+        label: 'Country',
+        description:
+          'Required. Shows on: filters and location lines (Canadian events add “, Canada”).',
+        options: { US: 'United States', CA: 'Canada' },
+      },
+      slug: slug('/states/', 'name', 'nevada'),
+      meta: seoGroup(
+        'Construction events in {Name}, 2027',
+        'an automatic sentence with the number of events',
+      ),
+      ...seoExtras,
+    },
+  },
+
+  cities: {
+    description:
+      'Host cities. Each city with events has a page at /cities/<slug>. Changes go live when you save.',
+    tabs: {
+      0: { label: 'Content', description: 'The city’s name, state and travel tip.' },
+      1: SEO_TAB,
+    },
+    fields: {
+      name: {
+        label: 'City name',
+        description: 'Required. Shows on: event locations, the city page heading and the filters.',
+        placeholder: 'Las Vegas',
+      },
+      slug: slug('/cities/', 'city name', 'las-vegas'),
+      region: {
+        label: 'State or province',
+        description: 'Required. Shows on: after the city name, e.g. “Las Vegas, NV”.',
+      },
+      tip: {
+        label: 'Travel tip',
+        description:
+          'One or two practical sentences for visitors. Shows on: the city page. Leave empty to hide it.',
+        placeholder: 'Book hotels early: rates jump during big conventions.',
+      },
+      meta: seoGroup(
+        '{City name} construction events and trade shows, 2027',
+        'an automatic sentence with the number of events',
+      ),
+      ...seoExtras,
+    },
+  },
+
+  media: {
+    description:
+      'Images and videos uploaded for share images, media hub photos and video thumbnails. Files are stored in Vercel Blob and anyone with the link can view them.',
+    fields: {
+      alt: {
+        label: 'Alt text',
+        description:
+          'Required. Describes the image for people using screen readers and for search engines. Shows on: wherever the image is used, e.g. gallery photos and link previews.',
+        placeholder: 'Crowd in the World of Concrete exhibit hall',
+      },
+    },
+  },
+
+  sponsors: {
+    description:
+      'Sponsored ads. In each placement, the site shows the first active sponsor whose dates include today. Changes go live when you save.',
+    fields: {
+      name: {
+        label: 'Sponsor name',
+        description:
+          'Required. The company name. Shows on: the planning guide PDF (“Sponsored by …”) and the admin list.',
+        placeholder: 'Acme Lumber Co.',
+      },
+      wordmark: {
+        label: 'Logo text',
+        description:
+          'Required. Short brand text shown in place of a logo. Shows on: the left of the ad.',
+        placeholder: 'Lumber',
+      },
+      headline: {
+        label: 'Headline',
+        description: 'Required. Shows on: the ad, in bold.',
+        placeholder: 'Payroll built for construction',
+      },
+      body: {
+        label: 'Body',
+        description:
+          'Required. One or two sentences. Shows on: the ad after the headline, and the planning guide PDF.',
+        placeholder: 'Certified payroll, union fringes and job costing in one place.',
+      },
+      ctaLabel: {
+        label: 'Button label',
+        description: 'Required. Shows on: the ad’s button.',
+        placeholder: 'Get a demo',
+      },
+      url: {
+        label: 'Link URL',
+        description:
+          'Required. The full address, with https:// and any tracking parameters. Shows on: the ad button and the planning guide PDF link.',
+        placeholder: 'https://example.com/?utm_source=coe&utm_medium=sponsor',
+      },
+      placements: {
+        label: 'Placements',
+        description: 'Required. Where the ad can appear. Pick one or more.',
+        options: {
+          home: 'Homepage',
+          listing: 'Listing pages (all events, segments, states, cities, months, guides)',
+          'event-sidebar': 'Event page sidebar and planning guide PDF',
+        },
+      },
+      startDate: {
+        label: 'Start date',
+        description: 'First day the ad can show. Leave empty to start straight away.',
+      },
+      endDate: {
+        label: 'End date',
+        description: 'Last day the ad shows. Leave empty to keep it running.',
+      },
+      active: {
+        label: 'Active',
+        description: 'Untick to stop showing this ad everywhere, whatever its dates.',
+      },
+    },
+  },
+
+  pages: {
+    description:
+      'Browser-tab and search titles for the fixed pages: home, all events, calendar and my events. Changes go live when you save.',
+    tabs: {
+      0: { label: 'Content', description: 'Which page this is and its title.' },
+      1: SEO_TAB,
+    },
+    fields: {
+      route: {
+        label: 'Page',
+        description:
+          'Required. Which fixed page these settings are for. Each page can have one entry.',
+        options: {
+          '/': 'Homepage (/)',
+          '/events': 'All events (/events)',
+          '/calendar': 'Calendar (/calendar)',
+          '/my-events': 'My events (/my-events)',
+        },
+      },
+      title: {
+        label: 'Page title',
+        description:
+          'Required. Shows on: the browser tab and search results, followed by “ | Construction Owners Events” (the homepage title is used exactly as typed). Aim for about 60 characters in total.',
+        placeholder: 'All 2027 construction events',
+      },
+      meta: seoGroup('{Page title}', 'the default meta description from “SEO defaults”'),
+      ...seoExtras,
+    },
+  },
+
+  users: {
+    description:
+      'People who can sign in to this admin. Admins can do everything, including visitor data and users. Editors manage content only.',
+    fields: {
+      email: {
+        label: 'Email',
+        description: 'Required. Used to sign in and to receive password reset emails.',
+        placeholder: 'name@company.com',
+      },
+      name: {
+        label: 'Name',
+        description: 'Their name, shown in the admin only.',
+        placeholder: 'Jordan Lee',
+      },
+      role: {
+        label: 'Role',
+        description: 'Required. Only admins can change roles.',
+        options: {
+          admin: 'Admin (everything, including leads and users)',
+          editor: 'Editor (content only)',
+        },
+      },
+    },
+  },
+
+  visitors: {
+    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. ${LEADS_NOTE}`,
+    fields: {
+      email: {
+        label: 'Email',
+        description: 'The visitor’s email address. One record per address. Shows on: not public.',
+      },
+      fullName: {
+        label: 'Full name',
+        description: 'As typed on the sign-up form. Shows on: emails (“Hi …”).',
+      },
+      company: {
+        label: 'Company',
+        description: 'As typed on the sign-up form. Shows on: not public.',
+      },
+      role: {
+        label: 'Job role',
+        description:
+          'As chosen on the sign-up form. Shows on: the anonymous “Who’s going” counts on event pages, and Insights.',
+      },
+      fieldEmployees: {
+        label: 'Field employees',
+        description: 'Company size as chosen on the form. Shows on: Insights only.',
+      },
+      mainSegment: {
+        label: 'Main segment',
+        description: 'The segment they picked as their main interest. Shows on: not public.',
+      },
+      emailOptIn: {
+        label: 'Email opt-in',
+        description:
+          'Ticked when the visitor agreed to event emails. Unticked automatically when they unsubscribe.',
+      },
+      optInAt: {
+        label: 'Opted in at',
+        description: 'When they agreed to emails. Set by the site.',
+      },
+      emailStatus: {
+        label: 'Email status',
+        description:
+          'Set automatically from unsubscribes and bounce reports. Emails only go to “OK”.',
+        options: {
+          ok: 'OK (can be emailed)',
+          bounced: 'Bounced (address doesn’t work)',
+          unsubscribed: 'Unsubscribed',
+        },
+      },
+      unsubscribeToken: {
+        label: 'Unsubscribe code',
+        description: 'Hidden. The private code in this visitor’s unsubscribe links.',
+      },
+    },
+  },
+
+  rsvps: {
+    description: `Who said they’re going to which event, one row per visitor and event. Shows on: the going counts on event pages and in Insights. Only admins can see this list. ${LEADS_NOTE}`,
+    fields: {
+      visitor: { label: 'Visitor', description: 'The person who is going.' },
+      event: { label: 'Event', description: 'The event they’re going to.' },
+    },
+  },
+
+  'event-subscriptions': {
+    description: `Alert sign-ups for a single event (people who asked to hear about changes). Editors can view them; only admins can change them. ${LEADS_NOTE}`,
+    fields: {
+      email: { label: 'Email', description: 'Where the alerts go.' },
+      event: { label: 'Event', description: 'The event they follow.' },
+      visitor: {
+        label: 'Visitor',
+        description: 'Their visitor record, when they have one.',
+      },
+      active: {
+        label: 'Active',
+        description: 'Unticked automatically when they unsubscribe. Inactive alerts get no email.',
+      },
+      unsubscribeToken: {
+        label: 'Unsubscribe code',
+        description: 'Hidden. The private code in this subscription’s unsubscribe links.',
+      },
+    },
+  },
+
+  'guide-downloads': {
+    description: `One row each time a visitor downloads an event’s planning guide PDF. Shows on: the download counts in Insights. Editors can view them; only admins can change them. ${LEADS_NOTE}`,
+    fields: {
+      visitor: { label: 'Visitor', description: 'Who downloaded the guide.' },
+      event: { label: 'Event', description: 'Which event’s guide they downloaded.' },
+    },
+  },
+
+  'email-log': {
+    description: `Every email the site has sent, used to make sure nobody gets the same email twice. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. ${LEADS_NOTE}`,
+    fields: {
+      visitor: { label: 'Visitor', description: 'The visitor the email went to, if any.' },
+      email: { label: 'Recipient', description: 'The address the email was sent to.' },
+      event: { label: 'Event', description: 'The event the email was about.' },
+      type: {
+        label: 'Email type',
+        description: 'Which email this was.',
+        options: {
+          confirmation: 'RSVP confirmation',
+          reminder_14d: 'Reminder, 14 days before',
+          reminder_2d: 'Reminder, 2 days before',
+          update: 'Event update (dates, place or status)',
+          subscribe_confirm: 'Alerts confirmation',
+        },
+      },
+      changeKey: {
+        label: 'Change ID',
+        description:
+          'For update emails: identifies the change, so the same change is never emailed twice.',
+      },
+      resendId: {
+        label: 'Resend message ID',
+        description:
+          'The email service’s ID for this message. Links bounce and spam reports back to this entry.',
+      },
+      status: {
+        label: 'Delivery status',
+        description: 'Updated automatically from Resend’s reports.',
+        options: { sent: 'Sent', bounced: 'Bounced', complained: 'Marked as spam' },
+      },
+      sentAt: { label: 'Sent at', description: 'When the email was sent.' },
+    },
+  },
+
+  redirects: {
+    description:
+      'Old addresses that forward visitors to new ones. Added automatically when you change a URL slug on a published page; you can also add your own.',
+    fields: {
+      from: {
+        label: 'From (old address)',
+        description: 'Required. The old path, starting with /.',
+        placeholder: '/events/old-event-name',
+      },
+      to: { label: 'To (new address)', description: 'Where visitors are sent instead.' },
+      'to.type': {
+        label: 'Link type',
+        description: 'Pick a page on this site, or type an address.',
+        options: { reference: 'Page on this site', custom: 'Custom address' },
+      },
+      'to.reference': {
+        label: 'Page',
+        description: 'The page to send visitors to.',
+      },
+      'to.url': {
+        label: 'Custom address',
+        description: 'A path such as /events/new-name, or a full https:// address.',
+        placeholder: '/events/new-event-name',
+      },
+      type: {
+        label: 'Redirect type',
+        description: 'Use 301 unless the move is temporary.',
+        options: { '301': '301: permanent (normal)', '302': '302: temporary' },
+      },
+    },
+  },
+}
+
+export const GLOBAL_HELP: Record<string, EntityHelp> = {
+  'home-settings': {
+    description:
+      'The homepage hero card, the quick links under the search and the featured city guides. Changes go live when you save.',
+    fields: {
+      heroEvent: {
+        label: 'Hero event',
+        description:
+          'The big card at the top of the homepage. Pick a published event. Leave empty to hide the card.',
+      },
+      heroBadge: {
+        label: 'Hero badge',
+        description: 'Small label on the hero card. Leave empty to hide it.',
+        placeholder: 'Most anticipated',
+      },
+      quickLinks: {
+        label: 'Quick links',
+        description: 'Shows on: the chips under the homepage search, in this order.',
+      },
+      'quickLinks.label': {
+        label: 'Link text',
+        description: 'Required. Shows on: the chip.',
+        placeholder: 'Las Vegas',
+      },
+      'quickLinks.path': {
+        label: 'Link path',
+        description: 'Required. A page on this site, starting with /.',
+        placeholder: '/cities/las-vegas',
+      },
+      featuredCities: {
+        label: 'Featured cities',
+        description:
+          'Shows on: the footer city links (first 9) and the city pages. The footer’s state links pick themselves: the 9 states with the most events.',
+      },
+    },
+  },
+
+  'site-settings': {
+    description:
+      'Site-wide name, default titles and description for search engines, and the footer text. Changes go live when you save.',
+    tabs: {
+      0: {
+        label: 'Content',
+        description: 'Site name, default titles and description, and the footer text.',
+      },
+      1: {
+        label: 'SEO',
+        description:
+          'Not used by the site. Use “Default title” and “Default meta description” on the Content tab instead.',
+      },
+    },
+    fields: {
+      siteName: {
+        label: 'Site name',
+        description:
+          'Required. Shows on: link previews on social media, and as the app name when saved to a phone home screen.',
+        placeholder: 'Construction Owners Events 2027',
+      },
+      titleTemplate: {
+        label: 'Title template',
+        description:
+          'Required. Added to every page title; %s is replaced by the page’s own title. Shows on: browser tabs and search results.',
+        placeholder: '%s | Construction Owners Events',
+      },
+      defaultTitle: {
+        label: 'Default title',
+        description:
+          'Required. The homepage title when there’s no “Page SEO” entry for it. Aim for about 60 characters. Shows on: the browser tab and search results.',
+        placeholder: 'Construction Owners Events 2027 | Find construction events worth the trip',
+      },
+      defaultDescription: {
+        label: 'Default meta description',
+        description:
+          'Required. Aim for about 155 characters. Shows on: search results for any page without its own description.',
+      },
+      organization: {
+        label: 'Organization',
+        description:
+          'Who publishes the site, for search engines (structured data). Not shown on the page.',
+      },
+      'organization.name': {
+        label: 'Organization name',
+        description: 'Required.',
+        placeholder: 'Construction Owners',
+      },
+      'organization.url': {
+        label: 'Organization website',
+        description: 'Required. Full address with https://.',
+        placeholder: 'https://example.com',
+      },
+      'organization.logoPath': {
+        label: 'Logo path',
+        description: 'Required. A path on this site or a full URL.',
+        placeholder: '/brand/logo-full.png',
+      },
+      footerHeading: {
+        label: 'Footer heading',
+        description: 'Required. Shows on: the large heading at the top of the footer.',
+      },
+      footerSubheading: {
+        label: 'Footer subheading',
+        description: 'Required. Shows on: the line under the footer heading.',
+      },
+      footerDisclaimer: {
+        label: 'Footer disclaimer',
+        description: 'Required. Shows on: the small print at the bottom of the footer.',
+      },
+      meta: {
+        label: 'Search and sharing',
+        description: 'Not used by the site; see “Default title” and “Default meta description”.',
+      },
+      ...seoExtras,
+    },
+  },
+}
+
+/* ---------------- applying it ---------------- */
+
+type Missing = string[]
+
+function applyToField(field: Field, help: FieldHelp) {
+  const f = field as Field & {
+    label?: unknown
+    admin?: Record<string, unknown>
+    options?: (string | { label: unknown; value: string })[]
+  }
+  if (help.label) f.label = help.label
+  if (help.description || help.placeholder) {
+    f.admin = {
+      ...f.admin,
+      ...(help.description ? { description: help.description } : {}),
+      ...(help.placeholder ? { placeholder: help.placeholder } : {}),
+    }
+  }
+  if (help.options && Array.isArray(f.options)) {
+    f.options = f.options.map((o) => {
+      const value = typeof o === 'string' ? o : o.value
+      const label = help.options![value]
+      return label ? { label, value } : o
+    })
+  }
+}
+
+function walk(
+  fields: Field[],
+  help: EntityHelp,
+  prefix: string,
+  missing: Missing,
+  top: boolean,
+  parentHidden = false,
+) {
+  for (const field of fields) {
+    if (field.type === 'tabs') {
+      field.tabs.forEach((tab: Tab, i) => {
+        const t = top ? help.tabs?.[i] : undefined
+        if (t) {
+          if (t.label) tab.label = t.label
+          tab.description = t.description
+        } else if (!tab.description) missing.push(`tab ${i} (${String(tab.label)})`)
+        const named = 'name' in tab && tab.name
+        walk(
+          tab.fields,
+          help,
+          named ? `${prefix}${tab.name}.` : prefix,
+          missing,
+          false,
+          parentHidden,
+        )
+      })
+      continue
+    }
+    if (!('name' in field) || !field.name) {
+      if ('fields' in field && Array.isArray(field.fields))
+        walk(field.fields, help, prefix, missing, false, parentHidden)
+      continue
+    }
+    if (field.type === 'ui') continue
+    const path = `${prefix}${field.name}`
+    const h = help.fields[path]
+    if (h) applyToField(field, h)
+    const hidden =
+      parentHidden || Boolean((field as { admin?: { hidden?: boolean } }).admin?.hidden)
+    // The SEO plugin's own title/description/image inputs don't render descriptions;
+    // their guidance lives on the `meta` group.
+    const seoInput = /^meta\.(title|description|image)$/.test(path)
+    if (!h?.description && !hidden && !seoInput) missing.push(path)
+    if ('fields' in field && Array.isArray(field.fields)) {
+      walk(field.fields, help, `${path}.`, missing, false, hidden)
+    }
+  }
+}
+
+/**
+ * Copy field objects (and nested field/tab arrays) so help can be set per collection.
+ * Plugins share field objects between collections (the SEO plugin reuses one `meta`
+ * group everywhere), so editing them in place would leak text across collections.
+ * Functions and other properties are kept by reference.
+ */
+function cloneFields(fields: Field[]): Field[] {
+  return fields.map((field) => {
+    const copy = { ...field } as Field & { fields?: Field[]; tabs?: Tab[] }
+    if (Array.isArray(copy.fields)) copy.fields = cloneFields(copy.fields)
+    if (Array.isArray(copy.tabs)) {
+      copy.tabs = copy.tabs.map((tab) => ({ ...tab, fields: cloneFields(tab.fields) }))
+    }
+    return copy
+  })
+}
+
+/** Payload plugin: put last in `plugins` so it sees fields added by other plugins. */
+export const adminHelp =
+  () =>
+  (config: Config): Config => {
+    const report: string[] = []
+    for (const c of config.collections ?? []) {
+      const help = COLLECTION_HELP[c.slug]
+      if (!help) {
+        report.push(`${c.slug}: no help entry`)
+        continue
+      }
+      c.admin = { ...c.admin, description: help.description }
+      c.fields = cloneFields(c.fields)
+      const missing: Missing = []
+      walk(c.fields, help, '', missing, true)
+      if (missing.length) report.push(`${c.slug}: ${missing.join(', ')}`)
+    }
+    for (const g of config.globals ?? []) {
+      const help = GLOBAL_HELP[g.slug]
+      if (!help) {
+        report.push(`${g.slug}: no help entry`)
+        continue
+      }
+      g.admin = { ...g.admin, description: help.description }
+      g.fields = cloneFields(g.fields)
+      const missing: Missing = []
+      walk(g.fields, help, '', missing, true)
+      if (missing.length) report.push(`${g.slug}: ${missing.join(', ')}`)
+    }
+    if (report.length && process.env.NODE_ENV !== 'production') {
+      console.warn(`[admin-help] fields without help text:\n  ${report.join('\n  ')}`)
+    }
+    return config
+  }

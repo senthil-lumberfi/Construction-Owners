@@ -152,7 +152,6 @@ export const EmailLog: CollectionConfig = {
       name: 'changeKey',
       type: 'text',
       defaultValue: '',
-      admin: { description: 'Identifies the change for update emails (no duplicate sends).' },
     },
     { name: 'resendId', type: 'text' },
     {

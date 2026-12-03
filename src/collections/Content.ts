@@ -59,13 +59,11 @@ export const Guides: CollectionConfig = {
           name: 'linkLabel',
           type: 'text',
           required: true,
-          admin: { description: 'Footer link text' },
         },
         {
           name: 'tag',
           type: 'text',
           required: true,
-          admin: { description: 'Chip text on event pages (“Featured in”)' },
         },
       ],
     },
@@ -74,10 +72,6 @@ export const Guides: CollectionConfig = {
       name: 'filter',
       label: 'Which events',
       type: 'group',
-      admin: {
-        description:
-          'The guide lists every published event matching all of these rules, by date. Pinned events below override the rules.',
-      },
       fields: [
         {
           type: 'row',
@@ -120,7 +114,6 @@ export const Guides: CollectionConfig = {
               name: 'formatContains',
               label: 'Format contains',
               type: 'text',
-              admin: { description: 'e.g. “trade show”' },
             },
           ],
         },
@@ -136,10 +129,6 @@ export const Guides: CollectionConfig = {
       name: 'pinned',
       label: 'Pinned events',
       type: 'array',
-      admin: {
-        description:
-          'Optional. When set, the guide lists exactly these events in this order (drafts and removed events are skipped).',
-      },
       fields: [
         {
           name: 'event',
@@ -152,7 +141,6 @@ export const Guides: CollectionConfig = {
           name: 'why',
           label: 'Why it made the list',
           type: 'textarea',
-          admin: { description: 'Shown under the event. Empty uses the audience.' },
         },
       ],
     },
@@ -163,7 +151,7 @@ export const Guides: CollectionConfig = {
       label: 'Homepage Top 10',
       type: 'checkbox',
       defaultValue: false,
-      admin: { position: 'sidebar', description: 'Only one guide can have this.' },
+      admin: { position: 'sidebar' },
     },
     slugField('title'),
   ],
@@ -188,7 +176,7 @@ export const Sponsors: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'name', type: 'text', required: true },
-        { name: 'wordmark', type: 'text', required: true, admin: { description: 'e.g. Lumber' } },
+        { name: 'wordmark', type: 'text', required: true },
       ],
     },
     { name: 'headline', type: 'text', required: true },
@@ -201,7 +189,6 @@ export const Sponsors: CollectionConfig = {
           name: 'url',
           type: 'text',
           required: true,
-          admin: { description: 'Full URL including tracking parameters' },
         },
       ],
     },
@@ -236,7 +223,6 @@ export const Pages: CollectionConfig = {
     group: GROUP.settings,
     useAsTitle: 'title',
     defaultColumns: ['route', 'title'],
-    description: 'Titles and SEO for the static pages.',
   },
   fields: [
     {
@@ -281,6 +267,8 @@ export const Users: CollectionConfig = {
     delete: adminOnly,
   },
   fields: [
+    // Declared only so the admin help can label Payload's built-in auth email field.
+    { name: 'email', type: 'email', required: true, unique: true },
     { name: 'name', type: 'text' },
     {
       name: 'role',

@@ -10,6 +10,7 @@ import { buildConfig, type Field } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { adminHelp } from './admin-help'
 import { Guides, Media, Pages, Sponsors, Users } from './collections/Content'
 import { Events } from './collections/Events'
 import { EmailLog, EventSubscriptions, GuideDownloads, Rsvps, Visitors } from './collections/Leads'
@@ -66,7 +67,6 @@ const seoExtraFields: Field[] = [
     name: 'canonicalURL',
     label: 'Canonical URL',
     type: 'text',
-    admin: { description: 'Leave empty to use this page’s own URL.' },
   },
   {
     name: 'noindex',
@@ -155,5 +155,7 @@ export default buildConfig({
       collections: { media: true },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
+    // Last, so it also labels the fields and tabs the plugins above add.
+    adminHelp(),
   ],
 })

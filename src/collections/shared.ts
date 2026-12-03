@@ -43,7 +43,6 @@ export function slugField(from = 'name'): Field {
     index: true,
     admin: {
       position: 'sidebar',
-      description: `Used in the page URL. Leave empty to generate it from the ${from}. Changing it adds a 301 redirect from the old URL.`,
     },
     hooks: { beforeValidate: [formatSlug(from)] },
   }

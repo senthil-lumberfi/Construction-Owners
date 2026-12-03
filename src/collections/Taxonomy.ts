@@ -54,7 +54,6 @@ export const Segments: CollectionConfig = {
           name: 'color',
           type: 'text',
           required: true,
-          admin: { description: 'Hex color, e.g. #1F6FB2' },
           validate: (v: string | null | undefined) =>
             /^#[0-9a-f]{6}$/i.test(v ?? '') || 'Use a 6-digit hex color like #1F6FB2',
         },
@@ -72,9 +71,6 @@ export const Segments: CollectionConfig = {
       name: 'lightBackground',
       type: 'checkbox',
       defaultValue: false,
-      admin: {
-        description: 'Use dark text on this color (light colors such as electrical yellow).',
-      },
     },
   ],
   hooks: {
@@ -98,7 +94,7 @@ export const Regions: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'name', type: 'text', required: true },
-        { name: 'code', type: 'text', required: true, admin: { description: 'e.g. NV, ON' } },
+        { name: 'code', type: 'text', required: true },
         {
           name: 'country',
           type: 'select',
@@ -138,7 +134,6 @@ export const Cities: CollectionConfig = {
       name: 'tip',
       type: 'textarea',
       defaultValue: CITY_TIP,
-      admin: { description: 'Travel tip shown on the city page. Leave empty to hide it.' },
     },
   ],
   hooks: {

@@ -73,7 +73,6 @@ export const Events: CollectionConfig = {
               name: 'datesConfirmed',
               type: 'checkbox',
               defaultValue: true,
-              admin: { description: 'Unchecked shows “Dates to confirm” on the site.' },
             },
             {
               type: 'row',
@@ -85,7 +84,6 @@ export const Events: CollectionConfig = {
             {
               name: 'venue',
               type: 'text',
-              admin: { description: 'Leave empty to show “Venue to be announced”.' },
             },
             {
               type: 'row',
@@ -95,7 +93,6 @@ export const Events: CollectionConfig = {
                   type: 'relationship',
                   relationTo: 'segments',
                   required: true,
-                  admin: { description: 'Primary segment' },
                 },
                 { name: 'tradeFocus', type: 'text', required: true },
               ],
@@ -108,7 +105,6 @@ export const Events: CollectionConfig = {
                   name: 'audience',
                   type: 'text',
                   required: true,
-                  admin: { description: '“Who you’ll meet”' },
                 },
               ],
             },
@@ -120,7 +116,6 @@ export const Events: CollectionConfig = {
                   name: 'laborModel',
                   type: 'text',
                   required: true,
-                  admin: { description: '“n/a” hides the row on the event page.' },
                 },
               ],
             },
@@ -142,7 +137,6 @@ export const Events: CollectionConfig = {
         },
         {
           label: 'Media hub',
-          description: 'Shown on the event page when the media partner type is “Media partner”.',
           admin: { condition: isPartner },
           fields: [
             { name: 'hubBlurb', label: 'Intro', type: 'textarea' },
@@ -159,7 +153,6 @@ export const Events: CollectionConfig = {
                       name: 'date',
                       type: 'text',
                       required: true,
-                      admin: { description: 'e.g. Jan 5' },
                     },
                     { name: 'tag', type: 'text', required: true },
                   ],
@@ -186,10 +179,6 @@ export const Events: CollectionConfig = {
                 {
                   name: 'embedUrl',
                   type: 'text',
-                  admin: {
-                    description:
-                      'YouTube/Vimeo embed URL or an .mp4. Empty shows “Interview video coming soon”.',
-                  },
                 },
                 { name: 'thumbnail', type: 'upload', relationTo: 'media' },
               ],
@@ -239,8 +228,6 @@ export const Events: CollectionConfig = {
       defaultValue: true,
       admin: {
         position: 'sidebar',
-        description:
-          'Email attendees and subscribers when dates, location or status change. Uncheck to publish without emailing; it switches back on after the save.',
       },
     },
   ],
