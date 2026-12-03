@@ -397,11 +397,14 @@
     .segs{grid-template-columns:1fr}
     .ev{grid-template-columns:76px 1fr;gap:12px}
     .ev .act{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:center;min-width:0;padding:0}
-    .ev .poster .pd{font-size:20px}
+    /* Narrow posters: the widest day range ("25–28") must fit 56px / 48px. The month keeps its size. */
+    .ev .poster .pd{font-size:15px}
+    .ev .poster .pd .mo{font-size:8.4px}
     .ranked li{grid-template-columns:30px 64px 1fr}
     .ranked li .act{grid-column:2 / -1}
     .ranked .n{font-size:22px}
-    .ranked .poster .pd{font-size:16px}
+    .ranked .poster .pd{font-size:13px}
+    .ranked .poster .pd .mo{font-size:6.7px}
     dl.facts{grid-template-columns:1fr}
     dl.facts dt{border-bottom:0;padding-bottom:0}
     .two{grid-template-columns:1fr}
