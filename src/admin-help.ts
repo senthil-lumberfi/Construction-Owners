@@ -703,6 +703,32 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
     },
   },
 
+  'rsvp-cancellations': {
+    description: `One row each time a visitor removes an event from My events, with the reason they chose. Their RSVP is deleted and attendee reminders and update emails for that event stop (a separate email alert for the event keeps working). If they select Undo within a few seconds, the RSVP comes back and this row is deleted. Shows on: the “Removed” counts and reasons in Insights and the CSV export. Editors and admins can view them; only admins can delete them (nobody can edit them). ${LEADS_NOTE}`,
+    fields: {
+      visitor: { label: 'Visitor', description: 'The person who removed the event.' },
+      event: { label: 'Event', description: 'The event they removed from My events.' },
+      reason: {
+        label: 'Reason',
+        description: 'The reason they picked in the “Remove from My events?” dialog.',
+        options: {
+          'not-attending': 'I’m no longer attending',
+          dates: 'The dates don’t work for me',
+          travel: 'Travel cost or distance',
+          mistake: 'I added it by mistake',
+          'prefer-not': 'Prefer not to say',
+          other: 'Other',
+        },
+      },
+      cancelledAt: { label: 'Removed at', description: 'When they removed the event.' },
+      note: {
+        label: 'Note',
+        description:
+          'What they typed when the reason is “Other” (up to 200 characters). Empty otherwise.',
+      },
+    },
+  },
+
   'event-subscriptions': {
     description: `Alert sign-ups for a single event (people who asked to hear about changes). Editors can view them; only admins can change them. ${LEADS_NOTE}`,
     fields: {

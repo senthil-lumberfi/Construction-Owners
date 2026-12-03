@@ -13,7 +13,14 @@ import { fileURLToPath } from 'url'
 import { adminHelp } from './admin-help'
 import { Guides, Media, Pages, Sponsors, Users } from './collections/Content'
 import { Events } from './collections/Events'
-import { EmailLog, EventSubscriptions, GuideDownloads, Rsvps, Visitors } from './collections/Leads'
+import {
+  EmailLog,
+  EventSubscriptions,
+  GuideDownloads,
+  RsvpCancellations,
+  Rsvps,
+  Visitors,
+} from './collections/Leads'
 import { GROUP, staffOnly } from './collections/shared'
 import { Cities, Regions, Segments } from './collections/Taxonomy'
 import { HomeSettings, SiteSettings } from './globals'
@@ -104,6 +111,7 @@ export default buildConfig({
     Sponsors,
     Visitors,
     Rsvps,
+    RsvpCancellations,
     EventSubscriptions,
     GuideDownloads,
     EmailLog,

@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 
-import { ROLES, SIZES } from '@/data/options'
+import { CANCEL_NOTE_MAX, CANCEL_REASON_KEYS, ROLES, SIZES } from '@/data/options'
 
 const emailField = (message: string) =>
   z.string().trim().toLowerCase().pipe(z.email({ message }).max(254, { message }))
@@ -32,3 +32,18 @@ export const subscribeSchema = z.object({
   email: emailField('Enter a valid email, like name@company.com.'),
 })
 export type SubscribeInput = z.infer<typeof subscribeSchema>
+
+/** "Remove from My events" reason (the note is only kept for "Other"). */
+export const cancelSchema = z
+  .object({
+    reason: z.enum(CANCEL_REASON_KEYS, { message: 'Choose a reason.' }),
+    note: z
+      .string()
+      .trim()
+      .max(CANCEL_NOTE_MAX, `Keep it under ${CANCEL_NOTE_MAX} characters.`)
+      .optional()
+      .default(''),
+  })
+  .transform((v) => ({ ...v, note: v.reason === 'other' ? v.note : '' }))
+export type CancelInput = z.input<typeof cancelSchema>
+export type Cancel = z.output<typeof cancelSchema>

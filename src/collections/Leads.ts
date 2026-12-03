@@ -4,7 +4,7 @@
  */
 import type { CollectionConfig } from 'payload'
 
-import { ROLES, SIZES } from '@/data/options'
+import { CANCEL_REASONS, CANCEL_NOTE_MAX, ROLES, SIZES } from '@/data/options'
 
 import { GROUP, adminOnly, staffOnly } from './shared'
 
@@ -82,6 +82,65 @@ export const Rsvps: CollectionConfig = {
     { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
   ],
   indexes: [{ fields: ['visitor', 'event'], unique: true }],
+}
+
+/**
+ * Why a visitor removed an event from My events. Written by the removeGoing server
+ * action; the Undo in the toast deletes the record again.
+ */
+export const RsvpCancellations: CollectionConfig = {
+  slug: 'rsvp-cancellations',
+  labels: { singular: 'RSVP cancellation', plural: 'RSVP cancellations' },
+  // Written only by the site (Local API); staff can read, admins can delete.
+  access: { read: staffOnly, create: () => false, update: () => false, delete: adminOnly },
+  admin: {
+    group: GROUP.leads,
+    defaultColumns: ['event', 'visitor', 'reason', 'note', 'cancelledAt'],
+  },
+  defaultSort: '-cancelledAt',
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'visitor',
+          type: 'relationship',
+          relationTo: 'visitors',
+          required: true,
+          index: true,
+          admin: { readOnly: true },
+        },
+        {
+          name: 'event',
+          type: 'relationship',
+          relationTo: 'events',
+          required: true,
+          index: true,
+          admin: { readOnly: true },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'reason',
+          type: 'select',
+          required: true,
+          options: Object.entries(CANCEL_REASONS).map(([value, label]) => ({ label, value })),
+          admin: { readOnly: true },
+        },
+        {
+          name: 'cancelledAt',
+          type: 'date',
+          required: true,
+          defaultValue: () => new Date().toISOString(),
+          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+        },
+      ],
+    },
+    { name: 'note', type: 'textarea', maxLength: CANCEL_NOTE_MAX, admin: { readOnly: true } },
+  ],
 }
 
 export const EventSubscriptions: CollectionConfig = {

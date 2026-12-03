@@ -76,6 +76,7 @@ export interface Config {
     sponsors: Sponsor;
     visitors: Visitor;
     rsvps: Rsvp;
+    'rsvp-cancellations': RsvpCancellation;
     'event-subscriptions': EventSubscription;
     'guide-downloads': GuideDownload;
     'email-log': EmailLog;
@@ -98,6 +99,7 @@ export interface Config {
     sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     visitors: VisitorsSelect<false> | VisitorsSelect<true>;
     rsvps: RsvpsSelect<false> | RsvpsSelect<true>;
+    'rsvp-cancellations': RsvpCancellationsSelect<false> | RsvpCancellationsSelect<true>;
     'event-subscriptions': EventSubscriptionsSelect<false> | EventSubscriptionsSelect<true>;
     'guide-downloads': GuideDownloadsSelect<false> | GuideDownloadsSelect<true>;
     'email-log': EmailLogSelect<false> | EmailLogSelect<true>;
@@ -794,6 +796,37 @@ export interface Rsvp {
   createdAt: string;
 }
 /**
+ * One row each time a visitor removes an event from My events, with the reason they chose. Their RSVP is deleted and attendee reminders and update emails for that event stop (a separate email alert for the event keeps working). If they select Undo within a few seconds, the RSVP comes back and this row is deleted. Shows on: the “Removed” counts and reasons in Insights and the CSV export. Editors and admins can view them; only admins can delete them (nobody can edit them). Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rsvp-cancellations".
+ */
+export interface RsvpCancellation {
+  id: number;
+  /**
+   * The person who removed the event.
+   */
+  visitor: number | Visitor;
+  /**
+   * The event they removed from My events.
+   */
+  event: number | Event;
+  /**
+   * The reason they picked in the “Remove from My events?” dialog.
+   */
+  reason: 'not-attending' | 'dates' | 'travel' | 'mistake' | 'prefer-not' | 'other';
+  /**
+   * When they removed the event.
+   */
+  cancelledAt: string;
+  /**
+   * What they typed when the reason is “Other” (up to 200 characters). Empty otherwise.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Alert sign-ups for a single event (people who asked to hear about changes). Editors can view them; only admins can change them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1082,6 +1115,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'rsvps';
         value: number | Rsvp;
+      } | null)
+    | ({
+        relationTo: 'rsvp-cancellations';
+        value: number | RsvpCancellation;
       } | null)
     | ({
         relationTo: 'event-subscriptions';
@@ -1409,6 +1446,19 @@ export interface VisitorsSelect<T extends boolean = true> {
 export interface RsvpsSelect<T extends boolean = true> {
   visitor?: T;
   event?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rsvp-cancellations_select".
+ */
+export interface RsvpCancellationsSelect<T extends boolean = true> {
+  visitor?: T;
+  event?: T;
+  reason?: T;
+  cancelledAt?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }

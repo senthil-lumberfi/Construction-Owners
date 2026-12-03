@@ -29,6 +29,19 @@ export const ROLE_PLURALS: Record<Role, string> = {
   Other: 'Other roles',
 }
 
+/** Why a visitor removed an event from My events (value → label shown to them). */
+export const CANCEL_REASONS = {
+  'not-attending': 'I’m no longer attending',
+  dates: 'The dates don’t work for me',
+  travel: 'Travel cost or distance',
+  mistake: 'I added it by mistake',
+  'prefer-not': 'Prefer not to say',
+  other: 'Other',
+} as const
+export type CancelReason = keyof typeof CANCEL_REASONS
+export const CANCEL_REASON_KEYS = Object.keys(CANCEL_REASONS) as CancelReason[]
+export const CANCEL_NOTE_MAX = 200
+
 export const MONTHS = [
   'January',
   'February',
