@@ -1,0 +1,31 @@
+# Intentional differences from the live site
+
+The visual reference is the live site, <https://co-events-2027.netlify.app/>, saved as `design/reference-live.html`. Pages follow it exactly unless they're listed here.
+
+## Pages and layout
+
+1. **Real page addresses instead of `#` links**, as the spec requires: `/events/<slug>`, `/states/nevada`, `/cities/las-vegas` and so on. Old addresses keep working through 301 redirects when a URL slug changes.
+2. **Media partner events** (`Media partner type` = Media partner; currently SRC Convention 2027):
+   - The event page adds the partner banner, a sticky section nav, the news feed, interview videos, a photo gallery with a lightbox, partner wording in the email box and a "Media partner" row in "At a glance".
+   - On the calendar, the event's bar gets a navy double ring with an orange star, and the legend gets a matching entry.
+   - Events that aren't media partners look exactly like live.
+3. **My events** adds an "Add to my calendar (.ics)" button above the table. The list is saved on the server for the visitor, so live's "Your list is saved on this device only" note isn't shown.
+4. **404 page**: live has none, so there's a short one in the live page style.
+5. **All events**:
+   - Search also matches the venue and segment name.
+   - Filters stay in the URL, so a filtered view can be shared. Search engines are pointed at `/events`.
+   - Unknown filter values in the URL are ignored.
+6. **"1 event"**: a count of one reads "1 event", where live would say "1 events".
+7. **Insights link** in the header: hidden for visitors and shown to people signed in to the admin.
+8. **"Explore by segment" icons are white** (navy on Electrical's light yellow). On live they render muted grey (#5B6676) because `.seg-tile span` (specificity 0,1,1) overrides `.seg-ic { color: #fff }` (0,1,0). The rule is now scoped as `.seg-tile .seg-ic` (0,2,0), with a `.light` modifier for light segment colours. The faint icons behind event posters are unchanged.
+
+## Features live doesn't have
+
+9. **Planning guide** downloads as a PDF built on the server; live saves an HTML file. When the venue is still to be announced, the location shows the city once (live prints "Irving, TX, Irving, TX").
+10. **Emails**: RSVP confirmation, alerts confirmation, reminders 14 and 2 days before, and update emails when a published event's dates, venue, city or status change. Each has an unsubscribe link that opens a confirm page at `/unsubscribe`.
+11. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt`, and an automatic share image for each event.
+
+## Notes on the visual comparison
+
+- **Text-edge rendering**: Chrome draws font edges slightly differently between the two sites. This is ignored in pixel comparisons.
+- **Netlify toolbar**: removed from the saved reference copy before comparing.

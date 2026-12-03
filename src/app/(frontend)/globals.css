@@ -156,7 +156,10 @@
   .segs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .seg-tile{display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:border-color .15s,box-shadow .15s}
   .seg-tile:hover{border-color:var(--brand);box-shadow:var(--shadow)}
-  .seg-ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+  /* Deviation from live: there `.seg-tile span` (0,1,1) out-ranks `.seg-ic` (0,1,0) and the
+     icons render muted grey. Scoped to the tile (0,2,0) so they're white, navy on light colors. */
+  .seg-tile .seg-ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+  .seg-tile .seg-ic.light{color:#13233A}
   .seg-ic svg{width:28px;height:28px}
   .seg-tile b{display:block;font-size:16.5px;line-height:1.25}
   .seg-tile span{color:var(--muted);font-size:14px}

@@ -5,16 +5,14 @@ import { SegmentIcon } from '@/components/icons'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { MonthCount, Region, Segment } from '@/lib/types'
+import { cn } from '@/lib/utils'
 
 export function SegmentTile({ segment, count }: { segment: Segment; count: number }) {
   return (
     <Link className="seg-tile" href={routes.segment(segment.slug)}>
       <span
-        className="seg-ic"
-        style={{
-          background: segment.color,
-          ...(segment.lightBackground ? { color: '#13233A' } : {}),
-        }}
+        className={cn('seg-ic', segment.lightBackground && 'light')}
+        style={{ background: segment.color }}
       >
         <SegmentIcon name={segment.icon} />
       </span>
