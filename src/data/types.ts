@@ -27,6 +27,8 @@ export interface ReferenceEvent {
   venue: string
   /** organizer */
   org: string
+  /** expectedAttendance: the organizer's figure (not in the reference data) */
+  att?: string
   /** segment key */
   g: SegmentKey
   /** tradeFocus */

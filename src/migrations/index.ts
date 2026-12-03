@@ -1,6 +1,7 @@
-import * as migration_20261202_150619_initial from './20261202_150619_initial'
-import * as migration_20261203_052104_blob_object_key from './20261203_052104_blob_object_key'
-import * as migration_20261203_052204_blob_prefix from './20261203_052204_blob_prefix'
+import * as migration_20261202_150619_initial from './20261202_150619_initial';
+import * as migration_20261203_052104_blob_object_key from './20261203_052104_blob_object_key';
+import * as migration_20261203_052204_blob_prefix from './20261203_052204_blob_prefix';
+import * as migration_20261203_072613_expected_attendance from './20261203_072613_expected_attendance';
 
 export const migrations = [
   {
@@ -18,4 +19,9 @@ export const migrations = [
     down: migration_20261203_052204_blob_prefix.down,
     name: '20261203_052204_blob_prefix',
   },
-]
+  {
+    up: migration_20261203_072613_expected_attendance.up,
+    down: migration_20261203_072613_expected_attendance.down,
+    name: '20261203_072613_expected_attendance'
+  },
+];

@@ -218,6 +218,10 @@ export interface Event {
    */
   organizer: string;
   /**
+   * From the organizer, e.g. “12,000+ attendees”. Shows on: the event page sidebar, in the “Who’s going” box (shown even when no one has said they’re going yet). Use the organizer’s own figure and wording. Leave empty to hide it.
+   */
+  expectedAttendance?: string | null;
+  /**
    * The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide the button.
    */
   websiteUrl?: string | null;
@@ -1165,6 +1169,7 @@ export interface EventsSelect<T extends boolean = true> {
   exhibitFloor?: T;
   laborModel?: T;
   organizer?: T;
+  expectedAttendance?: T;
   websiteUrl?: T;
   coverageUrl?: T;
   about?: T;

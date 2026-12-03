@@ -173,6 +173,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       exhibitFloor: e.exhibitFloor,
       laborModel: e.laborModel,
       organizer: e.organizer,
+      expectedAttendance: e.expectedAttendance?.trim() || null,
       websiteUrl: e.websiteUrl?.trim() || null,
       coverageUrl: e.coverageUrl?.trim() || null,
       partnerType: e.partnerType,

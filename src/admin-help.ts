@@ -162,6 +162,12 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
           'Required. The company or association running the event. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.',
         placeholder: 'Informa Markets',
       },
+      expectedAttendance: {
+        label: 'Expected attendance',
+        description:
+          'From the organizer, e.g. “12,000+ attendees”. Shows on: the event page sidebar, in the “Who’s going” box (shown even when no one has said they’re going yet). Use the organizer’s own figure and wording. Leave empty to hide it.',
+        placeholder: '12,000+ attendees',
+      },
       websiteUrl: {
         label: 'Official website',
         description:

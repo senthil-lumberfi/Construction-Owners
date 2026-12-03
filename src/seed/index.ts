@@ -121,6 +121,7 @@ async function main() {
       exhibitFloor: e.exhibitFloor,
       laborModel: e.laborModel,
       organizer: e.organizer,
+      expectedAttendance: e.expectedAttendance,
       websiteUrl: e.websiteUrl,
       coverageUrl: e.coverageUrl,
       partnerType: e.partnerType,

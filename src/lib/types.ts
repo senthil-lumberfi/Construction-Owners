@@ -111,6 +111,8 @@ export interface Event {
   exhibitFloor: string
   laborModel: string
   organizer: string
+  /** Organizer's own figure, e.g. "12,000+ attendees"; null hides it. */
+  expectedAttendance: string | null
   websiteUrl: string | null
   coverageUrl: string | null
   partnerType: PartnerType

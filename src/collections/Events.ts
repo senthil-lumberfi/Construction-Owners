@@ -119,7 +119,13 @@ export const Events: CollectionConfig = {
                 },
               ],
             },
-            { name: 'organizer', type: 'text', required: true },
+            {
+              type: 'row',
+              fields: [
+                { name: 'organizer', type: 'text', required: true },
+                { name: 'expectedAttendance', type: 'text' },
+              ],
+            },
             {
               type: 'row',
               fields: [

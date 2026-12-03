@@ -139,6 +139,7 @@ function mapEvent(
     exhibitFloor: e.expo,
     laborModel: e.labor,
     organizer: e.org,
+    expectedAttendance: e.att ?? null,
     websiteUrl: e.url && !isCoverageUrl ? e.url : null,
     coverageUrl: isCoverageUrl ? e.url : null,
     partnerType: e.co ?? 'none',
