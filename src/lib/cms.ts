@@ -42,6 +42,7 @@ import type {
   Sponsor,
 } from './types'
 import { socialUrls } from './social'
+import { parseVideoUrl } from './video'
 
 export const getPayloadClient = cache(() => getPayload({ config }))
 
@@ -246,7 +247,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
         : [],
       videos: isPartner
         ? (e.videos ?? []).flatMap((v, i) => {
-            const embedUrl = text(v.embedUrl)
+            // Only links src/lib/video.ts can play (YouTube, Vimeo or a video file).
+            const embedUrl = parseVideoUrl(v.embedUrl) ? text(v.embedUrl) : null
             return embedUrl
               ? [
                   {

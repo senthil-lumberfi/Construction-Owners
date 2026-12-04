@@ -293,11 +293,11 @@ export interface Event {
          */
         duration: string;
         /**
-         * A YouTube or Vimeo embed link, or an .mp4 file address. Shows on: the video player. Leave empty to hide this on the site. A video without a link isn’t shown at all.
+         * Paste a YouTube link. Thumbnail is fetched automatically; upload one only to override it. Leave empty to hide. (Vimeo links and .mp4 file addresses also work.)
          */
         embedUrl?: string | null;
         /**
-         * Still image shown before the video plays: 16:9, at least 1280×720 px. It fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card. Leave empty to show a plain illustrated background.
+         * Optional. Replaces the thumbnail fetched from YouTube. 16:9, at least 1280×720 px; it fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card. Leave empty to use YouTube’s thumbnail (other videos show a plain illustrated background).
          */
         thumbnail?: (number | null) | Media;
         id?: string | null;

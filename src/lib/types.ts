@@ -88,7 +88,7 @@ export interface VideoItem {
   title: string
   who: string
   duration: string
-  /** YouTube/Vimeo embed URL or .mp4. Videos without one aren't shown (src/lib/cms.ts). */
+  /** YouTube or Vimeo link, or a video file, as pasted (parsed by src/lib/video.ts). Videos without one aren't shown. */
   embedUrl: string | null
   thumbnail: MediaRef | null
 }

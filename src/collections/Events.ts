@@ -14,6 +14,7 @@ import {
 } from './shared'
 import { prepareEventDelete } from './eventDeleteHooks'
 import { captureBeforePublish, notifyOnChange } from './eventUpdateHooks'
+import { validateVideoUrl } from '@/lib/video'
 
 const isPartner: Condition = (data) => data?.partnerType === 'partner'
 
@@ -195,6 +196,7 @@ export const Events: CollectionConfig = {
                 {
                   name: 'embedUrl',
                   type: 'text',
+                  validate: validateVideoUrl,
                 },
                 { name: 'thumbnail', type: 'upload', relationTo: 'media' },
               ],
