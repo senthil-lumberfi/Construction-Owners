@@ -2,34 +2,47 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { DEFAULT_POSITION, isScheduled, matchesSlot, pickBanner, targetsPage } from './banners.ts'
-import type { Banner } from './types.ts'
+import { assignBanners, clampWeight, fitsSpot, isScheduled, pickWeighted } from './banners.ts'
+import type { Banner, BannerImage } from './types.ts'
 
 const TODAY = '2027-03-10'
-const none = { events: [], segments: [], states: [], cities: [], guides: [] }
+const IMG: BannerImage = { url: '/x.png', width: 1180, height: 200 }
 
-function banner(over: Partial<Banner> = {}): Banner {
+function text(id: string, weight = 1): Banner {
   return {
-    id: 'b',
-    name: 'b',
+    id,
     kind: 'text',
     wordmark: 'W',
-    headline: 'H',
+    headline: id,
     body: '',
     buttonLabel: '',
     linkUrl: null,
     newTab: false,
     showLabel: true,
-    active: true,
     startDate: null,
     endDate: null,
-    priority: 0,
-    createdAt: '2026-12-01T00:00:00.000Z',
-    pages: ['home'],
-    targets: none,
-    position: 'default',
-    ...over,
+    weight,
+  }
+}
+
+function image(id: string, sidebar: boolean, weight = 1): Banner {
+  return {
+    ...text(id, weight),
+    kind: 'image',
+    wideImage: IMG,
+    sidebarImage: sidebar ? { url: '/s.png', width: 600, height: 500 } : null,
+    alt: id,
   } as Banner
+}
+
+/** Repeatable "random" numbers (mulberry32). */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
 }
 
 test('date window includes both days; empty dates are open-ended', () => {
@@ -39,56 +52,66 @@ test('date window includes both days; empty dates are open-ended', () => {
   assert.equal(isScheduled({ startDate: null, endDate: '2027-03-09' }, TODAY), false)
 })
 
-test('page types, or only the picked items when there are any', () => {
-  const all = banner({ pages: ['event'] })
-  assert.equal(targetsPage(all, 'event', { eventId: '1' }), true)
-  assert.equal(targetsPage(all, 'home'), false)
-
-  // Picking SRC narrows it to SRC's page, even though Home and Event pages are ticked.
-  const src = banner({ pages: ['home', 'event'], targets: { ...none, events: ['7'] } })
-  assert.equal(targetsPage(src, 'event', { eventId: '7' }), true)
-  assert.equal(targetsPage(src, 'event', { eventId: '8' }), false)
-  assert.equal(targetsPage(src, 'home'), false)
-
-  // Items work without ticking a page type; each kind matches its own pages only.
-  const tx = banner({ pages: [], targets: { ...none, states: ['tx'] } })
-  assert.equal(targetsPage(tx, 'state', { stateId: 'tx' }), true)
-  assert.equal(targetsPage(tx, 'event', { eventId: '1', stateId: 'tx' }), false)
+test('narrow spots take text ads and image banners with a sidebar image', () => {
+  assert.equal(fitsSpot(text('t'), 'narrow'), true)
+  assert.equal(fitsSpot(image('a', true), 'narrow'), true)
+  assert.equal(fitsSpot(image('b', false), 'narrow'), false)
+  assert.equal(fitsSpot(image('b', false), 'wide'), true)
 })
 
-test('"Design default" follows the design spot per page type', () => {
-  const b = banner({ pages: ['home', 'segment', 'event'] })
-  assert.equal(matchesSlot(b, 'home', 'mid-page', {}, TODAY), true)
-  assert.equal(matchesSlot(b, 'home', 'above-footer', {}, TODAY), false)
-  assert.equal(matchesSlot(b, 'segment', 'above-footer', { segmentId: '1' }, TODAY), true)
-  assert.equal(matchesSlot(b, 'event', 'event-sidebar', { eventId: '1' }, TODAY), true)
-  assert.equal(DEFAULT_POSITION.calendar, 'above-footer')
-
-  const top = banner({ position: 'below-hero' })
-  assert.equal(matchesSlot(top, 'home', 'below-hero', {}, TODAY), true)
-  assert.equal(matchesSlot(top, 'home', 'mid-page', {}, TODAY), false)
+test('weights are whole numbers from 1 to 5', () => {
+  assert.equal(clampWeight(null), 1)
+  assert.equal(clampWeight(0), 1)
+  assert.equal(clampWeight(2.4), 2)
+  assert.equal(clampWeight(9), 5)
 })
 
-test('inactive, expired and future banners never show', () => {
-  for (const b of [
-    banner({ active: false }),
-    banner({ endDate: '2027-01-01' }),
-    banner({ startDate: '2027-06-01' }),
-  ])
-    assert.equal(pickBanner([b], { page: 'home', position: 'mid-page' }, { today: TODAY }), null)
+test('weighted pick follows the weights', () => {
+  assert.equal(pickWeighted([]), null)
+  const items = [text('w1', 1), text('w2', 2), text('w5', 5)]
+  const random = seeded(7)
+  const counts: Record<string, number> = { w1: 0, w2: 0, w5: 0 }
+  const runs = 80_000
+  for (let i = 0; i < runs; i++) counts[pickWeighted(items, random)!.id]++
+  for (const [id, w] of [
+    ['w1', 1],
+    ['w2', 2],
+    ['w5', 5],
+  ] as const) {
+    assert.ok(Math.abs(counts[id] / runs - w / 8) < 0.01, `${id}: ${counts[id]}`)
+  }
+  // The edges of the range.
+  assert.equal(pickWeighted(items, () => 0)!.id, 'w1')
+  assert.equal(pickWeighted(items, () => 0.999999)!.id, 'w5')
 })
 
-test('highest priority wins, then the newest; random picks among the fits', () => {
-  const low = banner({ id: 'low', priority: 1 })
-  const high = banner({ id: 'high', priority: 5 })
-  const newer = banner({ id: 'newer', priority: 5, createdAt: '2026-12-03T00:00:00.000Z' })
-  const other = banner({ id: 'other', priority: 99, pages: ['calendar'] })
-  const slot = { page: 'home', position: 'mid-page' } as const
-  assert.equal(pickBanner([low, high, other], slot, { today: TODAY })?.id, 'high')
-  assert.equal(pickBanner([low, high, newer], slot, { today: TODAY })?.id, 'newer')
-  const random = (n: number) => () => n
-  const opts = { today: TODAY, rotation: 'random' } as const
-  assert.equal(pickBanner([low, high, other], slot, { ...opts, random: random(0) })?.id, 'low')
-  assert.equal(pickBanner([low, high, other], slot, { ...opts, random: random(0.99) })?.id, 'high')
-  assert.equal(pickBanner([], slot, { today: TODAY }), null)
+test('one page never repeats a banner; extra spots stay empty', () => {
+  const random = seeded(3)
+  const banners = [text('a'), text('b', 3), image('c', true, 2)]
+  for (let i = 0; i < 2_000; i++) {
+    const picks = assignBanners(['wide', 'narrow', 'wide'], banners, random)
+    const ids = picks.map((p) => p?.id)
+    assert.equal(new Set(ids).size, 3, ids.join())
+  }
+  assert.deepEqual(
+    assignBanners(['narrow', 'wide'], [text('only')], random).map((p) => p?.id ?? null),
+    ['only', null],
+  )
+  assert.deepEqual(assignBanners(['wide', 'wide'], [], random), [null, null])
+})
+
+test('the sidebar gets a banner that fits it, even when a wide spot comes first', () => {
+  const random = seeded(11)
+  const wideOnly = image('wide-only', false, 5)
+  const fits = text('fits', 1)
+  for (let i = 0; i < 500; i++) {
+    const [wide, narrow] = assignBanners(['wide', 'narrow'], [wideOnly, fits], random)
+    assert.equal(narrow?.id, 'fits')
+    assert.equal(wide?.id, 'wide-only')
+  }
+  // Only a wide image: the sidebar stays empty.
+  assert.deepEqual(
+    assignBanners(['narrow'], [wideOnly], random).map((p) => p?.id ?? null),
+    [null],
+  )
 })

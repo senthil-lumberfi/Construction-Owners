@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { BannerSlot } from '@/components/BannerSlot'
+import { BannerSpot } from '@/components/banners/BannerSpot'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Chip, EventChips } from '@/components/Chip'
 import { AlertBox } from '@/components/event/AlertBox'
@@ -88,7 +88,6 @@ export default async function EventPage({ params }: Props) {
     ] as const
   ).filter(([, value]) => hasContent(value))
 
-  const banners = { page: 'event', context: { eventId: event.id } } as const
   const base = siteUrl()
   const videoLd = videosJsonLd(event, base)
   return (
@@ -99,7 +98,7 @@ export default async function EventPage({ params }: Props) {
         <aside className="ev-side">
           <Poster event={event} badge={partner ? 'mp' : null} />
           <WhoGoing eventId={event.id} summary={going} expected={event.expectedAttendance} />
-          <BannerSlot {...banners} position="event-sidebar" />
+          <BannerSpot shape="narrow" />
         </aside>
         <article className="ev-main" id="ev-top">
           <Breadcrumbs
@@ -149,7 +148,6 @@ export default async function EventPage({ params }: Props) {
               </div>
             </Section>
           </div>
-          <BannerSlot {...banners} position="below-hero" />
           {partner ? (
             <>
               <PartnerBanner shortName={shortName(event)} />
@@ -183,7 +181,6 @@ export default async function EventPage({ params }: Props) {
               />
             </>
           ) : null}
-          <BannerSlot {...banners} position="mid-page" />
           <Section show={hasContent(event.audience)}>
             <div className="ev-sec">
               <h2>Who you’ll meet</h2>
@@ -230,7 +227,7 @@ export default async function EventPage({ params }: Props) {
           ) : null}
         </article>
       </div>
-      <BannerSlot {...banners} position="above-footer" />
+      <BannerSpot />
     </div>
   )
 }

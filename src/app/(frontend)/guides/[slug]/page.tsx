@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { MonthGroupedList, RankedList } from '@/components/EventList'
-import { BannerSlot } from '@/components/BannerSlot'
 import { ListingPage } from '@/components/ListingPage'
 import { getGuide, getGuideSlugs } from '@/lib/data'
 import { routes } from '@/lib/routes'
@@ -38,11 +37,8 @@ export default async function GuidePage({ params }: Props) {
   const { slug } = await params
   const guide = await getGuide(slug)
   if (!guide) return redirectOrNotFound(routes.guide(slug))
-  const banners = { page: 'guide', context: { guideId: guide.id } } as const
-  const mid = <BannerSlot {...banners} position="mid-page" />
   return (
     <ListingPage
-      banners={banners}
       crumb="Guides"
       path={routes.guide(guide.slug)}
       title={guide.title}
@@ -52,13 +48,12 @@ export default async function GuidePage({ params }: Props) {
         data={itemListJsonLd(guide.title, routes.guide(guide.slug), guide.items, siteUrl())}
       />
       {guide.ranked ? (
-        <RankedList items={guide.items} mid={mid} />
+        <RankedList items={guide.items} />
       ) : (
         <MonthGroupedList
           events={guide.items
             .map((i) => i.event)
             .sort((a, b) => a.startDate.localeCompare(b.startDate))}
-          mid={mid}
         />
       )}
     </ListingPage>

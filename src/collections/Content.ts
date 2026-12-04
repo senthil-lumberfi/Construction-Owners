@@ -188,10 +188,10 @@ export const Sponsors: CollectionConfig = {
       type: 'join',
       collection: 'banners',
       on: 'sponsor',
-      defaultSort: '-priority',
+      defaultSort: 'name',
       admin: {
         allowCreate: false,
-        defaultColumns: ['name', 'active', 'pageTypes', 'position', 'startDate', 'endDate'],
+        defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate'],
       },
     },
   ],

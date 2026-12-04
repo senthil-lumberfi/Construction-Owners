@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { MonthGroupedList } from '@/components/EventList'
-import { BannerSlot } from '@/components/BannerSlot'
 import { ListingPage } from '@/components/ListingPage'
 import { getEventsByMonth, getMonthSlugs } from '@/lib/data'
 import { plural } from '@/lib/format'
@@ -38,16 +37,14 @@ export default async function MonthPage({ params }: Props) {
   const data = await getEventsByMonth((await params).month)
   if (!data) notFound()
   const { month, events } = data
-  const banners = { page: 'month' } as const
   return (
     <ListingPage
-      banners={banners}
       crumb="Months"
       path={routes.month(month.slug)}
       title={`Construction events in ${month.name} 2027`}
       intro={lead(month.name, events.length)}
     >
-      <MonthGroupedList events={events} mid={<BannerSlot {...banners} position="mid-page" />} />
+      <MonthGroupedList events={events} />
     </ListingPage>
   )
 }

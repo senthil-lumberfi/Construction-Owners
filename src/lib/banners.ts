@@ -1,105 +1,70 @@
 /**
- * Which banner goes in a slot. Pure (no React, no Payload) so it can be unit-tested.
+ * Banner rotation. Pure (no React, no Payload) so it can be unit-tested; the browser
+ * runs it on every page load (src/components/banners/rotation.ts).
  *
- * A banner fits a slot when it's inside its date window and:
- * - its position is the slot's position (or "Design default" and the slot is the
- *   design's spot for that page type), and
- * - it targets the page: if specific items are picked, only those items' own pages
- *   (an event's page, a segment's page…); otherwise every page of a ticked type.
- * Several fits: highest priority wins, then the newest. Or one at random.
+ * Every live banner (active and inside its dates) can show in every spot. Each spot
+ * gets a weighted random pick: weight 2 shows about twice as often as weight 1. One
+ * page never shows the same banner twice; spots left over when banners run out stay
+ * empty. Narrow spots (event sidebar, phones) need a text ad or a sidebar image.
  */
-import type { Banner, BannerContext, BannerPage, BannerPosition, BannerTargets } from './types.ts'
+import type { Banner, SpotShape } from './types.ts'
 
-export const BANNER_PAGES: { value: BannerPage; label: string }[] = [
-  { value: 'home', label: 'Home' },
-  { value: 'events', label: 'All events' },
-  { value: 'event', label: 'Event pages' },
-  { value: 'segment', label: 'Segment pages' },
-  { value: 'state', label: 'State pages' },
-  { value: 'city', label: 'City pages' },
-  { value: 'month', label: 'Month pages' },
-  { value: 'guide', label: 'Guide pages' },
-  { value: 'calendar', label: 'Calendar' },
-  { value: 'my-events', label: 'My events' },
-]
-
-export const BANNER_POSITIONS: { value: Banner['position']; label: string }[] = [
-  { value: 'default', label: 'Design default' },
-  { value: 'below-hero', label: 'Below hero' },
-  { value: 'mid-page', label: 'Mid-page (between sections)' },
-  { value: 'above-footer', label: 'Above footer' },
-  { value: 'event-sidebar', label: 'Event sidebar (event pages only)' },
-]
-
-/** Where the design puts the ad on each page type ("Design default"). */
-export const DEFAULT_POSITION: Record<BannerPage, BannerPosition> = {
-  home: 'mid-page',
-  events: 'above-footer',
-  event: 'event-sidebar',
-  segment: 'above-footer',
-  state: 'above-footer',
-  city: 'above-footer',
-  month: 'above-footer',
-  guide: 'above-footer',
-  calendar: 'above-footer',
-  'my-events': 'above-footer',
-}
-
-/** Specific-item lists and the page each one targets. */
-const TARGETS: [keyof BannerTargets, BannerPage, keyof BannerContext][] = [
-  ['events', 'event', 'eventId'],
-  ['segments', 'segment', 'segmentId'],
-  ['states', 'state', 'stateId'],
-  ['cities', 'city', 'cityId'],
-  ['guides', 'guide', 'guideId'],
-]
-
-export const hasTargets = (t: BannerTargets) => TARGETS.some(([k]) => t[k].length > 0)
+export const MIN_WEIGHT = 1
+export const MAX_WEIGHT = 5
 
 /** Inside the start/end window (YYYY-MM-DD, both days included). */
 export function isScheduled(b: Pick<Banner, 'startDate' | 'endDate'>, today: string): boolean {
   return (!b.startDate || b.startDate <= today) && (!b.endDate || b.endDate >= today)
 }
 
-export function targetsPage(b: Banner, page: BannerPage, ctx: BannerContext = {}): boolean {
-  if (!hasTargets(b.targets)) return b.pages.includes(page)
-  return TARGETS.some(([k, p, c]) => p === page && ctx[c] != null && b.targets[k].includes(ctx[c]))
+/** Text ads fit everywhere; image banners need the sidebar image for narrow spots. */
+export function fitsSpot(b: Banner, shape: SpotShape): boolean {
+  return b.kind === 'text' || shape === 'wide' || b.sidebarImage !== null
 }
 
-export function fitsPosition(b: Banner, page: BannerPage, position: BannerPosition): boolean {
-  return b.position === 'default' ? DEFAULT_POSITION[page] === position : b.position === position
+/** Weight as entered, kept to 1–5 (whole numbers). */
+export function clampWeight(w: number | null | undefined): number {
+  if (typeof w !== 'number' || !Number.isFinite(w)) return MIN_WEIGHT
+  return Math.min(MAX_WEIGHT, Math.max(MIN_WEIGHT, Math.round(w)))
 }
 
-export function matchesSlot(
-  b: Banner,
-  page: BannerPage,
-  position: BannerPosition,
-  ctx: BannerContext,
-  today: string,
-): boolean {
-  return (
-    b.active &&
-    isScheduled(b, today) &&
-    fitsPosition(b, page, position) &&
-    targetsPage(b, page, ctx)
-  )
-}
-
-export type BannerRotation = 'priority' | 'random'
-
-export function pickBanner(
-  banners: Banner[],
-  slot: { page: BannerPage; position: BannerPosition; context?: BannerContext },
-  opts: { today: string; rotation?: BannerRotation; random?: () => number },
-): Banner | null {
-  const fits = banners.filter((b) =>
-    matchesSlot(b, slot.page, slot.position, slot.context ?? {}, opts.today),
-  )
-  if (!fits.length) return null
-  if (opts.rotation === 'random') {
-    return fits[Math.floor((opts.random ?? Math.random)() * fits.length)] ?? fits[0]
+/** One item, with a chance proportional to its weight. Null when the list is empty. */
+export function pickWeighted<T extends { weight: number }>(
+  items: readonly T[],
+  random: () => number = Math.random,
+): T | null {
+  const total = items.reduce((sum, i) => sum + i.weight, 0)
+  if (!items.length || total <= 0) return null
+  let r = random() * total
+  for (const item of items) {
+    r -= item.weight
+    if (r < 0) return item
   }
-  return [...fits].sort(
-    (a, b) => b.priority - a.priority || b.createdAt.localeCompare(a.createdAt),
-  )[0]
+  return items[items.length - 1]
+}
+
+/**
+ * A banner (or null) for each spot, in the same order. No banner is used twice.
+ * Narrow spots pick first, so a wide spot doesn't take the only banner that fits the
+ * sidebar.
+ */
+export function assignBanners(
+  spots: readonly SpotShape[],
+  banners: readonly Banner[],
+  random: () => number = Math.random,
+): (Banner | null)[] {
+  const out: (Banner | null)[] = spots.map(() => null)
+  const used = new Set<string>()
+  const order = spots
+    .map((shape, i) => ({ shape, i }))
+    .sort((a, b) => Number(b.shape === 'narrow') - Number(a.shape === 'narrow'))
+  for (const { shape, i } of order) {
+    const pick = pickWeighted(
+      banners.filter((b) => !used.has(b.id) && fitsSpot(b, shape)),
+      random,
+    )
+    if (pick) used.add(pick.id)
+    out[i] = pick
+  }
+  return out
 }

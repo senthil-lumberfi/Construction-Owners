@@ -27,10 +27,12 @@ import {
   DEFAULT_GALLERY_INITIAL,
   DEFAULT_GALLERY_RATIO,
 } from '@/lib/gallery-layout'
+import { clampWeight } from './banners'
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
 import { hasContent, text } from './hasContent'
 import type {
   Banner,
+  BannerImage,
   City,
   Event,
   Guide,
@@ -89,7 +91,7 @@ type MetaDoc = {
 export interface Snapshot extends NormalizedData {
   site: SiteSettings
   pages: PageSeo[]
-  /** Active banners that have something to show; slots filter by date and page. */
+  /** Active banners that have something to show (dates are checked when used). */
   banners: Banner[]
 }
 
@@ -325,31 +327,21 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     }
   })
 
-  const ids = (v: Rel<{ id: number }>[] | null | undefined) =>
-    (v ?? []).flatMap((x) => relId(x) ?? [])
   // A banner with nothing to show (image banner without an image, text ad without a
-  // headline) is left out, so its slot stays empty.
+  // headline) is left out.
+  const bannerImage = (v: Rel<MediaDoc>): BannerImage | null => {
+    const m = mediaRef(v)
+    return m ? { url: m.url, width: m.width ?? null, height: m.height ?? null } : null
+  }
   const banners: Banner[] = bannerDocs.docs.flatMap((b): Banner[] => {
     const base = {
       id: String(b.id),
-      name: b.name,
       linkUrl: text(b.linkUrl),
       newTab: Boolean(b.newTab),
       showLabel: b.showLabel !== false,
-      active: b.active !== false,
       startDate: day(b.startDate),
       endDate: day(b.endDate),
-      priority: b.priority ?? 0,
-      createdAt: b.createdAt,
-      pages: b.pageTypes ?? [],
-      position: b.position ?? 'default',
-      targets: {
-        events: ids(b.onlyEvents),
-        segments: ids(b.onlySegments),
-        states: ids(b.onlyStates),
-        cities: ids(b.onlyCities),
-        guides: ids(b.onlyGuides),
-      },
+      weight: clampWeight(b.weight),
     }
     if (b.kind === 'text') {
       const headline = text(b.headline)
@@ -361,10 +353,10 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       }
       return [{ ...base, kind: 'text', headline, ...extra }]
     }
-    const desktopImage = mediaRef(b.desktopImage)
-    if (!desktopImage) return []
-    const alt = text(b.alt) ?? desktopImage.alt
-    return [{ ...base, kind: 'image', desktopImage, mobileImage: mediaRef(b.mobileImage), alt }]
+    const wideImage = bannerImage(b.wideImage)
+    if (!wideImage) return []
+    const alt = text(b.alt) ?? mediaRef(b.wideImage)?.alt ?? ''
+    return [{ ...base, kind: 'image', wideImage, sidebarImage: bannerImage(b.sidebarImage), alt }]
   })
 
   const steps = (site.planningGuide?.beforeYouGo ?? []).flatMap((i) => text(i.text) ?? [])
@@ -429,7 +421,6 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,
           postalAddress: text(site.postalAddress),
           social: socialUrls(site.social),
-          bannerRotation: site.bannerRotation === 'random' ? 'random' : 'priority',
         },
     pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title, seo: seo(p) })),
   }

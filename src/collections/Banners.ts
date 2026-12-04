@@ -1,17 +1,18 @@
 /**
- * Sponsor / ad banners with per-page targeting (Marketing → Banners). Each page
- * template has <BannerSlot> spots; src/lib/banners.ts picks what goes in each.
- * Labels and help text live in src/admin-help.ts.
+ * Sponsor / ad banners (Marketing → Banners). Every live banner rotates through every
+ * banner spot on the site: the browser picks one per spot on each page load, weighted
+ * (src/lib/banners.ts, src/components/banners). Labels and help text live in
+ * src/admin-help.ts.
  */
 import type {
   CollectionConfig,
   DateFieldValidation,
-  SelectFieldManyValidation,
+  NumberFieldSingleValidation,
   TextFieldSingleValidation,
   UploadFieldSingleValidation,
 } from 'payload'
 
-import { BANNER_PAGES, BANNER_POSITIONS } from '@/lib/banners'
+import { MAX_WEIGHT, MIN_WEIGHT } from '@/lib/banners'
 import { hasContent } from '@/lib/hasContent'
 import { GROUP, anyone, revalidateAfterChange, revalidateAfterDelete, staffOnly } from './shared'
 
@@ -45,14 +46,10 @@ const linkUrl: TextFieldSingleValidation = (value) => {
   }
 }
 
-const TARGET_FIELDS = ['onlyEvents', 'onlySegments', 'onlyStates', 'onlyCities', 'onlyGuides']
-const somewhere: SelectFieldManyValidation = (value, { siblingData }) => {
-  const sib = (siblingData ?? {}) as Record<string, unknown>
-  const items = TARGET_FIELDS.some((k) => Array.isArray(sib[k]) && (sib[k] as unknown[]).length)
-  return (value?.length ?? 0) > 0 || items
+const wholeWeight: NumberFieldSingleValidation = (value) =>
+  typeof value === 'number' && Number.isInteger(value) && value >= MIN_WEIGHT && value <= MAX_WEIGHT
     ? true
-    : 'Pick at least one page type, or specific pages below.'
-}
+    : `Use a whole number from ${MIN_WEIGHT} to ${MAX_WEIGHT}.`
 
 const endAfterStart: DateFieldValidation = (value, { siblingData }) => {
   const start = (siblingData as { startDate?: string | null })?.startDate
@@ -71,9 +68,9 @@ export const Banners: CollectionConfig = {
   admin: {
     group: GROUP.marketing,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'active', 'pageTypes', 'position', 'startDate', 'endDate', 'priority'],
+    defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate', 'sponsor'],
   },
-  defaultSort: '-priority',
+  defaultSort: 'name',
   fields: [
     {
       type: 'row',
@@ -99,15 +96,15 @@ export const Banners: CollectionConfig = {
       admin: { condition: isImage },
       fields: [
         {
-          name: 'desktopImage',
+          name: 'wideImage',
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
-          validate: requiredForImage('Upload the desktop image.'),
+          validate: requiredForImage('Upload the wide image.'),
           admin: { condition: isImage, width: '50%' },
         },
         {
-          name: 'mobileImage',
+          name: 'sidebarImage',
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
@@ -146,43 +143,7 @@ export const Banners: CollectionConfig = {
       ],
     },
     { name: 'showLabel', type: 'checkbox', defaultValue: true },
-    // Placement
-    {
-      type: 'collapsible',
-      label: 'Placement',
-      fields: [
-        {
-          name: 'pageTypes',
-          type: 'select',
-          hasMany: true,
-          options: BANNER_PAGES,
-          validate: somewhere,
-        },
-        {
-          name: 'position',
-          type: 'select',
-          required: true,
-          defaultValue: 'default',
-          options: BANNER_POSITIONS,
-        },
-        {
-          type: 'row',
-          fields: [
-            { name: 'onlyEvents', type: 'relationship', relationTo: 'events', hasMany: true },
-            { name: 'onlySegments', type: 'relationship', relationTo: 'segments', hasMany: true },
-            { name: 'onlyStates', type: 'relationship', relationTo: 'regions', hasMany: true },
-          ],
-        },
-        {
-          type: 'row',
-          fields: [
-            { name: 'onlyCities', type: 'relationship', relationTo: 'cities', hasMany: true },
-            { name: 'onlyGuides', type: 'relationship', relationTo: 'guides', hasMany: true },
-          ],
-        },
-      ],
-    },
-    // Sidebar: on/off, schedule, priority
+    // Sidebar: on/off, schedule, weight
     { name: 'active', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
     {
       name: 'startDate',
@@ -196,10 +157,13 @@ export const Banners: CollectionConfig = {
       admin: { position: 'sidebar', ...dayOnly },
     },
     {
-      name: 'priority',
+      name: 'weight',
       type: 'number',
       required: true,
-      defaultValue: 0,
+      defaultValue: MIN_WEIGHT,
+      min: MIN_WEIGHT,
+      max: MAX_WEIGHT,
+      validate: wholeWeight,
       admin: { position: 'sidebar', step: 1 },
     },
   ],

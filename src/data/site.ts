@@ -34,7 +34,6 @@ export const SITE_SETTINGS: SiteSettings = {
   // Entered by the editors in Site settings.
   postalAddress: null,
   social: EMPTY_SOCIAL,
-  bannerRotation: 'priority',
 }
 
 export const PAGES: PageSeo[] = [

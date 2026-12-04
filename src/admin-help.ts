@@ -577,7 +577,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 
   banners: {
     description:
-      'The ads visitors see. Each banner picks a sponsor, an image or text ad, which pages it shows on, its position and dates. Untick Active to stop it.',
+      'The ads visitors see. The banner spots are fixed (Home, the segment, state, city, month and guide pages, and two on every event page: the sidebar and the bottom). Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. Untick Active to stop a banner.',
     fields: {
       name: {
         label: 'Internal name',
@@ -593,15 +593,15 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'Image banner: your own artwork. Text ad: the site’s cream ad card with logo text, headline, body and a button (no artwork needed).',
       },
-      desktopImage: {
-        label: 'Desktop image',
+      wideImage: {
+        label: 'Wide image',
         description:
-          'Required for image banners. Shows on: screens wider than 760 px. Make it 1180 × 200 px (or 2360 × 400 px for sharp screens), JPG or WebP, under 500 KB. Keep text and logos away from the top-right corner, where the “Sponsored” label sits.',
+          'Required for image banners. Shows on: the full-width spots on computers and tablets (Home, listing pages, the bottom of event pages). Make it 1180 × 200 px (or 2360 × 400 px for sharp screens), JPG or WebP, under 500 KB. Keep text and logos away from the top-right corner, where the “Sponsored” label sits.',
       },
-      mobileImage: {
-        label: 'Mobile image',
+      sidebarImage: {
+        label: 'Sidebar image',
         description:
-          'Optional. Shows on: phones (760 px wide or less) and in the event-page sidebar. Make it 600 × 300 px (or 1200 × 600 px), JPG or WebP, under 500 KB. Leave empty to use the desktop image everywhere.',
+          'Optional. Shows on: the event-page sidebar, and every spot on phones. Make it 600 × 500 px (or 1200 × 1000 px), JPG or WebP, under 500 KB. Without it, this banner skips those spots (text ads fit every spot automatically).',
       },
       alt: {
         label: 'Alt text',
@@ -646,55 +646,6 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'Shows a small “Sponsored” label in the top-right corner of the banner. Keep it on for paid placements.',
       },
-      pageTypes: {
-        label: 'Show on page types',
-        description:
-          'Every page of the ticked types shows this banner, unless you pick specific pages below (then only those pages do). Pick at least one type or one specific page.',
-        options: {
-          home: 'Home',
-          events: 'All events',
-          event: 'Event pages',
-          segment: 'Segment pages',
-          state: 'State pages',
-          city: 'City pages',
-          month: 'Month pages',
-          guide: 'Guide pages',
-          calendar: 'Calendar',
-          'my-events': 'My events',
-        },
-      },
-      position: {
-        label: 'Position',
-        description:
-          'Design default puts it where the design has its ad: mid-page on Home, the sidebar on event pages, above the footer everywhere else. Below hero shows under the page heading (it loads first, so keep the file small). Mid-page shows between sections (on single-list pages, such as month pages and the calendar, it sits after the list, just above the footer spot). Event sidebar only appears on event pages.',
-        options: {
-          default: 'Design default',
-          'below-hero': 'Below hero',
-          'mid-page': 'Mid-page (between sections)',
-          'above-footer': 'Above footer',
-          'event-sidebar': 'Event sidebar (event pages only)',
-        },
-      },
-      onlyEvents: {
-        label: 'Only these events',
-        description: 'Optional. Shows only on these events’ pages.',
-      },
-      onlySegments: {
-        label: 'Only these segments',
-        description: 'Optional. Shows only on these segments’ pages.',
-      },
-      onlyStates: {
-        label: 'Only these states',
-        description: 'Optional. Shows only on these states’ (or provinces’) pages.',
-      },
-      onlyCities: {
-        label: 'Only these cities',
-        description: 'Optional. Shows only on these cities’ pages.',
-      },
-      onlyGuides: {
-        label: 'Only these guides',
-        description: 'Optional. Shows only on these guides’ pages.',
-      },
       active: {
         label: 'Active',
         description: 'Untick to stop showing this banner everywhere, whatever its dates.',
@@ -709,10 +660,10 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'Optional. Last day the banner shows; it disappears within an hour after that day ends. Leave empty to keep it running.',
       },
-      priority: {
-        label: 'Priority',
+      weight: {
+        label: 'Weight',
         description:
-          'When several banners fit the same spot, the highest number shows (ties: the newest). Default 0. Site settings can rotate them at random instead.',
+          'All active banners rotate randomly in every banner spot on the site. Weight 2 shows about twice as often as weight 1.',
       },
     },
   },
@@ -1231,12 +1182,6 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         label: 'Photos per “Load more”',
         description:
           'Required. How many more photos each “Load more” click adds (default 6). Each set is arranged as its own gap-free block. Shows on: the event page “Media gallery”.',
-      },
-      bannerRotation: {
-        label: 'Banner rotation',
-        description:
-          'When several banners fit the same spot: Highest priority always shows the top one (ties: the newest). Random picks one of them each time the page refreshes (at most hourly, or when content changes). Shows on: every banner spot.',
-        options: { priority: 'Highest priority', random: 'Random' },
       },
       planningGuide: {
         label: 'Planning guide',

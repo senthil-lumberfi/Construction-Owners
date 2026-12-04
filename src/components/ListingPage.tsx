@@ -1,24 +1,21 @@
 /**
  * Shared layout for segment, state, city, month and guide pages (design `landing`):
- * breadcrumb, H1, intro, the list, with banner spots below the heading and above the
- * footer (the page passes the mid-page spot into its list).
+ * breadcrumb, H1, intro, the list, and the banner spot after it.
  */
 import type { ReactNode } from 'react'
 
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd, breadcrumbJsonLd } from '@/components/JsonLd'
-import { BannerSlot } from '@/components/BannerSlot'
+import { BannerSpot } from '@/components/banners/BannerSpot'
 import { siteUrl } from '@/lib/site-url'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
-import type { BannerContext, BannerPage } from '@/lib/types'
 
 export async function ListingPage({
   crumb,
   title,
   intro,
   path,
-  banners,
   children,
 }: {
   /** Second breadcrumb ("Segments", "Guides"…), after "Explore". */
@@ -27,8 +24,6 @@ export async function ListingPage({
   intro: string
   /** Public path of this page, for the BreadcrumbList structured data. */
   path: string
-  /** Page type and ids for the banner spots. */
-  banners: { page: BannerPage; context?: BannerContext }
   children: ReactNode
 }) {
   return (
@@ -49,9 +44,8 @@ export async function ListingPage({
           <p>{intro}</p>
         </Section>
       </div>
-      <BannerSlot {...banners} position="below-hero" />
       {children}
-      <BannerSlot {...banners} position="above-footer" />
+      <BannerSpot />
     </div>
   )
 }

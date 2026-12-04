@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
-import { BannerSlot } from '@/components/BannerSlot'
 import { ListingPage } from '@/components/ListingPage'
 import { getEventsBySegment, getSegmentSlugs } from '@/lib/data'
 import { plural } from '@/lib/format'
@@ -36,10 +35,8 @@ export default async function SegmentPage({ params }: Props) {
   const data = await getEventsBySegment(slug)
   if (!data) return redirectOrNotFound(routes.segment(slug))
   const { segment, events } = data
-  const banners = { page: 'segment', context: { segmentId: segment.id } } as const
   return (
     <ListingPage
-      banners={banners}
       crumb="Segments"
       path={routes.segment(segment.slug)}
       title={`${segment.label} events in 2027`}
@@ -48,7 +45,7 @@ export default async function SegmentPage({ params }: Props) {
         ' ',
       )}
     >
-      <MonthGroupedList events={events} mid={<BannerSlot {...banners} position="mid-page" />} />
+      <MonthGroupedList events={events} />
     </ListingPage>
   )
 }

@@ -170,11 +170,11 @@ async function main() {
   for (const s of SPONSORS) {
     sponsorIds.set(s.name, await upsert('sponsors', { name: { equals: s.name } }, { ...s }))
   }
-  for (const { sponsor, pages, ...b } of BANNERS) {
+  for (const { sponsor, ...b } of BANNERS) {
     await upsert(
       'banners',
       { name: { equals: b.name } },
-      { ...b, pageTypes: pages, sponsor: sponsorIds.get(sponsor) ?? null },
+      { ...b, sponsor: sponsorIds.get(sponsor) ?? null },
     )
   }
 

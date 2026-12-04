@@ -12,7 +12,7 @@ import { cache } from 'react'
 import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
 
 import { getEventGoingSummary } from './attendance'
-import { pickBanner } from './banners'
+import { isScheduled } from './banners'
 import { loadSnapshot } from './cms'
 
 import { monthIndex, todayISO } from './dates'
@@ -34,9 +34,6 @@ import type {
   Segment,
   SiteSettings,
   Banner,
-  BannerContext,
-  BannerPage,
-  BannerPosition,
   WithCount,
 } from './types'
 
@@ -189,20 +186,12 @@ export const getMonthCounts = cache(async (): Promise<MonthCount[]> => {
 /* ---------------- home, footer, sponsors, settings ---------------- */
 
 /**
- * The banner for one slot, or null. Dates are checked here, at render time (pages
+ * Banners live today (active and inside their dates), for the banner spots and
+ * /api/banner-rotation. Dates are checked here, at render time (pages and the endpoint
  * refresh at least hourly), so scheduled banners start and stop without a save.
  */
-export async function getBanner(
-  page: BannerPage,
-  position: BannerPosition,
-  context: BannerContext = {},
-): Promise<Banner | null> {
-  const { banners, site } = await db()
-  return pickBanner(
-    banners,
-    { page, position, context },
-    { today: todayISO(), rotation: site.bannerRotation },
-  )
+export async function getLiveBanners(today = todayISO()): Promise<Banner[]> {
+  return (await db()).banners.filter((b) => isScheduled(b, today))
 }
 
 export const getHomeData = cache(async (): Promise<HomeData> => {

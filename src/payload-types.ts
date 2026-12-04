@@ -710,7 +710,7 @@ export interface Guide {
   createdAt: string;
 }
 /**
- * The ads visitors see. Each banner picks a sponsor, an image or text ad, which pages it shows on, its position and dates. Untick Active to stop it.
+ * The ads visitors see. The banner spots are fixed (Home, the segment, state, city, month and guide pages, and two on every event page: the sidebar and the bottom). Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. Untick Active to stop a banner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
@@ -730,13 +730,13 @@ export interface Banner {
    */
   kind: 'image' | 'text';
   /**
-   * Required for image banners. Shows on: screens wider than 760 px. Make it 1180 × 200 px (or 2360 × 400 px for sharp screens), JPG or WebP, under 500 KB. Keep text and logos away from the top-right corner, where the “Sponsored” label sits.
+   * Required for image banners. Shows on: the full-width spots on computers and tablets (Home, listing pages, the bottom of event pages). Make it 1180 × 200 px (or 2360 × 400 px for sharp screens), JPG or WebP, under 500 KB. Keep text and logos away from the top-right corner, where the “Sponsored” label sits.
    */
-  desktopImage?: (number | null) | Media;
+  wideImage?: (number | null) | Media;
   /**
-   * Optional. Shows on: phones (760 px wide or less) and in the event-page sidebar. Make it 600 × 300 px (or 1200 × 600 px), JPG or WebP, under 500 KB. Leave empty to use the desktop image everywhere.
+   * Optional. Shows on: the event-page sidebar, and every spot on phones. Make it 600 × 500 px (or 1200 × 1000 px), JPG or WebP, under 500 KB. Without it, this banner skips those spots (text ads fit every spot automatically).
    */
-  mobileImage?: (number | null) | Media;
+  sidebarImage?: (number | null) | Media;
   /**
    * Required for image banners. What the banner says, for screen readers and search engines, e.g. “Lumber: payroll built for construction. See how it works.”
    */
@@ -770,36 +770,6 @@ export interface Banner {
    */
   showLabel?: boolean | null;
   /**
-   * Every page of the ticked types shows this banner, unless you pick specific pages below (then only those pages do). Pick at least one type or one specific page.
-   */
-  pageTypes?:
-    | ('home' | 'events' | 'event' | 'segment' | 'state' | 'city' | 'month' | 'guide' | 'calendar' | 'my-events')[]
-    | null;
-  /**
-   * Design default puts it where the design has its ad: mid-page on Home, the sidebar on event pages, above the footer everywhere else. Below hero shows under the page heading (it loads first, so keep the file small). Mid-page shows between sections (on single-list pages, such as month pages and the calendar, it sits after the list, just above the footer spot). Event sidebar only appears on event pages.
-   */
-  position: 'default' | 'below-hero' | 'mid-page' | 'above-footer' | 'event-sidebar';
-  /**
-   * Optional. Shows only on these events’ pages.
-   */
-  onlyEvents?: (number | Event)[] | null;
-  /**
-   * Optional. Shows only on these segments’ pages.
-   */
-  onlySegments?: (number | Segment)[] | null;
-  /**
-   * Optional. Shows only on these states’ (or provinces’) pages.
-   */
-  onlyStates?: (number | Region)[] | null;
-  /**
-   * Optional. Shows only on these cities’ pages.
-   */
-  onlyCities?: (number | City)[] | null;
-  /**
-   * Optional. Shows only on these guides’ pages.
-   */
-  onlyGuides?: (number | Guide)[] | null;
-  /**
    * Untick to stop showing this banner everywhere, whatever its dates.
    */
   active?: boolean | null;
@@ -812,9 +782,9 @@ export interface Banner {
    */
   endDate?: string | null;
   /**
-   * When several banners fit the same spot, the highest number shows (ties: the newest). Default 0. Site settings can rotate them at random instead.
+   * All active banners rotate randomly in every banner spot on the site. Weight 2 shows about twice as often as weight 1.
    */
-  priority: number;
+  weight: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1575,8 +1545,8 @@ export interface BannersSelect<T extends boolean = true> {
   name?: T;
   sponsor?: T;
   kind?: T;
-  desktopImage?: T;
-  mobileImage?: T;
+  wideImage?: T;
+  sidebarImage?: T;
   alt?: T;
   wordmark?: T;
   headline?: T;
@@ -1585,17 +1555,10 @@ export interface BannersSelect<T extends boolean = true> {
   linkUrl?: T;
   newTab?: T;
   showLabel?: T;
-  pageTypes?: T;
-  position?: T;
-  onlyEvents?: T;
-  onlySegments?: T;
-  onlyStates?: T;
-  onlyCities?: T;
-  onlyGuides?: T;
   active?: T;
   startDate?: T;
   endDate?: T;
-  priority?: T;
+  weight?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2036,10 +1999,6 @@ export interface SiteSetting {
    */
   galleryBatchSize: number;
   /**
-   * When several banners fit the same spot: Highest priority always shows the top one (ties: the newest). Random picks one of them each time the page refreshes (at most hourly, or when content changes). Shows on: every banner spot.
-   */
-  bannerRotation: 'priority' | 'random';
-  /**
    * Not used by the site; see “Default title” and “Default meta description”.
    */
   meta?: {
@@ -2157,7 +2116,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   galleryAspectRatio?: T;
   galleryInitialCount?: T;
   galleryBatchSize?: T;
-  bannerRotation?: T;
   meta?:
     | T
     | {

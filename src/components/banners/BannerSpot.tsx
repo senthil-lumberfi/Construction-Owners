@@ -1,0 +1,23 @@
+/**
+ * A fixed banner spot (Marketing → Banners). Pages are cached, so the pick happens in
+ * the browser (BannerSpotClient); the server only decides whether the spot exists:
+ * no live banner that fits it, no box at all.
+ */
+import { fitsSpot } from '@/lib/banners'
+import { getLiveBanners } from '@/lib/data'
+import type { SpotShape } from '@/lib/types'
+
+import { BannerSpotClient } from './BannerSpotClient'
+
+export async function BannerSpot({
+  shape = 'wide',
+}: {
+  /** 'narrow': the event sidebar. Full-width spots are 'wide'. */
+  shape?: SpotShape
+}) {
+  const banners = await getLiveBanners()
+  const desktop = banners.some((b) => fitsSpot(b, shape))
+  const phone = banners.some((b) => fitsSpot(b, 'narrow'))
+  if (!desktop && !phone) return null
+  return <BannerSpotClient shape={shape} desktop={desktop} phone={phone} />
+}

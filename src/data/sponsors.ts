@@ -1,5 +1,5 @@
 /** The Lumber ad from design/reference-ui.html (`adHTML`): a sponsor and its text banner. */
-import type { BannerPage, TextBanner } from '@/lib/types'
+import type { TextBanner } from '@/lib/types'
 
 import { LUMBER_URL } from './copy'
 
@@ -10,7 +10,6 @@ export interface SponsorSeed {
 
 export type BannerSeed = Pick<
   TextBanner,
-  | 'name'
   | 'kind'
   | 'wordmark'
   | 'headline'
@@ -19,18 +18,12 @@ export type BannerSeed = Pick<
   | 'linkUrl'
   | 'newTab'
   | 'showLabel'
-  | 'active'
   | 'startDate'
   | 'endDate'
-  | 'priority'
-  | 'pages'
-  | 'position'
-> & { sponsor: string }
+  | 'weight'
+> & { name: string; sponsor: string; active: boolean }
 
 export const SPONSORS: SponsorSeed[] = [{ name: 'Lumber', url: LUMBER_URL }]
-
-/** Where the design shows the ad: Home, the listing pages and the event sidebar. */
-const DESIGN_PAGES: BannerPage[] = ['home', 'segment', 'state', 'city', 'month', 'guide', 'event']
 
 export const BANNERS: BannerSeed[] = [
   {
@@ -47,8 +40,6 @@ export const BANNERS: BannerSeed[] = [
     active: true,
     startDate: null,
     endDate: null,
-    priority: 0,
-    pages: DESIGN_PAGES,
-    position: 'default',
+    weight: 1,
   },
 ]
