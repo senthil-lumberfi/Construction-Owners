@@ -182,6 +182,18 @@ export const Sponsors: CollectionConfig = {
         { name: 'url', type: 'text' },
       ],
     },
+    // Read-only list of the banners that point at this sponsor (no database column).
+    {
+      name: 'banners',
+      type: 'join',
+      collection: 'banners',
+      on: 'sponsor',
+      defaultSort: '-priority',
+      admin: {
+        allowCreate: false,
+        defaultColumns: ['name', 'active', 'pageTypes', 'position', 'startDate', 'endDate'],
+      },
+    },
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

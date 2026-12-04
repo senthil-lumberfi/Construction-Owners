@@ -552,7 +552,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 
   sponsors: {
     description:
-      'Sponsor companies. A banner (Marketing → Banners) can be linked to one, so you can see which banners belong to whom. Nothing here shows on the site by itself.',
+      'The list of advertiser companies (name and website). Not shown on the site by itself — it’s used by Banners. Add a company here once, then create its ads in Banners.',
     fields: {
       name: {
         label: 'Sponsor name',
@@ -566,12 +566,17 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
           'Optional. The company’s main website, for reference. Banners use their own Link URL.',
         placeholder: 'https://example.com',
       },
+      banners: {
+        label: 'Banners using this sponsor',
+        description:
+          'Read-only. Every banner linked to this company; select one to open it. To add or change an ad, go to Marketing → Banners.',
+      },
     },
   },
 
   banners: {
     description:
-      'Sponsor and ad banners. Each page has banner spots (below the hero, mid-page, above the footer, and the event sidebar); each spot shows the best matching active banner, or nothing. Changes go live when you save; start and end dates take effect on their own within the hour.',
+      'The ads visitors see. Each banner picks a sponsor, an image or text ad, which pages it shows on, its position and dates. Untick Active to stop it.',
     fields: {
       name: {
         label: 'Internal name',

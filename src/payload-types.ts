@@ -89,7 +89,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    sponsors: {
+      banners: 'banners';
+    };
+  };
   collectionsSelect: {
     events: EventsSelect<false> | EventsSelect<true>;
     guides: GuidesSelect<false> | GuidesSelect<true>;
@@ -706,7 +710,7 @@ export interface Guide {
   createdAt: string;
 }
 /**
- * Sponsor and ad banners. Each page has banner spots (below the hero, mid-page, above the footer, and the event sidebar); each spot shows the best matching active banner, or nothing. Changes go live when you save; start and end dates take effect on their own within the hour.
+ * The ads visitors see. Each banner picks a sponsor, an image or text ad, which pages it shows on, its position and dates. Untick Active to stop it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
@@ -815,7 +819,7 @@ export interface Banner {
   createdAt: string;
 }
 /**
- * Sponsor companies. A banner (Marketing → Banners) can be linked to one, so you can see which banners belong to whom. Nothing here shows on the site by itself.
+ * The list of advertiser companies (name and website). Not shown on the site by itself — it’s used by Banners. Add a company here once, then create its ads in Banners.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sponsors".
@@ -830,6 +834,14 @@ export interface Sponsor {
    * Optional. The company’s main website, for reference. Banners use their own Link URL.
    */
   url?: string | null;
+  /**
+   * Read-only. Every banner linked to this company; select one to open it. To add or change an ad, go to Marketing → Banners.
+   */
+  banners?: {
+    docs?: (number | Banner)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1594,6 +1606,7 @@ export interface BannersSelect<T extends boolean = true> {
 export interface SponsorsSelect<T extends boolean = true> {
   name?: T;
   url?: T;
+  banners?: T;
   updatedAt?: T;
   createdAt?: T;
 }
