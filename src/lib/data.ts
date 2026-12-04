@@ -11,7 +11,7 @@ import { cache } from 'react'
 
 import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
 
-import { getEventGoingSummary, getRsvpEventIds } from './attendance'
+import { getEventGoingSummary } from './attendance'
 import { pickBanner } from './banners'
 import { loadSnapshot } from './cms'
 
@@ -279,11 +279,6 @@ export async function getGoingSummary(eventId: ID): Promise<GoingSummary> {
 }
 
 /** Event ids the visitor said they're going to. */
-export async function getVisitorRsvpEventIds(visitorId: string | null): Promise<ID[]> {
-  const id = Number(visitorId)
-  return visitorId && Number.isInteger(id) ? getRsvpEventIds(id) : []
-}
-
 /* ---------------- static params (generateStaticParams) ---------------- */
 
 export async function getEventSlugs(): Promise<string[]> {

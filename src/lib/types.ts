@@ -191,6 +191,21 @@ export interface Guide {
   updatedAt: string
 }
 
+/** An email used on this device: visitor id and the masked address (n***@gmail.com). */
+export interface DeviceEmail {
+  id: ID
+  masked: string
+}
+
+/** Going state for every email on this device (from /api/visitor and the actions). */
+export interface DeviceState {
+  /** Events any email on this device is going to. */
+  going: ID[]
+  /** Event id → the device emails (visitor ids) going to it. */
+  goingBy: Record<ID, ID[]>
+  emails: DeviceEmail[]
+}
+
 /** A sponsor company (Marketing → Sponsors); banners can link to one. */
 export interface Sponsor {
   id: ID

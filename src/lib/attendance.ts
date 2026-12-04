@@ -4,7 +4,8 @@ import 'server-only'
 import { ROLES, type Role } from '@/data/options'
 
 import { getPayloadClient } from './cms'
-import type { GoingSummary } from './types'
+import { maskEmail } from './device'
+import type { DeviceState, GoingSummary } from './types'
 
 const idOf = (v: unknown): string =>
   String(v && typeof v === 'object' && 'id' in v ? (v as { id: unknown }).id : v)
@@ -51,16 +52,34 @@ export async function getEventGoingSummary(eventId: string | number): Promise<Go
   return { total, byRole }
 }
 
-/** Event ids the visitor is going to, as strings (domain ids), oldest first. */
-export async function getRsvpEventIds(visitorId: number): Promise<string[]> {
+/**
+ * Going state for the emails used on one device: which of them is going to which
+ * event, the masked emails (My events) and whose RSVP is the newest (prefill).
+ */
+export async function getDeviceState(
+  visitors: { id: number; email: string }[],
+): Promise<DeviceState & { recentVisitorId: number | null }> {
+  const emails = visitors.map((v) => ({ id: String(v.id), masked: maskEmail(v.email) }))
+  if (!visitors.length) return { going: [], goingBy: {}, emails, recentVisitorId: null }
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'rsvps',
-    where: { visitor: { equals: visitorId } },
+    where: { visitor: { in: visitors.map((v) => v.id) } },
     pagination: false,
     depth: 0,
-    sort: 'createdAt',
-    select: { event: true },
+    sort: '-createdAt',
+    select: { event: true, visitor: true },
   })
-  return docs.map((r) => idOf(r.event))
+  const goingBy: Record<string, string[]> = {}
+  for (const r of docs) {
+    const list = (goingBy[idOf(r.event)] ??= [])
+    const who = idOf(r.visitor)
+    if (!list.includes(who)) list.push(who)
+  }
+  return {
+    going: Object.keys(goingBy),
+    goingBy,
+    emails,
+    recentVisitorId: docs.length ? Number(idOf(docs[0].visitor)) : visitors[0].id,
+  }
 }

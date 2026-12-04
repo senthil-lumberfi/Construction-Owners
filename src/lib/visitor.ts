@@ -1,64 +1,68 @@
 import 'server-only'
 
 /**
- * Visitor cookie helpers (spec §7a). The `visitor_id` cookie is httpOnly and signed
- * (HMAC with PAYLOAD_SECRET), so a guessed id can't be used to read someone's list.
+ * Visitor cookie helpers (spec §7a). `visitor_id` is httpOnly and signed (HMAC with
+ * PAYLOAD_SECRET) and holds the visitor ids used on this device, most recent first
+ * (one visitor per email; see ./device.ts). A guessed id can't be used to read
+ * someone's list.
  */
-import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
+import { randomBytes } from 'crypto'
 import { cookies } from 'next/headers'
 
 import type { Visitor } from '@/payload-types'
 
 import { getPayloadClient } from './cms'
+import { decodeDeviceCookie, encodeDeviceCookie, rememberId } from './device'
 
 export const VISITOR_COOKIE = 'visitor_id'
 const ONE_YEAR = 60 * 60 * 24 * 365
+const secret = () => process.env.PAYLOAD_SECRET || 'dev-secret'
 
-function sign(id: string): string {
-  return createHmac('sha256', process.env.PAYLOAD_SECRET || 'dev-secret')
-    .update(`visitor:${id}`)
-    .digest('base64url')
+/** Visitor ids used on this device, most recent first. */
+export async function getVisitorIds(): Promise<number[]> {
+  return decodeDeviceCookie((await cookies()).get(VISITOR_COOKIE)?.value, secret())
 }
 
-export function encodeVisitorCookie(id: number | string): string {
-  return `${id}.${sign(String(id))}`
-}
-
-/** Visitor id from a cookie value, or null when missing or tampered with. */
-export function decodeVisitorCookie(value: string | undefined | null): number | null {
-  if (!value) return null
-  const [id, mac] = value.split('.')
-  if (!id || !mac || !/^\d+$/.test(id)) return null
-  const expected = Buffer.from(sign(id))
-  const given = Buffer.from(mac)
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
-  return Number(id)
-}
-
-export async function getVisitorId(): Promise<number | null> {
-  return decodeVisitorCookie((await cookies()).get(VISITOR_COOKIE)?.value)
-}
-
-/** The visitor record for the cookie, or null (missing, tampered or deleted visitor). */
-export async function getCurrentVisitor(): Promise<Visitor | null> {
-  const id = await getVisitorId()
-  if (id === null) return null
+/** The device's visitor records, most recent first (deleted visitors are skipped). */
+export async function getDeviceVisitors(ids?: number[]): Promise<Visitor[]> {
+  const list = ids ?? (await getVisitorIds())
+  if (!list.length) return []
   const payload = await getPayloadClient()
-  try {
-    return await payload.findByID({ collection: 'visitors', id, depth: 0 })
-  } catch {
-    return null
-  }
+  const { docs } = await payload.find({
+    collection: 'visitors',
+    where: { id: { in: list } },
+    pagination: false,
+    depth: 0,
+  })
+  const byId = new Map(docs.map((v) => [v.id, v]))
+  return list.flatMap((id) => byId.get(id) ?? [])
 }
 
-export async function setVisitorCookie(id: number | string) {
-  ;(await cookies()).set(VISITOR_COOKIE, encodeVisitorCookie(id), {
+/** The most recently used visitor on this device, or null. */
+export async function getCurrentVisitor(): Promise<Visitor | null> {
+  return (await getDeviceVisitors())[0] ?? null
+}
+
+export async function setVisitorIds(ids: number[]) {
+  const jar = await cookies()
+  if (!ids.length) {
+    jar.delete(VISITOR_COOKIE)
+    return
+  }
+  jar.set(VISITOR_COOKIE, encodeDeviceCookie(ids, secret()), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     maxAge: ONE_YEAR,
     path: '/',
   })
+}
+
+/** Add a visitor to this device's list (first = most recent). Returns the new list. */
+export async function rememberVisitor(id: number): Promise<number[]> {
+  const ids = rememberId(await getVisitorIds(), id)
+  await setVisitorIds(ids)
+  return ids
 }
 
 export const newToken = () => randomBytes(24).toString('base64url')

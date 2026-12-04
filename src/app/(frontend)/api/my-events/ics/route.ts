@@ -1,13 +1,14 @@
-/** All of the visitor's saved events as one .ics file (spec §7e). */
-import { getEvents, getVisitorRsvpEventIds } from '@/lib/data'
+/** Every event any email on this device is going to, as one .ics file (spec §7e). */
+import { getDeviceState } from '@/lib/attendance'
+import { getEvents } from '@/lib/data'
 import { buildIcs, ICS_FILENAME } from '@/lib/ics'
-import { getVisitorId } from '@/lib/visitor'
+import { getDeviceVisitors } from '@/lib/visitor'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
-  const visitorId = await getVisitorId()
-  const ids = new Set(await getVisitorRsvpEventIds(visitorId === null ? null : String(visitorId)))
+  const { going } = await getDeviceState(await getDeviceVisitors())
+  const ids = new Set(going)
   const events = (await getEvents()).filter((e) => ids.has(e.id))
   return new Response(buildIcs(events, new URL(req.url).origin), {
     headers: {

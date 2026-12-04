@@ -821,10 +821,18 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
   },
 
   rsvps: {
-    description: `Who said they’re going to which event, one row per visitor and event. Shows on: the going counts on event pages and in Insights. Only admins can see this list. ${LEADS_NOTE}`,
+    description: `Who said they’re going to which event, one row per email and event (a person can RSVP with more than one email). Shows on: the going counts on event pages and in Insights. Only admins can see this list. ${LEADS_NOTE}`,
     fields: {
-      visitor: { label: 'Visitor', description: 'The person who is going.' },
+      visitor: {
+        label: 'Visitor',
+        description: 'The person who is going (one visitor per email).',
+      },
       event: { label: 'Event', description: 'The event they’re going to.' },
+      email: {
+        label: 'Email',
+        description:
+          'The email this RSVP was made with. Its confirmation, reminders and update emails go here only. Taken from the visitor; read-only.',
+      },
     },
   },
 

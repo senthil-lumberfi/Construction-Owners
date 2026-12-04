@@ -9,20 +9,36 @@ import { revalidatePath } from 'next/cache'
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
 import { MONTH_SLUGS } from '@/data/options'
-import { getEventGoingSummary, getRsvpEventIds } from '@/lib/attendance'
+import { getDeviceState, getEventGoingSummary } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
 import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@/lib/email'
 import { monthIndex } from '@/lib/dates'
 import { routes } from '@/lib/routes'
-import type { GoingSummary } from '@/lib/types'
+import type { DeviceState, GoingSummary } from '@/lib/types'
 import { cancelSchema, profileSchema, subscribeSchema } from '@/lib/validators'
-import { getCurrentVisitor, getVisitorId, newToken, setVisitorCookie } from '@/lib/visitor'
+import {
+  getDeviceVisitors,
+  getVisitorIds,
+  newToken,
+  rememberVisitor,
+  setVisitorIds,
+} from '@/lib/visitor'
 import type { Event as EventDoc } from '@/payload-types'
 
 export type ActionResult<T = object> =
   ({ ok: true } & T) | { ok: false; error: string; needProfile?: boolean }
 
 const GENERIC = 'Something went wrong. Please try again.'
+const EMPTY_DEVICE: DeviceState = { going: [], goingBy: {}, emails: [] }
+
+const idOf = (v: unknown): number =>
+  Number(v && typeof v === 'object' && 'id' in v ? (v as { id: unknown }).id : v)
+
+/** Going state for the emails on this device (after the cookie was updated: pass `ids`). */
+async function deviceState(ids?: number[]): Promise<DeviceState> {
+  const { going, goingBy, emails } = await getDeviceState(await getDeviceVisitors(ids))
+  return { going, goingBy, emails }
+}
 
 /** Published event by id, with its place and segment slugs for revalidation. */
 async function publishedEvent(eventId: unknown): Promise<EventDoc | null> {
@@ -59,8 +75,13 @@ function revalidateEventPages(e: EventDoc) {
   for (const p of paths) revalidatePath(p)
 }
 
-/** Creates or updates the visitor by email and sets the `visitor_id` cookie. */
-async function upsertVisitor(raw: unknown): Promise<ActionResult<{ visitorId: number }>> {
+/**
+ * Creates or updates the visitor by (lowercase) email, one record per email, and adds
+ * it to this device's `visitor_id` cookie list.
+ */
+async function upsertVisitor(
+  raw: unknown,
+): Promise<ActionResult<{ visitorId: number; email: string; deviceIds: number[] }>> {
   const parsed = profileSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
   const p = parsed.data
@@ -114,8 +135,8 @@ async function upsertVisitor(raw: unknown): Promise<ActionResult<{ visitorId: nu
     depth: 0,
   })
 
-  await setVisitorCookie(visitor.id)
-  return { ok: true, visitorId: visitor.id }
+  const deviceIds = await rememberVisitor(visitor.id)
+  return { ok: true, visitorId: visitor.id, email: visitor.email, deviceIds }
 }
 
 /** Save the "Tell us who you are" profile (before a going pick or guide download). */
@@ -133,30 +154,27 @@ export async function saveProfile(input: {
   }
 }
 
-type GoingResult = ActionResult<{ going: string[]; summary: GoingSummary }>
+type GoingResult = ActionResult<DeviceState & { summary: GoingSummary; already?: string }>
 
 /**
- * "I'm going". Uses the visitor cookie; with no cookie, a profile must be passed
- * (otherwise `needProfile` asks the browser to open the dialog).
+ * "I'm going", always submitted from the RSVP popup: the RSVP belongs to the email
+ * typed there. If that email is already going, nothing is created and `already`
+ * holds the email ("You're already going with …").
  */
 export async function markGoing(input: {
   eventId: string
   profile?: unknown
   website?: string
 }): Promise<GoingResult> {
-  if (input.website) return { ok: true, going: [], summary: emptySummary() }
+  if (input.website) return { ok: true, ...EMPTY_DEVICE, summary: emptySummary() }
   try {
     const event = await publishedEvent(input.eventId)
     if (!event) return { ok: false, error: 'This event is no longer available.' }
+    if (!input.profile) return { ok: false, error: 'Tell us who you are first.', needProfile: true }
 
-    let visitorId = (await getCurrentVisitor())?.id ?? null
-    if (input.profile) {
-      const res = await upsertVisitor(input.profile)
-      if (!res.ok) return res
-      visitorId = res.visitorId
-    }
-    if (visitorId === null)
-      return { ok: false, error: 'Tell us who you are first.', needProfile: true }
+    const res = await upsertVisitor(input.profile)
+    if (!res.ok) return res
+    const { visitorId, email, deviceIds } = res
 
     const payload = await getPayloadClient()
     const existing = await payload.find({
@@ -165,22 +183,24 @@ export async function markGoing(input: {
       limit: 1,
       depth: 0,
     })
-    if (!existing.docs.length) {
+    let already = existing.docs.length > 0
+    if (!already) {
       try {
         await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
-        // New RSVP: confirmation email (skipped unless the visitor opted in).
-        const vid = visitorId
-        await runAfterResponse(() => sendConfirmation(vid, event.id))
+        // New RSVP: confirmation email to this email only (skipped unless it opted in).
+        await runAfterResponse(() => sendConfirmation(visitorId, event.id))
       } catch (err) {
         // A double click can race the unique (visitor, event) index: already saved.
         if (!/unique|duplicate/i.test(String(err))) throw err
+        already = true
       }
     }
-    revalidateEventPages(event)
+    if (!already) revalidateEventPages(event)
     return {
       ok: true,
-      going: await getRsvpEventIds(visitorId),
+      ...(await deviceState(deviceIds)),
       summary: await getEventGoingSummary(event.id),
+      ...(already ? { already: email } : {}),
     }
   } catch (err) {
     console.error('markGoing failed', err)
@@ -189,38 +209,55 @@ export async function markGoing(input: {
 }
 
 /**
- * "Remove from My events" (after the confirm dialog). Deletes the RSVP, which also
- * stops attendee reminders and update emails for the event (a separate alert
- * subscription is untouched), and records the reason. Returns the cancellation id
- * so the toast's Undo can restore the RSVP.
+ * "Remove from My events" (after the confirm dialog), for one email on this device.
+ * `visitorId` picks the email; without it, the only device email going is used.
+ * Deletes that RSVP, which also stops its reminders and update emails (a separate
+ * alert subscription is untouched), and records the reason. Returns the
+ * cancellation id so the toast's Undo can restore the RSVP.
  */
 export async function removeGoing(input: {
   eventId: string
+  visitorId?: string | null
   reason: unknown
   note?: unknown
-}): Promise<
-  ActionResult<{ going: string[]; summary: GoingSummary; cancellationId: number | null }>
-> {
+}): Promise<ActionResult<DeviceState & { summary: GoingSummary; cancellationId: number | null }>> {
   const parsed = cancelSchema.safeParse({ reason: input.reason, note: input.note })
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
   try {
-    const visitorId = await getVisitorId()
+    const ids = await getVisitorIds()
     const id = Number(input.eventId)
-    if (visitorId === null || !Number.isInteger(id) || id <= 0)
-      return { ok: true, going: [], summary: emptySummary(), cancellationId: null }
+    if (!ids.length || !Number.isInteger(id) || id <= 0)
+      return { ok: true, ...EMPTY_DEVICE, summary: emptySummary(), cancellationId: null }
     const payload = await getPayloadClient()
+
+    // Only an email that belongs to this device.
+    let target = Number(input.visitorId)
+    if (!ids.includes(target)) {
+      const mine = await payload.find({
+        collection: 'rsvps',
+        where: { and: [{ visitor: { in: ids } }, { event: { equals: id } }] },
+        limit: 2,
+        depth: 0,
+        select: { visitor: true },
+      })
+      if (mine.docs.length > 1) return { ok: false, error: 'Choose which email to remove.' }
+      target = mine.docs.length ? idOf(mine.docs[0].visitor) : NaN
+    }
+
     const event = await publishedEvent(id)
-    const removed = await payload.delete({
-      collection: 'rsvps',
-      where: { and: [{ visitor: { equals: visitorId } }, { event: { equals: id } }] },
-      depth: 0,
-    })
+    const removed = Number.isInteger(target)
+      ? await payload.delete({
+          collection: 'rsvps',
+          where: { and: [{ visitor: { equals: target } }, { event: { equals: id } }] },
+          depth: 0,
+        })
+      : { docs: [] }
     // Only record a cancellation when there was an RSVP to remove (not on a repeat click).
     const cancellation = removed.docs.length
       ? await payload.create({
           collection: 'rsvp-cancellations',
           data: {
-            visitor: visitorId,
+            visitor: target,
             event: id,
             eventName: event?.name ?? null,
             reason: parsed.data.reason,
@@ -230,10 +267,10 @@ export async function removeGoing(input: {
           depth: 0,
         })
       : null
-    if (event) revalidateEventPages(event)
+    if (event && removed.docs.length) revalidateEventPages(event)
     return {
       ok: true,
-      going: await getRsvpEventIds(visitorId),
+      ...(await deviceState(ids)),
       summary: await getEventGoingSummary(id),
       cancellationId: cancellation?.id ?? null,
     }
@@ -244,7 +281,7 @@ export async function removeGoing(input: {
 }
 
 /**
- * Undo in the "Removed from your events" toast: restores the RSVP (no new
+ * Undo in the "Removed from your events" toast: restores that email's RSVP (no new
  * confirmation email) and deletes the cancellation record.
  */
 export async function restoreGoing(input: {
@@ -252,23 +289,25 @@ export async function restoreGoing(input: {
   cancellationId: number
 }): Promise<GoingResult> {
   try {
-    const visitorId = await getVisitorId()
-    if (visitorId === null) return { ok: false, error: GENERIC, needProfile: true }
+    const ids = await getVisitorIds()
+    if (!ids.length) return { ok: false, error: GENERIC, needProfile: true }
     const event = await publishedEvent(input.eventId)
     if (!event) return { ok: false, error: 'This event is no longer available.' }
     const payload = await getPayloadClient()
-    // Only the visitor's own cancellation for this event.
-    await payload.delete({
+    // Only this device's own cancellation for this event.
+    const removed = await payload.delete({
       collection: 'rsvp-cancellations',
       where: {
         and: [
           { id: { equals: Number(input.cancellationId) || 0 } },
-          { visitor: { equals: visitorId } },
+          { visitor: { in: ids } },
           { event: { equals: event.id } },
         ],
       },
       depth: 0,
     })
+    const visitorId = removed.docs.length ? idOf(removed.docs[0].visitor) : null
+    if (visitorId === null) return { ok: false, error: GENERIC }
     try {
       await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
     } catch (err) {
@@ -277,11 +316,25 @@ export async function restoreGoing(input: {
     revalidateEventPages(event)
     return {
       ok: true,
-      going: await getRsvpEventIds(visitorId),
+      ...(await deviceState(ids)),
       summary: await getEventGoingSummary(event.id),
     }
   } catch (err) {
     console.error('restoreGoing failed', err)
+    return { ok: false, error: GENERIC }
+  }
+}
+
+/**
+ * "Forget this device" (My events): clears the cookie only. The RSVPs, the visitor
+ * records and their emails stay as they are.
+ */
+export async function forgetDevice(): Promise<ActionResult> {
+  try {
+    await setVisitorIds([])
+    return { ok: true }
+  } catch (err) {
+    console.error('forgetDevice failed', err)
     return { ok: false, error: GENERIC }
   }
 }

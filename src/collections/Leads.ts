@@ -88,10 +88,12 @@ export const Rsvps: CollectionConfig = {
   slug: 'rsvps',
   labels: { singular: 'RSVP', plural: 'RSVPs' },
   access: adminAccess,
-  admin: { group: GROUP.leads, defaultColumns: ['visitor', 'event', 'createdAt'] },
+  admin: { group: GROUP.leads, defaultColumns: ['email', 'visitor', 'event', 'createdAt'] },
   fields: [
     { name: 'visitor', type: 'relationship', relationTo: 'visitors', required: true, index: true },
     { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
+    // Read from the visitor (no database column): the email this RSVP was made with.
+    { name: 'email', type: 'text', virtual: 'visitor.email', admin: { readOnly: true } },
   ],
   indexes: [{ fields: ['visitor', 'event'], unique: true }],
 }

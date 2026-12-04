@@ -892,7 +892,7 @@ export interface Visitor {
   createdAt: string;
 }
 /**
- * Who said they’re going to which event, one row per visitor and event. Shows on: the going counts on event pages and in Insights. Only admins can see this list. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * Who said they’re going to which event, one row per email and event (a person can RSVP with more than one email). Shows on: the going counts on event pages and in Insights. Only admins can see this list. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rsvps".
@@ -900,13 +900,17 @@ export interface Visitor {
 export interface Rsvp {
   id: number;
   /**
-   * The person who is going.
+   * The person who is going (one visitor per email).
    */
   visitor: number | Visitor;
   /**
    * The event they’re going to.
    */
   event: number | Event;
+  /**
+   * The email this RSVP was made with. Its confirmation, reminders and update emails go here only. Taken from the visitor; read-only.
+   */
+  email?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1618,6 +1622,7 @@ export interface VisitorsSelect<T extends boolean = true> {
 export interface RsvpsSelect<T extends boolean = true> {
   visitor?: T;
   event?: T;
+  email?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,44 +1,51 @@
 /**
- * The visitor's server-side state for the browser: profile, the events they're
- * going to, live going counts per event, and whether they're signed in to the
- * admin (shows the Insights link). Pages are statically cached, so this fills in
- * per-visitor details after hydration.
+ * The device's server-side state for the browser: the profile to prefill the RSVP
+ * popup (from the newest RSVP on this device), which device emails are going to
+ * which events (masked emails only), live going counts per event, and whether
+ * they're signed in to the admin (shows the Insights link). Pages are statically
+ * cached, so this fills in per-visitor details after hydration.
  */
 import { headers } from 'next/headers'
 
-import { getGoingCounts, getRsvpEventIds } from '@/lib/attendance'
+import { getDeviceState, getGoingCounts } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
-import { getCurrentVisitor } from '@/lib/visitor'
+import { getDeviceVisitors, getVisitorIds, setVisitorIds } from '@/lib/visitor'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const payload = await getPayloadClient()
-  const [visitor, counts, auth] = await Promise.all([
-    getCurrentVisitor(),
+  const ids = await getVisitorIds()
+  const [visitors, counts, auth] = await Promise.all([
+    getDeviceVisitors(ids),
     getGoingCounts(),
     payload.auth({ headers: await headers() }).catch(() => ({ user: null })),
   ])
+  // Drop visitors deleted in the admin from the cookie.
+  if (visitors.length !== ids.length) await setVisitorIds(visitors.map((v) => v.id))
+
+  const { recentVisitorId, ...device } = await getDeviceState(visitors)
+  const recent = visitors.find((v) => v.id === recentVisitorId) ?? null
   const segment =
-    visitor?.mainSegment != null
+    recent?.mainSegment != null
       ? await payload
-          .findByID({ collection: 'segments', id: Number(visitor.mainSegment), depth: 0 })
+          .findByID({ collection: 'segments', id: Number(recent.mainSegment), depth: 0 })
           .then((s) => s.slug)
           .catch(() => '')
       : ''
   const body = {
-    profile: visitor
+    profile: recent
       ? {
-          fullName: visitor.fullName,
-          email: visitor.email,
-          company: visitor.company,
-          role: visitor.role,
-          fieldEmployees: visitor.fieldEmployees,
+          fullName: recent.fullName,
+          email: recent.email,
+          company: recent.company,
+          role: recent.role,
+          fieldEmployees: recent.fieldEmployees,
           mainSegment: segment,
-          emailOptIn: Boolean(visitor.emailOptIn),
+          emailOptIn: Boolean(recent.emailOptIn),
         }
       : null,
-    going: visitor ? await getRsvpEventIds(visitor.id) : [],
+    ...device,
     counts,
     staff: Boolean(auth.user),
   }
