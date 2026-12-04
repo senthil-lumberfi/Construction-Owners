@@ -205,6 +205,16 @@ export const SiteSettings: GlobalConfig = {
         },
       ],
     },
+    {
+      name: 'bannerRotation',
+      type: 'select',
+      required: true,
+      defaultValue: 'priority',
+      options: [
+        { label: 'Highest priority', value: 'priority' },
+        { label: 'Random', value: 'random' },
+      ],
+    },
   ],
   hooks: { afterChange: [revalidate] },
 }

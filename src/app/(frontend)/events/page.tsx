@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { BannerSlot } from '@/components/BannerSlot'
 import { EventsBrowser, type BrowserFilters } from '@/components/events/EventsBrowser'
 import { MONTH_SLUGS } from '@/data/options'
 import { getEvents, getPageSeo, getRegionsWithCounts, getSegments } from '@/lib/data'
@@ -58,6 +59,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
           association.
         </p>
       </div>
+      <BannerSlot page="events" position="below-hero" />
       <EventsBrowser
         // A real navigation to /events (nav link, home search) resets the filters.
         key={JSON.stringify(initial)}
@@ -65,7 +67,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         segments={segments.map((s) => ({ slug: s.slug, label: s.label }))}
         states={states}
         initial={initial}
+        mid={<BannerSlot page="events" position="mid-page" />}
       />
+      <BannerSlot page="events" position="above-footer" />
     </div>
   )
 }

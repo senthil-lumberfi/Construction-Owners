@@ -7,7 +7,7 @@ import {
   Top10,
   UpcomingSection,
 } from '@/components/home/HomeSections'
-import { SponsoredAd } from '@/components/SponsoredAd'
+import { BannerSlot } from '@/components/BannerSlot'
 import { getHomeData, getPageSeo, getSiteSettings } from '@/lib/data'
 import type { Metadata } from 'next'
 import { routes } from '@/lib/routes'
@@ -39,6 +39,7 @@ export default async function HomePage() {
         quickLinks={home.quickLinks}
         copy={home.copy.hero}
       />
+      <BannerSlot page="home" position="below-hero" wrap />
       <FeaturedEvents events={home.featured} copy={home.copy.featured} />
       <div className="wrap">
         <Top10 guide={home.top10} title={c.top10Title} sub={c.top10Subtitle} />
@@ -48,9 +49,10 @@ export default async function HomePage() {
           sub={c.segmentsSubtitle}
         />
         <UpcomingSection events={home.upcoming} title={c.upcomingTitle} sub={c.upcomingSubtitle} />
-        <SponsoredAd sponsor={home.sponsor} />
+        <BannerSlot page="home" position="mid-page" />
         <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
         <MonthsSection months={home.months} title={c.monthsTitle} />
+        <BannerSlot page="home" position="above-footer" />
       </div>
     </>
   )

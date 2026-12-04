@@ -204,6 +204,7 @@ export const GROUP = {
   content: 'Content',
   homepage: 'Homepage',
   leads: 'Leads',
+  marketing: 'Marketing',
   settings: 'Site settings',
 } as const
 

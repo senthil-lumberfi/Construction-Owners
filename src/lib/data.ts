@@ -12,6 +12,7 @@ import { cache } from 'react'
 import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
 
 import { getEventGoingSummary, getRsvpEventIds } from './attendance'
+import { pickBanner } from './banners'
 import { loadSnapshot } from './cms'
 
 import { monthIndex, todayISO } from './dates'
@@ -32,8 +33,10 @@ import type {
   Region,
   Segment,
   SiteSettings,
-  Sponsor,
-  SponsorPlacement,
+  Banner,
+  BannerContext,
+  BannerPage,
+  BannerPosition,
   WithCount,
 } from './types'
 
@@ -185,20 +188,22 @@ export const getMonthCounts = cache(async (): Promise<MonthCount[]> => {
 
 /* ---------------- home, footer, sponsors, settings ---------------- */
 
-/** First active sponsor for a placement whose date window includes today. */
-export const getSponsor = cache(
-  async (placement: SponsorPlacement, today = todayISO()): Promise<Sponsor | null> => {
-    return (
-      (await db()).sponsors.find(
-        (s) =>
-          s.active &&
-          s.placements.includes(placement) &&
-          (!s.startDate || s.startDate <= today) &&
-          (!s.endDate || s.endDate >= today),
-      ) ?? null
-    )
-  },
-)
+/**
+ * The banner for one slot, or null. Dates are checked here, at render time (pages
+ * refresh at least hourly), so scheduled banners start and stop without a save.
+ */
+export async function getBanner(
+  page: BannerPage,
+  position: BannerPosition,
+  context: BannerContext = {},
+): Promise<Banner | null> {
+  const { banners, site } = await db()
+  return pickBanner(
+    banners,
+    { page, position, context },
+    { today: todayISO(), rotation: site.bannerRotation },
+  )
+}
 
 export const getHomeData = cache(async (): Promise<HomeData> => {
   const events = await publishedEvents()
@@ -207,12 +212,11 @@ export const getHomeData = cache(async (): Promise<HomeData> => {
   const heroEvent = home.heroEvent && ids.has(home.heroEvent.id) ? home.heroEvent : null
   const guides = await getGuides()
 
-  const [segments, regions, months, upcoming, sponsor] = await Promise.all([
+  const [segments, regions, months, upcoming] = await Promise.all([
     getSegmentsWithCounts(),
     getRegionsWithCounts(),
     getMonthCounts(),
     getUpcomingEvents(6),
-    getSponsor('home'),
   ])
 
   return {
@@ -232,7 +236,6 @@ export const getHomeData = cache(async (): Promise<HomeData> => {
     upcoming,
     regions,
     months,
-    sponsor,
   }
 })
 

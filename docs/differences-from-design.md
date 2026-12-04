@@ -27,7 +27,7 @@ These follow the design by default and can be changed by editors:
 
 13. **Featured events** on the homepage come from the "Featured on homepage" switch on each event (with an optional order), not from the media partner setting. One featured event fills the width; two or more show as a grid. A media partner shows the hub tiles; any other event shows its description and a "View event" button.
 14. **Homepage wording**: hero title, lede and search placeholder; the Featured section's kicker, title and both subtitles; and every section title and subtitle (Home settings).
-15. **Footer states** (Home settings), **city tips** (only Las Vegas has one), **numbered guides** (the "Numbered list" switch on a guide) and the **sponsor link**.
+15. **Footer states** (Home settings), **city tips** (only Las Vegas has one), **numbered guides** (the "Numbered list" switch on a guide) and the **sponsored ad** (Marketing → Banners).
 16. **Planning guide** downloads as a PDF built on the server. The design saves an HTML file. Its kicker, "Before you go" list and partner note are in SEO defaults → Planning guide. An event can also have its own uploaded PDF, which is used instead.
 
 ## Features the design doesn't have
@@ -42,6 +42,7 @@ These follow the design by default and can be changed by editors:
 18. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt` and an automatic share image for each event.
 19. **Empty content is hidden**: when a field or list is empty, the whole section that shows it is left out (heading, icon and box included), instead of the design's placeholder lines such as “Venue to be announced”, “Interview video coming soon” or “Photos from the floor will appear here”. Videos without a video link and gallery items without a photo aren't shown, and the event's section tabs and the homepage tiles skip empty sections. In Home settings, a cleared label, intro or subtitle is hidden; a cleared section heading falls back to the design's wording.
 20. **Company address and social links** (Site settings) appear in the site footer, under the logo, and at the bottom of every email. The design has neither. Each social link shows only when it's set.
+21. **Banners** (Marketing → Banners): the design has one sponsored ad. Editors can add any number of banners, either their own image (with a separate phone version) or the design's text ad, and choose for each the page types or specific pages, the spot (under the page heading, mid-page, above the footer or the event sidebar), start and end dates, and a priority. A spot with no banner shows nothing. The design's Lumber ad is a text banner in its original places.
 
 ## Notes on the visual comparison
 

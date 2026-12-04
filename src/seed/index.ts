@@ -5,7 +5,7 @@
  *   npm run seed:overwrite  also reset existing records to the reference data
  *
  * Re-runnable: records are matched by slug (segments, cities, events, guides),
- * country + code (regions), name (sponsors) and route (pages). All 43 events are
+ * country + code (regions), name (sponsors, banners) and route (pages). All 43 events are
  * published. An admin user is created only when SEED_ADMIN_EMAIL and
  * SEED_ADMIN_PASSWORD are set; otherwise use the create-first-user screen at /admin.
  */
@@ -14,6 +14,7 @@ import { getPayload, type CollectionSlug, type Where } from 'payload'
 
 import { normalize } from '@/data/normalize'
 import { PAGES, SITE_SETTINGS } from '@/data/site'
+import { BANNERS, SPONSORS } from '@/data/sponsors'
 
 const overwrite = process.env.SEED_OVERWRITE === '1'
 const context = { skipRevalidate: true, seeding: true }
@@ -165,9 +166,16 @@ async function main() {
     )
   }
 
-  for (const s of data.sponsors) {
-    const { id: _id, ...rest } = s
-    await upsert('sponsors', { name: { equals: s.name } }, rest)
+  const sponsorIds = new Map<string, Id>()
+  for (const s of SPONSORS) {
+    sponsorIds.set(s.name, await upsert('sponsors', { name: { equals: s.name } }, { ...s }))
+  }
+  for (const { sponsor, pages, ...b } of BANNERS) {
+    await upsert(
+      'banners',
+      { name: { equals: b.name } },
+      { ...b, pageTypes: pages, sponsor: sponsorIds.get(sponsor) ?? null },
+    )
   }
 
   for (const p of PAGES) {

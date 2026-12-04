@@ -11,6 +11,7 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { adminHelp } from './admin-help'
+import { Banners } from './collections/Banners'
 import { Guides, Media, Pages, Sponsors, Users } from './collections/Content'
 import { Events } from './collections/Events'
 import {
@@ -108,6 +109,7 @@ export default buildConfig({
     Regions,
     Cities,
     Media,
+    Banners,
     Sponsors,
     Visitors,
     Rsvps,

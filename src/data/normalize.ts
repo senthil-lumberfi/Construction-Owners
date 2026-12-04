@@ -13,7 +13,6 @@ import type {
   NewsItem,
   Region,
   Segment,
-  Sponsor,
   VideoItem,
 } from '@/lib/types'
 import { slugify } from '@/lib/format'
@@ -26,7 +25,6 @@ import { CITY_TIPS, FEATURED_EVENTS, FOOTER_STATE_CODES, HOME_COPY, RANKED_GUIDE
 import { CITY_GUIDES, HERO_BADGE, HERO_EVENT, QUICK_LINKS } from './home'
 import { REGIONS } from './regions'
 import { SEGMENTS } from './segments'
-import { SPONSORS } from './sponsors'
 import type { ReferenceEvent, ReferenceFeatured } from './types'
 
 /** Stable timestamp for seed data (used for sitemap lastModified in Phase 1). */
@@ -162,7 +160,6 @@ export interface NormalizedData {
   /** Sorted by start date, then name (live order). */
   events: Event[]
   guides: Guide[]
-  sponsors: Sponsor[]
   home: HomeSettings
 }
 
@@ -217,8 +214,6 @@ export function normalize(): NormalizedData {
     }
   })
 
-  const sponsors: Sponsor[] = SPONSORS.map((s) => ({ id: slugify(s.name), ...s }))
-
   const home: HomeSettings = {
     heroEvent: eventsById.get(HERO_EVENT) ?? null,
     heroBadge: HERO_BADGE,
@@ -232,5 +227,5 @@ export function normalize(): NormalizedData {
     copy: HOME_COPY,
   }
 
-  return { segments, regions, cities, events, guides, sponsors, home }
+  return { segments, regions, cities, events, guides, home }
 }

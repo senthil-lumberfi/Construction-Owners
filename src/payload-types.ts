@@ -73,6 +73,7 @@ export interface Config {
     regions: Region;
     cities: City;
     media: Media;
+    banners: Banner;
     sponsors: Sponsor;
     visitors: Visitor;
     rsvps: Rsvp;
@@ -96,6 +97,7 @@ export interface Config {
     regions: RegionsSelect<false> | RegionsSelect<true>;
     cities: CitiesSelect<false> | CitiesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    banners: BannersSelect<false> | BannersSelect<true>;
     sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     visitors: VisitorsSelect<false> | VisitorsSelect<true>;
     rsvps: RsvpsSelect<false> | RsvpsSelect<true>;
@@ -704,7 +706,116 @@ export interface Guide {
   createdAt: string;
 }
 /**
- * Sponsored ads. In each placement, the site shows the first active sponsor whose dates include today. Changes go live when you save.
+ * Sponsor and ad banners. Each page has banner spots (below the hero, mid-page, above the footer, and the event sidebar); each spot shows the best matching active banner, or nothing. Changes go live when you save; start and end dates take effect on their own within the hour.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners".
+ */
+export interface Banner {
+  id: number;
+  /**
+   * Required. For the admin only; never shown on the site.
+   */
+  name: string;
+  /**
+   * Optional. The company this banner is for (Marketing → Sponsors). Admin only.
+   */
+  sponsor?: (number | null) | Sponsor;
+  /**
+   * Image banner: your own artwork. Text ad: the site’s cream ad card with logo text, headline, body and a button (no artwork needed).
+   */
+  kind: 'image' | 'text';
+  /**
+   * Required for image banners. Shows on: screens wider than 760 px. Make it 1180 × 200 px (or 2360 × 400 px for sharp screens), JPG or WebP, under 500 KB. Keep text and logos away from the top-right corner, where the “Sponsored” label sits.
+   */
+  desktopImage?: (number | null) | Media;
+  /**
+   * Optional. Shows on: phones (760 px wide or less) and in the event-page sidebar. Make it 600 × 300 px (or 1200 × 600 px), JPG or WebP, under 500 KB. Leave empty to use the desktop image everywhere.
+   */
+  mobileImage?: (number | null) | Media;
+  /**
+   * Required for image banners. What the banner says, for screen readers and search engines, e.g. “Lumber: payroll built for construction. See how it works.”
+   */
+  alt?: string | null;
+  /**
+   * Text ads. Short brand text shown in place of a logo, on the left of the card. Leave empty to hide.
+   */
+  wordmark?: string | null;
+  /**
+   * Required for text ads. Shows on: the card, in bold.
+   */
+  headline?: string | null;
+  /**
+   * Text ads. One or two sentences under the headline. Leave empty to hide.
+   */
+  body?: string | null;
+  /**
+   * Text ads. Shows on: the card’s button (needs a Link URL). Leave empty to use “Learn more”.
+   */
+  buttonLabel?: string | null;
+  /**
+   * Optional. Where the banner goes when clicked: a full address with https:// (add any tracking parameters) or a site path like /events. Leave empty for a banner that isn’t a link (text ads then show no button).
+   */
+  linkUrl?: string | null;
+  /**
+   * Opens the link in a new browser tab.
+   */
+  newTab?: boolean | null;
+  /**
+   * Shows a small “Sponsored” label in the top-right corner of the banner. Keep it on for paid placements.
+   */
+  showLabel?: boolean | null;
+  /**
+   * Every page of the ticked types shows this banner, unless you pick specific pages below (then only those pages do). Pick at least one type or one specific page.
+   */
+  pageTypes?:
+    | ('home' | 'events' | 'event' | 'segment' | 'state' | 'city' | 'month' | 'guide' | 'calendar' | 'my-events')[]
+    | null;
+  /**
+   * Design default puts it where the design has its ad: mid-page on Home, the sidebar on event pages, above the footer everywhere else. Below hero shows under the page heading (it loads first, so keep the file small). Mid-page shows between sections (on single-list pages, such as month pages and the calendar, it sits after the list, just above the footer spot). Event sidebar only appears on event pages.
+   */
+  position: 'default' | 'below-hero' | 'mid-page' | 'above-footer' | 'event-sidebar';
+  /**
+   * Optional. Shows only on these events’ pages.
+   */
+  onlyEvents?: (number | Event)[] | null;
+  /**
+   * Optional. Shows only on these segments’ pages.
+   */
+  onlySegments?: (number | Segment)[] | null;
+  /**
+   * Optional. Shows only on these states’ (or provinces’) pages.
+   */
+  onlyStates?: (number | Region)[] | null;
+  /**
+   * Optional. Shows only on these cities’ pages.
+   */
+  onlyCities?: (number | City)[] | null;
+  /**
+   * Optional. Shows only on these guides’ pages.
+   */
+  onlyGuides?: (number | Guide)[] | null;
+  /**
+   * Untick to stop showing this banner everywhere, whatever its dates.
+   */
+  active?: boolean | null;
+  /**
+   * Optional. First day the banner shows (US Eastern time); it appears within an hour of midnight. Leave empty to start straight away.
+   */
+  startDate?: string | null;
+  /**
+   * Optional. Last day the banner shows; it disappears within an hour after that day ends. Leave empty to keep it running.
+   */
+  endDate?: string | null;
+  /**
+   * When several banners fit the same spot, the highest number shows (ties: the newest). Default 0. Site settings can rotate them at random instead.
+   */
+  priority: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Sponsor companies. A banner (Marketing → Banners) can be linked to one, so you can see which banners belong to whom. Nothing here shows on the site by itself.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sponsors".
@@ -712,44 +823,20 @@ export interface Guide {
 export interface Sponsor {
   id: number;
   /**
-   * Required. The company name. Shows on: the planning guide PDF (“Sponsored by …”) and the admin list.
+   * Required. The company name. Shows on: the admin only (sponsor lists and banners).
    */
   name: string;
   /**
-   * Required. Short brand text shown in place of a logo. Shows on: the left of the ad.
+   * Optional. The company’s main website, for reference. Banners use their own Link URL.
    */
-  wordmark: string;
-  /**
-   * Required. Shows on: the ad, in bold.
-   */
-  headline: string;
-  /**
-   * Required. One or two sentences. Shows on: the ad after the headline, and the planning guide PDF.
-   */
-  body: string;
-  /**
-   * Required. Shows on: the ad’s button.
-   */
-  ctaLabel: string;
-  /**
-   * Required. The full address, with https:// and any tracking parameters. Shows on: the ad button and the planning guide PDF link.
-   */
-  url: string;
-  /**
-   * Required. Where the ad can appear. Pick one or more.
-   */
-  placements: ('home' | 'listing' | 'event-sidebar')[];
-  /**
-   * First day the ad can show. Leave empty to start straight away.
-   */
+  url?: string | null;
+  wordmark?: string | null;
+  headline?: string | null;
+  body?: string | null;
+  ctaLabel?: string | null;
+  placements?: ('home' | 'listing' | 'event-sidebar')[] | null;
   startDate?: string | null;
-  /**
-   * Last day the ad shows. Leave empty to keep it running.
-   */
   endDate?: string | null;
-  /**
-   * Untick to stop showing this ad everywhere, whatever its dates.
-   */
   active?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -1145,6 +1232,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'banners';
+        value: number | Banner;
+      } | null)
+    | ({
         relationTo: 'sponsors';
         value: number | Sponsor;
       } | null)
@@ -1470,15 +1561,47 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners_select".
+ */
+export interface BannersSelect<T extends boolean = true> {
+  name?: T;
+  sponsor?: T;
+  kind?: T;
+  desktopImage?: T;
+  mobileImage?: T;
+  alt?: T;
+  wordmark?: T;
+  headline?: T;
+  body?: T;
+  buttonLabel?: T;
+  linkUrl?: T;
+  newTab?: T;
+  showLabel?: T;
+  pageTypes?: T;
+  position?: T;
+  onlyEvents?: T;
+  onlySegments?: T;
+  onlyStates?: T;
+  onlyCities?: T;
+  onlyGuides?: T;
+  active?: T;
+  startDate?: T;
+  endDate?: T;
+  priority?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sponsors_select".
  */
 export interface SponsorsSelect<T extends boolean = true> {
   name?: T;
+  url?: T;
   wordmark?: T;
   headline?: T;
   body?: T;
   ctaLabel?: T;
-  url?: T;
   placements?: T;
   startDate?: T;
   endDate?: T;
@@ -1911,6 +2034,10 @@ export interface SiteSetting {
    */
   galleryBatchSize: number;
   /**
+   * When several banners fit the same spot: Highest priority always shows the top one (ties: the newest). Random picks one of them each time the page refreshes (at most hourly, or when content changes). Shows on: every banner spot.
+   */
+  bannerRotation: 'priority' | 'random';
+  /**
    * Not used by the site; see “Default title” and “Default meta description”.
    */
   meta?: {
@@ -2028,6 +2155,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   galleryAspectRatio?: T;
   galleryInitialCount?: T;
   galleryBatchSize?: T;
+  bannerRotation?: T;
   meta?:
     | T
     | {

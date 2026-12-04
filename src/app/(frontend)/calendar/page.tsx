@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { BannerSlot } from '@/components/BannerSlot'
 import { CalendarBar, CalendarTip } from '@/components/calendar/CalendarBar'
 import { MON } from '@/data/options'
 import { layoutRow } from '@/lib/calendar'
@@ -30,6 +31,7 @@ export default async function CalendarPage() {
         <h1 className="display">2027 calendar</h1>
         <p>Every event as a bar across the year, by segment. Select a bar to open the event.</p>
       </div>
+      <BannerSlot page="calendar" position="below-hero" />
       <div className="cal">
         <div className="cal-in">
           <div className="cal-hd">
@@ -95,6 +97,9 @@ export default async function CalendarPage() {
           </span>
         </div>
       </div>
+      {/* The calendar is one section: mid-page sits after it, before the footer spot. */}
+      <BannerSlot page="calendar" position="mid-page" />
+      <BannerSlot page="calendar" position="above-footer" />
       <CalendarTip />
     </div>
   )

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
+import { BannerSlot } from '@/components/BannerSlot'
 import { ListingPage } from '@/components/ListingPage'
 import { getCitySlugs, getEventsByCity } from '@/lib/data'
 import { plural } from '@/lib/format'
@@ -41,14 +42,16 @@ export default async function CityPage({ params }: Props) {
   const data = await getEventsByCity(slug)
   if (!data) return redirectOrNotFound(routes.city(slug))
   const { city, events } = data
+  const banners = { page: 'city', context: { cityId: city.id } } as const
   return (
     <ListingPage
+      banners={banners}
       crumb="Cities"
       path={routes.city(city.slug)}
       title={`${city.name} construction events and trade shows, 2027`}
       intro={lead(city, events.length)}
     >
-      <MonthGroupedList events={events} />
+      <MonthGroupedList events={events} mid={<BannerSlot {...banners} position="mid-page" />} />
     </ListingPage>
   )
 }

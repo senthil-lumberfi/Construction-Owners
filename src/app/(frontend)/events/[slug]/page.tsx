@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { BannerSlot } from '@/components/BannerSlot'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Chip, EventChips } from '@/components/Chip'
 import { AlertBox } from '@/components/event/AlertBox'
@@ -12,7 +13,6 @@ import { WhoGoing } from '@/components/event/WhoGoing'
 import { UiIcon } from '@/components/icons'
 import { Poster } from '@/components/Poster'
 import { Section } from '@/components/Section'
-import { SponsoredAd } from '@/components/SponsoredAd'
 import {
   getEventBySlug,
   getEventSlugs,
@@ -20,7 +20,6 @@ import {
   getGuidesForEvent,
   getRelatedEvents,
   getSiteSettings,
-  getSponsor,
 } from '@/lib/data'
 import { MON } from '@/data/options'
 import { daysUntil, isHappeningNow, longRange, monthIndex, shortRange } from '@/lib/dates'
@@ -64,10 +63,9 @@ export default async function EventPage({ params }: Props) {
   const { slug } = await params
   const event = await getEventBySlug(slug)
   if (!event) return redirectOrNotFound(routes.event(slug))
-  const [related, guides, sponsor, going, site] = await Promise.all([
+  const [related, guides, going, site] = await Promise.all([
     getRelatedEvents(event, 6),
     getGuidesForEvent(event.id),
-    getSponsor('event-sidebar'),
     getGoingSummary(event.id),
     getSiteSettings(),
   ])
@@ -90,6 +88,7 @@ export default async function EventPage({ params }: Props) {
     ] as const
   ).filter(([, value]) => hasContent(value))
 
+  const banners = { page: 'event', context: { eventId: event.id } } as const
   const base = siteUrl()
   const videoLd = videosJsonLd(event, base)
   return (
@@ -100,7 +99,7 @@ export default async function EventPage({ params }: Props) {
         <aside className="ev-side">
           <Poster event={event} badge={partner ? 'mp' : null} />
           <WhoGoing eventId={event.id} summary={going} expected={event.expectedAttendance} />
-          <SponsoredAd sponsor={sponsor} side />
+          <BannerSlot {...banners} position="event-sidebar" />
         </aside>
         <article className="ev-main" id="ev-top">
           <Breadcrumbs
@@ -150,6 +149,7 @@ export default async function EventPage({ params }: Props) {
               </div>
             </Section>
           </div>
+          <BannerSlot {...banners} position="below-hero" />
           {partner ? (
             <>
               <PartnerBanner shortName={shortName(event)} />
@@ -183,6 +183,7 @@ export default async function EventPage({ params }: Props) {
               />
             </>
           ) : null}
+          <BannerSlot {...banners} position="mid-page" />
           <Section show={hasContent(event.audience)}>
             <div className="ev-sec">
               <h2>Who you’ll meet</h2>
@@ -229,6 +230,7 @@ export default async function EventPage({ params }: Props) {
           ) : null}
         </article>
       </div>
+      <BannerSlot {...banners} position="above-footer" />
     </div>
   )
 }

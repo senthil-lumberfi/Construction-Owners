@@ -552,62 +552,161 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 
   sponsors: {
     description:
-      'Sponsored ads. In each placement, the site shows the first active sponsor whose dates include today. Changes go live when you save.',
+      'Sponsor companies. A banner (Marketing → Banners) can be linked to one, so you can see which banners belong to whom. Nothing here shows on the site by itself.',
     fields: {
       name: {
         label: 'Sponsor name',
         description:
-          'Required. The company name. Shows on: the planning guide PDF (“Sponsored by …”) and the admin list.',
+          'Required. The company name. Shows on: the admin only (sponsor lists and banners).',
         placeholder: 'Acme Lumber Co.',
+      },
+      url: {
+        label: 'Website',
+        description:
+          'Optional. The company’s main website, for reference. Banners use their own Link URL.',
+        placeholder: 'https://example.com',
+      },
+    },
+  },
+
+  banners: {
+    description:
+      'Sponsor and ad banners. Each page has banner spots (below the hero, mid-page, above the footer, and the event sidebar); each spot shows the best matching active banner, or nothing. Changes go live when you save; start and end dates take effect on their own within the hour.',
+    fields: {
+      name: {
+        label: 'Internal name',
+        description: 'Required. For the admin only; never shown on the site.',
+        placeholder: 'Lumber – spring 2027 – home',
+      },
+      sponsor: {
+        label: 'Sponsor',
+        description: 'Optional. The company this banner is for (Marketing → Sponsors). Admin only.',
+      },
+      kind: {
+        label: 'Banner type',
+        description:
+          'Image banner: your own artwork. Text ad: the site’s cream ad card with logo text, headline, body and a button (no artwork needed).',
+      },
+      desktopImage: {
+        label: 'Desktop image',
+        description:
+          'Required for image banners. Shows on: screens wider than 760 px. Make it 1180 × 200 px (or 2360 × 400 px for sharp screens), JPG or WebP, under 500 KB. Keep text and logos away from the top-right corner, where the “Sponsored” label sits.',
+      },
+      mobileImage: {
+        label: 'Mobile image',
+        description:
+          'Optional. Shows on: phones (760 px wide or less) and in the event-page sidebar. Make it 600 × 300 px (or 1200 × 600 px), JPG or WebP, under 500 KB. Leave empty to use the desktop image everywhere.',
+      },
+      alt: {
+        label: 'Alt text',
+        description:
+          'Required for image banners. What the banner says, for screen readers and search engines, e.g. “Lumber: payroll built for construction. See how it works.”',
+        placeholder: 'Lumber: payroll built for construction',
       },
       wordmark: {
         label: 'Logo text',
         description:
-          'Required. Short brand text shown in place of a logo. Shows on: the left of the ad.',
+          'Text ads. Short brand text shown in place of a logo, on the left of the card. Leave empty to hide.',
         placeholder: 'Lumber',
       },
       headline: {
         label: 'Headline',
-        description: 'Required. Shows on: the ad, in bold.',
+        description: 'Required for text ads. Shows on: the card, in bold.',
         placeholder: 'Payroll built for construction',
       },
       body: {
         label: 'Body',
-        description:
-          'Required. One or two sentences. Shows on: the ad after the headline, and the planning guide PDF.',
+        description: 'Text ads. One or two sentences under the headline. Leave empty to hide.',
         placeholder: 'Certified payroll, union fringes and job costing in one place.',
       },
-      ctaLabel: {
+      buttonLabel: {
         label: 'Button label',
-        description: 'Required. Shows on: the ad’s button.',
-        placeholder: 'Get a demo',
+        description:
+          'Text ads. Shows on: the card’s button (needs a Link URL). Leave empty to use “Learn more”.',
+        placeholder: 'See how it works',
       },
-      url: {
+      linkUrl: {
         label: 'Link URL',
         description:
-          'Required. The full address, with https:// and any tracking parameters. Shows on: the ad button and the planning guide PDF link.',
-        placeholder: 'https://example.com/?utm_source=coe&utm_medium=sponsor',
+          'Optional. Where the banner goes when clicked: a full address with https:// (add any tracking parameters) or a site path like /events. Leave empty for a banner that isn’t a link (text ads then show no button).',
+        placeholder: 'https://example.com/?utm_source=coe&utm_medium=banner',
       },
-      placements: {
-        label: 'Placements',
-        description: 'Required. Where the ad can appear. Pick one or more.',
+      newTab: {
+        label: 'Open in new tab',
+        description: 'Opens the link in a new browser tab.',
+      },
+      showLabel: {
+        label: 'Show “Sponsored” label',
+        description:
+          'Shows a small “Sponsored” label in the top-right corner of the banner. Keep it on for paid placements.',
+      },
+      pageTypes: {
+        label: 'Show on page types',
+        description:
+          'Every page of the ticked types shows this banner, unless you pick specific pages below (then only those pages do). Pick at least one type or one specific page.',
         options: {
-          home: 'Homepage',
-          listing: 'Listing pages (all events, segments, states, cities, months, guides)',
-          'event-sidebar': 'Event page sidebar and planning guide PDF',
+          home: 'Home',
+          events: 'All events',
+          event: 'Event pages',
+          segment: 'Segment pages',
+          state: 'State pages',
+          city: 'City pages',
+          month: 'Month pages',
+          guide: 'Guide pages',
+          calendar: 'Calendar',
+          'my-events': 'My events',
         },
       },
-      startDate: {
-        label: 'Start date',
-        description: 'First day the ad can show. Leave empty to start straight away.',
+      position: {
+        label: 'Position',
+        description:
+          'Design default puts it where the design has its ad: mid-page on Home, the sidebar on event pages, above the footer everywhere else. Below hero shows under the page heading (it loads first, so keep the file small). Mid-page shows between sections (on single-list pages, such as month pages and the calendar, it sits after the list, just above the footer spot). Event sidebar only appears on event pages.',
+        options: {
+          default: 'Design default',
+          'below-hero': 'Below hero',
+          'mid-page': 'Mid-page (between sections)',
+          'above-footer': 'Above footer',
+          'event-sidebar': 'Event sidebar (event pages only)',
+        },
       },
-      endDate: {
-        label: 'End date',
-        description: 'Last day the ad shows. Leave empty to keep it running.',
+      onlyEvents: {
+        label: 'Only these events',
+        description: 'Optional. Shows only on these events’ pages.',
+      },
+      onlySegments: {
+        label: 'Only these segments',
+        description: 'Optional. Shows only on these segments’ pages.',
+      },
+      onlyStates: {
+        label: 'Only these states',
+        description: 'Optional. Shows only on these states’ (or provinces’) pages.',
+      },
+      onlyCities: {
+        label: 'Only these cities',
+        description: 'Optional. Shows only on these cities’ pages.',
+      },
+      onlyGuides: {
+        label: 'Only these guides',
+        description: 'Optional. Shows only on these guides’ pages.',
       },
       active: {
         label: 'Active',
-        description: 'Untick to stop showing this ad everywhere, whatever its dates.',
+        description: 'Untick to stop showing this banner everywhere, whatever its dates.',
+      },
+      startDate: {
+        label: 'Start date',
+        description:
+          'Optional. First day the banner shows (US Eastern time); it appears within an hour of midnight. Leave empty to start straight away.',
+      },
+      endDate: {
+        label: 'End date',
+        description:
+          'Optional. Last day the banner shows; it disappears within an hour after that day ends. Leave empty to keep it running.',
+      },
+      priority: {
+        label: 'Priority',
+        description:
+          'When several banners fit the same spot, the highest number shows (ties: the newest). Default 0. Site settings can rotate them at random instead.',
       },
     },
   },
@@ -1118,6 +1217,12 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         label: 'Photos per “Load more”',
         description:
           'Required. How many more photos each “Load more” click adds (default 6). Each set is arranged as its own gap-free block. Shows on: the event page “Media gallery”.',
+      },
+      bannerRotation: {
+        label: 'Banner rotation',
+        description:
+          'When several banners fit the same spot: Highest priority always shows the top one (ties: the newest). Random picks one of them each time the page refreshes (at most hourly, or when content changes). Shows on: every banner spot.',
+        options: { priority: 'Highest priority', random: 'Random' },
       },
       planningGuide: {
         label: 'Planning guide',

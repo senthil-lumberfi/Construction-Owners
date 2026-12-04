@@ -164,55 +164,38 @@ export const Guides: CollectionConfig = {
   },
 }
 
+/** Sponsor companies; Marketing → Banners link to them. */
 export const Sponsors: CollectionConfig = {
   slug: 'sponsors',
   labels: { singular: 'Sponsor', plural: 'Sponsors' },
   access: contentAccess,
   admin: {
-    group: GROUP.homepage,
+    group: GROUP.marketing,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'placements', 'active', 'startDate', 'endDate'],
+    defaultColumns: ['name', 'url'],
   },
   fields: [
     {
       type: 'row',
       fields: [
         { name: 'name', type: 'text', required: true },
-        { name: 'wordmark', type: 'text', required: true },
+        { name: 'url', type: 'text' },
       ],
     },
-    { name: 'headline', type: 'text', required: true },
-    { name: 'body', type: 'textarea', required: true },
-    {
-      type: 'row',
-      fields: [
-        { name: 'ctaLabel', label: 'Button label', type: 'text', required: true },
-        {
-          name: 'url',
-          type: 'text',
-          required: true,
-        },
-      ],
-    },
+    // Retired: the ad content moved to Banners. Dropped by the next migration.
+    ...(['wordmark', 'headline', 'body', 'ctaLabel'] as const).map(
+      (name) => ({ name, type: 'text', admin: { hidden: true } }) as const,
+    ),
     {
       name: 'placements',
       type: 'select',
       hasMany: true,
-      required: true,
-      options: [
-        { label: 'Home', value: 'home' },
-        { label: 'Listing pages', value: 'listing' },
-        { label: 'Event sidebar', value: 'event-sidebar' },
-      ],
+      admin: { hidden: true },
+      options: ['home', 'listing', 'event-sidebar'],
     },
-    {
-      type: 'row',
-      fields: [
-        { name: 'startDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
-        { name: 'endDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
-      ],
-    },
-    { name: 'active', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+    { name: 'startDate', type: 'date', admin: { hidden: true } },
+    { name: 'endDate', type: 'date', admin: { hidden: true } },
+    { name: 'active', type: 'checkbox', admin: { hidden: true } },
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

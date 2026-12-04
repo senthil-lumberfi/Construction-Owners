@@ -191,21 +191,84 @@ export interface Guide {
   updatedAt: string
 }
 
-export type SponsorPlacement = 'home' | 'listing' | 'event-sidebar'
-
+/** A sponsor company (Marketing → Sponsors); banners can link to one. */
 export interface Sponsor {
   id: ID
   name: string
-  wordmark: string
-  headline: string
-  body: string
-  ctaLabel: string
-  url: string
-  placements: SponsorPlacement[]
+  url: string | null
+}
+
+/** Page types a banner can target (Marketing → Banners, "Show on page types"). */
+export type BannerPage =
+  | 'home'
+  | 'events'
+  | 'event'
+  | 'segment'
+  | 'state'
+  | 'city'
+  | 'month'
+  | 'guide'
+  | 'calendar'
+  | 'my-events'
+
+/** Slots in the page templates. */
+export type BannerPosition = 'below-hero' | 'mid-page' | 'above-footer' | 'event-sidebar'
+
+/** "Only these specific items": ids per kind (empty = every page of the ticked types). */
+export interface BannerTargets {
+  events: ID[]
+  segments: ID[]
+  states: ID[]
+  cities: ID[]
+  guides: ID[]
+}
+
+/** The page a slot is on; ids are matched against the banner's specific items. */
+export interface BannerContext {
+  eventId?: ID
+  segmentId?: ID
+  stateId?: ID
+  cityId?: ID
+  guideId?: ID
+}
+
+interface BannerBase {
+  id: ID
+  name: string
+  linkUrl: string | null
+  newTab: boolean
+  /** Show the small "Sponsored" label. */
+  showLabel: boolean
   active: boolean
   startDate: string | null
   endDate: string | null
+  /** Higher shows first. */
+  priority: number
+  createdAt: string
+  pages: BannerPage[]
+  targets: BannerTargets
+  /** 'default' = the design's spot for each page type. */
+  position: BannerPosition | 'default'
 }
+
+/** An uploaded banner image (desktop, optional mobile). */
+export interface ImageBanner extends BannerBase {
+  kind: 'image'
+  desktopImage: MediaRef
+  mobileImage: MediaRef | null
+  alt: string
+}
+
+/** The design's text ad: logo text, headline, body and a button. */
+export interface TextBanner extends BannerBase {
+  kind: 'text'
+  wordmark: string
+  headline: string
+  body: string
+  buttonLabel: string
+}
+
+export type Banner = ImageBanner | TextBanner
 
 export interface HomeSettings {
   heroEvent: Event | null
@@ -240,6 +303,8 @@ export interface SiteSettings {
   postalAddress: string | null
   /** Social profile links; empty ones are hidden. */
   social: SocialUrls
+  /** Several banners fit one slot: highest priority, or one at random. */
+  bannerRotation: 'priority' | 'random'
 }
 
 export interface PageSeo {
@@ -295,7 +360,6 @@ export interface HomeData {
   upcoming: Event[]
   regions: WithCount<Region>[]
   months: MonthCount[]
-  sponsor: Sponsor | null
 }
 
 export interface FooterData {

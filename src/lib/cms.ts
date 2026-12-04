@@ -30,6 +30,7 @@ import {
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
 import { hasContent, text } from './hasContent'
 import type {
+  Banner,
   City,
   Event,
   Guide,
@@ -39,7 +40,6 @@ import type {
   Segment,
   SeoFields,
   SiteSettings,
-  Sponsor,
 } from './types'
 import { socialUrls } from './social'
 import { parseVideoUrl } from './video'
@@ -89,6 +89,8 @@ type MetaDoc = {
 export interface Snapshot extends NormalizedData {
   site: SiteSettings
   pages: PageSeo[]
+  /** Active banners that have something to show; slots filter by date and page. */
+  banners: Banner[]
 }
 
 export const loadSnapshot = cache(async (): Promise<Snapshot> => {
@@ -102,7 +104,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     cityDocs,
     eventDocs,
     guideDocs,
-    sponsorDocs,
+    bannerDocs,
     pageDocs,
     home,
     site,
@@ -118,7 +120,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       where: { _status: { equals: 'published' } },
     }),
     payload.find({ collection: 'guides', ...all, sort: 'sortOrder' }),
-    payload.find({ collection: 'sponsors', ...all, sort: 'createdAt' }),
+    payload.find({ collection: 'banners', ...all, where: { active: { equals: true } } }),
     payload.find({ collection: 'pages', ...all }),
     payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false }),
@@ -323,19 +325,47 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     }
   })
 
-  const sponsors: Sponsor[] = sponsorDocs.docs.map((s) => ({
-    id: String(s.id),
-    name: s.name,
-    wordmark: str(s.wordmark),
-    headline: str(s.headline),
-    body: str(s.body),
-    ctaLabel: str(s.ctaLabel),
-    url: str(s.url),
-    placements: s.placements,
-    active: s.active !== false,
-    startDate: day(s.startDate),
-    endDate: day(s.endDate),
-  }))
+  const ids = (v: Rel<{ id: number }>[] | null | undefined) =>
+    (v ?? []).flatMap((x) => relId(x) ?? [])
+  // A banner with nothing to show (image banner without an image, text ad without a
+  // headline) is left out, so its slot stays empty.
+  const banners: Banner[] = bannerDocs.docs.flatMap((b): Banner[] => {
+    const base = {
+      id: String(b.id),
+      name: b.name,
+      linkUrl: text(b.linkUrl),
+      newTab: Boolean(b.newTab),
+      showLabel: b.showLabel !== false,
+      active: b.active !== false,
+      startDate: day(b.startDate),
+      endDate: day(b.endDate),
+      priority: b.priority ?? 0,
+      createdAt: b.createdAt,
+      pages: b.pageTypes ?? [],
+      position: b.position ?? 'default',
+      targets: {
+        events: ids(b.onlyEvents),
+        segments: ids(b.onlySegments),
+        states: ids(b.onlyStates),
+        cities: ids(b.onlyCities),
+        guides: ids(b.onlyGuides),
+      },
+    }
+    if (b.kind === 'text') {
+      const headline = text(b.headline)
+      if (!headline) return []
+      const extra = {
+        wordmark: str(b.wordmark),
+        body: str(b.body),
+        buttonLabel: str(b.buttonLabel),
+      }
+      return [{ ...base, kind: 'text', headline, ...extra }]
+    }
+    const desktopImage = mediaRef(b.desktopImage)
+    if (!desktopImage) return []
+    const alt = text(b.alt) ?? desktopImage.alt
+    return [{ ...base, kind: 'image', desktopImage, mobileImage: mediaRef(b.mobileImage), alt }]
+  })
 
   const steps = (site.planningGuide?.beforeYouGo ?? []).flatMap((i) => text(i.text) ?? [])
 
@@ -345,7 +375,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     cities,
     events,
     guides,
-    sponsors,
+    banners,
     home: {
       heroEvent: eventById.get(relId(home.heroEvent) ?? '') ?? null,
       heroBadge: str(home.heroBadge),
@@ -399,6 +429,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,
           postalAddress: text(site.postalAddress),
           social: socialUrls(site.social),
+          bannerRotation: site.bannerRotation === 'random' ? 'random' : 'priority',
         },
     pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title, seo: seo(p) })),
   }
