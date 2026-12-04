@@ -3,6 +3,7 @@
  */
 import { fullPlace } from '@/lib/format'
 import type { Event, GuideItem, SiteSettings } from '@/lib/types'
+import { compact, hasContent } from '@/lib/hasContent'
 
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
   return (
@@ -42,8 +43,9 @@ export function siteJsonLd(site: SiteSettings, base: string) {
   ]
 }
 
+/** Empty properties are left out (see `compact`). */
 export function eventJsonLd(e: Event, base: string, ogImage: string) {
-  return {
+  return compact({
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: e.name,
@@ -64,17 +66,16 @@ export function eventJsonLd(e: Event, base: string, ogImage: string) {
         addressLocality: e.city.name,
         addressRegion: e.region.code,
         addressCountry: e.region.country,
-        ...(e.venue ? { streetAddress: fullPlace(e) } : {}),
+        streetAddress: e.venue ? fullPlace(e) : null,
       },
     },
-    organizer: {
-      '@type': 'Organization',
-      name: e.organizer,
-      ...(e.websiteUrl ? { url: e.websiteUrl } : {}),
-    },
+    // Without a name, an organizer would only be a bare type.
+    organizer: hasContent(e.organizer)
+      ? { '@type': 'Organization', name: e.organizer, url: e.websiteUrl }
+      : null,
     url: `${base}/events/${e.slug}`,
     image: [e.image?.url ?? ogImage],
-  }
+  })
 }
 
 export function itemListJsonLd(name: string, path: string, items: GuideItem[], base: string) {

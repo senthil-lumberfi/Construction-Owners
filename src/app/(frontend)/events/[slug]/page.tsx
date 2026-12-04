@@ -11,6 +11,7 @@ import { RsvpBox } from '@/components/event/RsvpBox'
 import { WhoGoing } from '@/components/event/WhoGoing'
 import { UiIcon } from '@/components/icons'
 import { Poster } from '@/components/Poster'
+import { Section } from '@/components/Section'
 import { SponsoredAd } from '@/components/SponsoredAd'
 import {
   getEventBySlug,
@@ -24,6 +25,7 @@ import {
 import { MON } from '@/data/options'
 import { daysUntil, isHappeningNow, longRange, monthIndex, shortRange } from '@/lib/dates'
 import { isPartner, place, shortName } from '@/lib/format'
+import { hasContent, joinParts } from '@/lib/hasContent'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
@@ -71,6 +73,22 @@ export default async function EventPage({ params }: Props) {
   ])
   const startDay = Number(event.startDate.slice(8, 10))
   const partner = isPartner(event)
+  // "At a glance" rows with a value; "Date status" always has one.
+  const glance = (
+    [
+      ['Format', event.format],
+      ['Trade focus', event.tradeFocus],
+      ['Exhibit floor', event.exhibitFloor],
+      ['Labor model', event.laborModel],
+      [
+        'Date status',
+        event.datesConfirmed
+          ? 'Confirmed by the organizer'
+          : 'Dates to confirm. Check with the organizer before booking travel.',
+      ],
+      ['Media partner', partner ? 'Construction Owners' : ''],
+    ] as const
+  ).filter(([, value]) => hasContent(value))
 
   const base = siteUrl()
   return (
@@ -114,22 +132,21 @@ export default async function EventPage({ params }: Props) {
                     <span>{place(event)}</span>
                   </>
                 ) : (
-                  <>
-                    <b>{place(event)}</b>
-                    <span>Venue to be announced</span>
-                  </>
+                  <b>{place(event)}</b>
                 )}
               </div>
             </div>
-            <div className="fact">
-              <span className="ic">
-                <UiIcon name="org" />
-              </span>
-              <div>
-                <b>{event.organizer}</b>
-                <span>Organizer</span>
+            <Section show={hasContent(event.organizer)}>
+              <div className="fact">
+                <span className="ic">
+                  <UiIcon name="org" />
+                </span>
+                <div>
+                  <b>{event.organizer}</b>
+                  <span>Organizer</span>
+                </div>
               </div>
-            </div>
+            </Section>
           </div>
           {partner ? (
             <>
@@ -145,17 +162,18 @@ export default async function EventPage({ params }: Props) {
           ) : null}
           <RsvpBox event={event} />
           <AlertBox eventId={event.id} partner={partner} />
-          <div className="ev-sec">
-            <h2>About the event</h2>
-            <p>{event.about}</p>
-          </div>
+          <Section show={hasContent(event.about)}>
+            <div className="ev-sec">
+              <h2>About the event</h2>
+              <p>{event.about}</p>
+            </div>
+          </Section>
           {partner ? (
             <>
               <NewsFeed news={event.news} live={isHappeningNow(event)} />
               <MediaHub
                 eventKey={event.slug}
                 eventName={event.name}
-                shortName={shortName(event)}
                 videos={event.videos}
                 gallery={event.gallery}
                 galleryRatio={site.galleryAspectRatio}
@@ -163,44 +181,22 @@ export default async function EventPage({ params }: Props) {
               />
             </>
           ) : null}
-          <div className="ev-sec">
-            <h2>Who you’ll meet</h2>
-            <p>{event.audience}.</p>
-          </div>
+          <Section show={hasContent(event.audience)}>
+            <div className="ev-sec">
+              <h2>Who you’ll meet</h2>
+              <p>{event.audience.replace(/\.?$/, '.')}</p>
+            </div>
+          </Section>
           <div className="ev-sec">
             <h2>At a glance</h2>
             <table className="glance">
               <tbody>
-                <tr>
-                  <td>Format</td>
-                  <td>{event.format}</td>
-                </tr>
-                <tr>
-                  <td>Trade focus</td>
-                  <td>{event.tradeFocus}</td>
-                </tr>
-                <tr>
-                  <td>Exhibit floor</td>
-                  <td>{event.exhibitFloor}</td>
-                </tr>
-                <tr>
-                  <td>Labor model</td>
-                  <td>{event.laborModel}</td>
-                </tr>
-                <tr>
-                  <td>Date status</td>
-                  <td>
-                    {event.datesConfirmed
-                      ? 'Confirmed by the organizer'
-                      : 'Dates to confirm. Check with the organizer before booking travel.'}
-                  </td>
-                </tr>
-                {partner ? (
-                  <tr>
-                    <td>Media partner</td>
-                    <td>Construction Owners</td>
+                {glance.map(([label, value]) => (
+                  <tr key={label}>
+                    <td>{label}</td>
+                    <td>{value}</td>
                   </tr>
-                ) : null}
+                ))}
               </tbody>
             </table>
           </div>
@@ -223,9 +219,7 @@ export default async function EventPage({ params }: Props) {
                   <Link key={r.id} href={routes.event(r.slug)}>
                     <Poster event={r} variant="tile" badge={isPartner(r) ? 'mp' : null} />
                     <b>{r.name}</b>
-                    <small>
-                      {shortRange(r)}, {r.city.name}
-                    </small>
+                    <small>{joinParts([shortRange(r), r.city.name])}</small>
                   </Link>
                 ))}
               </div>

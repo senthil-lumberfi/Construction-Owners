@@ -9,6 +9,8 @@ import { JsonLd, breadcrumbJsonLd } from '@/components/JsonLd'
 import { SponsoredAd } from '@/components/SponsoredAd'
 import { getSponsor } from '@/lib/data'
 import { siteUrl } from '@/lib/site-url'
+import { Section } from '@/components/Section'
+import { hasContent } from '@/lib/hasContent'
 
 export async function ListingPage({
   crumb,
@@ -40,7 +42,9 @@ export async function ListingPage({
       <div className="page-h">
         <Breadcrumbs items={[{ label: crumb }]} />
         <h1 className="display">{title}</h1>
-        <p>{intro}</p>
+        <Section show={hasContent(intro)}>
+          <p>{intro}</p>
+        </Section>
       </div>
       {children}
       <SponsoredAd sponsor={sponsor} />

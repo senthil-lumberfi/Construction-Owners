@@ -7,6 +7,7 @@ import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { joinParts } from '@/lib/hasContent'
 
 export const revalidate = 3600
 // New segments added in Payload render on first request, without a redeploy.
@@ -39,7 +40,10 @@ export default async function SegmentPage({ params }: Props) {
       crumb="Segments"
       path={routes.segment(segment.slug)}
       title={`${segment.label} events in 2027`}
-      intro={`${segment.description} ${plural(events.length, 'event')} on the calendar.`}
+      intro={joinParts(
+        [segment.description, `${plural(events.length, 'event')} on the calendar.`],
+        ' ',
+      )}
     >
       <MonthGroupedList events={events} />
     </ListingPage>

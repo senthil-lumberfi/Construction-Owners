@@ -13,6 +13,7 @@ import { shortRange } from '@/lib/dates'
 import { fullPlace } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
+import { joinParts, text } from '@/lib/hasContent'
 
 export function EventRow({
   event,
@@ -25,6 +26,8 @@ export function EventRow({
   why?: string | null
 }) {
   const href = routes.event(event.slug)
+  // Ranked guides: the "why" line, else the audience (agreed fallback); nothing when both are empty.
+  const blurb = text(why) ?? (text(event.audience)?.replace(/\.?$/, '.') || null)
   return (
     <div className="row">
       {rank ? <span className="rk">{rank}</span> : null}
@@ -36,8 +39,8 @@ export function EventRow({
           <Link href={href}>{event.name}</Link>
         </h3>
         <p>
-          {shortRange(event)}, {fullPlace(event)}
-          {rank ? `. ${why || `${event.audience}.`}` : ''}
+          {joinParts([shortRange(event), fullPlace(event)])}
+          {rank && blurb ? `. ${blurb}` : ''}
         </p>
         <div className="tags">
           <EventChips event={event} />

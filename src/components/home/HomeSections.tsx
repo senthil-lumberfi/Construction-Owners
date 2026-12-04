@@ -10,6 +10,7 @@ import { isPartner, place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event, Guide, MonthCount, Region, Segment, WithCount } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { hasContent, joinParts } from '@/lib/hasContent'
 
 function Section({
   title,
@@ -27,7 +28,7 @@ function Section({
       <div className="sec-h">
         <div>
           <h2 className="display">{title}</h2>
-          {sub ? <p>{sub}</p> : null}
+          {hasContent(sub) ? <p>{sub}</p> : null}
         </div>
         {link ? (
           <Link className="link" href={link.href}>
@@ -54,9 +55,7 @@ export function Top10({ guide, title, sub }: { guide: Guide | null; title: strin
             <div className="rank">{i + 1}</div>
             <Poster event={e} variant="tile" badge={isPartner(e) ? 'mp' : null} />
             <h3>{e.name}</h3>
-            <p>
-              {shortRange(e)}, {e.city.name}
-            </p>
+            <p>{joinParts([shortRange(e), e.city.name])}</p>
           </Link>
         ))}
       </div>
@@ -73,26 +72,26 @@ export function SegmentsSection({
   title: string
   sub: string
 }) {
+  // A segment with no published events yet would lead to an empty page.
+  const shown = segments.filter(({ count }) => count > 0)
+  if (!shown.length) return null
   return (
     <Section title={title} sub={sub} link={{ href: routes.events(), label: 'Browse all events' }}>
       <div className="seg-grid">
-        {/* A segment with no published events yet would lead to an empty page. */}
-        {segments
-          .filter(({ count }) => count > 0)
-          .map(({ item: s, count }) => (
-            <Link key={s.id} className="seg-card" href={routes.segment(s.slug)}>
-              <span
-                className={cn('ic', s.lightBackground && 'light')}
-                style={{ '--seg': s.color } as CSSProperties}
-              >
-                <SegmentIcon name={s.icon} />
-              </span>
-              <span>
-                <b>{s.label}</b>
-                <small>{count} events</small>
-              </span>
-            </Link>
-          ))}
+        {shown.map(({ item: s, count }) => (
+          <Link key={s.id} className="seg-card" href={routes.segment(s.slug)}>
+            <span
+              className={cn('ic', s.lightBackground && 'light')}
+              style={{ '--seg': s.color } as CSSProperties}
+            >
+              <SegmentIcon name={s.icon} />
+            </span>
+            <span>
+              <b>{s.label}</b>
+              <small>{count} events</small>
+            </span>
+          </Link>
+        ))}
       </div>
     </Section>
   )
@@ -116,9 +115,7 @@ export function UpcomingSection({
             <Poster event={e} variant="mini" />
             <span>
               <b>{e.name}</b>
-              <small>
-                {shortRange(e)}, {place(e)}
-              </small>
+              <small>{joinParts([shortRange(e), place(e)])}</small>
               {isPartner(e) ? (
                 <div style={{ marginTop: 6 }}>
                   <PartnerChip />

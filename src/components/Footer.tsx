@@ -3,6 +3,8 @@ import Link from 'next/link'
 
 import { getFooterData, getSiteSettings } from '@/lib/data'
 import { routes } from '@/lib/routes'
+import { Section } from '@/components/Section'
+import { hasContent } from '@/lib/hasContent'
 
 /** Footer (design `renderFooter`): four link columns, logo and disclaimer. */
 export async function Footer() {
@@ -11,45 +13,60 @@ export async function Footer() {
     getSiteSettings(),
   ])
 
+  const columns = [
+    {
+      title: 'Popular guides',
+      links: guides.map((g) => ({ href: routes.guide(g.slug), label: g.linkLabel })),
+    },
+    {
+      title: 'By segment',
+      links: segments.map((s) => ({
+        href: routes.segment(s.slug),
+        label: hasContent(s.label) ? `${s.label} events 2027` : '',
+      })),
+    },
+    {
+      title: 'By state and province',
+      links: states.map((r) => ({
+        href: routes.region(r.slug),
+        label: hasContent(r.name) ? `Construction events in ${r.name}` : '',
+      })),
+    },
+    {
+      title: 'By city',
+      links: cities.map((c) => ({
+        href: routes.city(c.slug),
+        label: hasContent(c.name) ? `${c.name} construction events` : '',
+      })),
+    },
+  ]
+    .map((col) => ({ ...col, links: col.links.filter((l) => hasContent(l.label)) }))
+    .filter((col) => col.links.length)
+
   return (
     <footer>
       <div className="wrap">
-        <h2>{site.footerHeading}</h2>
-        <p className="sub">{site.footerSubheading}</p>
-        <div className="fcols">
-          <div>
-            <h3>Popular guides</h3>
-            {guides.map((g) => (
-              <Link key={g.id} href={routes.guide(g.slug)}>
-                {g.linkLabel}
-              </Link>
+        <Section show={hasContent(site.footerHeading)}>
+          <h2>{site.footerHeading}</h2>
+        </Section>
+        <Section show={hasContent(site.footerSubheading)}>
+          <p className="sub">{site.footerSubheading}</p>
+        </Section>
+        {/* Each link needs a label; a column with no links is left out. */}
+        <Section show={columns.length}>
+          <div className="fcols">
+            {columns.map((col) => (
+              <div key={col.title}>
+                <h3>{col.title}</h3>
+                {col.links.map((l) => (
+                  <Link key={l.href} href={l.href}>
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
             ))}
           </div>
-          <div>
-            <h3>By segment</h3>
-            {segments.map((s) => (
-              <Link key={s.id} href={routes.segment(s.slug)}>
-                {s.label} events 2027
-              </Link>
-            ))}
-          </div>
-          <div>
-            <h3>By state and province</h3>
-            {states.map((r) => (
-              <Link key={r.id} href={routes.region(r.slug)}>
-                Construction events in {r.name}
-              </Link>
-            ))}
-          </div>
-          <div>
-            <h3>By city</h3>
-            {cities.map((c) => (
-              <Link key={c.id} href={routes.city(c.slug)}>
-                {c.name} construction events
-              </Link>
-            ))}
-          </div>
-        </div>
+        </Section>
         <div className="fbot">
           <Link className="logo" href="/" aria-label="Construction Owners, home">
             <Image
@@ -60,7 +77,9 @@ export async function Footer() {
               unoptimized
             />
           </Link>
-          <p>{site.footerDisclaimer}</p>
+          <Section show={hasContent(site.footerDisclaimer)}>
+            <p>{site.footerDisclaimer}</p>
+          </Section>
         </div>
       </div>
     </footer>

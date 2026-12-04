@@ -8,6 +8,7 @@ import { routes } from '@/lib/routes'
 import type { City } from '@/lib/types'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { joinParts } from '@/lib/hasContent'
 
 export const revalidate = 3600
 // Cities with no events 404; a city that gets its first event renders on request.
@@ -21,7 +22,7 @@ export async function generateStaticParams() {
 
 function lead(city: City, count: number) {
   const text = `${plural(count, 'construction event', 'construction events')} in ${city.name}, ${city.region.name} in 2027.`
-  return city.tip ? `${text} ${city.tip}` : text
+  return joinParts([text, city.tip], ' ')
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

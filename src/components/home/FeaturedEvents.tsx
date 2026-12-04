@@ -14,12 +14,40 @@ import { isPartner, place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event, HomeData } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Section } from '@/components/Section'
+import { hasContent } from '@/lib/hasContent'
 
 const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
 
 function FeaturedCard({ event: e }: { event: Event }) {
   const href = routes.event(e.slug)
   const partner = isPartner(e)
+  const blurb = (partner && e.hubBlurb) || e.about
+  const tiles = partner
+    ? [
+        {
+          id: 'hub-news',
+          icon: 'news' as const,
+          label: 'News feed',
+          n: e.news.length,
+          count: n(e.news.length, 'story', 'stories'),
+        },
+        {
+          id: 'hub-floor',
+          icon: 'video' as const,
+          label: 'From the event floor',
+          n: e.videos.length,
+          count: n(e.videos.length, 'interview'),
+        },
+        {
+          id: 'hub-gallery',
+          icon: 'photo' as const,
+          label: 'Media gallery',
+          n: e.gallery.length,
+          count: n(e.gallery.length, 'photo'),
+        },
+      ].filter((t) => t.n > 0)
+    : []
   return (
     <article className="feat-card">
       <Link href={href} aria-label={e.name}>
@@ -44,41 +72,30 @@ function FeaturedCard({ event: e }: { event: Event }) {
             <UiIcon name="pin" />
             {place(e)}
           </span>
-          <span>
-            <UiIcon name="org" />
-            {e.organizer}
-          </span>
+          <Section show={hasContent(e.organizer)}>
+            <span>
+              <UiIcon name="org" />
+              {e.organizer}
+            </span>
+          </Section>
         </div>
-        <p className="ab">{(partner && e.hubBlurb) || e.about}</p>
-        {partner ? (
+        <Section show={hasContent(blurb)}>
+          <p className="ab">{blurb}</p>
+        </Section>
+        {/* Only the hub sections that have something in them (as on the event page). */}
+        {tiles.length ? (
           <div className="hub-tiles">
-            <Link className="hub-tile" href={`${href}#hub-news`}>
-              <span className="ic">
-                <UiIcon name="news" />
-              </span>
-              <span>
-                <b>News feed</b>
-                <small>{n(e.news.length, 'story', 'stories')}</small>
-              </span>
-            </Link>
-            <Link className="hub-tile" href={`${href}#hub-floor`}>
-              <span className="ic">
-                <UiIcon name="video" />
-              </span>
-              <span>
-                <b>From the event floor</b>
-                <small>{n(e.videos.length, 'interview')}</small>
-              </span>
-            </Link>
-            <Link className="hub-tile" href={`${href}#hub-gallery`}>
-              <span className="ic">
-                <UiIcon name="photo" />
-              </span>
-              <span>
-                <b>Media gallery</b>
-                <small>{n(e.gallery.length, 'photo')}</small>
-              </span>
-            </Link>
+            {tiles.map((t) => (
+              <Link key={t.id} className="hub-tile" href={`${href}#${t.id}`}>
+                <span className="ic">
+                  <UiIcon name={t.icon} />
+                </span>
+                <span>
+                  <b>{t.label}</b>
+                  <small>{t.count}</small>
+                </span>
+              </Link>
+            ))}
           </div>
         ) : null}
         <div className="feat-actions">
@@ -100,15 +117,18 @@ export function FeaturedEvents({
   copy: HomeData['copy']['featured']
 }) {
   if (!events.length) return null
+  const subtitle = events.some(isPartner) ? copy.partnerSubtitle : copy.subtitle
   return (
     <section className="feat-wrap" aria-labelledby="feat-h">
       <div className="wrap">
         <div className="sec-h">
           <div>
-            <span className="kicker">
-              <UiIcon name="star" />
-              {copy.kicker}
-            </span>
+            <Section show={hasContent(copy.kicker)}>
+              <span className="kicker">
+                <UiIcon name="star" />
+                {copy.kicker}
+              </span>
+            </Section>
             <h2
               id="feat-h"
               className="display"
@@ -116,7 +136,9 @@ export function FeaturedEvents({
             >
               {copy.title}
             </h2>
-            <p>{events.some(isPartner) ? copy.partnerSubtitle : copy.subtitle}</p>
+            <Section show={hasContent(subtitle)}>
+              <p>{subtitle}</p>
+            </Section>
           </div>
         </div>
         <div className={cn('feat-grid', events.length > 1 && 'multi')}>

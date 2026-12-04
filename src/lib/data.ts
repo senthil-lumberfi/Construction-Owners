@@ -254,7 +254,8 @@ export const getFooterData = cache(async (): Promise<FooterData> => {
   const withEvents = new Set(events.map((e) => e.region.id))
   const segmentsWithEvents = new Set(events.map((e) => e.segment.id))
   return {
-    guides: guides.filter((g) => g.showInFooter),
+    // A guide with no events would open an empty list.
+    guides: guides.filter((g) => g.showInFooter && g.items.length > 0),
     segments: segments.filter((s) => segmentsWithEvents.has(s.id)),
     states: home.footerStates.filter((r) => withEvents.has(r.id)),
     cities: cities.slice(0, 9),

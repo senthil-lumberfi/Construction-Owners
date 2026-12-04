@@ -4,6 +4,7 @@
  */
 import type { Sponsor } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { hasContent } from '@/lib/hasContent'
 
 export function SponsoredAd({
   sponsor,
@@ -12,17 +13,17 @@ export function SponsoredAd({
   sponsor: Sponsor | null
   side?: boolean
 }) {
-  if (!sponsor) return null
+  if (!sponsor || !hasContent(sponsor.url) || !hasContent(sponsor.headline)) return null
   return (
     <aside className={cn('ad', side && 'side')} aria-label="Sponsored">
       <span className="spon">Sponsored</span>
-      <span className="lw">{sponsor.wordmark}</span>
+      {hasContent(sponsor.wordmark) ? <span className="lw">{sponsor.wordmark}</span> : null}
       <div>
         <b>{sponsor.headline}</b>
-        <p>{sponsor.body}</p>
+        {hasContent(sponsor.body) ? <p>{sponsor.body}</p> : null}
       </div>
       <a className="btn" href={sponsor.url} target="_blank" rel="noopener sponsored">
-        {sponsor.ctaLabel}
+        {sponsor.ctaLabel || 'Learn more'}
       </a>
     </aside>
   )

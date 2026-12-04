@@ -28,6 +28,7 @@ import {
   DEFAULT_GALLERY_RATIO,
 } from '@/lib/gallery-layout'
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
+import { hasContent, text } from './hasContent'
 import type {
   City,
   Event,
@@ -49,15 +50,25 @@ const relId = <T extends { id: number }>(v: Rel<T>): string | null =>
 /** Date-only value from a Payload date (stored as a timestamp). */
 const day = (v: string | null | undefined) => (v ? v.slice(0, 10) : null)
 
-/** Each key from `saved` when it has text, else the design's default. */
+/** Text or '' for required strings (blank and "TBA"-style placeholders become ''). */
+const str = (v: string | null | undefined) => text(v) ?? ''
+
+/**
+ * Wording groups. Headings (`keepDefault`) fall back to the design's wording when
+ * left empty. Every other key (kickers, intros, subtitles) is hidden on the site
+ * when the editor clears it; the design's wording is used only before the group
+ * has ever been saved (a fresh database).
+ */
 function withDefaults<T extends Record<string, string>>(
   defaults: T,
   saved: Partial<Record<keyof T, string | null>> | null | undefined,
+  keepDefault: (keyof T)[] = [],
 ): T {
   const out = { ...defaults }
+  if (!saved || !Object.keys(defaults).some((k) => saved[k] != null)) return out
   for (const k of Object.keys(defaults) as (keyof T)[]) {
-    const v = saved?.[k]?.trim()
-    if (v) out[k] = v as T[keyof T]
+    const v = text(saved[k])
+    out[k] = (v ?? (keepDefault.includes(k) ? defaults[k] : '')) as T[keyof T]
   }
   return out
 }
@@ -146,7 +157,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     id: String(s.id),
     label: s.label,
     slug: s.slug,
-    description: s.description ?? '',
+    description: str(s.description),
     color: s.color,
     lightBackground: Boolean(s.lightBackground),
     icon: s.icon,
@@ -173,7 +184,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       name: c.name,
       slug: c.slug,
       region,
-      tip: c.tip || null,
+      tip: text(c.tip),
       seo: seo(c),
     })
   }
@@ -197,51 +208,72 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       status: e.status,
       city,
       region,
-      venue: e.venue?.trim() || null,
+      // Empty optional values become null (or '') here, so pages can hide them.
+      venue: text(e.venue),
       segment,
-      tradeFocus: e.tradeFocus,
-      format: e.format,
-      audience: e.audience,
-      exhibitFloor: e.exhibitFloor,
-      laborModel: e.laborModel,
-      organizer: e.organizer,
-      expectedAttendance: e.expectedAttendance?.trim() || null,
-      websiteUrl: e.websiteUrl?.trim() || null,
-      coverageUrl: e.coverageUrl?.trim() || null,
+      tradeFocus: str(e.tradeFocus),
+      format: str(e.format),
+      audience: str(e.audience),
+      exhibitFloor: str(e.exhibitFloor),
+      laborModel: str(e.laborModel),
+      organizer: str(e.organizer),
+      expectedAttendance: text(e.expectedAttendance),
+      websiteUrl: text(e.websiteUrl),
+      coverageUrl: text(e.coverageUrl),
       partnerType: e.partnerType,
-      about: e.about,
+      about: str(e.about),
       image: mediaRef(e.image),
       // The hub only renders for media partners; drop it otherwise.
-      hubBlurb: isPartner ? (e.hubBlurb ?? null) : null,
+      hubBlurb: isPartner ? text(e.hubBlurb) : null,
+      // Stories need a headline; videos need something to play; photos need a file.
+      // Anything else would only show a placeholder, so it's left out.
       news: isPartner
-        ? (e.news ?? []).map((n, i) => ({
-            id: n.id ?? `${id}-news-${i}`,
-            date: n.date,
-            tag: n.tag,
-            title: n.title,
-            excerpt: n.excerpt,
-            url: n.url || null,
-          }))
+        ? (e.news ?? []).flatMap((n, i) =>
+            hasContent(n.title)
+              ? [
+                  {
+                    id: n.id ?? `${id}-news-${i}`,
+                    date: n.date,
+                    tag: str(n.tag),
+                    title: n.title.trim(),
+                    excerpt: str(n.excerpt),
+                    url: text(n.url),
+                  },
+                ]
+              : [],
+          )
         : [],
       videos: isPartner
-        ? (e.videos ?? []).map((v, i) => ({
-            id: v.id ?? `${id}-video-${i}`,
-            title: v.title,
-            who: v.who,
-            duration: v.duration,
-            embedUrl: v.embedUrl || null,
-            thumbnail: mediaRef(v.thumbnail),
-          }))
+        ? (e.videos ?? []).flatMap((v, i) => {
+            const embedUrl = text(v.embedUrl)
+            return embedUrl
+              ? [
+                  {
+                    id: v.id ?? `${id}-video-${i}`,
+                    title: str(v.title),
+                    who: str(v.who),
+                    duration: str(v.duration),
+                    embedUrl,
+                    thumbnail: mediaRef(v.thumbnail),
+                  },
+                ]
+              : []
+          })
         : [],
       gallery: isPartner
-        ? (e.gallery ?? []).map((g, i) => {
+        ? (e.gallery ?? []).flatMap((g, i) => {
             const image = mediaRef(g.image)
-            return {
-              id: g.id ?? `${id}-photo-${i}`,
-              caption: g.caption,
-              image: image ? { ...image, alt: image.alt || g.caption } : null,
-              highlight: Boolean(g.highlight),
-            }
+            const caption = str(g.caption)
+            return image
+              ? [
+                  {
+                    id: g.id ?? `${id}-photo-${i}`,
+                    caption,
+                    image: { ...image, alt: text(image.alt) ?? caption },
+                    highlight: Boolean(g.highlight),
+                  },
+                ]
+              : []
           })
         : [],
       notifyAttendees: e.notifyAttendees !== false,
@@ -259,7 +291,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   const guides: Guide[] = guideDocs.docs.map((g: GuideDoc) => {
     const pinned = (g.pinned ?? []).flatMap((p) => {
       const event = eventById.get(relId(p.event) ?? '')
-      return event ? [{ event, why: p.why?.trim() || null }] : []
+      return event ? [{ event, why: text(p.why) }] : []
     })
     const filter = {
       ...EMPTY_GUIDE_FILTER,
@@ -276,7 +308,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       slug: g.slug,
       linkLabel: g.linkLabel,
       tag: g.tag,
-      intro: g.intro,
+      intro: str(g.intro),
       pinned,
       filter,
       items: resolveGuideItems(pinned, filter, events),
@@ -291,18 +323,18 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   const sponsors: Sponsor[] = sponsorDocs.docs.map((s) => ({
     id: String(s.id),
     name: s.name,
-    wordmark: s.wordmark,
-    headline: s.headline,
-    body: s.body,
-    ctaLabel: s.ctaLabel,
-    url: s.url,
+    wordmark: str(s.wordmark),
+    headline: str(s.headline),
+    body: str(s.body),
+    ctaLabel: str(s.ctaLabel),
+    url: str(s.url),
     placements: s.placements,
     active: s.active !== false,
     startDate: day(s.startDate),
     endDate: day(s.endDate),
   }))
 
-  const steps = (site.planningGuide?.beforeYouGo ?? []).map((i) => i.text.trim()).filter(Boolean)
+  const steps = (site.planningGuide?.beforeYouGo ?? []).flatMap((i) => text(i.text) ?? [])
 
   return {
     segments,
@@ -313,8 +345,12 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     sponsors,
     home: {
       heroEvent: eventById.get(relId(home.heroEvent) ?? '') ?? null,
-      heroBadge: home.heroBadge ?? '',
-      quickLinks: (home.quickLinks ?? []).map((l) => ({ label: l.label, path: l.path })),
+      heroBadge: str(home.heroBadge),
+      quickLinks: (home.quickLinks ?? []).flatMap((l) =>
+        hasContent(l.label) && hasContent(l.path)
+          ? [{ label: l.label.trim(), path: l.path.trim() }]
+          : [],
+      ),
       featuredCities: (home.featuredCities ?? []).flatMap((c) => {
         const city = cityById.get(relId(c) ?? '')
         return city ? [city] : []
@@ -324,9 +360,15 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
         return region ? [region] : []
       }),
       copy: {
-        hero: withDefaults(HOME_COPY.hero, home.heroCopy),
-        featured: withDefaults(HOME_COPY.featured, home.featuredCopy),
-        sections: withDefaults(HOME_COPY.sections, home.sectionCopy),
+        hero: withDefaults(HOME_COPY.hero, home.heroCopy, ['title']),
+        featured: withDefaults(HOME_COPY.featured, home.featuredCopy, ['title']),
+        sections: withDefaults(HOME_COPY.sections, home.sectionCopy, [
+          'top10Title',
+          'segmentsTitle',
+          'upcomingTitle',
+          'statesTitle',
+          'monthsTitle',
+        ]),
       },
     },
     // Fresh database before the seed: fall back to the reference settings.
@@ -341,11 +383,14 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           footerHeading: site.footerHeading,
           footerSubheading: site.footerSubheading,
           footerDisclaimer: site.footerDisclaimer,
-          planningGuide: {
-            kicker: site.planningGuide?.kicker?.trim() || PLANNING_GUIDE_COPY.kicker,
-            beforeYouGo: steps.length ? steps : PLANNING_GUIDE_COPY.beforeYouGo,
-            partnerNote: site.planningGuide?.partnerNote?.trim() || PLANNING_GUIDE_COPY.partnerNote,
-          },
+          // Cleared wording is left out of the guide; defaults apply only before it's saved.
+          planningGuide: site.planningGuide
+            ? {
+                kicker: str(site.planningGuide.kicker),
+                beforeYouGo: steps,
+                partnerNote: str(site.planningGuide.partnerNote),
+              }
+            : PLANNING_GUIDE_COPY,
           galleryAspectRatio: site.galleryAspectRatio ?? DEFAULT_GALLERY_RATIO,
           galleryInitialCount: site.galleryInitialCount ?? DEFAULT_GALLERY_INITIAL,
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,

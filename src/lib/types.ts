@@ -87,7 +87,7 @@ export interface VideoItem {
   title: string
   who: string
   duration: string
-  /** YouTube/Vimeo embed URL or .mp4; empty = "Interview video coming soon". */
+  /** YouTube/Vimeo embed URL or .mp4. Videos without one aren't shown (src/lib/cms.ts). */
   embedUrl: string | null
   thumbnail: MediaRef | null
 }
@@ -114,7 +114,7 @@ export interface Event {
   status: EventStatus
   city: City
   region: Region
-  /** null = "Venue to be announced" */
+  /** null hides the venue line (the city still shows). */
   venue: string | null
   segment: Segment
   tradeFocus: string

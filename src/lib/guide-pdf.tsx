@@ -23,6 +23,7 @@ import type { PlanningGuideCopy } from '@/data/copy'
 import { longRange } from './dates'
 import { fullPlace } from './format'
 import type { Event } from './types'
+import { hasContent, joinParts } from '@/lib/hasContent'
 
 const C = {
   ink: '#13233A',
@@ -69,7 +70,7 @@ const s = StyleSheet.create({
 })
 
 function Row({ k, v, href }: { k: string; v: string | null | undefined; href?: string }) {
-  if (!v) return null
+  if (!hasContent(v)) return null
   return (
     <View style={s.row} wrap={false}>
       <Text style={s.th}>{k}</Text>
@@ -107,17 +108,15 @@ function GuideDocument({
       <Page size="LETTER" style={s.page}>
         {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt */}
         {logo ? <Image src={logo} style={s.logo} /> : null}
-        <Text style={s.kicker}>{copy.kicker}</Text>
+        {hasContent(copy.kicker) ? <Text style={s.kicker}>{copy.kicker}</Text> : null}
         <Text style={s.h1}>{ev.name}</Text>
-        <Text style={s.small}>
-          {longRange(ev)} · {fullPlace(ev)}
-        </Text>
+        <Text style={s.small}>{joinParts([longRange(ev), fullPlace(ev)], ' · ')}</Text>
         {ev.status === 'cancelled' ? (
           <View style={s.box}>
             <Text>The organizer has cancelled this event.</Text>
           </View>
         ) : null}
-        <Text style={s.p}>{ev.about}</Text>
+        {hasContent(ev.about) ? <Text style={s.p}>{ev.about}</Text> : null}
         <View style={s.table}>
           <Row k="Organizer" v={ev.organizer} />
           <Row k="Format" v={ev.format} />
@@ -134,14 +133,14 @@ function GuideDocument({
           />
           <Row k="Official site" v={ev.websiteUrl} href={ev.websiteUrl ?? undefined} />
         </View>
-        <Text style={s.h3}>Before you go</Text>
+        {copy.beforeYouGo.length ? <Text style={s.h3}>Before you go</Text> : null}
         {copy.beforeYouGo.map((t, i) => (
           <View key={i} style={s.li} wrap={false}>
             <Text style={s.bullet}>•</Text>
             <Text style={{ flex: 1 }}>{t}</Text>
           </View>
         ))}
-        {ev.partnerType === 'partner' ? (
+        {ev.partnerType === 'partner' && hasContent(copy.partnerNote) ? (
           <View wrap={false}>
             <Text style={s.h3}>Construction Owners coverage</Text>
             <Text>{copy.partnerNote}</Text>

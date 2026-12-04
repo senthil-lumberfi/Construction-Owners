@@ -18,6 +18,7 @@ import {
   type GalleryRatio,
   type PlacedTile,
 } from '@/lib/gallery-layout'
+import { joinParts } from '@/lib/hasContent'
 import { focalPosition, mediaLoader } from '@/lib/media'
 import type { GalleryItem, MediaRef, VideoItem } from '@/lib/types'
 
@@ -104,7 +105,6 @@ function tileSizes(t: PlacedTile<GalleryItem>): string {
 export function MediaHub({
   eventKey,
   eventName,
-  shortName,
   videos,
   gallery,
   galleryRatio,
@@ -112,7 +112,6 @@ export function MediaHub({
 }: {
   eventKey: string
   eventName: string
-  shortName: string
   videos: VideoItem[]
   gallery: GalleryItem[]
   /** Site settings → "Gallery aspect ratio"; every tile has this shape. */
@@ -157,13 +156,14 @@ export function MediaHub({
 
   return (
     <>
-      <SecHead
-        id="hub-floor"
-        icon="video"
-        title="From the event floor"
-        aside={<small>On-site interviews by Construction Owners</small>}
-      >
-        {videos.length ? (
+      {/* Each section is left out when it has nothing to show (the hub nav drops its link). */}
+      {videos.length ? (
+        <SecHead
+          id="hub-floor"
+          icon="video"
+          title="From the event floor"
+          aside={<small>On-site interviews by Construction Owners</small>}
+        >
           <>
             <div className="vid-grid feature">
               <button
@@ -173,7 +173,7 @@ export function MediaHub({
               >
                 <Thumb v={videos[0]} index={0} eventKey={eventKey} />
                 <b>{videos[0].title}</b>
-                <small>{videos[0].who}</small>
+                {videos[0].who ? <small>{videos[0].who}</small> : null}
               </button>
               <div className="vid-side">
                 {videos.slice(1, 4).map((v, k) => (
@@ -186,10 +186,7 @@ export function MediaHub({
                     <Thumb v={v} index={k + 1} eventKey={eventKey} />
                     <span>
                       <b>{v.title}</b>
-                      <small>
-                        {v.who}
-                        {v.duration ? ` · ${v.duration}` : ''}
-                      </small>
+                      <small>{joinParts([v.who, v.duration], ' · ')}</small>
                     </span>
                   </button>
                 ))}
@@ -206,24 +203,22 @@ export function MediaHub({
                   >
                     <Thumb v={v} index={k + 4} eventKey={eventKey} />
                     <b>{v.title}</b>
-                    <small>{v.who}</small>
+                    {v.who ? <small>{v.who}</small> : null}
                   </button>
                 ))}
               </div>
             ) : null}
           </>
-        ) : (
-          <div className="empty">On-site interviews will appear here during the event.</div>
-        )}
-      </SecHead>
+        </SecHead>
+      ) : null}
 
-      <SecHead
-        id="hub-gallery"
-        icon="photo"
-        title="Media gallery"
-        aside={<small>Select a photo to enlarge</small>}
-      >
-        {gallery.length ? (
+      {gallery.length ? (
+        <SecHead
+          id="hub-gallery"
+          icon="photo"
+          title="Media gallery"
+          aside={<small>Select a photo to enlarge</small>}
+        >
           <>
             <div
               className="gal-wrap"
@@ -247,21 +242,18 @@ export function MediaHub({
                           }}
                           type="button"
                           style={tileStyle(t)}
-                          aria-label={`Open photo: ${p.caption}`}
+                          aria-label={`Open photo: ${p.caption || p.image?.alt || i + 1}`}
                           onClick={() => setOpen({ kind: 'photo', index: i })}
                         >
+                          {/* Photos without a file are left out in src/lib/cms.ts. */}
                           {p.image ? (
                             <MediaImage
                               media={p.image}
                               alt={p.image.alt || p.caption}
                               sizes={tileSizes(t)}
                             />
-                          ) : (
-                            <span className="bg">
-                              <SceneArt index={i} id={`${eventKey}-p`} />
-                            </span>
-                          )}
-                          <span className="cap">{p.caption}</span>
+                          ) : null}
+                          {p.caption ? <span className="cap">{p.caption}</span> : null}
                         </button>
                       )
                     })}
@@ -288,10 +280,8 @@ export function MediaHub({
               <span>{gallery.length} photos · Photos by Construction Owners</span>
             </div>
           </>
-        ) : (
-          <div className="empty">Photos from the floor will appear here during the event.</div>
-        )}
-      </SecHead>
+        </SecHead>
+      ) : null}
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent
@@ -307,45 +297,28 @@ export function MediaHub({
               ×
             </DialogClose>
             <div className="stage">
-              {video ? (
-                video.embedUrl ? (
-                  /\.mp4($|\?)/.test(video.embedUrl) ? (
-                    <video src={video.embedUrl} controls autoPlay playsInline />
-                  ) : (
-                    <iframe
-                      src={video.embedUrl}
-                      title={video.title}
-                      allow="autoplay; fullscreen; picture-in-picture"
-                      allowFullScreen
-                    />
-                  )
+              {/* Videos without a link and photos without a file are left out in src/lib/cms.ts. */}
+              {video?.embedUrl ? (
+                /\.mp4($|\?)/.test(video.embedUrl) ? (
+                  <video src={video.embedUrl} controls autoPlay playsInline />
                 ) : (
-                  <>
-                    <SceneArt index={(open?.index ?? 0) + 3} id={`${eventKey}-lb`} />
-                    <div className="soon">
-                      <div>
-                        <b>Interview video coming soon</b>
-                        <span>
-                          This interview publishes once it’s recorded on the floor at {shortName}.
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                )
-              ) : photo ? (
-                photo.image ? (
-                  // The whole photo, uncropped (object-fit: contain).
-                  <Image
-                    loader={mediaLoader(photo.image)}
-                    src={photo.image.url}
-                    alt={photo.image.alt || photo.caption}
-                    fill
-                    sizes="(max-width: 1000px) 100vw, 960px"
-                    style={{ objectFit: 'contain' }}
+                  <iframe
+                    src={video.embedUrl}
+                    title={video.title}
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
                   />
-                ) : (
-                  <SceneArt index={open?.index ?? 0} id={`${eventKey}-lbp`} />
                 )
+              ) : photo?.image ? (
+                // The whole photo, uncropped (object-fit: contain).
+                <Image
+                  loader={mediaLoader(photo.image)}
+                  src={photo.image.url}
+                  alt={photo.image.alt || photo.caption}
+                  fill
+                  sizes="(max-width: 1000px) 100vw, 960px"
+                  style={{ objectFit: 'contain' }}
+                />
               ) : null}
             </div>
             <div className="meta">
@@ -354,10 +327,16 @@ export function MediaHub({
                   <b>{video ? video.title : photo?.caption}</b>
                 </DialogTitle>
                 <small>
-                  {video
-                    ? `${video.who}${video.duration ? ` · ${video.duration}` : ''}`
-                    : `Photo ${(open?.index ?? 0) + 1} of ${gallery.length} · Construction Owners`}{' '}
-                  · {eventName}
+                  {joinParts(
+                    video
+                      ? [video.who, video.duration, eventName]
+                      : [
+                          `Photo ${(open?.index ?? 0) + 1} of ${gallery.length}`,
+                          'Construction Owners',
+                          eventName,
+                        ],
+                    ' · ',
+                  )}
                 </small>
               </div>
               <div className="nav">

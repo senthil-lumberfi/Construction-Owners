@@ -6,6 +6,8 @@ import { shortRange } from '@/lib/dates'
 import { place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { HomeData } from '@/lib/types'
+import { Section } from '@/components/Section'
+import { hasContent, joinParts } from '@/lib/hasContent'
 
 /** Home hero (design `section.hero`): heading, intro with the live count, search, quick links, hero card. */
 export function Hero({
@@ -19,13 +21,20 @@ export function Hero({
       <div className="wrap">
         <div>
           <h1 className="display">{copy.title}</h1>
-          <p className="lede">{copy.lede.replaceAll('{count}', String(eventCount))}</p>
+          <Section show={hasContent(copy.lede)}>
+            <p className="lede">{copy.lede.replaceAll('{count}', String(eventCount))}</p>
+          </Section>
           {/* Plain GET form: works without JS; next/form makes it a client navigation. */}
           <Form className="search" role="search" action="/events">
             <label className="sr" htmlFor="hq">
               Search events
             </label>
-            <input id="hq" name="q" placeholder={copy.searchPlaceholder} autoComplete="off" />
+            <input
+              id="hq"
+              name="q"
+              placeholder={copy.searchPlaceholder || undefined}
+              autoComplete="off"
+            />
             <button className="btn pri" type="submit">
               Search
             </button>
@@ -45,7 +54,11 @@ export function Hero({
             <Poster event={hero.event} badge={hero.badge} />
             <h3>{hero.event.name}</h3>
             <p>
-              {shortRange(hero.event)}, {hero.event.startDate.slice(0, 4)}, {place(hero.event)}
+              {joinParts([
+                shortRange(hero.event),
+                hero.event.startDate.slice(0, 4),
+                place(hero.event),
+              ])}
             </p>
           </Link>
         ) : null}

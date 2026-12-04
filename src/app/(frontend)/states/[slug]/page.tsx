@@ -7,6 +7,7 @@ import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { joinParts } from '@/lib/hasContent'
 
 export const revalidate = 3600
 // States/provinces with no events 404, but one that gets its first event renders
@@ -20,7 +21,8 @@ export async function generateStaticParams() {
 }
 
 function lead(name: string, count: number, cities: string[]) {
-  return `${plural(count, 'event')} in ${name} this year, in ${cities.join(', ')}.`
+  const where = joinParts(cities)
+  return `${plural(count, 'event')} in ${name} this year${where ? `, in ${where}` : ''}.`
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

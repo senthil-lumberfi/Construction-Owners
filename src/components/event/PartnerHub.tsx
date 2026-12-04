@@ -6,6 +6,7 @@ import Image from 'next/image'
 
 import { UiIcon } from '@/components/icons'
 import { fmtDate } from '@/lib/dates'
+import { joinParts } from '@/lib/hasContent'
 import type { NewsItem } from '@/lib/types'
 
 export function PartnerBanner({ shortName }: { shortName: string }) {
@@ -20,8 +21,10 @@ export function PartnerBanner({ shortName }: { shortName: string }) {
   )
 }
 
+/** Hidden when there are no stories (the hub nav drops its link too). */
 export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
   const items = [...news].sort((a, b) => b.date.localeCompare(a.date))
+  if (!items.length) return null
   return (
     <div className="ev-sec" id="hub-news">
       <div className="sec-head">
@@ -42,54 +45,48 @@ export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
           </small>
         )}
       </div>
-      {items.length ? (
-        <>
-          <div className="news">
-            {items.map((n, i) => {
-              const lead = i === 0
-              const body = (
-                <>
-                  {lead ? null : (
-                    <div className="nd">
-                      <b>{fmtDate(n.date, { month: 'short', day: 'numeric' })}</b>
-                      {n.date.slice(0, 4)}
-                    </div>
-                  )}
-                  <div>
-                    <span className="tag">{lead ? `${n.tag} · ${fmtDate(n.date)}` : n.tag}</span>
-                    <h3>{n.title}</h3>
-                    {n.excerpt ? <p>{n.excerpt}</p> : null}
-                  </div>
-                </>
-              )
-              const cls = lead ? 'news-item lead-story' : 'news-item'
-              return n.url ? (
-                <a key={n.id} className={cls} href={n.url} target="_blank" rel="noopener">
-                  {body}
-                </a>
-              ) : (
-                <div key={n.id} className={cls}>
-                  {body}
+      <div className="news">
+        {items.map((n, i) => {
+          const lead = i === 0
+          const body = (
+            <>
+              {lead ? null : (
+                <div className="nd">
+                  <b>{fmtDate(n.date, { month: 'short', day: 'numeric' })}</b>
+                  {n.date.slice(0, 4)}
                 </div>
-              )
-            })}
-          </div>
-          <div className="news-more">
-            <a
-              className="link"
-              href="https://www.constructionowners.com/news"
-              target="_blank"
-              rel="noopener"
-            >
-              More news on ConstructionOwners.com →
+              )}
+              <div>
+                <span className="tag">
+                  {lead ? joinParts([n.tag, fmtDate(n.date)], ' · ') : n.tag}
+                </span>
+                <h3>{n.title}</h3>
+                {n.excerpt ? <p>{n.excerpt}</p> : null}
+              </div>
+            </>
+          )
+          const cls = lead ? 'news-item lead-story' : 'news-item'
+          return n.url ? (
+            <a key={n.id} className={cls} href={n.url} target="_blank" rel="noopener">
+              {body}
             </a>
-          </div>
-        </>
-      ) : (
-        <div className="empty">
-          Coverage starts closer to the event. Subscribe above to get stories as they publish.
-        </div>
-      )}
+          ) : (
+            <div key={n.id} className={cls}>
+              {body}
+            </div>
+          )
+        })}
+      </div>
+      <div className="news-more">
+        <a
+          className="link"
+          href="https://www.constructionowners.com/news"
+          target="_blank"
+          rel="noopener"
+        >
+          More news on ConstructionOwners.com →
+        </a>
+      </div>
     </div>
   )
 }

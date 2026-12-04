@@ -8,6 +8,7 @@ import type { ReactNode } from 'react'
 
 import { UiIcon } from '@/components/icons'
 import type { Event, Segment } from '@/lib/types'
+import { hasContent } from '@/lib/hasContent'
 
 export function Chip({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -41,7 +42,7 @@ export function EventChips({ event }: { event: Event }) {
   return (
     <>
       <SegmentChip segment={event.segment} />
-      <span className="chip">{event.format}</span>
+      {hasContent(event.format) ? <span className="chip">{event.format}</span> : null}
       {event.status === 'cancelled' ? <span className="chip cancel">Cancelled</span> : null}
       {event.datesConfirmed ? null : <span className="chip">Dates to confirm</span>}
       {event.partnerType === 'partner' ? <PartnerChip /> : null}

@@ -3,6 +3,7 @@
  * `shortName`, `isPartner`). Client-safe.
  */
 import type { Event } from './types'
+import { joinParts } from '@/lib/hasContent'
 
 type Placed = Pick<Event, 'city' | 'region' | 'venue'>
 
@@ -19,12 +20,12 @@ export function slugify(s: string): string {
 
 /** "Las Vegas, NV" or "Mississauga, ON, Canada". */
 export function place(e: Placed): string {
-  return `${e.city.name}, ${e.region.code}${e.region.country === 'CA' ? ', Canada' : ''}`
+  return joinParts([e.city.name, e.region.code, e.region.country === 'CA' && 'Canada'])
 }
 
 /** Venue + place when the venue is known. */
 export function fullPlace(e: Placed): string {
-  return e.venue ? `${e.venue}, ${place(e)}` : place(e)
+  return joinParts([e.venue, place(e)])
 }
 
 /** Name without the trailing year, "Annual Conference & Exhibition" or a leading "The". */
