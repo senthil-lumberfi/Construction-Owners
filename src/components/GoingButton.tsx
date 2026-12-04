@@ -2,39 +2,38 @@
 
 /**
  * "I’m going" / "✓ Going" toggle (design `goingBtn` / `toggleGoing`).
- * First use opens the profile dialog; the pick is saved once it's submitted.
- * The button flips straight away; the markGoing server action confirms it.
- * When already going, it opens the "Remove from My events?" dialog instead.
+ * "I’m going" always opens the RSVP popup (prefilled on a returning device); the
+ * RSVP goes to the email typed there. When going, it opens the "Remove from My
+ * events?" dialog instead. Going covers every email on this device: "✓ Going
+ * (2 emails)" when more than one of them is going.
  */
-import { useToast, useVisitor } from '@/components/VisitorProvider'
-import { shortName } from '@/lib/format'
+import { useVisitor } from '@/components/VisitorProvider'
 import { cn } from '@/lib/utils'
 
 export function GoingButton({
   eventId,
   eventName,
+  visitorId,
   small = true,
   secondary = false,
 }: {
   eventId: string
   eventName: string
+  /** My events rows: this button is for one email's RSVP only. */
+  visitorId?: string
   small?: boolean
   /** Featured cards: grey button instead of orange when not going. */
   secondary?: boolean
 }) {
-  const { isGoing, requireProfile, markGoing, requestRemove } = useVisitor()
-  const toast = useToast()
-  const going = isGoing(eventId)
+  const { isGoing, goingEmails, openRsvp, requestRemove } = useVisitor()
+  const emails = goingEmails(eventId)
+  const going = visitorId ? emails.includes(visitorId) : isGoing(eventId)
+  const n = visitorId ? 1 : emails.length
 
   async function onClick() {
     // Removing is never instant: confirm with a reason first (toast with Undo after).
-    if (going) {
-      await requestRemove(eventId, eventName)
-      return
-    }
-    if (!(await requireProfile('going'))) return
-    toast(`Added ${shortName({ name: eventName })} to My events`)
-    await markGoing(eventId)
+    if (going) await requestRemove(eventId, eventName, visitorId)
+    else await openRsvp(eventId, eventName)
   }
 
   return (
@@ -44,7 +43,7 @@ export function GoingButton({
       aria-pressed={going}
       onClick={onClick}
     >
-      {going ? '✓ Going' : 'I’m going'}
+      {going ? (n > 1 ? `✓ Going (${n} emails)` : '✓ Going') : 'I’m going'}
     </button>
   )
 }

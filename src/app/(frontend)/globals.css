@@ -422,6 +422,18 @@
   .dlg .opt{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin-top:16px}
   .dlg .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
   .dlg .err{color:#E0533A;font-size:13px;margin-top:8px;min-height:1em}
+  .dlg .err.info{color:var(--ink);font-weight:600}
+  /* Text-style button (“Not you? Use a different email”, “Forget this device”). */
+  .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:14px;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .linkbtn:hover{text-decoration-thickness:2px}
+  .dlg .not-you{display:inline-block;margin-top:6px;font-size:13px}
+  /* My events: actions, email filter and per-row email tag. */
+  .mine-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px}
+  .mine-forget{margin-top:16px}
+  .mail-filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .mail-filter .chip{cursor:pointer;font-family:inherit}
+  .mail-filter .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .etag{display:inline-flex;align-items:center;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
   .dlg-content.media{overflow:hidden;max-width:960px;background:#fff;color:var(--ink)}
   .media-in{position:relative}
   .media-in .stage{aspect-ratio:16/9;position:relative;background:#000;border-radius:16px 16px 0 0;overflow:hidden}

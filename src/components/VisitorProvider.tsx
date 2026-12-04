@@ -1,10 +1,12 @@
 'use client'
 
 /**
- * Visitor context: server-backed visitor state, the profile gate and toasts.
- * `requireProfile()` opens the "Tell us who you are" dialog when the server has no
- * visitor for this browser yet and resolves true once it is saved, so the original
- * action ("I'm going", "Download event guide") continues (spec §4a, §7a).
+ * Visitor context: server-backed visitor state, the RSVP popup, the profile gate
+ * and toasts. `openRsvp()` opens the "Tell us who you are" popup for every
+ * "I'm going" (prefilled from the newest RSVP on this device); the RSVP goes to the
+ * email typed there. `requireProfile()` opens the same popup for a guide download
+ * only when the server has no visitor for this browser yet (spec §4a, §7a).
+ * A device can use several emails; going state covers all of them.
  *
  * Pages are statically cached, so per-visitor details (going marks, live counts,
  * the Insights link) come from `/api/visitor` after hydration.
@@ -22,6 +24,7 @@ import {
 import type { ReactNode } from 'react'
 
 import {
+  forgetDevice as forgetDeviceAction,
   markGoing as markGoingAction,
   removeGoing as removeGoingAction,
   restoreGoing as restoreGoingAction,
@@ -30,10 +33,16 @@ import {
   unsubscribeFromEvent,
 } from '@/app/(frontend)/actions/visitor'
 import { visitorStore, type ServerVisitorState, type VisitorState } from '@/lib/local-store'
-import type { GoingSummary } from '@/lib/types'
+import { shortName } from '@/lib/format'
+import type { DeviceEmail, GoingSummary } from '@/lib/types'
 import type { Cancel, Profile } from '@/lib/validators'
 
-import { ProfileDialog, type ProfileReason, type SegmentOption } from './ProfileDialog'
+import {
+  ProfileDialog,
+  type DialogMessage,
+  type ProfileReason,
+  type SegmentOption,
+} from './ProfileDialog'
 import { RemoveGoingDialog } from './RemoveGoingDialog'
 import { ToastProvider, useToast, useToastActionRef } from './Toast'
 
@@ -41,6 +50,8 @@ interface VisitorContextValue extends VisitorState {
   /** False until the browser has hydrated. */
   ready: boolean
   isGoing: (eventId: string) => boolean
+  /** Device emails (visitor ids) going to an event. */
+  goingEmails: (eventId: string) => string[]
   /** Going total for an event including this visitor's pending pick. */
   goingCount: (eventId: string) => number
   /** Live "Who's going" summary when fetched or updated in this session. */
@@ -50,12 +61,16 @@ interface VisitorContextValue extends VisitorState {
   loadSummary: (eventId: string) => void
   isSubscribed: (eventId: string) => boolean
   requireProfile: (reason?: ProfileReason) => Promise<boolean>
-  markGoing: (eventId: string) => Promise<boolean>
+  /** "I'm going": the RSVP popup. Resolves true once an RSVP was added. */
+  openRsvp: (eventId: string, eventName: string) => Promise<boolean>
   /**
-   * Asks "Remove … from My events?" with a reason, then removes the RSVP and shows a
-   * toast with Undo. Resolves true when removed, false on "Keep it".
+   * Asks "Remove … from My events?" with a reason, then removes one email's RSVP
+   * (`visitorId`, or the one chosen in the dialog) and shows a toast with Undo.
+   * Resolves true when removed, false on "Keep it".
    */
-  requestRemove: (eventId: string, eventName: string) => Promise<boolean>
+  requestRemove: (eventId: string, eventName: string, visitorId?: string) => Promise<boolean>
+  /** Clears the device cookie (RSVPs and emails stay). Resolves true when done. */
+  forgetDevice: () => Promise<boolean>
   subscribe: (eventId: string, email: string, website?: string) => Promise<string | null>
   unsubscribe: (eventId: string) => Promise<void>
   /** Email the visitor last used to subscribe (prefills the next form). */
@@ -94,13 +109,23 @@ function VisitorStateProvider({
   )
   const toast = useToast()
   const [dialogOpen, setDialogOpen] = useState(false)
+  // Remounts the profile dialog on every open (fresh form and prefill).
+  const [dialogKey, setDialogKey] = useState(0)
   const [reason, setReason] = useState<ProfileReason>('going')
   const [summaries, setSummaries] = useState<Record<string, GoingSummary>>({})
   const pending = useRef<((ok: boolean) => void) | null>(null)
-  // Remove confirmation: the event being removed (`n` remounts the dialog each time).
-  const [removing, setRemoving] = useState<{ eventId: string; name: string; n: number } | null>(
-    null,
-  )
+  // The event the popup is RSVPing to (null: a guide download's profile).
+  const rsvpFor = useRef<{ eventId: string; name: string } | null>(null)
+  // Remove confirmation (`n` remounts the dialog each time).
+  const [removing, setRemoving] = useState<{
+    eventId: string
+    name: string
+    n: number
+    /** The email to remove; null: ask when several are going. */
+    visitorId: string | null
+    choices: DeviceEmail[]
+    email: string | null
+  } | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
   const removeResolve = useRef<((ok: boolean) => void) | null>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
@@ -138,7 +163,23 @@ function VisitorStateProvider({
         }
       }
       settle(false)
+      rsvpFor.current = null
       setReason(why)
+      setDialogKey((k) => k + 1)
+      setDialogOpen(true)
+      return new Promise<boolean>((resolve) => {
+        pending.current = resolve
+      })
+    },
+    [settle],
+  )
+
+  const openRsvp = useCallback(
+    (eventId: string, name: string): Promise<boolean> => {
+      settle(false)
+      rsvpFor.current = { eventId, name }
+      setReason('going')
+      setDialogKey((k) => k + 1)
       setDialogOpen(true)
       return new Promise<boolean>((resolve) => {
         pending.current = resolve
@@ -148,12 +189,25 @@ function VisitorStateProvider({
   )
 
   const onSubmit = useCallback(
-    async (profile: Profile, website: string) => {
-      const res = await saveProfile({ profile, website })
-      if (!res.ok) {
-        toast(res.error)
+    async (profile: Profile, website: string): Promise<DialogMessage | void> => {
+      const target = rsvpFor.current
+      if (target) {
+        const res = await markGoingAction({ eventId: target.eventId, profile, website }).catch(
+          () => null,
+        )
+        if (!res?.ok) return { text: res && !res.ok ? res.error : FAILED, tone: 'error' }
+        visitorStore.setProfile(profile)
+        visitorStore.confirmGoing(res, target.eventId, res.summary.total)
+        setSummaries((m) => ({ ...m, [target.eventId]: res.summary }))
+        // Same email again: no duplicate; say so and let them use another email.
+        if (res.already) return { text: `You’re already going with ${res.already}`, tone: 'info' }
+        setDialogOpen(false)
+        settle(true)
+        toast(`Added ${shortName({ name: target.name })} to My events`)
         return
       }
+      const res = await saveProfile({ profile, website })
+      if (!res.ok) return { text: res.error, tone: 'error' }
       visitorStore.setProfile(profile)
       setDialogOpen(false)
       settle(true)
@@ -169,35 +223,34 @@ function VisitorStateProvider({
     [settle],
   )
 
-  // Marking is optimistic; removing goes through the confirm dialog (requestRemove).
-  const markGoing = useCallback(
-    async (eventId: string): Promise<boolean> => {
-      visitorStore.setGoing(eventId, true)
-      const res = await markGoingAction({ eventId }).catch(() => null)
-      if (!res?.ok) {
-        visitorStore.setGoing(eventId, false)
-        if (res && !res.ok && res.needProfile) visitorStore.forgetVisitor()
-        toast(res && !res.ok ? res.error : FAILED)
-        return false
-      }
-      visitorStore.confirmGoing(res.going, eventId, res.summary.total)
-      setSummaries((m) => ({ ...m, [eventId]: res.summary }))
-      return true
-    },
-    [toast],
-  )
-
   const settleRemove = useCallback((ok: boolean) => {
     removeResolve.current?.(ok)
     removeResolve.current = null
   }, [])
 
   const requestRemove = useCallback(
-    (eventId: string, name: string): Promise<boolean> => {
+    (eventId: string, name: string, visitorId?: string): Promise<boolean> => {
       settleRemove(false)
       returnFocus.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null
-      setRemoving((r) => ({ eventId, name, n: (r?.n ?? 0) + 1 }))
+      const s = visitorStore.getSnapshot()
+      const going = s.goingBy[eventId] ?? []
+      const masked = (id: string) => s.emails.find((e) => e.id === id)?.masked ?? null
+      // Several device emails going and none picked (event pages, cards): ask which.
+      const choices =
+        visitorId || going.length < 2
+          ? []
+          : going.map((id) => ({ id, masked: masked(id) ?? 'another email' }))
+      const one = visitorId ?? (going.length === 1 ? going[0] : null)
+      setRemoving((r) => ({
+        eventId,
+        name,
+        n: (r?.n ?? 0) + 1,
+        visitorId: one,
+        choices,
+        // Name the email only when the device uses more than one.
+        email: one && s.emails.length > 1 ? masked(one) : null,
+      }))
       setRemoveOpen(true)
       return new Promise<boolean>((resolve) => {
         removeResolve.current = resolve
@@ -208,15 +261,13 @@ function VisitorStateProvider({
 
   const undoRemove = useCallback(
     async (eventId: string, cancellationId: number) => {
-      visitorStore.setGoing(eventId, true)
       const res = await restoreGoingAction({ eventId, cancellationId }).catch(() => null)
       if (!res?.ok) {
-        visitorStore.setGoing(eventId, false)
         if (res && !res.ok && res.needProfile) visitorStore.forgetVisitor()
         toast(res && !res.ok ? res.error : FAILED)
         return
       }
-      visitorStore.confirmGoing(res.going, eventId, res.summary.total)
+      visitorStore.confirmGoing(res, eventId, res.summary.total)
       setSummaries((m) => ({ ...m, [eventId]: res.summary }))
       toast('Added back to your events.')
     },
@@ -224,12 +275,13 @@ function VisitorStateProvider({
   )
 
   const confirmRemove = useCallback(
-    async (cancel: Cancel): Promise<string | null> => {
+    async (cancel: Cancel, chosen: string | null): Promise<string | null> => {
       if (!removing) return null
       const { eventId } = removing
-      const res = await removeGoingAction({ eventId, ...cancel }).catch(() => null)
+      const visitorId = removing.visitorId ?? chosen
+      const res = await removeGoingAction({ eventId, visitorId, ...cancel }).catch(() => null)
       if (!res?.ok) return res && !res.ok ? res.error : FAILED
-      visitorStore.confirmGoing(res.going, eventId, res.summary.total)
+      visitorStore.confirmGoing(res, eventId, res.summary.total)
       setSummaries((m) => ({ ...m, [eventId]: res.summary }))
       setRemoveOpen(false)
       settleRemove(true)
@@ -285,14 +337,25 @@ function VisitorStateProvider({
       ...state,
       ready,
       isGoing: (id) => state.going.includes(id),
+      goingEmails: (id) => state.goingBy[id] ?? [],
       goingCount: (id) => Math.max(0, (state.counts[id] ?? 0) + delta(id)),
       summaryFor: (id) => summaries[id] ?? null,
       pendingDelta: delta,
       loadSummary,
       isSubscribed: (id) => state.subs.some((s) => s.eventId === id),
       requireProfile,
-      markGoing,
+      openRsvp,
       requestRemove,
+      forgetDevice: async () => {
+        const res = await forgetDeviceAction().catch(() => null)
+        if (!res?.ok) {
+          toast(FAILED)
+          return false
+        }
+        visitorStore.forgetDevice()
+        toast('This device is forgotten. Your RSVPs are kept.')
+        return true
+      },
       subscribe: async (eventId, email, website) => {
         const res = await subscribeToEvent({ eventId, email, website }).catch(() => null)
         if (!res?.ok) return res?.error ?? FAILED
@@ -309,14 +372,16 @@ function VisitorStateProvider({
         visitorStore.addGuide(eventId)
       },
     }
-  }, [state, ready, summaries, loadSummary, requireProfile, markGoing, requestRemove])
+  }, [state, ready, summaries, loadSummary, requireProfile, openRsvp, requestRemove, toast])
 
   return (
     <VisitorContext.Provider value={value}>
       {children}
       <ProfileDialog
+        key={dialogKey}
         open={dialogOpen}
         reason={reason}
+        initial={reason === 'going' ? state.me : null}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
         segments={segments}
@@ -325,6 +390,8 @@ function VisitorStateProvider({
         <RemoveGoingDialog
           key={removing.n}
           eventName={removing.name}
+          emails={removing.choices}
+          email={removing.email}
           open={removeOpen}
           onOpenChange={onRemoveOpenChange}
           onConfirm={confirmRemove}

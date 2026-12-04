@@ -19,11 +19,17 @@ export function EventRow({
   event,
   rank,
   why,
+  visitorId,
+  emailTag,
 }: {
   event: Event
   rank?: number
   /** Ranked guides: "why it made the list"; falls back to the audience. */
   why?: string | null
+  /** My events: the row is one email's RSVP (its button removes only that one). */
+  visitorId?: string
+  /** My events with several emails: the masked email (n***@gmail.com). */
+  emailTag?: string | null
 }) {
   const href = routes.event(event.slug)
   // Ranked guides: the "why" line, else the audience (agreed fallback); nothing when both are empty.
@@ -44,11 +50,17 @@ export function EventRow({
         </p>
         <div className="tags">
           <EventChips event={event} />
+          {emailTag ? (
+            <span className="etag">
+              <span className="sr">RSVP email: </span>
+              {emailTag}
+            </span>
+          ) : null}
         </div>
       </div>
       <div className="act">
         <GoingLabel eventId={event.id} />
-        <GoingButton eventId={event.id} eventName={event.name} />
+        <GoingButton eventId={event.id} eventName={event.name} visitorId={visitorId} />
       </div>
     </div>
   )

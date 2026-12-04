@@ -18,11 +18,14 @@ export function MonthGroupedList({
   events,
   empty = NO_MATCH,
   mid,
+  renderRow,
 }: {
   events: Event[]
   empty?: string
   /** Mid-page banner spot (renders nothing when no banner fits). */
   mid?: ReactNode
+  /** Custom rows for an event (My events: one row per email going). */
+  renderRow?: (event: Event) => ReactNode
 }) {
   if (!events.length)
     return (
@@ -41,9 +44,13 @@ export function MonthGroupedList({
         <Fragment key={month}>
           <div className="mgrp">
             <h2>{MONTHS[month]}</h2>
-            {list.map((e) => (
-              <EventRow key={e.id} event={e} />
-            ))}
+            {list.map((e) =>
+              renderRow ? (
+                <Fragment key={e.id}>{renderRow(e)}</Fragment>
+              ) : (
+                <EventRow key={e.id} event={e} />
+              ),
+            )}
           </div>
           {i === midAt - 1 ? mid : null}
         </Fragment>
