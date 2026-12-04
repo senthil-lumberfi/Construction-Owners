@@ -201,6 +201,14 @@ export const Events: CollectionConfig = {
                 { name: 'thumbnail', type: 'upload', relationTo: 'media' },
               ],
             },
+            // "Bulk add photos": uploads many photos and appends them as gallery rows.
+            {
+              name: 'galleryBulkAdd',
+              type: 'ui',
+              admin: {
+                components: { Field: '/components/admin/GalleryBulkAdd#GalleryBulkAdd' },
+              },
+            },
             {
               name: 'gallery',
               label: 'Photo gallery',

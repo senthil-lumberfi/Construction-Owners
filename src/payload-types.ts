@@ -310,7 +310,7 @@ export interface Event {
       }[]
     | null;
   /**
-   * Photos from the event. The grid arranges itself as a mosaic of small and large tiles with no gaps; every tile has the shape set in SEO defaults → Gallery aspect ratio. Large tiles go to highlighted photos first, then to the first photo of each group. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo. Only photos with a file are shown. Leave empty to hide this on the site.
+   * Use Bulk add photos to upload many at once. Best: 3:2 landscape, at least 1800×1200, JPG/WebP. Tick Highlight for the photos you want shown big.
    */
   gallery?:
     | {
