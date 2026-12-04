@@ -239,14 +239,33 @@ export const Pages: CollectionConfig = {
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }
 
+const WEBP = { format: 'webp', options: { quality: 80 } } as const
+
 export const Media: CollectionConfig = {
   slug: 'media',
   access: contentAccess,
   admin: { group: GROUP.content },
-  fields: [{ name: 'alt', type: 'text', required: true }],
+  fields: [
+    { name: 'alt', type: 'text', required: true },
+    // Warns (doesn't block) when an image is under 1200 px wide.
+    {
+      name: 'sizeWarning',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/ImageSizeWarning#ImageSizeWarning' } },
+    },
+  ],
   upload: {
     mimeTypes: ['image/*', 'video/mp4', 'application/pdf'],
-    imageSizes: [{ name: 'card', width: 800 }],
+    // Editors set the focal point; tiles crop around it (object-position).
+    focalPoint: true,
+    crop: true,
+    // Width-only, so nothing is cropped here. Skipped when the original is smaller;
+    // the site then uses the original (see src/lib/media.ts).
+    imageSizes: [
+      { name: 'thumb', width: 400, formatOptions: WEBP },
+      { name: 'card', width: 800, formatOptions: WEBP },
+      { name: 'large', width: 1600, formatOptions: WEBP },
+    ],
   },
 }
 

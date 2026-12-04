@@ -78,8 +78,6 @@ function buildCities(regionsByKey: Map<string, Region>): City[] {
   return [...seen.values()]
 }
 
-const GALLERY_SIZE = { '': 'normal', w: 'wide', t: 'tall' } as const
-
 function mapHub(eventId: string, f: ReferenceFeatured | undefined) {
   if (!f) return { hubBlurb: null, news: [], videos: [], gallery: [] }
   const news: NewsItem[] = f.news.map((n, i) => ({
@@ -102,7 +100,8 @@ function mapHub(eventId: string, f: ReferenceFeatured | undefined) {
     id: `${eventId}-photo-${i}`,
     caption: g.cap,
     image: g.src ? { url: g.src, alt: g.cap } : null,
-    size: GALLERY_SIZE[g.size],
+    // The reference's wide tiles become highlights (large tiles).
+    highlight: g.size === 'w',
   }))
   return { hubBlurb: f.blurb, news, videos, gallery }
 }

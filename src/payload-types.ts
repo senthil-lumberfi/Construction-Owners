@@ -297,14 +297,14 @@ export interface Event {
          */
         embedUrl?: string | null;
         /**
-         * Still image shown before the video plays. Shows on: the video card.
+         * Still image shown before the video plays: 16:9, at least 1280×720 px. It fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card.
          */
         thumbnail?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
   /**
-   * Photos from the event. Shows on: the media hub photo grid; clicking a photo opens a larger view.
+   * Photos from the event. The grid arranges itself: every 5 photos get one large tile and four small ones, and the last row is always filled. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo.
    */
   gallery?:
     | {
@@ -313,13 +313,13 @@ export interface Event {
          */
         caption: string;
         /**
-         * The photo itself. Shows on: the gallery grid.
+         * The photo itself: landscape 3:2 or 4:3, at least 1600×1200 px. Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid.
          */
         image?: (number | null) | Media;
         /**
-         * Required. How much room the photo takes in the grid.
+         * Tick to show this photo in a large tile. Large tiles are filled with highlighted photos first, in list order, then with the next photo in the list. Each group of 5 photos has one large tile.
          */
-        size: 'normal' | 'wide' | 'tall';
+        highlight?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -475,7 +475,7 @@ export interface Region {
   createdAt: string;
 }
 /**
- * Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Files are stored in Vercel Blob and anyone with the link can view them.
+ * Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: landscape 3:2 or 4:3, at least 1600×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text required. Files are stored in Vercel Blob and anyone with the link can view them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -500,7 +500,23 @@ export interface Media {
   focalX?: number | null;
   focalY?: number | null;
   sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
     card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -1262,7 +1278,7 @@ export interface EventsSelect<T extends boolean = true> {
     | {
         caption?: T;
         image?: T;
-        size?: T;
+        highlight?: T;
         id?: T;
       };
   meta?:
@@ -1420,7 +1436,27 @@ export interface MediaSelect<T extends boolean = true> {
   sizes?:
     | T
     | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
         card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
           | T
           | {
               url?: T;

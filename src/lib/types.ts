@@ -21,11 +21,22 @@ export interface SeoFields {
   includeInSitemap?: boolean | null
 }
 
+/** A generated image size (Payload `upload.imageSizes`, WebP). */
+export interface MediaSize {
+  url: string
+  width: number
+}
+
 export interface MediaRef {
   url: string
   alt: string
   width?: number | null
   height?: number | null
+  /** Focal point in % (0–100) from the editor; the crop centre for tiles. */
+  focalX?: number | null
+  focalY?: number | null
+  /** Smaller copies, narrowest first (thumb 400, card 800, large 1600 px). */
+  sizes?: MediaSize[]
 }
 
 export interface Segment {
@@ -80,13 +91,12 @@ export interface VideoItem {
   thumbnail: MediaRef | null
 }
 
-export type GallerySize = 'normal' | 'wide' | 'tall'
-
 export interface GalleryItem {
   id: ID
   caption: string
   image: MediaRef | null
-  size: GallerySize
+  /** Shown in a large tile (see src/lib/gallery-layout.ts). */
+  highlight: boolean
 }
 
 export type PartnerType = 'none' | 'partner' | 'coverage'

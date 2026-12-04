@@ -255,12 +255,13 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       'videos.thumbnail': {
         label: 'Thumbnail',
-        description: 'Still image shown before the video plays. Shows on: the video card.',
+        description:
+          'Still image shown before the video plays: 16:9, at least 1280×720 px. It fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card.',
       },
       gallery: {
         label: 'Photo gallery',
         description:
-          'Photos from the event. Shows on: the media hub photo grid; clicking a photo opens a larger view.',
+          'Photos from the event. The grid arranges itself: every 5 photos get one large tile and four small ones, and the last row is always filled. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo.',
       },
       'gallery.caption': {
         label: 'Caption',
@@ -269,12 +270,13 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       'gallery.image': {
         label: 'Photo',
-        description: 'The photo itself. Shows on: the gallery grid.',
+        description:
+          'The photo itself: landscape 3:2 or 4:3, at least 1600×1200 px. Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid.',
       },
-      'gallery.size': {
-        label: 'Tile size',
-        description: 'Required. How much room the photo takes in the grid.',
-        options: { normal: 'Normal', wide: 'Wide (two columns)', tall: 'Tall (two rows)' },
+      'gallery.highlight': {
+        label: 'Highlight',
+        description:
+          'Tick to show this photo in a large tile. Large tiles are filled with highlighted photos first, in list order, then with the next photo in the list. Each group of 5 photos has one large tile.',
       },
       meta: seoGroup('{Event name}', 'the start of “About the event”'),
       ...seoExtras,
@@ -538,7 +540,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 
   media: {
     description:
-      'Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Files are stored in Vercel Blob and anyone with the link can view them.',
+      'Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: landscape 3:2 or 4:3, at least 1600×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text required. Files are stored in Vercel Blob and anyone with the link can view them.',
     fields: {
       alt: {
         label: 'Alt text',

@@ -207,17 +207,8 @@ export const Events: CollectionConfig = {
               fields: [
                 { name: 'caption', type: 'text', required: true },
                 { name: 'image', type: 'upload', relationTo: 'media' },
-                {
-                  name: 'size',
-                  type: 'select',
-                  required: true,
-                  defaultValue: 'normal',
-                  options: [
-                    { label: 'Normal', value: 'normal' },
-                    { label: 'Wide', value: 'wide' },
-                    { label: 'Tall', value: 'tall' },
-                  ],
-                },
+                // Puts the photo in a large (2×2) slot; see src/lib/gallery-layout.ts.
+                { name: 'highlight', type: 'checkbox', defaultValue: false },
               ],
             },
           ],

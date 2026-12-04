@@ -6,6 +6,7 @@ import * as migration_20261203_083218_rsvp_cancellations from './20261203_083218
 import * as migration_20261203_094702_safe_deletes from './20261203_094702_safe_deletes'
 import * as migration_20261203_103743_featured_home_copy_guide_pdf from './20261203_103743_featured_home_copy_guide_pdf'
 import * as migration_20261203_115820_clear_seeded_guide_why from './20261203_115820_clear_seeded_guide_why'
+import * as migration_20261204_042612_gallery_highlight_media_sizes from './20261204_042612_gallery_highlight_media_sizes'
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261203_115820_clear_seeded_guide_why.up,
     down: migration_20261203_115820_clear_seeded_guide_why.down,
     name: '20261203_115820_clear_seeded_guide_why',
+  },
+  {
+    up: migration_20261204_042612_gallery_highlight_media_sizes.up,
+    down: migration_20261204_042612_gallery_highlight_media_sizes.down,
+    name: '20261204_042612_gallery_highlight_media_sizes',
   },
 ]

@@ -110,7 +110,20 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   const mediaRef = (v: Rel<MediaDoc>): MediaRef | null => {
     const id = relId(v)
     const m = id ? mediaById.get(id) : undefined
-    return m?.url ? { url: m.url, alt: m.alt, width: m.width, height: m.height } : null
+    if (!m?.url) return null
+    const sizes = (['thumb', 'card', 'large'] as const)
+      .map((k) => m.sizes?.[k])
+      .filter((z): z is { url: string; width: number } => Boolean(z?.url && z.width))
+      .map((z) => ({ url: z.url, width: z.width }))
+    return {
+      url: m.url,
+      alt: m.alt,
+      width: m.width,
+      height: m.height,
+      focalX: m.focalX,
+      focalY: m.focalY,
+      sizes,
+    }
   }
   const seo = (d: MetaDoc): SeoFields | null =>
     d.meta
@@ -222,7 +235,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
               id: g.id ?? `${id}-photo-${i}`,
               caption: g.caption,
               image: image ? { ...image, alt: image.alt || g.caption } : null,
-              size: g.size,
+              highlight: Boolean(g.highlight),
             }
           })
         : [],

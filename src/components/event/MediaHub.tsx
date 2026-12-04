@@ -6,13 +6,14 @@
  * prev/next buttons and arrow keys.
  */
 import Image from 'next/image'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { SceneArt } from '@/components/event/SceneArt'
 import { UiIcon } from '@/components/icons'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import type { GalleryItem, VideoItem } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { gridArea, layoutGallery, type PlacedTile } from '@/lib/gallery-layout'
+import { focalPosition, mediaLoader } from '@/lib/media'
+import type { GalleryItem, MediaRef, VideoItem } from '@/lib/types'
 
 type Open = { kind: 'video' | 'photo'; index: number } | null
 
@@ -49,7 +50,7 @@ function Thumb({ v, index, eventKey }: { v: VideoItem; index: number; eventKey: 
   return (
     <span className="th">
       {v.thumbnail ? (
-        <Image src={v.thumbnail.url} alt="" fill sizes="(max-width: 760px) 100vw, 480px" />
+        <MediaImage media={v.thumbnail} alt="" sizes="(max-width: 760px) 100vw, 480px" />
       ) : (
         <span className="bg">
           <SceneArt index={index + 3} id={`${eventKey}-v`} />
@@ -63,6 +64,32 @@ function Thumb({ v, index, eventKey }: { v: VideoItem; index: number; eventKey: 
       {v.who ? <span className="who">{v.who}</span> : null}
     </span>
   )
+}
+
+/** A Payload image that fills its box: Payload's sizes, cropped around the focal point. */
+function MediaImage({ media, alt, sizes }: { media: MediaRef; alt: string; sizes: string }) {
+  return (
+    <Image
+      loader={mediaLoader(media)}
+      src={media.url}
+      alt={alt}
+      fill
+      sizes={sizes}
+      style={{ objectFit: 'cover', objectPosition: focalPosition(media) }}
+    />
+  )
+}
+
+/** Grid position (desktop + phone) as CSS variables read by `.gal button`. */
+function tileStyle(t: PlacedTile<GalleryItem>): CSSProperties {
+  const d = gridArea(t.desktop)
+  const p = gridArea(t.phone)
+  return { '--dc': d.column, '--dr': d.row, '--pc': p.column, '--pr': p.row } as CSSProperties
+}
+
+/** Rough rendered width, so the browser picks a fitting size (main column ≈ 820px). */
+function tileSizes(t: PlacedTile<GalleryItem>): string {
+  return `(max-width: 760px) ${t.phone.cols * 50}vw, ${t.desktop.cols * 205}px`
 }
 
 export function MediaHub({
@@ -79,12 +106,15 @@ export function MediaHub({
   gallery: GalleryItem[]
 }) {
   const [open, setOpen] = useState<Open>(null)
-  const list = open?.kind === 'video' ? videos : gallery
+  // Photos in the order the grid shows them; the lightbox steps through the same order.
+  const tiles = useMemo(() => layoutGallery(gallery, (g) => g.highlight), [gallery])
+  const photos = useMemo(() => tiles.map((t) => t.item), [tiles])
+  const list = open?.kind === 'video' ? videos : photos
   const step = (d: number) =>
     setOpen((o) => (o ? { ...o, index: (o.index + d + list.length) % list.length } : o))
 
   const video = open?.kind === 'video' ? videos[open.index] : null
-  const photo = open?.kind === 'photo' ? gallery[open.index] : null
+  const photo = open?.kind === 'photo' ? photos[open.index] : null
 
   return (
     <>
@@ -157,29 +187,31 @@ export function MediaHub({
         {gallery.length ? (
           <>
             <div className="gal">
-              {gallery.map((p, i) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={cn(p.size === 'wide' && 'w', p.size === 'tall' && 't')}
-                  aria-label={`Open photo: ${p.caption}`}
-                  onClick={() => setOpen({ kind: 'photo', index: i })}
-                >
-                  {p.image ? (
-                    <Image
-                      src={p.image.url}
-                      alt={p.image.alt || p.caption}
-                      fill
-                      sizes="(max-width: 760px) 50vw, 300px"
-                    />
-                  ) : (
-                    <span className="bg">
-                      <SceneArt index={i} id={`${eventKey}-p`} />
-                    </span>
-                  )}
-                  <span className="cap">{p.caption}</span>
-                </button>
-              ))}
+              {tiles.map((t, i) => {
+                const p = t.item
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    style={tileStyle(t)}
+                    aria-label={`Open photo: ${p.caption}`}
+                    onClick={() => setOpen({ kind: 'photo', index: i })}
+                  >
+                    {p.image ? (
+                      <MediaImage
+                        media={p.image}
+                        alt={p.image.alt || p.caption}
+                        sizes={tileSizes(t)}
+                      />
+                    ) : (
+                      <span className="bg">
+                        <SceneArt index={i} id={`${eventKey}-p`} />
+                      </span>
+                    )}
+                    <span className="cap">{p.caption}</span>
+                  </button>
+                )
+              })}
             </div>
             <div className="gal-more">
               <span>{gallery.length} photos · Photos by Construction Owners</span>
@@ -231,11 +263,14 @@ export function MediaHub({
                 )
               ) : photo ? (
                 photo.image ? (
+                  // The whole photo, uncropped (object-fit: contain).
                   <Image
+                    loader={mediaLoader(photo.image)}
                     src={photo.image.url}
                     alt={photo.image.alt || photo.caption}
                     fill
-                    sizes="960px"
+                    sizes="(max-width: 1000px) 100vw, 960px"
+                    style={{ objectFit: 'contain' }}
                   />
                 ) : (
                   <SceneArt index={open?.index ?? 0} id={`${eventKey}-lbp`} />
