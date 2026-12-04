@@ -1,17 +1,85 @@
 /**
- * Media gallery tile placement. Every gallery fills complete rows, with no gaps:
+ * Media gallery mosaic. Every photo keeps the gallery's aspect ratio, and the grid
+ * is always a full rectangle (no empty cells).
  *
- * Desktop (4 columns): blocks of 5 photos, one large tile (2×2) plus four normal
- * tiles beside it, the large tile alternating left / right per block. Leftover
- * photos fill one last row: 1 → 4 columns, 2 → 2 + 2, 3 → 2 + 1 + 1, 4 → 1 each.
+ * Tiles come in two sizes: small (1 column × 1 row) and big (2 columns × 2 rows).
+ * Desktop has 4 columns, built from blocks:
+ *   A = big + 4 small (2 rows), the big tile alternating left / right per A block
+ *   B = 2 big side by side (2 rows)
+ *   C = 4 small (1 row)
+ * `pickBlocks` uses exactly N photos with as many A blocks as possible, then a
+ * B / C mix that alternates block types. Special cases: 1 photo fills the width;
+ * 3 photos make one row of three equal tiles.
  *
- * Phone (2 columns): each block's large tile spans both columns and two rows,
- * then its normal tiles go in pairs; an odd last photo spans both columns.
+ * Phones have 2 columns: big tiles span the width (2 × 2), small tiles go in
+ * pairs, and a small tile left without a partner is shown big instead.
  *
- * Large slots take the photos marked "Highlight" first (in list order), then the
- * next photo in the list. Positions are explicit (no auto-flow), so the grid is
- * always a full rectangle. Client-safe; no React.
+ * Big slots go to photos marked "Highlight" first (in list order); the rest of
+ * the photos fill the remaining slots in list order. Desktop positions use a
+ * 12-column grid (small = 3, big = 6, a third = 4), so three equal tiles fit.
+ * Client-safe; no React.
  */
+
+export type GalleryRatio = '3:2' | '4:3' | '16:9' | '1:1'
+export const GALLERY_RATIOS: GalleryRatio[] = ['3:2', '4:3', '16:9', '1:1']
+export const DEFAULT_GALLERY_RATIO: GalleryRatio = '3:2'
+
+/** Width ÷ height. */
+export function ratioValue(r: GalleryRatio): number {
+  const [w, h] = r.split(':').map(Number)
+  return w / h
+}
+
+export type Block = 'A' | 'B' | 'C'
+/** `single`: one full-width photo; `trio`: one row of three; `blocks`: A/B/C blocks. */
+export type GalleryMode = 'single' | 'trio' | 'blocks'
+
+/**
+ * The blocks for N photos, in display order:
+ * 1. as many A blocks as possible (the most mosaic-like);
+ * 2. then the B / C mix that can be ordered without the same block twice in a
+ *    row (e.g. 8 photos: B C B, not B B B B);
+ * 3. then as many B blocks as possible.
+ * Blocks are ordered with the type that has the most left first (A, B, C on a tie),
+ * never the same type twice in a row unless only that type is left.
+ */
+export function pickBlocks(n: number): { mode: GalleryMode; blocks: Block[] } {
+  if (n <= 0) return { mode: 'blocks', blocks: [] }
+  if (n === 1) return { mode: 'single', blocks: [] }
+  if (n === 3) return { mode: 'trio', blocks: [] }
+
+  // Unavoidable back-to-back repeats once the blocks are interleaved.
+  const repeats = (c: Record<Block, number>) => {
+    const most = Math.max(c.A, c.B, c.C)
+    return Math.max(0, most - (c.A + c.B + c.C - most) - 1)
+  }
+  let counts: Record<Block, number> | null = null
+  for (let a = Math.floor(n / 5); a >= 0 && !counts; a--) {
+    const rest = n - 5 * a
+    const options: Record<Block, number>[] = []
+    for (let b = Math.floor(rest / 2); b >= 0; b--) {
+      if ((rest - 2 * b) % 4 === 0) options.push({ A: a, B: b, C: (rest - 2 * b) / 4 })
+    }
+    // Options run from most B to least, so a stable sort keeps "more B" on ties.
+    if (options.length) counts = options.sort((x, y) => repeats(x) - repeats(y))[0]
+  }
+  // Every N ≥ 2 except 3 has a combination; 3 is handled above.
+  if (!counts) throw new Error(`No gallery blocks for ${n} photos`)
+
+  const blocks: Block[] = []
+  const order: Block[] = ['A', 'B', 'C']
+  const total = counts.A + counts.B + counts.C
+  while (blocks.length < total) {
+    const prev = blocks[blocks.length - 1]
+    const left = order.filter((t) => counts[t] > 0)
+    const fresh = left.filter((t) => t !== prev)
+    const pool = fresh.length ? fresh : left
+    const next = pool.reduce((best, t) => (counts[t] > counts[best] ? t : best), pool[0])
+    blocks.push(next)
+    counts[next]--
+  }
+  return { mode: 'blocks', blocks }
+}
 
 /** A tile's grid position: 1-based column and row, plus how many it spans. */
 export interface Cell {
@@ -23,79 +91,113 @@ export interface Cell {
 
 export interface PlacedTile<T> {
   item: T
+  /** Big on desktop (2 × 2). */
+  big: boolean
+  /** Big on phones (full width, 2 rows). */
+  phoneBig: boolean
+  /** Desktop position on the 12-column grid. */
   desktop: Cell
+  /** Phone position on the 2-column grid. */
   phone: Cell
 }
 
-export const DESKTOP_COLUMNS = 4
-export const PHONE_COLUMNS = 2
-const BLOCK = 5
-
-/** Last-row column spans on desktop, by number of leftover photos. */
-const LEFTOVER_SPANS: Record<number, number[]> = {
-  1: [4],
-  2: [2, 2],
-  3: [2, 1, 1],
-  4: [1, 1, 1, 1],
+export interface GalleryLayout<T> {
+  mode: GalleryMode
+  blocks: Block[]
+  tiles: PlacedTile<T>[]
 }
 
-/**
- * Orders the photos as they appear (large tile first in each block) and places
- * each one. The returned order is the reading and lightbox order.
- */
-export function layoutGallery<T>(items: T[], isHighlight: (item: T) => boolean): PlacedTile<T>[] {
-  const blocks = Math.floor(items.length / BLOCK)
-  const used = new Set<number>()
-  const takeNext = () => {
-    const i = items.findIndex((_, k) => !used.has(k))
-    used.add(i)
-    return items[i]
-  }
-  const takeLarge = () => {
-    const i = items.findIndex((it, k) => !used.has(k) && isHighlight(it))
-    if (i === -1) return takeNext()
-    used.add(i)
-    return items[i]
-  }
+export const DESKTOP_COLUMNS = 12
+export const PHONE_COLUMNS = 2
 
-  const out: PlacedTile<T>[] = []
-  for (let b = 0; b < blocks; b++) {
-    const dRow = b * 2 + 1
-    const pRow = b * 4 + 1
-    const largeLeft = b % 2 === 0
-    const smallCol = largeLeft ? 3 : 1
-    out.push({
-      item: takeLarge(),
-      desktop: { col: largeLeft ? 1 : 3, row: dRow, cols: 2, rows: 2 },
-      phone: { col: 1, row: pRow, cols: 2, rows: 2 },
-    })
-    for (let s = 0; s < 4; s++) {
-      out.push({
-        item: takeNext(),
-        desktop: { col: smallCol + (s % 2), row: dRow + Math.floor(s / 2), cols: 1, rows: 1 },
-        phone: { col: 1 + (s % 2), row: pRow + 2 + Math.floor(s / 2), cols: 1, rows: 1 },
-      })
+type Slot = { big: boolean; desktop: Cell }
+
+function desktopSlots(mode: GalleryMode, blocks: Block[], n: number): Slot[] {
+  if (mode === 'single') return [{ big: false, desktop: { col: 1, row: 1, cols: 12, rows: 1 } }]
+  if (mode === 'trio') {
+    return [1, 5, 9].map((col) => ({ big: false, desktop: { col, row: 1, cols: 4, rows: 1 } }))
+  }
+  const slots: Slot[] = []
+  let row = 1
+  let aIndex = 0
+  for (const b of blocks) {
+    if (b === 'A') {
+      const bigLeft = aIndex++ % 2 === 0
+      const smallCol = bigLeft ? 7 : 1
+      slots.push({ big: true, desktop: { col: bigLeft ? 1 : 7, row, cols: 6, rows: 2 } })
+      for (let s = 0; s < 4; s++) {
+        slots.push({
+          big: false,
+          desktop: { col: smallCol + (s % 2) * 3, row: row + Math.floor(s / 2), cols: 3, rows: 1 },
+        })
+      }
+      row += 2
+    } else if (b === 'B') {
+      slots.push({ big: true, desktop: { col: 1, row, cols: 6, rows: 2 } })
+      slots.push({ big: true, desktop: { col: 7, row, cols: 6, rows: 2 } })
+      row += 2
+    } else {
+      for (let s = 0; s < 4; s++) {
+        slots.push({ big: false, desktop: { col: 1 + s * 3, row, cols: 3, rows: 1 } })
+      }
+      row += 1
+    }
+  }
+  if (slots.length !== n) throw new Error(`Gallery slots ${slots.length} ≠ photos ${n}`)
+  return slots
+}
+
+/** Places N photos: picks the blocks, fills big slots (highlights first), then phone positions. */
+export function layoutGallery<T>(items: T[], isHighlight: (item: T) => boolean): GalleryLayout<T> {
+  const { mode, blocks } = pickBlocks(items.length)
+  const slots = desktopSlots(mode, blocks, items.length)
+
+  // Highlighted photos take the big slots in order; everything else keeps list order.
+  const bigCount = slots.filter((s) => s.big).length
+  const highlighted = items.filter(isHighlight).slice(0, bigCount)
+  const rest = items.filter((it) => !highlighted.includes(it))
+  const queue = [...highlighted]
+  const assigned: T[] = slots.map((s) => (s.big && queue.length ? queue.shift()! : rest.shift()!))
+
+  // Phone: big tiles stay big; small tiles pair up; an unpaired small tile becomes big.
+  // The single photo of a one-photo gallery is shown big too.
+  const phoneBig = slots.map((s) => s.big || mode === 'single')
+  for (let i = 0; i < slots.length; ) {
+    if (phoneBig[i]) {
+      i++
+      continue
+    }
+    if (i + 1 < slots.length && !phoneBig[i + 1]) i += 2
+    else {
+      phoneBig[i] = true
+      i++
+    }
+  }
+  const phone: Cell[] = []
+  let row = 1
+  for (let i = 0; i < slots.length; i++) {
+    if (phoneBig[i]) {
+      phone.push({ col: 1, row, cols: 2, rows: 2 })
+      row += 2
+    } else {
+      phone.push({ col: 1, row, cols: 1, rows: 1 })
+      phone.push({ col: 2, row, cols: 1, rows: 1 })
+      i++
+      row += 1
     }
   }
 
-  const left = items.length - blocks * BLOCK
-  if (left > 0) {
-    const dRow = blocks * 2 + 1
-    const pRow = blocks * 4 + 1
-    let col = 1
-    LEFTOVER_SPANS[left].forEach((span, s) => {
-      const lastOdd = s === left - 1 && left % 2 === 1
-      out.push({
-        item: takeNext(),
-        desktop: { col, row: dRow, cols: span, rows: 1 },
-        phone: lastOdd
-          ? { col: 1, row: pRow + Math.floor(s / 2), cols: 2, rows: 1 }
-          : { col: 1 + (s % 2), row: pRow + Math.floor(s / 2), cols: 1, rows: 1 },
-      })
-      col += span
-    })
+  return {
+    mode,
+    blocks,
+    tiles: slots.map((s, i) => ({
+      item: assigned[i],
+      big: s.big,
+      phoneBig: phoneBig[i],
+      desktop: s.desktop,
+      phone: phone[i],
+    })),
   }
-  return out
 }
 
 /** CSS `grid-column` / `grid-row` values for a cell. */

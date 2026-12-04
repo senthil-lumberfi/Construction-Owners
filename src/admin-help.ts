@@ -261,7 +261,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       gallery: {
         label: 'Photo gallery',
         description:
-          'Photos from the event. The grid arranges itself: every 5 photos get one large tile and four small ones, and the last row is always filled. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo.',
+          'Photos from the event. The grid arranges itself as a mosaic of small and large tiles with no gaps; every tile has the shape set in SEO defaults → Gallery aspect ratio. Large tiles go to highlighted photos first, then to the first photo of each group. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo.',
       },
       'gallery.caption': {
         label: 'Caption',
@@ -271,12 +271,11 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       'gallery.image': {
         label: 'Photo',
         description:
-          'The photo itself: landscape 3:2 or 4:3, at least 1600×1200 px. Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid.',
+          'The photo itself, in the gallery aspect ratio (3:2 recommended, at least 1800×1200 px). Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid.',
       },
       'gallery.highlight': {
         label: 'Highlight',
-        description:
-          'Tick to show this photo in a large tile. Large tiles are filled with highlighted photos first, in list order, then with the next photo in the list. Each group of 5 photos has one large tile.',
+        description: 'Show this photo large in the gallery.',
       },
       meta: seoGroup('{Event name}', 'the start of “About the event”'),
       ...seoExtras,
@@ -540,7 +539,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 
   media: {
     description:
-      'Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: landscape 3:2 or 4:3, at least 1600×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text required. Files are stored in Vercel Blob and anyone with the link can view them.',
+      'Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: the gallery aspect ratio (SEO defaults; 3:2 recommended), at least 1800×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text required. Files are stored in Vercel Blob and anyone with the link can view them.',
     fields: {
       alt: {
         label: 'Alt text',
@@ -1048,6 +1047,17 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       footerDisclaimer: {
         label: 'Footer disclaimer',
         description: 'Required. Shows on: the small print at the bottom of the footer.',
+      },
+      galleryAspectRatio: {
+        label: 'Gallery aspect ratio',
+        description:
+          'Required. The shape of every photo in event media galleries (width:height). Upload gallery photos in this shape so nothing important is cropped; 3:2 suits most camera photos. Shows on: the event page “Media gallery”.',
+        options: {
+          '3:2': '3:2 (most camera photos)',
+          '4:3': '4:3',
+          '16:9': '16:9 (widescreen)',
+          '1:1': '1:1 (square)',
+        },
       },
       planningGuide: {
         label: 'Planning guide',

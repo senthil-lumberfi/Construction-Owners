@@ -3,6 +3,7 @@ import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
 import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
+import { DEFAULT_GALLERY_RATIO, GALLERY_RATIOS } from '@/lib/gallery-layout'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -135,6 +136,13 @@ export const SiteSettings: GlobalConfig = {
         },
         { name: 'partnerNote', type: 'textarea', defaultValue: PLANNING_GUIDE_COPY.partnerNote },
       ],
+    },
+    {
+      name: 'galleryAspectRatio',
+      type: 'select',
+      required: true,
+      defaultValue: DEFAULT_GALLERY_RATIO,
+      options: GALLERY_RATIOS.map((r) => ({ label: r, value: r })),
     },
   ],
   hooks: { afterChange: [revalidate] },

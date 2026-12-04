@@ -7,6 +7,7 @@
 import type { SegmentIconKey } from '@/components/icons'
 import type { CountryCode } from '@/data/types'
 import type { Role } from '@/data/options'
+import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
 
 export type ID = string
@@ -228,6 +229,8 @@ export interface SiteSettings {
   footerDisclaimer: string
   /** Automatic planning guide wording (HTML `downloadGuide`). */
   planningGuide: PlanningGuideCopy
+  /** Shape of every media gallery tile. */
+  galleryAspectRatio: GalleryRatio
 }
 
 export interface PageSeo {
