@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { BannerSpot } from '@/components/banners/BannerSpot'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { Chip, EventChips } from '@/components/Chip'
 import { AlertBox } from '@/components/event/AlertBox'
 import { HubNav } from '@/components/event/HubNav'
@@ -101,9 +102,7 @@ export default async function EventPage({ params }: Props) {
           <BannerSpot shape="narrow" />
         </aside>
         <article className="ev-main" id="ev-top">
-          <Breadcrumbs
-            items={[{ label: event.segment.label, href: routes.segment(event.segment.slug) }]}
-          />
+          <Breadcrumbs crumbs={getBreadcrumbs('event', event)} />
           <div className="ev-tags">
             <EventChips event={event} />
           </div>

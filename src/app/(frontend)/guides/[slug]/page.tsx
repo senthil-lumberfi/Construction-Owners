@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { MonthGroupedList, RankedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getGuide, getGuideSlugs } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
@@ -38,12 +39,7 @@ export default async function GuidePage({ params }: Props) {
   const guide = await getGuide(slug)
   if (!guide) return redirectOrNotFound(routes.guide(slug))
   return (
-    <ListingPage
-      crumb="Guides"
-      path={routes.guide(guide.slug)}
-      title={guide.title}
-      intro={guide.intro}
-    >
+    <ListingPage crumbs={getBreadcrumbs('guide', guide)} title={guide.title} intro={guide.intro}>
       <JsonLd
         data={itemListJsonLd(guide.title, routes.guide(guide.slug), guide.items, siteUrl())}
       />

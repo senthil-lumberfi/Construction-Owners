@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 
 import { BannerSpot } from '@/components/banners/BannerSpot'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { EventsBrowser, type BrowserFilters } from '@/components/events/EventsBrowser'
 import { MONTH_SLUGS } from '@/data/options'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getEvents, getPageSeo, getRegionsWithCounts, getSegments } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
@@ -53,6 +55,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   return (
     <div className="wrap">
       <div className="page-h" style={{ paddingBottom: 0 }}>
+        <Breadcrumbs crumbs={getBreadcrumbs('events')} />
         <h1 className="display">All 2027 construction events</h1>
         <p>
           Every event in the hub, by month. Filter by segment, state or month, or search for an

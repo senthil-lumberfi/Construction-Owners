@@ -1,22 +1,49 @@
 import Link from 'next/link'
-import { Fragment } from 'react'
 
-export interface Crumb {
-  label: string
-  href?: string
-}
+import { JsonLd } from '@/components/JsonLd'
+import { breadcrumbListJsonLd, type Crumb } from '@/lib/breadcrumbs'
+import { siteUrl } from '@/lib/site-url'
 
-/** "Explore / Segments" trail (design `.crumbs`). The first crumb is always Explore. */
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const all: Crumb[] = [{ label: 'Explore', href: '/' }, ...items]
+/**
+ * Breadcrumb trail above the page title (design `.crumbs`), plus the page's one
+ * BreadcrumbList built from the same crumbs. Every crumb links except the last.
+ * `structuredData={false}` for personal pages that aren't indexed (My events).
+ */
+export function Breadcrumbs({
+  crumbs,
+  structuredData = true,
+}: {
+  crumbs: Crumb[]
+  structuredData?: boolean
+}) {
+  if (crumbs.length < 2) return null
+  const data = structuredData ? breadcrumbListJsonLd(crumbs, siteUrl()) : null
+  const last = crumbs.length - 1
   return (
-    <nav className="crumbs" aria-label="Breadcrumb">
-      {all.map((c, i) => (
-        <Fragment key={`${c.label}-${i}`}>
-          {i > 0 ? ' / ' : null}
-          {c.href ? <Link href={c.href}>{c.label}</Link> : c.label}
-        </Fragment>
-      ))}
-    </nav>
+    <>
+      {data ? <JsonLd data={data} /> : null}
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((c, i) => (
+            <li key={c.url} className={i > 0 && i < last ? 'mid' : undefined}>
+              {i > 0 ? (
+                <span className="sep" aria-hidden="true">
+                  ›
+                </span>
+              ) : null}
+              {i === last ? (
+                <span aria-current="page" title={c.name}>
+                  {c.name}
+                </span>
+              ) : (
+                <Link href={c.url} title={c.name}>
+                  {c.name}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
   )
 }

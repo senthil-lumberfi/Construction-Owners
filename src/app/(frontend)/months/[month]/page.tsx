@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getEventsByMonth, getMonthSlugs } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
@@ -39,8 +40,7 @@ export default async function MonthPage({ params }: Props) {
   const { month, events } = data
   return (
     <ListingPage
-      crumb="Months"
-      path={routes.month(month.slug)}
+      crumbs={getBreadcrumbs('month', { ...month, year: 2027 })}
       title={`Construction events in ${month.name} 2027`}
       intro={lead(month.name, events.length)}
     >

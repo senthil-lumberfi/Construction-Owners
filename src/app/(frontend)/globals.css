@@ -256,6 +256,16 @@
   .page-h p{color:var(--muted);font-size:17px;max-width:640px;margin:14px 0 0}
   .crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
   .crumbs a{color:var(--muted)}
+  /* One line. A middle crumb takes at most 40% of the line, and long names end in an
+     ellipsis; the current page takes the rest; Home never shrinks. */
+  .crumbs ol{display:flex;align-items:baseline;min-width:0;margin:0;padding:0;list-style:none;white-space:nowrap}
+  .crumbs li{display:flex;align-items:baseline;flex:0 1 auto}
+  .crumbs li:first-child{flex-shrink:0}
+  .crumbs li.mid{max-width:40%}
+  .crumbs li:last-child{min-width:0}
+  .crumbs li>a,.crumbs li>[aria-current]{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .crumbs .sep{flex:none;margin:0 7px}
+  .crumbs a:hover{color:var(--ink);text-decoration:underline}
   .filters{display:grid;grid-template-columns:2fr 1fr 1fr .8fr auto;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:20px}
   .filters input,.filters select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit}
   .filters label.ck{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}

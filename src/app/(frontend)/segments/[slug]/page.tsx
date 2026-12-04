@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getEventsBySegment, getSegmentSlugs } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
@@ -37,8 +38,7 @@ export default async function SegmentPage({ params }: Props) {
   const { segment, events } = data
   return (
     <ListingPage
-      crumb="Segments"
-      path={routes.segment(segment.slug)}
+      crumbs={getBreadcrumbs('segment', segment)}
       title={`${segment.label} events in 2027`}
       intro={joinParts(
         [segment.description, `${plural(events.length, 'event')} on the calendar.`],

@@ -124,16 +124,3 @@ export function itemListJsonLd(name: string, path: string, items: GuideItem[], b
     })),
   }
 }
-
-export function breadcrumbJsonLd(trail: { name: string; path?: string }[], base: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: trail.map((c, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: c.name,
-      ...(c.path ? { item: `${base}${c.path}` } : {}),
-    })),
-  }
-}

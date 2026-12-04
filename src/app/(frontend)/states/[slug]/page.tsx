@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getEventsByRegion, getRegionSlugs } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
@@ -48,8 +49,7 @@ export default async function StatePage({ params }: Props) {
   const { region, events, cities } = data
   return (
     <ListingPage
-      crumb="States and provinces"
-      path={routes.region(region.slug)}
+      crumbs={getBreadcrumbs('state', region)}
       title={`Construction events in ${region.name}, 2027`}
       intro={lead(
         region.name,

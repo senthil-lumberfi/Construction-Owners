@@ -8,7 +8,7 @@
  * n***@gmail.com) and a filter. "Forget this device" clears the cookie only.
  */
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { EventRow } from '@/components/EventRow'
 import { MonthGroupedList } from '@/components/EventList'
@@ -18,9 +18,12 @@ import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
 
 export function MyEvents({
+  crumbs,
   events,
   top10Href,
 }: {
+  /** Breadcrumb trail, shown above the title. */
+  crumbs?: ReactNode
   /** All published events, by date. */
   events: Event[]
   top10Href: string | null
@@ -51,6 +54,7 @@ export function MyEvents({
     return (
       <>
         <div className="page-h">
+          {crumbs}
           <h1 className="display">My 2027 events</h1>
           <p>You haven’t marked any events yet.</p>
         </div>
@@ -68,6 +72,7 @@ export function MyEvents({
   return (
     <>
       <div className="page-h">
+        {crumbs}
         <h1 className="display">My 2027 events</h1>
         {ready ? (
           <>

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 
+import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { CalendarBar, CalendarTip } from '@/components/calendar/CalendarBar'
 import { MON } from '@/data/options'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { layoutRow } from '@/lib/calendar'
 import { getCalendarEvents, getPageSeo } from '@/lib/data'
 import { shortRange } from '@/lib/dates'
@@ -27,6 +29,7 @@ export default async function CalendarPage() {
   return (
     <div className="wrap">
       <div className="page-h" style={{ paddingBottom: 0 }}>
+        <Breadcrumbs crumbs={getBreadcrumbs('calendar')} />
         <h1 className="display">2027 calendar</h1>
         <p>Every event as a bar across the year, by segment. Select a bar to open the event.</p>
       </div>

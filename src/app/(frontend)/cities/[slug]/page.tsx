@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getCitySlugs, getEventsByCity } from '@/lib/data'
 import { plural } from '@/lib/format'
 import { routes } from '@/lib/routes'
@@ -43,8 +44,7 @@ export default async function CityPage({ params }: Props) {
   const { city, events } = data
   return (
     <ListingPage
-      crumb="Cities"
-      path={routes.city(city.slug)}
+      crumbs={getBreadcrumbs('city', city)}
       title={`${city.name} construction events and trade shows, 2027`}
       intro={lead(city, events.length)}
     >

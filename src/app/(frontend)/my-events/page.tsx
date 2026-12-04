@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 
+import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { MyEvents } from '@/components/events/MyEvents'
+import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getEvents, getGuides, getPageSeo } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
@@ -28,6 +30,8 @@ export default async function MyEventsPage() {
   return (
     <div className="wrap">
       <MyEvents
+        // Personal and not indexed: the trail shows, without structured data.
+        crumbs={<Breadcrumbs crumbs={getBreadcrumbs('myEvents')} structuredData={false} />}
         events={events.map(listFields)}
         top10Href={top10 ? routes.guide(top10.slug) : null}
       />
