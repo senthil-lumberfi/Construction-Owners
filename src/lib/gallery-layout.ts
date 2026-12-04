@@ -14,6 +14,8 @@
  * Phones have 2 columns: big tiles span the width (2 × 2), small tiles go in
  * pairs, and a small tile left without a partner is shown big instead.
  *
+ * Galleries are shown in "Load more" batches (`batchGallery`), each its own mosaic.
+ *
  * Big slots go to photos marked "Highlight" first (in list order); the rest of
  * the photos fill the remaining slots in list order. Desktop positions use a
  * 12-column grid (small = 3, big = 6, a third = 4), so three equal tiles fit.
@@ -29,6 +31,10 @@ export function ratioValue(r: GalleryRatio): number {
   const [w, h] = r.split(':').map(Number)
   return w / h
 }
+
+/** Site settings defaults: photos shown at first, and added per "Load more" click. */
+export const DEFAULT_GALLERY_INITIAL = 6
+export const DEFAULT_GALLERY_BATCH = 6
 
 export type Block = 'A' | 'B' | 'C'
 /** `single`: one full-width photo; `trio`: one row of three; `blocks`: A/B/C blocks. */
@@ -198,6 +204,42 @@ export function layoutGallery<T>(items: T[], isHighlight: (item: T) => boolean):
       phone: phone[i],
     })),
   }
+}
+
+/** Big (2 × 2) slots in the layout for N photos. */
+function bigSlotCount(n: number): number {
+  return pickBlocks(n).blocks.reduce((sum, b) => sum + (b === 'A' ? 1 : b === 'B' ? 2 : 0), 0)
+}
+
+/**
+ * Splits the gallery into "Load more" batches: `initial` photos first, then
+ * `batch` at a time. Each batch is its own mosaic (a full rectangle, laid out
+ * by `layoutGallery`), so batches stack without gaps.
+ *
+ * Highlighted photos are pulled into the first batch's big slots, even when they
+ * come later in the list; the rest keep list order. Later batches still show
+ * their own highlighted photos big where they have big slots.
+ */
+export function batchGallery<T>(
+  items: T[],
+  isHighlight: (item: T) => boolean,
+  initial: number,
+  batch: number,
+): GalleryLayout<T>[] {
+  const first = Math.max(1, Math.floor(initial) || DEFAULT_GALLERY_INITIAL)
+  const step = Math.max(1, Math.floor(batch) || DEFAULT_GALLERY_BATCH)
+  const firstSize = Math.min(first, items.length)
+
+  const promoted = items.filter(isHighlight).slice(0, bigSlotCount(firstSize))
+  const others = items.filter((it) => !promoted.includes(it))
+  const fill = new Set(others.slice(0, firstSize - promoted.length))
+  // First batch in list order (layoutGallery moves the highlighted ones into big slots).
+  const firstItems = items.filter((it) => promoted.includes(it) || fill.has(it))
+  const remaining = others.filter((it) => !fill.has(it))
+
+  const batches: T[][] = firstItems.length ? [firstItems] : []
+  for (let i = 0; i < remaining.length; i += step) batches.push(remaining.slice(i, i + step))
+  return batches.map((b) => layoutGallery(b, isHighlight))
 }
 
 /** CSS `grid-column` / `grid-row` values for a cell. */

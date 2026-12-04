@@ -6,14 +6,14 @@
  * prev/next buttons and arrow keys.
  */
 import Image from 'next/image'
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { SceneArt } from '@/components/event/SceneArt'
 import { UiIcon } from '@/components/icons'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
+  batchGallery,
   gridArea,
-  layoutGallery,
   ratioValue,
   type GalleryRatio,
   type PlacedTile,
@@ -108,6 +108,7 @@ export function MediaHub({
   videos,
   gallery,
   galleryRatio,
+  galleryPaging,
 }: {
   eventKey: string
   eventName: string
@@ -116,11 +117,37 @@ export function MediaHub({
   gallery: GalleryItem[]
   /** Site settings → "Gallery aspect ratio"; every tile has this shape. */
   galleryRatio: GalleryRatio
+  /** Site settings: photos shown first, and added per "Load more photos" click. */
+  galleryPaging: { initial: number; batch: number }
 }) {
   const [open, setOpen] = useState<Open>(null)
-  // Photos in the order the grid shows them; the lightbox steps through the same order.
-  const layout = useMemo(() => layoutGallery(gallery, (g) => g.highlight), [gallery])
-  const photos = useMemo(() => layout.tiles.map((t) => t.item), [layout])
+  // "Load more" batches, each its own mosaic. All photos are laid out up front so the
+  // lightbox steps through every photo (in grid order), loaded or not.
+  const batches = useMemo(
+    () => batchGallery(gallery, (g) => g.highlight, galleryPaging.initial, galleryPaging.batch),
+    [gallery, galleryPaging.initial, galleryPaging.batch],
+  )
+  const photos = useMemo(() => batches.flatMap((b) => b.tiles.map((t) => t.item)), [batches])
+  const [shownBatches, setShownBatches] = useState(1)
+  const shown = batches.slice(0, shownBatches)
+  const shownCount = shown.reduce((n, b) => n + b.tiles.length, 0)
+  const left = photos.length - shownCount
+  // After "Load more": focus the first new photo and announce how many were added.
+  const tileRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const focusNext = useRef<number | null>(null)
+  const [announce, setAnnounce] = useState('')
+  useEffect(() => {
+    if (focusNext.current === null) return
+    tileRefs.current[focusNext.current]?.focus()
+    focusNext.current = null
+  }, [shownBatches])
+  const loadMore = () => {
+    const added = batches[shownBatches]?.tiles.length ?? 0
+    if (!added) return
+    focusNext.current = shownCount
+    setShownBatches((b) => b + 1)
+    setAnnounce(`${added} more photo${added === 1 ? '' : 's'} loaded`)
+  }
   const list = open?.kind === 'video' ? videos : photos
   const step = (d: number) =>
     setOpen((o) => (o ? { ...o, index: (o.index + d + list.length) % list.length } : o))
@@ -198,38 +225,60 @@ export function MediaHub({
       >
         {gallery.length ? (
           <>
-            <div className="gal-wrap">
-              <div
-                className={`gal${layout.mode === 'blocks' ? '' : ` ${layout.mode}`}`}
-                style={{ '--ratio': ratioValue(galleryRatio) } as CSSProperties}
-              >
-                {layout.tiles.map((t, i) => {
-                  const p = t.item
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      style={tileStyle(t)}
-                      aria-label={`Open photo: ${p.caption}`}
-                      onClick={() => setOpen({ kind: 'photo', index: i })}
-                    >
-                      {p.image ? (
-                        <MediaImage
-                          media={p.image}
-                          alt={p.image.alt || p.caption}
-                          sizes={tileSizes(t)}
-                        />
-                      ) : (
-                        <span className="bg">
-                          <SceneArt index={i} id={`${eventKey}-p`} />
-                        </span>
-                      )}
-                      <span className="cap">{p.caption}</span>
-                    </button>
-                  )
-                })}
-              </div>
+            <div
+              className="gal-wrap"
+              style={{ '--ratio': ratioValue(galleryRatio) } as CSSProperties}
+            >
+              {shown.map((layout, k) => {
+                const offset = batches.slice(0, k).reduce((n, b) => n + b.tiles.length, 0)
+                return (
+                  <div
+                    key={k}
+                    className={`gal${layout.mode === 'blocks' ? '' : ` ${layout.mode}`}`}
+                  >
+                    {layout.tiles.map((t, j) => {
+                      const p = t.item
+                      const i = offset + j
+                      return (
+                        <button
+                          key={p.id}
+                          ref={(el) => {
+                            tileRefs.current[i] = el
+                          }}
+                          type="button"
+                          style={tileStyle(t)}
+                          aria-label={`Open photo: ${p.caption}`}
+                          onClick={() => setOpen({ kind: 'photo', index: i })}
+                        >
+                          {p.image ? (
+                            <MediaImage
+                              media={p.image}
+                              alt={p.image.alt || p.caption}
+                              sizes={tileSizes(t)}
+                            />
+                          ) : (
+                            <span className="bg">
+                              <SceneArt index={i} id={`${eventKey}-p`} />
+                            </span>
+                          )}
+                          <span className="cap">{p.caption}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )
+              })}
             </div>
+            {left > 0 ? (
+              <div className="gal-load">
+                <button type="button" className="btn sec" onClick={loadMore}>
+                  Load more photos ({left} more)
+                </button>
+              </div>
+            ) : null}
+            <p className="sr" aria-live="polite">
+              {announce}
+            </p>
             <div className="gal-more">
               <span>{gallery.length} photos · Photos by Construction Owners</span>
             </div>

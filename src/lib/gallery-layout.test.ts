@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
+  batchGallery,
   type Cell,
   DESKTOP_COLUMNS,
   layoutGallery,
@@ -112,4 +113,41 @@ test('special cases: 1 photo fills the width, 3 photos share one row', () => {
     three.tiles.map((t) => t.desktop),
     [1, 5, 9].map((col) => ({ col, row: 1, cols: 4, rows: 1 })),
   )
+})
+
+test('load-more batches: initial then fixed-size batches, each a full mosaic', () => {
+  for (const [initial, step] of [[6, 6], [4, 6], [6, 3], [1, 1], [10, 5]]) {
+    for (let n = 1; n <= 20; n++) {
+      for (const hs of [[], [n - 1], [0, n - 1, Math.floor(n / 2)]]) {
+        const batches = batchGallery(photos(n, hs), (p) => p.h, initial, step)
+        const sizes = batches.map((b) => b.tiles.length)
+        const expected = [Math.min(initial, n)]
+        for (let left = n - expected[0]; left > 0; left -= step) expected.push(Math.min(step, left))
+        assert.deepEqual(sizes, expected, `n=${n} ${initial}/${step}: batch sizes`)
+        const all = batches.flatMap((b) => b.tiles.map((t) => t.item.i))
+        assert.deepEqual([...all].sort((a, b) => a - b), photos(n).map((p) => p.i), `n=${n}: photos lost`)
+        batches.forEach((b, k) => {
+          assertFull(b.tiles.map((t) => t.desktop), DESKTOP_COLUMNS, `n=${n} batch ${k} desktop`)
+          assertFull(b.tiles.map((t) => t.phone), PHONE_COLUMNS, `n=${n} batch ${k} phone`)
+        })
+      }
+    }
+  }
+})
+
+test('first batch of 6 is two big + four small, with highlighted photos big', () => {
+  const [first, ...rest] = batchGallery(photos(15, [11, 13]), (p) => p.h, 6, 6)
+  assert.deepEqual(first.blocks, ['B', 'C'])
+  assert.deepEqual(
+    first.tiles.filter((t) => t.big).map((t) => t.item.i),
+    [11, 13],
+    'highlighted photos pulled into the first big slots',
+  )
+  assert.deepEqual(first.tiles.filter((t) => !t.big).map((t) => t.item.i), [0, 1, 2, 3])
+  assert.deepEqual(
+    rest.flatMap((b) => b.tiles.map((t) => t.item.i)).sort((a, b) => a - b),
+    [4, 5, 6, 7, 8, 9, 10, 12, 14],
+  )
+  // 15 = 6 + 6 + 3: the last batch is the one-row-of-three case.
+  assert.deepEqual(rest.map((b) => b.mode), ['blocks', 'trio'])
 })

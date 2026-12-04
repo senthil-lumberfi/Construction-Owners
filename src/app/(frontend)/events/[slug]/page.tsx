@@ -159,6 +159,7 @@ export default async function EventPage({ params }: Props) {
                 videos={event.videos}
                 gallery={event.gallery}
                 galleryRatio={site.galleryAspectRatio}
+                galleryPaging={{ initial: site.galleryInitialCount, batch: site.galleryBatchSize }}
               />
             </>
           ) : null}
