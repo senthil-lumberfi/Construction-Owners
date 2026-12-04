@@ -188,7 +188,7 @@ export interface Event {
    */
   region: number | Region;
   /**
-   * The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to show “Venue to be announced”. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   * The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to hide this on the site. The city and state still show. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
   venue?: string | null;
   /**
@@ -220,15 +220,15 @@ export interface Event {
    */
   organizer: string;
   /**
-   * From the organizer, e.g. “12,000+ attendees”. Shows on: the event page sidebar, in the “Who’s going” box (shown even when no one has said they’re going yet). Use the organizer’s own figure and wording. Leave empty to hide it.
+   * From the organizer, e.g. “12,000+ attendees”. Shows on: the event page sidebar, in the “Who’s going” box (shown even when no one has said they’re going yet). Use the organizer’s own figure and wording. Leave empty to hide this on the site.
    */
   expectedAttendance?: string | null;
   /**
-   * The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide the button.
+   * The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide this on the site.
    */
   websiteUrl?: string | null;
   /**
-   * Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide.
+   * Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide. Leave empty to hide this on the site.
    */
   coverageUrl?: string | null;
   /**
@@ -244,11 +244,11 @@ export interface Event {
    */
   guidePdf?: (number | null) | Media;
   /**
-   * A short introduction to the media hub. Shows on: nowhere yet (it isn’t displayed on the site); kept for later use.
+   * A short introduction to the media hub. Shows on: this event’s card in the homepage “Featured events” section, instead of “About the event”. Leave empty to hide this on the site.
    */
   hubBlurb?: string | null;
   /**
-   * Posts for the media hub’s news feed. Shows on: the event page media hub, in the order listed here.
+   * Posts for the media hub’s news feed. Shows on: the event page media hub, newest first. Leave empty to hide this on the site. The section, its tab and its homepage tile are hidden when there are no posts.
    */
   news?:
     | {
@@ -276,7 +276,7 @@ export interface Event {
       }[]
     | null;
   /**
-   * Interviews and clips from the show floor. Shows on: the media hub “From the floor” section.
+   * Interviews and clips from the show floor. Shows on: the media hub “From the floor” section. Only videos with a Video URL are shown. Leave empty to hide this on the site.
    */
   videos?:
     | {
@@ -293,18 +293,18 @@ export interface Event {
          */
         duration: string;
         /**
-         * A YouTube or Vimeo embed link, or an .mp4 file address. Shows on: the video player. Leave empty to show “Interview video coming soon”.
+         * A YouTube or Vimeo embed link, or an .mp4 file address. Shows on: the video player. Leave empty to hide this on the site. A video without a link isn’t shown at all.
          */
         embedUrl?: string | null;
         /**
-         * Still image shown before the video plays: 16:9, at least 1280×720 px. It fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card.
+         * Still image shown before the video plays: 16:9, at least 1280×720 px. It fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card. Leave empty to show a plain illustrated background.
          */
         thumbnail?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
   /**
-   * Photos from the event. The grid arranges itself as a mosaic of small and large tiles with no gaps; every tile has the shape set in SEO defaults → Gallery aspect ratio. Large tiles go to highlighted photos first, then to the first photo of each group. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo.
+   * Photos from the event. The grid arranges itself as a mosaic of small and large tiles with no gaps; every tile has the shape set in SEO defaults → Gallery aspect ratio. Large tiles go to highlighted photos first, then to the first photo of each group. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo. Only photos with a file are shown. Leave empty to hide this on the site.
    */
   gallery?:
     | {
@@ -313,7 +313,7 @@ export interface Event {
          */
         caption: string;
         /**
-         * The photo itself, in the gallery aspect ratio (3:2 recommended, at least 1800×1200 px). Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid.
+         * The photo itself, in the gallery aspect ratio (3:2 recommended, at least 1800×1200 px). Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid. Leave empty to hide this on the site. A photo without a file isn’t shown.
          */
         image?: (number | null) | Media;
         /**
@@ -395,7 +395,7 @@ export interface City {
    */
   region: number | Region;
   /**
-   * One or two practical sentences for visitors. Shows on: the city page. Leave empty to hide it.
+   * One or two practical sentences for visitors. Shows on: the city page. Leave empty to hide this on the site.
    */
   tip?: string | null;
   /**
@@ -1678,15 +1678,15 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface HomeSetting {
   id: number;
   /**
-   * The big card at the top of the homepage. Pick a published event. Leave empty to hide the card.
+   * The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site.
    */
   heroEvent?: (number | null) | Event;
   /**
-   * Small label on the hero card. Leave empty to hide it.
+   * Small label on the hero card. Leave empty to hide this on the site.
    */
   heroBadge?: string | null;
   /**
-   * Shows on: the chips under the homepage search, in this order.
+   * Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site.
    */
   quickLinks?:
     | {
@@ -1702,11 +1702,11 @@ export interface HomeSetting {
       }[]
     | null;
   /**
-   * Shows on: the footer “By city” links (first 9, cities with published events only).
+   * Shows on: the footer “By city” links (first 9, cities with published events only). Leave empty to hide this on the site.
    */
   featuredCities?: (number | City)[] | null;
   /**
-   * Shows on: the footer “By state and province” links, in this order. States with no published events are skipped.
+   * Shows on: the footer “By state and province” links, in this order. States with no published events are skipped. Leave empty to hide this on the site.
    */
   footerStates?: (number | Region)[] | null;
   /**
@@ -1718,11 +1718,11 @@ export interface HomeSetting {
      */
     title?: string | null;
     /**
-     * Shows on: under the homepage heading. {count} is replaced by the number of published events. Leave empty to use the default.
+     * Shows on: under the homepage heading. {count} is replaced by the number of published events. Leave empty to hide this on the site.
      */
     lede?: string | null;
     /**
-     * Grey hint text inside the homepage search box.
+     * Grey hint text inside the homepage search box. Leave empty to hide this on the site.
      */
     searchPlaceholder?: string | null;
   };
@@ -1731,60 +1731,60 @@ export interface HomeSetting {
    */
   featuredCopy?: {
     /**
-     * The small orange label above the heading.
+     * The small orange label above the heading. Leave empty to hide this on the site.
      */
     kicker?: string | null;
     /**
-     * The section heading.
+     * The section heading. Leave empty to use the default.
      */
     title?: string | null;
     /**
-     * Used when at least one featured event is a media partner.
+     * Used when at least one featured event is a media partner. Leave empty to hide this on the site.
      */
     partnerSubtitle?: string | null;
     /**
-     * Used when none of the featured events is a media partner.
+     * Used when none of the featured events is a media partner. Leave empty to hide this on the site.
      */
     subtitle?: string | null;
   };
   /**
-   * Headings and subtitles of the other homepage sections. Leave any empty to use the default.
+   * Headings and subtitles of the other homepage sections. Leave a heading empty to use the default; leave a subtitle empty to hide it. A section with nothing to list is hidden.
    */
   sectionCopy?: {
     /**
-     * Heading of the homepage Top 10 section.
+     * Heading of the homepage Top 10 section. Leave empty to use the default.
      */
     top10Title?: string | null;
     /**
-     * Line under the heading of the homepage Top 10 section.
+     * Line under the heading of the homepage Top 10 section. Leave empty to hide this on the site.
      */
     top10Subtitle?: string | null;
     /**
-     * Heading of the “Explore by segment” section.
+     * Heading of the “Explore by segment” section. Leave empty to use the default.
      */
     segmentsTitle?: string | null;
     /**
-     * Line under the heading of the “Explore by segment” section.
+     * Line under the heading of the “Explore by segment” section. Leave empty to hide this on the site.
      */
     segmentsSubtitle?: string | null;
     /**
-     * Heading of the “Coming up next” section.
+     * Heading of the “Coming up next” section. Leave empty to use the default.
      */
     upcomingTitle?: string | null;
     /**
-     * Line under the heading of the “Coming up next” section.
+     * Line under the heading of the “Coming up next” section. Leave empty to hide this on the site.
      */
     upcomingSubtitle?: string | null;
     /**
-     * Heading of the “Explore by state and province” section.
+     * Heading of the “Explore by state and province” section. Leave empty to use the default.
      */
     statesTitle?: string | null;
     /**
-     * Line under the heading of the “Explore by state and province” section.
+     * Line under the heading of the “Explore by state and province” section. Leave empty to hide this on the site.
      */
     statesSubtitle?: string | null;
     /**
-     * Heading of the “Explore by month” section.
+     * Heading of the “Explore by month” section. Leave empty to use the default.
      */
     monthsTitle?: string | null;
   };
@@ -1849,11 +1849,11 @@ export interface SiteSetting {
    */
   planningGuide?: {
     /**
-     * The small line above the event name. Leave empty to use the default.
+     * The small line above the event name. Leave empty to hide this on the site.
      */
     kicker?: string | null;
     /**
-     * The checklist under “Before you go”, in this order. Leave empty to use the default list.
+     * The checklist under “Before you go”, in this order. Leave empty to hide this on the site. The heading is hidden too.
      */
     beforeYouGo?:
       | {
@@ -1865,7 +1865,7 @@ export interface SiteSetting {
         }[]
       | null;
     /**
-     * Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to use the default.
+     * Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to hide this on the site. The heading is hidden too.
      */
     partnerNote?: string | null;
   };

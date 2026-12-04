@@ -40,6 +40,7 @@ These follow the design by default and can be changed by editors:
     Each email has an unsubscribe link.
 
 18. **Search and sharing**: page titles and descriptions from Payload, structured data, `/sitemap.xml`, `/robots.txt` and an automatic share image for each event.
+19. **Empty content is hidden**: when a field or list is empty, the whole section that shows it is left out (heading, icon and box included), instead of the design's placeholder lines such as “Venue to be announced”, “Interview video coming soon” or “Photos from the floor will appear here”. Videos without a video link and gallery items without a photo aren't shown, and the event's section tabs and the homepage tiles skip empty sections. In Home settings, a cleared label, intro or subtitle is hidden; a cleared section heading falls back to the design's wording.
 
 ## Notes on the visual comparison
 

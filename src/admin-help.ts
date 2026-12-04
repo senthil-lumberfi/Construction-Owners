@@ -118,7 +118,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       venue: {
         label: 'Venue',
-        description: `The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to show “Venue to be announced”. ${NOTIFY_NOTE}`,
+        description: `The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to hide this on the site. The city and state still show. ${NOTIFY_NOTE}`,
         placeholder: 'Las Vegas Convention Center',
       },
       segment: {
@@ -165,19 +165,19 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       expectedAttendance: {
         label: 'Expected attendance',
         description:
-          'From the organizer, e.g. “12,000+ attendees”. Shows on: the event page sidebar, in the “Who’s going” box (shown even when no one has said they’re going yet). Use the organizer’s own figure and wording. Leave empty to hide it.',
+          'From the organizer, e.g. “12,000+ attendees”. Shows on: the event page sidebar, in the “Who’s going” box (shown even when no one has said they’re going yet). Use the organizer’s own figure and wording. Leave empty to hide this on the site.',
         placeholder: '12,000+ attendees',
       },
       websiteUrl: {
         label: 'Official website',
         description:
-          'The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide the button.',
+          'The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide this on the site.',
         placeholder: 'https://www.worldofconcrete.com',
       },
       coverageUrl: {
         label: 'Our coverage URL',
         description:
-          'Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide.',
+          'Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide. Leave empty to hide this on the site.',
         placeholder: 'https://example.com/news/world-of-concrete-2027-recap',
       },
       about: {
@@ -195,12 +195,12 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       hubBlurb: {
         label: 'Hub intro',
         description:
-          'A short introduction to the media hub. Shows on: nowhere yet (it isn’t displayed on the site); kept for later use.',
+          'A short introduction to the media hub. Shows on: this event’s card in the homepage “Featured events” section, instead of “About the event”. Leave empty to hide this on the site.',
       },
       news: {
         label: 'News and updates',
         description:
-          'Posts for the media hub’s news feed. Shows on: the event page media hub, in the order listed here.',
+          'Posts for the media hub’s news feed. Shows on: the event page media hub, newest first. Leave empty to hide this on the site. The section, its tab and its homepage tile are hidden when there are no posts.',
       },
       'news.date': {
         label: 'Date',
@@ -230,7 +230,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       videos: {
         label: 'Videos (From the floor)',
         description:
-          'Interviews and clips from the show floor. Shows on: the media hub “From the floor” section.',
+          'Interviews and clips from the show floor. Shows on: the media hub “From the floor” section. Only videos with a Video URL are shown. Leave empty to hide this on the site.',
       },
       'videos.title': {
         label: 'Video title',
@@ -250,18 +250,18 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       'videos.embedUrl': {
         label: 'Video URL',
         description:
-          'A YouTube or Vimeo embed link, or an .mp4 file address. Shows on: the video player. Leave empty to show “Interview video coming soon”.',
+          'A YouTube or Vimeo embed link, or an .mp4 file address. Shows on: the video player. Leave empty to hide this on the site. A video without a link isn’t shown at all.',
         placeholder: 'https://www.youtube.com/embed/VIDEO_ID',
       },
       'videos.thumbnail': {
         label: 'Thumbnail',
         description:
-          'Still image shown before the video plays: 16:9, at least 1280×720 px. It fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card.',
+          'Still image shown before the video plays: 16:9, at least 1280×720 px. It fills the card and is cropped to fit, so set its focal point in Media. Shows on: the video card. Leave empty to show a plain illustrated background.',
       },
       gallery: {
         label: 'Photo gallery',
         description:
-          'Photos from the event. The grid arranges itself as a mosaic of small and large tiles with no gaps; every tile has the shape set in SEO defaults → Gallery aspect ratio. Large tiles go to highlighted photos first, then to the first photo of each group. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo.',
+          'Photos from the event. The grid arranges itself as a mosaic of small and large tiles with no gaps; every tile has the shape set in SEO defaults → Gallery aspect ratio. Large tiles go to highlighted photos first, then to the first photo of each group. Shows on: the media hub photo grid; clicking a photo opens the full, uncropped photo. Only photos with a file are shown. Leave empty to hide this on the site.',
       },
       'gallery.caption': {
         label: 'Caption',
@@ -271,7 +271,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       'gallery.image': {
         label: 'Photo',
         description:
-          'The photo itself, in the gallery aspect ratio (3:2 recommended, at least 1800×1200 px). Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid.',
+          'The photo itself, in the gallery aspect ratio (3:2 recommended, at least 1800×1200 px). Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid. Leave empty to hide this on the site. A photo without a file isn’t shown.',
       },
       'gallery.highlight': {
         label: 'Highlight',
@@ -526,7 +526,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       tip: {
         label: 'Travel tip',
         description:
-          'One or two practical sentences for visitors. Shows on: the city page. Leave empty to hide it.',
+          'One or two practical sentences for visitors. Shows on: the city page. Leave empty to hide this on the site.',
         placeholder: 'Book hotels early: rates jump during big conventions.',
       },
       meta: seoGroup(
@@ -868,16 +868,17 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       heroEvent: {
         label: 'Hero event',
         description:
-          'The big card at the top of the homepage. Pick a published event. Leave empty to hide the card.',
+          'The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site.',
       },
       heroBadge: {
         label: 'Hero badge',
-        description: 'Small label on the hero card. Leave empty to hide it.',
+        description: 'Small label on the hero card. Leave empty to hide this on the site.',
         placeholder: 'Most anticipated',
       },
       quickLinks: {
         label: 'Quick links',
-        description: 'Shows on: the chips under the homepage search, in this order.',
+        description:
+          'Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site.',
       },
       'quickLinks.label': {
         label: 'Link text',
@@ -892,12 +893,12 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       featuredCities: {
         label: 'Featured cities',
         description:
-          'Shows on: the footer “By city” links (first 9, cities with published events only).',
+          'Shows on: the footer “By city” links (first 9, cities with published events only). Leave empty to hide this on the site.',
       },
       footerStates: {
         label: 'Footer states and provinces',
         description:
-          'Shows on: the footer “By state and province” links, in this order. States with no published events are skipped.',
+          'Shows on: the footer “By state and province” links, in this order. States with no published events are skipped. Leave empty to hide this on the site.',
       },
       heroCopy: {
         label: 'Hero text',
@@ -910,11 +911,12 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       'heroCopy.lede': {
         label: 'Intro',
         description:
-          'Shows on: under the homepage heading. {count} is replaced by the number of published events. Leave empty to use the default.',
+          'Shows on: under the homepage heading. {count} is replaced by the number of published events. Leave empty to hide this on the site.',
       },
       'heroCopy.searchPlaceholder': {
         label: 'Search box hint',
-        description: 'Grey hint text inside the homepage search box.',
+        description:
+          'Grey hint text inside the homepage search box. Leave empty to hide this on the site.',
       },
       featuredCopy: {
         label: 'Featured events text',
@@ -923,57 +925,68 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       },
       'featuredCopy.kicker': {
         label: 'Small label',
-        description: 'The small orange label above the heading.',
+        description:
+          'The small orange label above the heading. Leave empty to hide this on the site.',
       },
-      'featuredCopy.title': { label: 'Heading', description: 'The section heading.' },
+      'featuredCopy.title': {
+        label: 'Heading',
+        description: 'The section heading. Leave empty to use the default.',
+      },
       'featuredCopy.partnerSubtitle': {
         label: 'Subtitle (media partner)',
-        description: 'Used when at least one featured event is a media partner.',
+        description:
+          'Used when at least one featured event is a media partner. Leave empty to hide this on the site.',
       },
       'featuredCopy.subtitle': {
         label: 'Subtitle',
-        description: 'Used when none of the featured events is a media partner.',
+        description:
+          'Used when none of the featured events is a media partner. Leave empty to hide this on the site.',
       },
       sectionCopy: {
         label: 'Section headings',
         description:
-          'Headings and subtitles of the other homepage sections. Leave any empty to use the default.',
+          'Headings and subtitles of the other homepage sections. Leave a heading empty to use the default; leave a subtitle empty to hide it. A section with nothing to list is hidden.',
       },
       'sectionCopy.top10Title': {
         label: 'Top 10 heading',
-        description: 'Heading of the homepage Top 10 section.',
+        description: 'Heading of the homepage Top 10 section. Leave empty to use the default.',
       },
       'sectionCopy.top10Subtitle': {
         label: 'Top 10 subtitle',
-        description: 'Line under the heading of the homepage Top 10 section.',
+        description:
+          'Line under the heading of the homepage Top 10 section. Leave empty to hide this on the site.',
       },
       'sectionCopy.segmentsTitle': {
         label: 'Segments heading',
-        description: 'Heading of the “Explore by segment” section.',
+        description: 'Heading of the “Explore by segment” section. Leave empty to use the default.',
       },
       'sectionCopy.segmentsSubtitle': {
         label: 'Segments subtitle',
-        description: 'Line under the heading of the “Explore by segment” section.',
+        description:
+          'Line under the heading of the “Explore by segment” section. Leave empty to hide this on the site.',
       },
       'sectionCopy.upcomingTitle': {
         label: 'Coming up next heading',
-        description: 'Heading of the “Coming up next” section.',
+        description: 'Heading of the “Coming up next” section. Leave empty to use the default.',
       },
       'sectionCopy.upcomingSubtitle': {
         label: 'Coming up next subtitle',
-        description: 'Line under the heading of the “Coming up next” section.',
+        description:
+          'Line under the heading of the “Coming up next” section. Leave empty to hide this on the site.',
       },
       'sectionCopy.statesTitle': {
         label: 'States and provinces heading',
-        description: 'Heading of the “Explore by state and province” section.',
+        description:
+          'Heading of the “Explore by state and province” section. Leave empty to use the default.',
       },
       'sectionCopy.statesSubtitle': {
         label: 'States and provinces subtitle',
-        description: 'Line under the heading of the “Explore by state and province” section.',
+        description:
+          'Line under the heading of the “Explore by state and province” section. Leave empty to hide this on the site.',
       },
       'sectionCopy.monthsTitle': {
         label: 'Months heading',
-        description: 'Heading of the “Explore by month” section.',
+        description: 'Heading of the “Explore by month” section. Leave empty to use the default.',
       },
     },
   },
@@ -1076,12 +1089,12 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       },
       'planningGuide.kicker': {
         label: 'Top line',
-        description: 'The small line above the event name. Leave empty to use the default.',
+        description: 'The small line above the event name. Leave empty to hide this on the site.',
       },
       'planningGuide.beforeYouGo': {
         label: 'Before you go',
         description:
-          'The checklist under “Before you go”, in this order. Leave empty to use the default list.',
+          'The checklist under “Before you go”, in this order. Leave empty to hide this on the site. The heading is hidden too.',
       },
       'planningGuide.beforeYouGo.text': {
         label: 'Item',
@@ -1090,7 +1103,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       'planningGuide.partnerNote': {
         label: 'Media partner note',
         description:
-          'Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to use the default.',
+          'Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to hide this on the site. The heading is hidden too.',
       },
       meta: {
         label: 'Search and sharing',
