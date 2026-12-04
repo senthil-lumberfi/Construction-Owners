@@ -9,6 +9,8 @@ import {
   DEFAULT_GALLERY_RATIO,
   GALLERY_RATIOS,
 } from '@/lib/gallery-layout'
+import { hasContent } from '@/lib/hasContent'
+import { SOCIAL_NETWORKS, validateSocialUrl } from '@/lib/social'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -128,6 +130,37 @@ export const SiteSettings: GlobalConfig = {
     { name: 'footerHeading', type: 'text', required: true },
     { name: 'footerSubheading', type: 'text', required: true },
     { name: 'footerDisclaimer', type: 'textarea', required: true },
+    {
+      // Required on save (anti-spam law: every email carries it). Not a database
+      // constraint, so existing settings stay valid until an editor adds it.
+      name: 'postalAddress',
+      label: 'Company postal address',
+      type: 'textarea',
+      validate: (
+        value: string | null | undefined,
+        { req }: { req: { context?: Record<string, unknown> } },
+      ) =>
+        Boolean(req.context?.seeding) ||
+        hasContent(value) ||
+        'Required. Emails can’t legally go out without the company’s postal address.',
+    },
+    {
+      name: 'social',
+      label: 'Social links',
+      type: 'group',
+      fields: [
+        {
+          type: 'row',
+          fields: SOCIAL_NETWORKS.map(({ key, label }): Field => ({
+            name: key,
+            label,
+            type: 'text',
+            validate: validateSocialUrl,
+            admin: { width: '33%' },
+          })),
+        },
+      ],
+    },
     {
       name: 'planningGuide',
       type: 'group',

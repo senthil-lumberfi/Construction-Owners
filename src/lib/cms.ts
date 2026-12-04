@@ -41,6 +41,7 @@ import type {
   SiteSettings,
   Sponsor,
 } from './types'
+import { socialUrls } from './social'
 
 export const getPayloadClient = cache(() => getPayload({ config }))
 
@@ -394,6 +395,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           galleryAspectRatio: site.galleryAspectRatio ?? DEFAULT_GALLERY_RATIO,
           galleryInitialCount: site.galleryInitialCount ?? DEFAULT_GALLERY_INITIAL,
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,
+          postalAddress: text(site.postalAddress),
+          social: socialUrls(site.social),
         },
     pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title, seo: seo(p) })),
   }

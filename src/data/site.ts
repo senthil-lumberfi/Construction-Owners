@@ -11,6 +11,7 @@ import {
 } from '@/lib/gallery-layout'
 
 import { HOME_META_DESCRIPTION, PLANNING_GUIDE_COPY } from './copy'
+import { EMPTY_SOCIAL } from '@/lib/social'
 
 export const SITE_SETTINGS: SiteSettings = {
   siteName: 'Construction Owners Events',
@@ -30,6 +31,9 @@ export const SITE_SETTINGS: SiteSettings = {
   galleryAspectRatio: DEFAULT_GALLERY_RATIO,
   galleryInitialCount: DEFAULT_GALLERY_INITIAL,
   galleryBatchSize: DEFAULT_GALLERY_BATCH,
+  // Entered by the editors in Site settings.
+  postalAddress: null,
+  social: EMPTY_SOCIAL,
 }
 
 export const PAGES: PageSeo[] = [

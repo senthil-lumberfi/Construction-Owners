@@ -10,6 +10,7 @@ import * as migration_20261204_042612_gallery_highlight_media_sizes from './2026
 import * as migration_20261204_042640_drop_gallery_size from './20261204_042640_drop_gallery_size';
 import * as migration_20261204_050609_gallery_aspect_ratio from './20261204_050609_gallery_aspect_ratio';
 import * as migration_20261204_052740_gallery_load_more from './20261204_052740_gallery_load_more';
+import * as migration_20261204_064013_company_address_social from './20261204_064013_company_address_social';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261204_052740_gallery_load_more.up,
     down: migration_20261204_052740_gallery_load_more.down,
-    name: '20261204_052740_gallery_load_more'
+    name: '20261204_052740_gallery_load_more',
+  },
+  {
+    up: migration_20261204_064013_company_address_social.up,
+    down: migration_20261204_064013_company_address_social.down,
+    name: '20261204_064013_company_address_social'
   },
 ];

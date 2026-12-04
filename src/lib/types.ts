@@ -9,6 +9,7 @@ import type { CountryCode } from '@/data/types'
 import type { Role } from '@/data/options'
 import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
+import type { SocialUrls } from '@/lib/social'
 
 export type ID = string
 
@@ -235,6 +236,10 @@ export interface SiteSettings {
   galleryInitialCount: number
   /** Photos added per "Load more" click. */
   galleryBatchSize: number
+  /** Company postal address (one line per line); every email footer and the site footer. */
+  postalAddress: string | null
+  /** Social profile links; empty ones are hidden. */
+  social: SocialUrls
 }
 
 export interface PageSeo {

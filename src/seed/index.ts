@@ -16,7 +16,7 @@ import { normalize } from '@/data/normalize'
 import { PAGES, SITE_SETTINGS } from '@/data/site'
 
 const overwrite = process.env.SEED_OVERWRITE === '1'
-const context = { skipRevalidate: true }
+const context = { skipRevalidate: true, seeding: true }
 
 type Id = number | string
 

@@ -1061,6 +1061,43 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         label: 'Footer disclaimer',
         description: 'Required. Shows on: the small print at the bottom of the footer.',
       },
+      postalAddress: {
+        label: 'Company postal address',
+        description:
+          'Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.',
+        placeholder: '123 Main Street, Suite 400\nAustin, TX 78701\nUnited States',
+      },
+      social: {
+        label: 'Social links',
+        description:
+          'Links to the company’s social profiles, each starting with https://. Shows on: icons in the site footer and links in the footer of every email. Leave empty to hide this on the site.',
+      },
+      'social.linkedin': {
+        label: 'LinkedIn',
+        description: 'The full link to the LinkedIn profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.linkedin.com/company/construction-owners',
+      },
+      'social.x': {
+        label: 'X',
+        description: 'The full link to the X profile. Leave empty to hide this on the site.',
+        placeholder: 'https://x.com/constructionowners',
+      },
+      'social.facebook': {
+        label: 'Facebook',
+        description: 'The full link to the Facebook profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.facebook.com/constructionowners',
+      },
+      'social.instagram': {
+        label: 'Instagram',
+        description:
+          'The full link to the Instagram profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.instagram.com/constructionowners',
+      },
+      'social.youtube': {
+        label: 'YouTube',
+        description: 'The full link to the YouTube profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.youtube.com/@constructionowners',
+      },
       galleryAspectRatio: {
         label: 'Gallery aspect ratio',
         description:

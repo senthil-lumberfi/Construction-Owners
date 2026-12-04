@@ -1845,6 +1845,35 @@ export interface SiteSetting {
    */
   footerDisclaimer: string;
   /**
+   * Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.
+   */
+  postalAddress?: string | null;
+  /**
+   * Links to the company’s social profiles, each starting with https://. Shows on: icons in the site footer and links in the footer of every email. Leave empty to hide this on the site.
+   */
+  social?: {
+    /**
+     * The full link to the LinkedIn profile. Leave empty to hide this on the site.
+     */
+    linkedin?: string | null;
+    /**
+     * The full link to the X profile. Leave empty to hide this on the site.
+     */
+    x?: string | null;
+    /**
+     * The full link to the Facebook profile. Leave empty to hide this on the site.
+     */
+    facebook?: string | null;
+    /**
+     * The full link to the Instagram profile. Leave empty to hide this on the site.
+     */
+    instagram?: string | null;
+    /**
+     * The full link to the YouTube profile. Leave empty to hide this on the site.
+     */
+    youtube?: string | null;
+  };
+  /**
    * Wording of the automatic planning guide PDF (“Download event guide”). Events with their own uploaded PDF use that file instead.
    */
   planningGuide?: {
@@ -1974,6 +2003,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   footerHeading?: T;
   footerSubheading?: T;
   footerDisclaimer?: T;
+  postalAddress?: T;
+  social?:
+    | T
+    | {
+        linkedin?: T;
+        x?: T;
+        facebook?: T;
+        instagram?: T;
+        youtube?: T;
+      };
   planningGuide?:
     | T
     | {
