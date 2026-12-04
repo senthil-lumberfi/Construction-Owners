@@ -375,9 +375,14 @@ export function MediaHub({
             </div>
             <div className="meta">
               <div>
-                <DialogTitle asChild>
-                  <b>{video ? video.title : photo?.caption}</b>
-                </DialogTitle>
+                {video || photo?.caption ? (
+                  <DialogTitle asChild>
+                    <b>{video ? video.title : photo?.caption}</b>
+                  </DialogTitle>
+                ) : (
+                  // No caption: the dialog still needs a name for screen readers.
+                  <DialogTitle className="sr">{photo?.image?.alt || 'Photo'}</DialogTitle>
+                )}
                 <small>
                   {joinParts(
                     video

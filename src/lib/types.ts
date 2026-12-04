@@ -95,6 +95,7 @@ export interface VideoItem {
 
 export interface GalleryItem {
   id: ID
+  /** Empty when the editor left it out. */
   caption: string
   image: MediaRef | null
   /** Shown in a large tile (see src/lib/gallery-layout.ts). */

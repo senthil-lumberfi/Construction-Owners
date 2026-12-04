@@ -315,9 +315,9 @@ export interface Event {
   gallery?:
     | {
         /**
-         * Required. Shows on: under the photo and in the larger view.
+         * Optional. Shows on: under the photo and in the larger view. Leave empty for no caption.
          */
-        caption: string;
+        caption?: string | null;
         /**
          * The photo itself, in the gallery aspect ratio (3:2 recommended, at least 1800×1200 px). Tiles are cropped to fit, so set its focal point in Media. Shows on: the gallery grid. Leave empty to hide this on the site. A photo without a file isn’t shown.
          */

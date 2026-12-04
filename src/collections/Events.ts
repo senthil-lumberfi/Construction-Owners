@@ -207,7 +207,7 @@ export const Events: CollectionConfig = {
               type: 'array',
               admin: { initCollapsed: true },
               fields: [
-                { name: 'caption', type: 'text', required: true },
+                { name: 'caption', type: 'text' },
                 { name: 'image', type: 'upload', relationTo: 'media' },
                 // Puts the photo in a large (2×2) slot; see src/lib/gallery-layout.ts.
                 { name: 'highlight', type: 'checkbox', defaultValue: false },

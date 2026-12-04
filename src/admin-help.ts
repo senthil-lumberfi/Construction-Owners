@@ -265,7 +265,8 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       'gallery.caption': {
         label: 'Caption',
-        description: 'Required. Shows on: under the photo and in the larger view.',
+        description:
+          'Optional. Shows on: under the photo and in the larger view. Leave empty for no caption.',
         placeholder: 'Opening morning in the Central Hall',
       },
       'gallery.image': {
