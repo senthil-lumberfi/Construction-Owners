@@ -1874,11 +1874,11 @@ export interface SiteSetting {
    */
   galleryAspectRatio: '3:2' | '4:3' | '16:9' | '1:1';
   /**
-   * Required. How many photos an event’s media gallery shows before the “Load more photos” button (default 6). Highlighted photos are shown big in this first set. Shows on: the event page “Media gallery”.
+   * Required. How many photos an event’s media gallery shows before the “Load more” button (default 6). Highlighted photos are shown big in this first set. Shows on: the event page “Media gallery”.
    */
   galleryInitialCount: number;
   /**
-   * Required. How many more photos each “Load more photos” click adds (default 6). Each set is arranged as its own gap-free block. Shows on: the event page “Media gallery”.
+   * Required. How many more photos each “Load more” click adds (default 6). Each set is arranged as its own gap-free block. Shows on: the event page “Media gallery”.
    */
   galleryBatchSize: number;
   /**

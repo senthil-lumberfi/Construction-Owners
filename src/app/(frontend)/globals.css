@@ -353,7 +353,7 @@
   .gal-wrap{container-type:inline-size}
   .gal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:calc((100cqw - 30px) / 4 / var(--ratio));gap:10px}
   .gal + .gal{margin-top:10px}
-  .gal-load{margin-top:16px;display:flex;justify-content:center}
+  .gal-load{margin:32px 0 20px;display:flex;justify-content:center}
   .gal.trio{grid-auto-rows:calc((100cqw - 20px) / 3 / var(--ratio))}
   .gal.single{grid-auto-rows:calc(100cqw / var(--ratio))}
   .gal button{border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;position:relative;background:#DCE3EC;grid-column:var(--dc);grid-row:var(--dr)}

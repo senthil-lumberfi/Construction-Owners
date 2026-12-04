@@ -117,7 +117,7 @@ export function MediaHub({
   gallery: GalleryItem[]
   /** Site settings → "Gallery aspect ratio"; every tile has this shape. */
   galleryRatio: GalleryRatio
-  /** Site settings: photos shown first, and added per "Load more photos" click. */
+  /** Site settings: photos shown first, and added per "Load more" click. */
   galleryPaging: { initial: number; batch: number }
 }) {
   const [open, setOpen] = useState<Open>(null)
@@ -271,8 +271,13 @@ export function MediaHub({
             </div>
             {left > 0 ? (
               <div className="gal-load">
-                <button type="button" className="btn sec" onClick={loadMore}>
-                  Load more photos ({left} more)
+                <button
+                  type="button"
+                  className="btn sec"
+                  aria-label={`Load more photos (${left} more)`}
+                  onClick={loadMore}
+                >
+                  Load more
                 </button>
               </div>
             ) : null}
