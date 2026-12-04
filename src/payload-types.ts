@@ -830,14 +830,6 @@ export interface Sponsor {
    * Optional. The company’s main website, for reference. Banners use their own Link URL.
    */
   url?: string | null;
-  wordmark?: string | null;
-  headline?: string | null;
-  body?: string | null;
-  ctaLabel?: string | null;
-  placements?: ('home' | 'listing' | 'event-sidebar')[] | null;
-  startDate?: string | null;
-  endDate?: string | null;
-  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1598,14 +1590,6 @@ export interface BannersSelect<T extends boolean = true> {
 export interface SponsorsSelect<T extends boolean = true> {
   name?: T;
   url?: T;
-  wordmark?: T;
-  headline?: T;
-  body?: T;
-  ctaLabel?: T;
-  placements?: T;
-  startDate?: T;
-  endDate?: T;
-  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }

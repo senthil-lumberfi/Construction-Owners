@@ -182,20 +182,6 @@ export const Sponsors: CollectionConfig = {
         { name: 'url', type: 'text' },
       ],
     },
-    // Retired: the ad content moved to Banners. Dropped by the next migration.
-    ...(['wordmark', 'headline', 'body', 'ctaLabel'] as const).map(
-      (name) => ({ name, type: 'text', admin: { hidden: true } }) as const,
-    ),
-    {
-      name: 'placements',
-      type: 'select',
-      hasMany: true,
-      admin: { hidden: true },
-      options: ['home', 'listing', 'event-sidebar'],
-    },
-    { name: 'startDate', type: 'date', admin: { hidden: true } },
-    { name: 'endDate', type: 'date', admin: { hidden: true } },
-    { name: 'active', type: 'checkbox', admin: { hidden: true } },
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }
