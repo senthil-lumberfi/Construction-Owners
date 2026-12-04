@@ -1059,6 +1059,16 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
           '1:1': '1:1 (square)',
         },
       },
+      galleryInitialCount: {
+        label: 'Gallery photos shown first',
+        description:
+          'Required. How many photos an event’s media gallery shows before the “Load more photos” button (default 6). Highlighted photos are shown big in this first set. Shows on: the event page “Media gallery”.',
+      },
+      galleryBatchSize: {
+        label: 'Photos per “Load more”',
+        description:
+          'Required. How many more photos each “Load more photos” click adds (default 6). Each set is arranged as its own gap-free block. Shows on: the event page “Media gallery”.',
+      },
       planningGuide: {
         label: 'Planning guide',
         description:

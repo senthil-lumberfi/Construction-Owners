@@ -231,6 +231,10 @@ export interface SiteSettings {
   planningGuide: PlanningGuideCopy
   /** Shape of every media gallery tile. */
   galleryAspectRatio: GalleryRatio
+  /** Media gallery photos shown before "Load more photos". */
+  galleryInitialCount: number
+  /** Photos added per "Load more photos" click. */
+  galleryBatchSize: number
 }
 
 export interface PageSeo {

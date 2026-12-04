@@ -22,7 +22,11 @@ import type {
 import type { NormalizedData } from '@/data/normalize'
 import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
 import { SITE_SETTINGS } from '@/data/site'
-import { DEFAULT_GALLERY_RATIO } from '@/lib/gallery-layout'
+import {
+  DEFAULT_GALLERY_BATCH,
+  DEFAULT_GALLERY_INITIAL,
+  DEFAULT_GALLERY_RATIO,
+} from '@/lib/gallery-layout'
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
 import type {
   City,
@@ -343,6 +347,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
             partnerNote: site.planningGuide?.partnerNote?.trim() || PLANNING_GUIDE_COPY.partnerNote,
           },
           galleryAspectRatio: site.galleryAspectRatio ?? DEFAULT_GALLERY_RATIO,
+          galleryInitialCount: site.galleryInitialCount ?? DEFAULT_GALLERY_INITIAL,
+          galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,
         },
     pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title, seo: seo(p) })),
   }

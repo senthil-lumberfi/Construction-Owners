@@ -9,6 +9,7 @@ import * as migration_20261203_115820_clear_seeded_guide_why from './20261203_11
 import * as migration_20261204_042612_gallery_highlight_media_sizes from './20261204_042612_gallery_highlight_media_sizes';
 import * as migration_20261204_042640_drop_gallery_size from './20261204_042640_drop_gallery_size';
 import * as migration_20261204_050609_gallery_aspect_ratio from './20261204_050609_gallery_aspect_ratio';
+import * as migration_20261204_052740_gallery_load_more from './20261204_052740_gallery_load_more';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261204_050609_gallery_aspect_ratio.up,
     down: migration_20261204_050609_gallery_aspect_ratio.down,
-    name: '20261204_050609_gallery_aspect_ratio'
+    name: '20261204_050609_gallery_aspect_ratio',
+  },
+  {
+    up: migration_20261204_052740_gallery_load_more.up,
+    down: migration_20261204_052740_gallery_load_more.down,
+    name: '20261204_052740_gallery_load_more'
   },
 ];

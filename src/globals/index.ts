@@ -3,7 +3,12 @@ import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
 import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
-import { DEFAULT_GALLERY_RATIO, GALLERY_RATIOS } from '@/lib/gallery-layout'
+import {
+  DEFAULT_GALLERY_BATCH,
+  DEFAULT_GALLERY_INITIAL,
+  DEFAULT_GALLERY_RATIO,
+  GALLERY_RATIOS,
+} from '@/lib/gallery-layout'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -143,6 +148,29 @@ export const SiteSettings: GlobalConfig = {
       required: true,
       defaultValue: DEFAULT_GALLERY_RATIO,
       options: GALLERY_RATIOS.map((r) => ({ label: r, value: r })),
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'galleryInitialCount',
+          type: 'number',
+          required: true,
+          defaultValue: DEFAULT_GALLERY_INITIAL,
+          min: 1,
+          max: 60,
+          admin: { step: 1, width: '50%' },
+        },
+        {
+          name: 'galleryBatchSize',
+          type: 'number',
+          required: true,
+          defaultValue: DEFAULT_GALLERY_BATCH,
+          min: 1,
+          max: 60,
+          admin: { step: 1, width: '50%' },
+        },
+      ],
     },
   ],
   hooks: { afterChange: [revalidate] },
