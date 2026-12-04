@@ -18,6 +18,7 @@ import {
   getGoingSummary,
   getGuidesForEvent,
   getRelatedEvents,
+  getSiteSettings,
   getSponsor,
 } from '@/lib/data'
 import { MON } from '@/data/options'
@@ -61,11 +62,12 @@ export default async function EventPage({ params }: Props) {
   const { slug } = await params
   const event = await getEventBySlug(slug)
   if (!event) return redirectOrNotFound(routes.event(slug))
-  const [related, guides, sponsor, going] = await Promise.all([
+  const [related, guides, sponsor, going, site] = await Promise.all([
     getRelatedEvents(event, 6),
     getGuidesForEvent(event.id),
     getSponsor('event-sidebar'),
     getGoingSummary(event.id),
+    getSiteSettings(),
   ])
   const startDay = Number(event.startDate.slice(8, 10))
   const partner = isPartner(event)
@@ -156,6 +158,7 @@ export default async function EventPage({ params }: Props) {
                 shortName={shortName(event)}
                 videos={event.videos}
                 gallery={event.gallery}
+                galleryRatio={site.galleryAspectRatio}
               />
             </>
           ) : null}

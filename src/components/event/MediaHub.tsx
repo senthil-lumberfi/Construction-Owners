@@ -11,7 +11,13 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { SceneArt } from '@/components/event/SceneArt'
 import { UiIcon } from '@/components/icons'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { gridArea, layoutGallery, type PlacedTile } from '@/lib/gallery-layout'
+import {
+  gridArea,
+  layoutGallery,
+  ratioValue,
+  type GalleryRatio,
+  type PlacedTile,
+} from '@/lib/gallery-layout'
 import { focalPosition, mediaLoader } from '@/lib/media'
 import type { GalleryItem, MediaRef, VideoItem } from '@/lib/types'
 
@@ -87,9 +93,12 @@ function tileStyle(t: PlacedTile<GalleryItem>): CSSProperties {
   return { '--dc': d.column, '--dr': d.row, '--pc': p.column, '--pr': p.row } as CSSProperties
 }
 
-/** Rough rendered width, so the browser picks a fitting size (main column ≈ 820px). */
+/**
+ * Rough rendered width, so the browser picks a fitting size. The main column is
+ * about 760px wide; one desktop grid column (of 12) is about 62px.
+ */
 function tileSizes(t: PlacedTile<GalleryItem>): string {
-  return `(max-width: 760px) ${t.phone.cols * 50}vw, ${t.desktop.cols * 205}px`
+  return `(max-width: 640px) ${t.phoneBig ? 100 : 50}vw, ${t.desktop.cols * 63}px`
 }
 
 export function MediaHub({
@@ -98,17 +107,20 @@ export function MediaHub({
   shortName,
   videos,
   gallery,
+  galleryRatio,
 }: {
   eventKey: string
   eventName: string
   shortName: string
   videos: VideoItem[]
   gallery: GalleryItem[]
+  /** Site settings → "Gallery aspect ratio"; every tile has this shape. */
+  galleryRatio: GalleryRatio
 }) {
   const [open, setOpen] = useState<Open>(null)
   // Photos in the order the grid shows them; the lightbox steps through the same order.
-  const tiles = useMemo(() => layoutGallery(gallery, (g) => g.highlight), [gallery])
-  const photos = useMemo(() => tiles.map((t) => t.item), [tiles])
+  const layout = useMemo(() => layoutGallery(gallery, (g) => g.highlight), [gallery])
+  const photos = useMemo(() => layout.tiles.map((t) => t.item), [layout])
   const list = open?.kind === 'video' ? videos : photos
   const step = (d: number) =>
     setOpen((o) => (o ? { ...o, index: (o.index + d + list.length) % list.length } : o))
@@ -186,32 +198,37 @@ export function MediaHub({
       >
         {gallery.length ? (
           <>
-            <div className="gal">
-              {tiles.map((t, i) => {
-                const p = t.item
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    style={tileStyle(t)}
-                    aria-label={`Open photo: ${p.caption}`}
-                    onClick={() => setOpen({ kind: 'photo', index: i })}
-                  >
-                    {p.image ? (
-                      <MediaImage
-                        media={p.image}
-                        alt={p.image.alt || p.caption}
-                        sizes={tileSizes(t)}
-                      />
-                    ) : (
-                      <span className="bg">
-                        <SceneArt index={i} id={`${eventKey}-p`} />
-                      </span>
-                    )}
-                    <span className="cap">{p.caption}</span>
-                  </button>
-                )
-              })}
+            <div className="gal-wrap">
+              <div
+                className={`gal${layout.mode === 'blocks' ? '' : ` ${layout.mode}`}`}
+                style={{ '--ratio': ratioValue(galleryRatio) } as CSSProperties}
+              >
+                {layout.tiles.map((t, i) => {
+                  const p = t.item
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      style={tileStyle(t)}
+                      aria-label={`Open photo: ${p.caption}`}
+                      onClick={() => setOpen({ kind: 'photo', index: i })}
+                    >
+                      {p.image ? (
+                        <MediaImage
+                          media={p.image}
+                          alt={p.image.alt || p.caption}
+                          sizes={tileSizes(t)}
+                        />
+                      ) : (
+                        <span className="bg">
+                          <SceneArt index={i} id={`${eventKey}-p`} />
+                        </span>
+                      )}
+                      <span className="cap">{p.caption}</span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
             <div className="gal-more">
               <span>{gallery.length} photos · Photos by Construction Owners</span>

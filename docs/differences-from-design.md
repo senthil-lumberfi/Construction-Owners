@@ -19,7 +19,7 @@ The design reference is the client's HTML, `design/reference-ui.html`. Pages use
 9. **Empty segments are hidden** on the homepage and in the footer, so a new segment only appears once it has a published event.
 10. **404 and unsubscribe pages**: the design has neither, so both use the design's page styles.
 11. **Header menu**: “Explore” is highlighted only on the homepage. In the design it stays highlighted on every page other than All events, Calendar and My events (event, guide, state, city, segment and month pages).
-12. **Media gallery** arranges itself so rows are always full: every 5 photos get one large tile (alternating left and right) and four small ones, and the last row is filled whatever the count. Editors tick “Highlight” to choose the large photos instead of setting tile sizes. Tiles crop around each photo's focal point; the larger view shows the whole photo.
+12. **Media gallery** is a gap-free mosaic: every tile has the same shape (the “Gallery aspect ratio” in SEO defaults, 3:2 by default) in two sizes, small and big (twice as wide and twice as tall). Photos are grouped into a big tile with four small ones (the big tile alternating left and right), two big tiles side by side, or a row of four small, so the grid is always full whatever the count; one photo fills the width and three share one row. On phones big tiles span the width and small ones go in pairs. Editors tick “Highlight” to choose which photos are shown big. Tiles crop around each photo's focal point; the larger view shows the whole photo.
 
 ## Managed in Payload
 
