@@ -28,6 +28,7 @@ import { getPayloadClient } from './cms'
 import { range } from './dates'
 import { siteUrl } from './site-url'
 import { oneClickUrl, unsubscribeUrl, type UnsubscribeKind } from './unsubscribe'
+import { addressLines, socialLinks, socialUrls } from '@/lib/social'
 
 export type EmailType =
   'confirmation' | 'reminder_14d' | 'reminder_2d' | 'update' | 'subscribe_confirm'
@@ -105,6 +106,19 @@ interface SendArgs {
   attendee?: boolean
 }
 
+/** Postal address and social links for the email footer (Site settings). */
+async function companyDetails(): Promise<Pick<EmailLinks, 'postalAddress' | 'social'>> {
+  const payload = await getPayloadClient()
+  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  const postalAddress = addressLines(settings.postalAddress)
+  if (!postalAddress.length) {
+    console.warn(
+      '[email] Site settings has no postal address; add it, every email footer needs one',
+    )
+  }
+  return { postalAddress, social: socialLinks(socialUrls(settings.social)) }
+}
+
 export async function sendTracked(args: SendArgs): Promise<SendResult> {
   const to = args.to.trim().toLowerCase()
   const allow = testRecipients()
@@ -142,10 +156,12 @@ export async function sendTracked(args: SendArgs): Promise<SendResult> {
   }
 
   const site = siteUrl()
+  const company = await companyDetails()
   const links: EmailLinks = {
     siteUrl: site,
     unsubscribeUrl: unsubscribeUrl(args.unsubscribe.kind, args.unsubscribe.token),
     myEventsUrl: args.attendee ? `${site}/my-events` : null,
+    ...company,
   }
   const element = args.build(links)
   try {

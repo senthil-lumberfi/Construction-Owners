@@ -2,6 +2,7 @@
  * Shared email layout and event card (spec §7d): brand style with Archivo falling
  * back to Arial, navy and orange, the event's name, dates and location, an official
  * site button, "Add to calendar", "View my events" (attendees only) and unsubscribe.
+ * The footer carries the company's postal address and social links (Site settings).
  */
 import {
   Body,
@@ -16,7 +17,9 @@ import {
   Section,
   Text,
 } from '@react-email/components'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
+
+import type { SocialLink } from '@/lib/social'
 
 export interface EmailEvent {
   name: string
@@ -36,6 +39,10 @@ export interface EmailLinks {
   unsubscribeUrl: string
   /** Attendees only. */
   myEventsUrl?: string | null
+  /** Company postal address, one entry per line (Site settings). */
+  postalAddress: string[]
+  /** Social links that are set (Site settings). */
+  social: SocialLink[]
 }
 
 export const BRAND = {
@@ -190,6 +197,28 @@ export function EmailLayout({
                 {links.siteUrl.replace(/^https?:\/\//, '')}
               </Link>
             </Text>
+            {links.social.length ? (
+              <Text style={s.small}>
+                {links.social.map((l, i) => (
+                  <Fragment key={l.network}>
+                    {i ? ' · ' : null}
+                    <Link href={l.url} style={{ color: BRAND.muted }}>
+                      {l.label}
+                    </Link>
+                  </Fragment>
+                ))}
+              </Text>
+            ) : null}
+            {links.postalAddress.length ? (
+              <Text style={s.small}>
+                {links.postalAddress.map((line, i) => (
+                  <Fragment key={i}>
+                    {i ? <br /> : null}
+                    {line}
+                  </Fragment>
+                ))}
+              </Text>
+            ) : null}
           </Section>
         </Container>
       </Body>

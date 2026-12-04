@@ -5,6 +5,8 @@ import { getFooterData, getSiteSettings } from '@/lib/data'
 import { routes } from '@/lib/routes'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
+import { SocialIcon } from '@/components/SocialIcon'
+import { addressLines, socialLinks } from '@/lib/social'
 
 /** Footer (design `renderFooter`): four link columns, logo and disclaimer. */
 export async function Footer() {
@@ -43,6 +45,9 @@ export async function Footer() {
     .map((col) => ({ ...col, links: col.links.filter((l) => hasContent(l.label)) }))
     .filter((col) => col.links.length)
 
+  const address = addressLines(site.postalAddress)
+  const social = socialLinks(site.social)
+
   return (
     <footer>
       <div className="wrap">
@@ -68,15 +73,36 @@ export async function Footer() {
           </div>
         </Section>
         <div className="fbot">
-          <Link className="logo" href="/" aria-label="Construction Owners, home">
-            <Image
-              src="/brand/logo-full.png"
-              alt="Construction Owners"
-              width={173}
-              height={48}
-              unoptimized
-            />
-          </Link>
+          <div className="fbrand">
+            <Link className="logo" href="/" aria-label="Construction Owners, home">
+              <Image
+                src="/brand/logo-full.png"
+                alt="Construction Owners"
+                width={173}
+                height={48}
+                unoptimized
+              />
+            </Link>
+            {/* Site settings: each line of the address, and only the social links that are set. */}
+            <Section show={address.length}>
+              <address>
+                {address.map((line, i) => (
+                  <span key={i}>{line}</span>
+                ))}
+              </address>
+            </Section>
+            <Section show={social.length}>
+              <ul className="social" aria-label="Construction Owners on social media">
+                {social.map((l) => (
+                  <li key={l.network}>
+                    <a href={l.url} target="_blank" rel="noopener me" aria-label={l.label}>
+                      <SocialIcon network={l.network} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          </div>
           <Section show={hasContent(site.footerDisclaimer)}>
             <p>{site.footerDisclaimer}</p>
           </Section>
