@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
         pathname: '/brand/**',
       },
     ],
+    // YouTube thumbnails (shown as plain <img> today; allowed in case next/image is used).
+    remotePatterns: [{ protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' }],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

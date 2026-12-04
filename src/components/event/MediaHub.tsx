@@ -4,6 +4,10 @@
  * "From the event floor" videos and "Media gallery" photos for media partner
  * events (reference `hubHTML` + `openMedia`), sharing one lightbox with
  * prev/next buttons and arrow keys.
+ *
+ * Videos are click-to-play: cards show a thumbnail (the uploaded one, else
+ * YouTube's own), and the player iframe is only created when the visitor presses
+ * play. Links are parsed by src/lib/video.ts.
  */
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -21,6 +25,7 @@ import {
 import { joinParts } from '@/lib/hasContent'
 import { focalPosition, mediaLoader } from '@/lib/media'
 import type { GalleryItem, MediaRef, VideoItem } from '@/lib/types'
+import { autoThumbnails, embedSrc, parseVideoUrl } from '@/lib/video'
 
 type Open = { kind: 'video' | 'photo'; index: number } | null
 
@@ -53,15 +58,55 @@ function SecHead({
   )
 }
 
-function Thumb({ v, index, eventKey }: { v: VideoItem; index: number; eventKey: string }) {
+/**
+ * YouTube's thumbnail, served straight from i.ytimg.com (no image optimization).
+ * maxresdefault isn't made for every video: YouTube then sends a 120×90 grey
+ * placeholder (or an error), so we step down to hqdefault, which always exists.
+ */
+function AutoThumb({ sources, fallback }: { sources: string[]; fallback: ReactNode }) {
+  const [i, setI] = useState(0)
+  const ref = useRef<HTMLImageElement>(null)
+  const next = () => setI((n) => n + 1)
+  const tooSmall = (img: HTMLImageElement) => img.naturalWidth > 0 && img.naturalWidth <= 120
+  // The image may finish (or fail) before React attaches its handlers.
+  useEffect(() => {
+    const img = ref.current
+    if (img?.complete && (img.naturalWidth === 0 || tooSmall(img))) next()
+  }, [i])
+  if (i >= sources.length) return <>{fallback}</>
   return (
-    <span className="th">
+    // eslint-disable-next-line @next/next/no-img-element -- third-party thumbnail, no optimization
+    <img
+      ref={ref}
+      key={sources[i]}
+      src={sources[i]}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={next}
+      onLoad={(e) => {
+        if (tooSmall(e.currentTarget)) next()
+      }}
+    />
+  )
+}
+
+function Thumb({ v, index, eventKey }: { v: VideoItem; index: number; eventKey: string }) {
+  const parsed = parseVideoUrl(v.embedUrl)
+  const art = (
+    <span className="bg">
+      <SceneArt index={index + 3} id={`${eventKey}-v`} />
+    </span>
+  )
+  return (
+    // Shorts are portrait: letterboxed in the same 16:9 card instead of stretched.
+    <span className={parsed?.vertical ? 'th vertical' : 'th'}>
       {v.thumbnail ? (
         <MediaImage media={v.thumbnail} alt="" sizes="(max-width: 760px) 100vw, 480px" />
+      ) : parsed && autoThumbnails(parsed).length ? (
+        <AutoThumb sources={autoThumbnails(parsed)} fallback={art} />
       ) : (
-        <span className="bg">
-          <SceneArt index={index + 3} id={`${eventKey}-v`} />
-        </span>
+        art
       )}
       <span className="lbl">Interview</span>
       <span className="play">
@@ -152,6 +197,7 @@ export function MediaHub({
     setOpen((o) => (o ? { ...o, index: (o.index + d + list.length) % list.length } : o))
 
   const video = open?.kind === 'video' ? videos[open.index] : null
+  const playing = video ? parseVideoUrl(video.embedUrl) : null
   const photo = open?.kind === 'photo' ? photos[open.index] : null
 
   return (
@@ -169,6 +215,7 @@ export function MediaHub({
               <button
                 type="button"
                 className="vid"
+                aria-label={`Play video: ${videos[0].title}`}
                 onClick={() => setOpen({ kind: 'video', index: 0 })}
               >
                 <Thumb v={videos[0]} index={0} eventKey={eventKey} />
@@ -181,6 +228,7 @@ export function MediaHub({
                     key={v.id}
                     type="button"
                     className="vid"
+                    aria-label={`Play video: ${v.title}`}
                     onClick={() => setOpen({ kind: 'video', index: k + 1 })}
                   >
                     <Thumb v={v} index={k + 1} eventKey={eventKey} />
@@ -199,6 +247,7 @@ export function MediaHub({
                     key={v.id}
                     type="button"
                     className="vid"
+                    aria-label={`Play video: ${v.title}`}
                     onClick={() => setOpen({ kind: 'video', index: k + 4 })}
                   >
                     <Thumb v={v} index={k + 4} eventKey={eventKey} />
@@ -298,14 +347,17 @@ export function MediaHub({
             </DialogClose>
             <div className="stage">
               {/* Videos without a link and photos without a file are left out in src/lib/cms.ts. */}
-              {video?.embedUrl ? (
-                /\.mp4($|\?)/.test(video.embedUrl) ? (
-                  <video src={video.embedUrl} controls autoPlay playsInline />
+              {/* The player only loads here, after the visitor pressed play. */}
+              {video && playing ? (
+                playing.provider === 'file' ? (
+                  <video src={embedSrc(playing)} controls autoPlay playsInline />
                 ) : (
                   <iframe
-                    src={video.embedUrl}
+                    key={video.id}
+                    src={embedSrc(playing)}
                     title={video.title}
-                    allow="autoplay; fullscreen; picture-in-picture"
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
                   />
                 )

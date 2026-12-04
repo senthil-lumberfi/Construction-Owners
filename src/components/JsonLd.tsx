@@ -4,6 +4,7 @@
 import { fullPlace } from '@/lib/format'
 import type { Event, GuideItem, SiteSettings } from '@/lib/types'
 import { compact, hasContent } from '@/lib/hasContent'
+import { autoThumbnails, parseVideoUrl } from '@/lib/video'
 
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
   return (
@@ -76,6 +77,35 @@ export function eventJsonLd(e: Event, base: string, ogImage: string) {
     url: `${base}/events/${e.slug}`,
     image: [e.image?.url ?? ogImage],
   })
+}
+
+/**
+ * One VideoObject per playable video (media hub). Only what we know: name,
+ * thumbnail and player address. There's no upload date in the CMS, so it's left
+ * out rather than guessed. Null when the event has no videos.
+ */
+export function videosJsonLd(e: Event, base: string) {
+  const abs = (url: string) => (url.startsWith('/') ? `${base}${url}` : url)
+  const items = e.videos.flatMap((v) => {
+    const p = parseVideoUrl(v.embedUrl)
+    if (!p) return []
+    const thumb = v.thumbnail?.url ?? autoThumbnails(p).at(-1) ?? null
+    const player =
+      p.provider === 'youtube'
+        ? { embedUrl: `https://www.youtube.com/embed/${p.id}` }
+        : p.provider === 'vimeo'
+          ? { embedUrl: `https://player.vimeo.com/video/${p.id}` }
+          : { contentUrl: abs(p.id) }
+    return [
+      compact({
+        '@type': 'VideoObject',
+        name: v.title,
+        thumbnailUrl: thumb ? abs(thumb) : null,
+        ...player,
+      }),
+    ]
+  })
+  return items.length ? { '@context': 'https://schema.org', '@graph': items } : null
 }
 
 export function itemListJsonLd(name: string, path: string, items: GuideItem[], base: string) {

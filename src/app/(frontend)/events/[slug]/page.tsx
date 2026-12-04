@@ -29,7 +29,7 @@ import { hasContent, joinParts } from '@/lib/hasContent'
 import { routes } from '@/lib/routes'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
-import { JsonLd, eventJsonLd } from '@/components/JsonLd'
+import { JsonLd, eventJsonLd, videosJsonLd } from '@/components/JsonLd'
 import { siteUrl } from '@/lib/site-url'
 
 export const revalidate = 3600
@@ -91,9 +91,11 @@ export default async function EventPage({ params }: Props) {
   ).filter(([, value]) => hasContent(value))
 
   const base = siteUrl()
+  const videoLd = videosJsonLd(event, base)
   return (
     <div className="wrap">
       <JsonLd data={eventJsonLd(event, base, `${base}/events/${event.slug}/opengraph-image`)} />
+      {videoLd ? <JsonLd data={videoLd} /> : null}
       <div className="ev-grid">
         <aside className="ev-side">
           <Poster event={event} badge={partner ? 'mp' : null} />
