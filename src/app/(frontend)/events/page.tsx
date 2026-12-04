@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { BannerSpot } from '@/components/banners/BannerSpot'
 import { EventsBrowser, type BrowserFilters } from '@/components/events/EventsBrowser'
 import { MONTH_SLUGS } from '@/data/options'
 import { getEvents, getPageSeo, getRegionsWithCounts, getSegments } from '@/lib/data'
@@ -65,6 +66,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         segments={segments.map((s) => ({ slug: s.slug, label: s.label }))}
         states={states}
         initial={initial}
+        mid={<BannerSpot />}
       />
     </div>
   )

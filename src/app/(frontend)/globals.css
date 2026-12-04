@@ -217,26 +217,25 @@
   .ad.ad-img img{height:auto}
   .ad.ad-img a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;border-radius:16px}
   .ad.ad-img .spon{top:10px;right:10px;background:rgba(255,255,255,.9);color:var(--ink);padding:2px 8px;border-radius:999px}
-  /* Banner spots: the box is reserved (fixed shape) before the browser picks a banner,
-     so nothing jumps; the banner fades in and fills it. Phones: every spot is 600:500. */
-  .ad-spot{margin-top:56px;aspect-ratio:1180/200;min-height:150px}
-  .ad-spot.side{margin-top:0;aspect-ratio:600/500;min-height:0}
+  /* Banner spots. An invisible copy of the design's Lumber card (.ad-sizer, text drawn
+     here) gives the spot exactly the design's size at every width before the browser
+     picks a banner, so nothing jumps. The pick is laid over it and fades in. */
+  .ad-spot{position:relative;margin-top:56px}
+  .ad-spot.side{margin-top:0}
   .ad-spot.is-empty{display:none}
-  .ad-spot>.ad{margin-top:0;height:100%;animation:adIn .4s ease both}
-  .ad-spot .ad b,.ad-spot .ad p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  .ad-spot.side .ad{gap:14px}
-  .ad-spot.side .ad p{-webkit-line-clamp:4}
-  .ad-spot .ad.ad-img a,.ad-spot .ad.ad-img img{height:100%}
-  .ad-spot .ad.ad-img img{object-fit:contain}
+  .ad-spot>.ad{margin-top:0}
+  .ad-sizer{visibility:hidden}
+  .ad-sizer .lw::before{content:"Lumber"}
+  .ad-sizer b::before{content:"Payroll built for construction"}
+  .ad-sizer p::before{content:"Lumber runs certified payroll, union fringes, prevailing wage and crew time tracking in one place, so your office isn’t rebuilding reports after every job."}
+  .ad-sizer .btn::before{content:"See how Lumber works"}
+  .ad-spot>.ad-pick{position:absolute;inset:0;justify-content:center;animation:adIn .4s ease both}
+  .ad-pick.is-clamped b,.ad-pick.is-clamped p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+  .ad-spot .ad-img a,.ad-spot .ad-img img{width:100%;height:100%}
+  .ad-spot .ad-img img{object-fit:cover;object-position:center}
   @keyframes adIn{from{opacity:0}to{opacity:1}}
   @media (min-width:761px){.ad-spot.no-desktop{display:none}}
-  @media (max-width:900px){.ad-spot.side{max-width:360px}}
-  @media (max-width:760px){
-    .ad-spot{aspect-ratio:600/500;min-height:0;max-width:360px}
-    .ad-spot.no-phone{display:none}
-    .ad-spot .ad{gap:14px}
-    .ad-spot .ad p{-webkit-line-clamp:4}
-  }
+  @media (max-width:760px){.ad-spot.no-phone{display:none}}
 
   /* states, months */
   .st-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}

@@ -1,7 +1,7 @@
 /**
- * One banner, filling its spot's reserved box. Text ads keep the design's cream card
- * (`adHTML`); image banners use the same box with the wide image, or the sidebar
- * image in narrow spots. Links carry rel="sponsored" (spec §5).
+ * One banner, laid over its spot's reserved box. Text ads keep the design's cream card
+ * (`adHTML`); image banners fill the box (cropped to fit, centred) with the wide image,
+ * or the sidebar image in narrow spots. Links carry rel="sponsored" (spec §5).
  */
 import type { Banner, ImageBanner } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -28,7 +28,7 @@ export function BannerView({
 
   if (b.kind === 'text') {
     return (
-      <aside className={cn('ad', side && 'side')} aria-label={aria}>
+      <aside className={cn('ad', 'ad-pick', side && 'side')} aria-label={aria}>
         {label}
         {b.wordmark ? <span className="lw">{b.wordmark}</span> : null}
         <div>
@@ -46,7 +46,7 @@ export function BannerView({
 
   const picture = <BannerImg banner={b} narrow={narrow} />
   return (
-    <aside className={cn('ad', 'ad-img', side && 'side')} aria-label={aria}>
+    <aside className={cn('ad', 'ad-pick', 'ad-img', side && 'side')} aria-label={aria}>
       {label}
       {b.linkUrl ? (
         <a href={b.linkUrl} {...linkProps(b)}>

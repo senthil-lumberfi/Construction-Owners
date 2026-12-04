@@ -5,7 +5,7 @@
  * Filtering runs in the browser as you type; the URL keeps the filters
  * (?q=&segment=&state=&month=&mine=1) so a filtered view can be shared.
  */
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { useVisitor } from '@/components/VisitorProvider'
@@ -40,11 +40,14 @@ export function EventsBrowser({
   segments,
   states,
   initial,
+  mid,
 }: {
   events: Event[]
   segments: { slug: string; label: string }[]
   states: { slug: string; name: string }[]
   initial: BrowserFilters
+  /** Banner spot, placed inside the month list. */
+  mid?: ReactNode
 }) {
   const { going, ready } = useVisitor()
   const [f, setF] = useState<BrowserFilters>(initial)
@@ -139,7 +142,7 @@ export function EventsBrowser({
           Clear filters
         </button>
       </div>
-      <div id="list">{waiting ? null : <MonthGroupedList events={shown} />}</div>
+      <div id="list">{waiting ? null : <MonthGroupedList events={shown} mid={mid} />}</div>
     </>
   )
 }

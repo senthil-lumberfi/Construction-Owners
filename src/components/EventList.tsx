@@ -11,30 +11,41 @@ import type { Event, GuideItem } from '@/lib/types'
 
 export const NO_MATCH = 'No events match. Try clearing a filter.'
 
+/** The banner spot goes after the second month, or after the list when it is shorter. */
+const MID_AFTER = 2
+
 export function MonthGroupedList({
   events,
   empty = NO_MATCH,
+  mid,
   renderRow,
 }: {
   events: Event[]
   empty?: string
+  /** Banner spot inside the list (All events). None when the list is empty. */
+  mid?: ReactNode
   /** Custom rows for an event (My events: one row per email going). */
   renderRow?: (event: Event) => ReactNode
 }) {
   if (!events.length) return <div className="empty">{empty}</div>
+  const groups = groupByMonth(events)
+  const midAt = Math.min(MID_AFTER, groups.length) - 1
   return (
     <>
-      {groupByMonth(events).map(({ month, events: list }) => (
-        <div key={month} className="mgrp">
-          <h2>{MONTHS[month]}</h2>
-          {list.map((e) =>
-            renderRow ? (
-              <Fragment key={e.id}>{renderRow(e)}</Fragment>
-            ) : (
-              <EventRow key={e.id} event={e} />
-            ),
-          )}
-        </div>
+      {groups.map(({ month, events: list }, i) => (
+        <Fragment key={month}>
+          <div className="mgrp">
+            <h2>{MONTHS[month]}</h2>
+            {list.map((e) =>
+              renderRow ? (
+                <Fragment key={e.id}>{renderRow(e)}</Fragment>
+              ) : (
+                <EventRow key={e.id} event={e} />
+              ),
+            )}
+          </div>
+          {i === midAt ? mid : null}
+        </Fragment>
       ))}
     </>
   )

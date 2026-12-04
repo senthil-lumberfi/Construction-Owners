@@ -710,7 +710,7 @@ export interface Guide {
   createdAt: string;
 }
 /**
- * The ads visitors see. The banner spots are fixed (Home, the segment, state, city, month and guide pages, and two on every event page: the sidebar and the bottom). Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. Untick Active to stop a banner.
+ * The ads visitors see. The banner spots are fixed, where the design has its ad: Home, All events, the segment, state, city, month and guide pages, and the event-page sidebar. Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. Untick Active to stop a banner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
@@ -730,11 +730,11 @@ export interface Banner {
    */
   kind: 'image' | 'text';
   /**
-   * Required for image banners. Shows on: the full-width spots on computers and tablets (Home, listing pages, the bottom of event pages). Make it 1180 × 200 px (or 2360 × 400 px for sharp screens), JPG or WebP, under 500 KB. Keep text and logos away from the top-right corner, where the “Sponsored” label sits.
+   * Required for image banners. Shows on: the full-width spots (Home, All events, listing pages) on computers and tablets. The spot is the design’s ad box, 1132 × 127 px on a laptop: make the image 2264 × 254 px, JPG or WebP, under 500 KB. It fills the box and is cropped to fit, centred. On smaller laptops and tablets the box is taller, so the sides get cropped: keep the logo and message in the middle third, and clear of the top-right corner (the “Sponsored” label).
    */
   wideImage?: (number | null) | Media;
   /**
-   * Optional. Shows on: the event-page sidebar, and every spot on phones. Make it 600 × 500 px (or 1200 × 1000 px), JPG or WebP, under 500 KB. Without it, this banner skips those spots (text ads fit every spot automatically).
+   * Optional. Shows on: the event-page sidebar (340 × 306 px) and every spot on phones (342 × 306 px on a typical phone), which are the same shape. Make it 684 × 612 px, JPG or WebP, under 500 KB; it is cropped to fit, centred. Without it, this banner skips those spots (text ads fit every spot automatically).
    */
   sidebarImage?: (number | null) | Media;
   /**
@@ -742,19 +742,19 @@ export interface Banner {
    */
   alt?: string | null;
   /**
-   * Text ads. Short brand text shown in place of a logo, on the left of the card. Leave empty to hide.
+   * Text ads. Short brand text shown in place of a logo, on the left of the card (up to 14 characters). Leave empty to hide.
    */
   wordmark?: string | null;
   /**
-   * Required for text ads. Shows on: the card, in bold.
+   * Required for text ads. Shows on: the card, in bold. Every spot keeps the design’s ad size, so keep it about as long as the example (30 characters); longer text is cut short with “…”.
    */
   headline?: string | null;
   /**
-   * Text ads. One or two sentences under the headline. Leave empty to hide.
+   * Text ads. One or two sentences under the headline, about 160 characters like the Lumber ad; longer text is cut short with “…” to keep the design’s ad size. Leave empty to hide.
    */
   body?: string | null;
   /**
-   * Text ads. Shows on: the card’s button (needs a Link URL). Leave empty to use “Learn more”.
+   * Text ads. Shows on: the card’s button (needs a Link URL), up to 24 characters. Leave empty to use “Learn more”.
    */
   buttonLabel?: string | null;
   /**

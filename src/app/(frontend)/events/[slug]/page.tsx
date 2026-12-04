@@ -227,7 +227,6 @@ export default async function EventPage({ params }: Props) {
           ) : null}
         </article>
       </div>
-      <BannerSpot />
     </div>
   )
 }

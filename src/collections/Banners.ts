@@ -118,7 +118,12 @@ export const Banners: CollectionConfig = {
       type: 'row',
       admin: { condition: isText },
       fields: [
-        { name: 'wordmark', type: 'text', admin: { condition: isText, width: '35%' } },
+        {
+          name: 'wordmark',
+          type: 'text',
+          maxLength: 14,
+          admin: { condition: isText, width: '35%' },
+        },
         {
           name: 'headline',
           type: 'text',
@@ -128,7 +133,7 @@ export const Banners: CollectionConfig = {
       ],
     },
     { name: 'body', type: 'textarea', admin: { condition: isText } },
-    { name: 'buttonLabel', type: 'text', admin: { condition: isText } },
+    { name: 'buttonLabel', type: 'text', maxLength: 24, admin: { condition: isText } },
     // Link
     {
       type: 'row',
