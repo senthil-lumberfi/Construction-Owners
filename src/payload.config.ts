@@ -22,7 +22,7 @@ import {
   Rsvps,
   Visitors,
 } from './collections/Leads'
-import { GROUP, staffOnly } from './collections/shared'
+import { GROUP, isStaff, staffOnly } from './collections/shared'
 import { Cities, Regions, Segments } from './collections/Taxonomy'
 import { HomeSettings, SiteSettings } from './globals'
 
@@ -163,6 +163,9 @@ export default buildConfig({
       // so migrations don't depend on which env they were generated in.
       alwaysInsertFields: true,
       collections: { media: true },
+      // Files go from the browser straight to Blob, so uploads aren't capped by
+      // Vercel's 4.5 MB request limit. Only signed-in staff get an upload token.
+      clientUploads: { access: ({ req }) => isStaff(req.user) },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
     // Last, so it also labels the fields and tabs the plugins above add.
