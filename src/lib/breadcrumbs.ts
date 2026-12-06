@@ -3,10 +3,10 @@
  * BreadcrumbList structured data are both built from getBreadcrumbs(), so they
  * always match. Pure and client-safe.
  */
+import { DEFAULT_LOCALE, prefixOf, type Locale } from './locales.ts'
 import { routes } from './routes.ts'
 
-export type Locale = 'us' | 'ca'
-export const DEFAULT_LOCALE: Locale = 'us'
+export type { Locale }
 
 type IndexPage = 'events' | 'segments' | 'states' | 'cities' | 'guides' | 'calendar'
 
@@ -24,38 +24,27 @@ export const INDEX_PAGES: Record<IndexPage, { path: string; exists: boolean }> =
   calendar: { path: routes.calendar(), exists: true },
 }
 
-interface LocaleConfig {
-  /** Path prefix of the locale's site ('' for the US site, '/ca' for Canada). */
-  prefix: string
-  labels: Record<IndexPage | 'home' | 'myEvents', string>
-}
-
-const LOCALES: Record<Locale, LocaleConfig> = {
+/** Crumb names per locale (path prefixes come from src/lib/locales.ts). */
+const LABELS: Record<Locale, Record<IndexPage | 'home' | 'myEvents', string>> = {
   us: {
-    prefix: '',
-    labels: {
-      home: 'Home',
-      events: 'Events',
-      segments: 'Segments',
-      states: 'States',
-      cities: 'Cities',
-      guides: 'Guides',
-      calendar: 'Calendar',
-      myEvents: 'My events',
-    },
+    home: 'Home',
+    events: 'Events',
+    segments: 'Segments',
+    states: 'States',
+    cities: 'Cities',
+    guides: 'Guides',
+    calendar: 'Calendar',
+    myEvents: 'My events',
   },
   ca: {
-    prefix: '/ca',
-    labels: {
-      home: 'Home',
-      events: 'Events',
-      segments: 'Segments',
-      states: 'Provinces',
-      cities: 'Cities',
-      guides: 'Guides',
-      calendar: 'Calendar',
-      myEvents: 'My events',
-    },
+    home: 'Home',
+    events: 'Events',
+    segments: 'Segments',
+    states: 'Provinces',
+    cities: 'Cities',
+    guides: 'Guides',
+    calendar: 'Calendar',
+    myEvents: 'My events',
   },
 }
 
@@ -89,7 +78,8 @@ type Args<T extends PageType> = BreadcrumbDocs[T] extends undefined
 /** The trail for a page, Home first and the page itself last; [] for pages without one. */
 export function getBreadcrumbs<T extends PageType>(pageType: T, ...args: Args<T>): Crumb[] {
   const [doc, locale = DEFAULT_LOCALE] = args as [BreadcrumbDocs[PageType], Locale | undefined]
-  const { prefix, labels } = LOCALES[locale]
+  const prefix = prefixOf(locale)
+  const labels = LABELS[locale]
   const at = (path: string) => (path === '/' ? prefix || '/' : `${prefix}${path}`)
   const crumb = (name: string, path: string): Crumb => ({ name: name.trim(), url: at(path) })
   const index = (page: IndexPage): Crumb[] =>
