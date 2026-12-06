@@ -15,6 +15,7 @@ import * as migration_20261204_072858_banners from './20261204_072858_banners';
 import * as migration_20261204_074211_drop_sponsor_ad_fields from './20261204_074211_drop_sponsor_ad_fields';
 import * as migration_20261204_101814_banner_weight from './20261204_101814_banner_weight';
 import * as migration_20261204_101815_drop_banner_targeting from './20261204_101815_drop_banner_targeting';
+import * as migration_20261206_152824_localization from './20261206_152824_localization';
 
 export const migrations = [
   {
@@ -90,16 +91,21 @@ export const migrations = [
   {
     up: migration_20261204_074211_drop_sponsor_ad_fields.up,
     down: migration_20261204_074211_drop_sponsor_ad_fields.down,
-    name: '20261204_074211_drop_sponsor_ad_fields'
+    name: '20261204_074211_drop_sponsor_ad_fields',
   },
   {
     up: migration_20261204_101814_banner_weight.up,
     down: migration_20261204_101814_banner_weight.down,
-    name: '20261204_101814_banner_weight'
+    name: '20261204_101814_banner_weight',
   },
   {
     up: migration_20261204_101815_drop_banner_targeting.up,
     down: migration_20261204_101815_drop_banner_targeting.down,
-    name: '20261204_101815_drop_banner_targeting'
+    name: '20261204_101815_drop_banner_targeting',
+  },
+  {
+    up: migration_20261206_152824_localization.up,
+    down: migration_20261206_152824_localization.down,
+    name: '20261206_152824_localization'
   },
 ];
