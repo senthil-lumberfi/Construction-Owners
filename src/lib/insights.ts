@@ -115,8 +115,8 @@ export async function getInsights(
     if (filters.month && Number(start.slice(5, 7)) !== filters.month) continue
     rows.set(e.id, {
       id: e.id,
-      name: e.name,
-      slug: e.slug,
+      name: e.name ?? '',
+      slug: e.slug ?? '',
       startDate: start,
       segment: seg?.label ?? '',
       going: 0,
@@ -174,7 +174,7 @@ export async function getInsights(
   return {
     rows: list,
     totals,
-    segments: segments.docs.map((s) => ({ slug: s.slug, label: s.label })),
+    segments: segments.docs.map((s) => ({ slug: s.slug ?? '', label: s.label ?? '' })),
     filters,
   }
 }

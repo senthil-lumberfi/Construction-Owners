@@ -15,6 +15,7 @@ import type {
 import { MAX_WEIGHT, MIN_WEIGHT } from '@/lib/banners'
 import { hasContent } from '@/lib/hasContent'
 import { GROUP, anyone, revalidateAfterChange, revalidateAfterDelete, staffOnly } from './shared'
+import { availability, localize } from './localize'
 
 type Sib = { kind?: 'image' | 'text' } & Record<string, unknown>
 const isImage = (_: unknown, sib: Sib) => (sib?.kind ?? 'image') === 'image'
@@ -68,7 +69,16 @@ export const Banners: CollectionConfig = {
   admin: {
     group: GROUP.marketing,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate', 'sponsor'],
+    defaultColumns: [
+      'name',
+      'kind',
+      'availableIn',
+      'active',
+      'weight',
+      'startDate',
+      'endDate',
+      'sponsor',
+    ],
   },
   defaultSort: 'name',
   fields: [
@@ -112,33 +122,33 @@ export const Banners: CollectionConfig = {
         },
       ],
     },
-    { name: 'alt', type: 'text', validate: altForImage, admin: { condition: isImage } },
+    localize({ name: 'alt', type: 'text', validate: altForImage, admin: { condition: isImage } }),
     // Text ad (the design's cream card)
     {
       type: 'row',
       admin: { condition: isText },
       fields: [
-        {
+        localize({
           name: 'wordmark',
           type: 'text',
           maxLength: 14,
           admin: { condition: isText, width: '35%' },
-        },
-        {
+        }),
+        localize({
           name: 'headline',
           type: 'text',
           validate: headlineForText,
           admin: { condition: isText, width: '65%' },
-        },
+        }),
       ],
     },
-    { name: 'body', type: 'textarea', admin: { condition: isText } },
-    { name: 'buttonLabel', type: 'text', maxLength: 24, admin: { condition: isText } },
+    localize({ name: 'body', type: 'textarea', admin: { condition: isText } }),
+    localize({ name: 'buttonLabel', type: 'text', maxLength: 24, admin: { condition: isText } }),
     // Link
     {
       type: 'row',
       fields: [
-        { name: 'linkUrl', type: 'text', validate: linkUrl, admin: { width: '70%' } },
+        localize({ name: 'linkUrl', type: 'text', validate: linkUrl, admin: { width: '70%' } }),
         {
           name: 'newTab',
           type: 'checkbox',
@@ -148,7 +158,8 @@ export const Banners: CollectionConfig = {
       ],
     },
     { name: 'showLabel', type: 'checkbox', defaultValue: true },
-    // Sidebar: on/off, schedule, weight
+    // Sidebar: countries, on/off, schedule, weight
+    ...availability(),
     { name: 'active', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
     {
       name: 'startDate',

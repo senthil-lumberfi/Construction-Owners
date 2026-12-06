@@ -81,7 +81,7 @@ export async function emailEventFromDoc(payload: Payload, doc: EventDoc): Promis
   const place = `${city.name}, ${region.code}${region.country === 'CA' ? ', Canada' : ''}`
   const site = siteUrl()
   return {
-    name: doc.name,
+    name: doc.name ?? '',
     dates: range({ startDate: doc.startDate.slice(0, 10), endDate: doc.endDate.slice(0, 10) }),
     where: doc.venue?.trim() ? `${doc.venue.trim()}, ${place}` : place,
     datesConfirmed: Boolean(doc.datesConfirmed),

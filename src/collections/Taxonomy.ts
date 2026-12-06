@@ -12,6 +12,7 @@ import {
   slugField,
   staffOnly,
 } from './shared'
+import { availability, localize } from './localize'
 
 /** Keys of the ported segment icons (src/components/icons). */
 export const SEGMENT_ICONS = [
@@ -41,12 +42,12 @@ export const Segments: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'label',
-    defaultColumns: ['label', 'slug', 'color', 'sortOrder'],
+    defaultColumns: ['label', 'slug', 'availableIn', 'color', 'sortOrder'],
   },
   fields: [
-    { name: 'label', type: 'text', required: true },
+    localize({ name: 'label', type: 'text', required: true }),
     slugField('label'),
-    { name: 'description', type: 'textarea' },
+    localize({ name: 'description', type: 'textarea' }),
     {
       type: 'row',
       fields: [
@@ -72,9 +73,10 @@ export const Segments: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
     },
+    ...availability(),
   ],
   hooks: {
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/segments/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('segments')],
     beforeDelete: [
       blockDeleteWhileUsed(
         'This segment',
@@ -85,7 +87,7 @@ export const Segments: CollectionConfig = {
         'Move them to another segment, or remove it from those guide filters, first.',
       ),
     ],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/segments/${s}`)],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('segments')],
   },
 }
 
@@ -97,13 +99,13 @@ export const Regions: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'code', 'country', 'slug'],
+    defaultColumns: ['name', 'code', 'country', 'availableIn', 'slug'],
   },
   fields: [
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', required: true },
+        localize({ name: 'name', type: 'text', required: true }),
         { name: 'code', type: 'text', required: true },
         {
           name: 'country',
@@ -118,10 +120,11 @@ export const Regions: CollectionConfig = {
       ],
     },
     slugField('name'),
+    ...availability(),
   ],
   indexes: [{ fields: ['country', 'code'], unique: true }],
   hooks: {
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/states/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('regions')],
     beforeDelete: [
       blockDeleteWhileUsed(
         'This state',
@@ -133,7 +136,7 @@ export const Regions: CollectionConfig = {
         'Move them to another state, or remove it from those guide filters, first.',
       ),
     ],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/states/${s}`)],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('regions')],
   },
 }
 
@@ -145,16 +148,19 @@ export const Cities: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'region', 'slug'],
+    defaultColumns: ['name', 'region', 'availableIn', 'slug'],
   },
   fields: [
-    { name: 'name', type: 'text', required: true },
+    localize({ name: 'name', type: 'text', required: true }),
     slugField('name'),
     { name: 'region', type: 'relationship', relationTo: 'regions', required: true },
-    { name: 'tip', type: 'textarea' },
+    localize({ name: 'tip', type: 'textarea' }),
+    ...availability([
+      { path: 'region', collection: 'regions', label: 'state or province', titleField: 'name' },
+    ]),
   ],
   hooks: {
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/cities/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('cities')],
     beforeDelete: [
       blockDeleteWhileUsed(
         'This city',
@@ -162,6 +168,6 @@ export const Cities: CollectionConfig = {
         'Move them to another city first.',
       ),
     ],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/cities/${s}`)],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('cities')],
   },
 }

@@ -59,7 +59,7 @@ async function publishedEvent(eventId: unknown): Promise<EventDoc | null> {
 function revalidateEventPages(e: EventDoc) {
   const slugOf = (v: unknown) => (v && typeof v === 'object' && 'slug' in v ? String(v.slug) : null)
   const paths = [
-    routes.event(e.slug),
+    routes.event(e.slug ?? ''),
     routes.calendar(),
     routes.myEvents(),
     routes.events(),

@@ -10,6 +10,9 @@
  */
 import type { Config, Field, Tab } from 'payload'
 
+import { AVAILABLE_IN_HELP, SHOW_ON_HELP } from './collections/localize'
+import { COUNTRIES } from './lib/locales'
+
 export interface FieldHelp {
   label?: string
   description?: string
@@ -33,9 +36,27 @@ const LEADS_NOTE =
 /** URL slug help, per public path. */
 const slug = (path: string, from: string, example: string): FieldHelp => ({
   label: 'URL slug',
-  description: `The last part of the page address: ${path}<slug>. On a new item it fills in from the ${from} as you type. Select “Edit” to type your own, or “Use name” to fill it from the ${from} again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the ${from} when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.`,
+  description: `The last part of the page address: ${path}<slug>. On a new item it fills in from the ${from} as you type. Select “Edit” to type your own, or “Use name” to fill it from the ${from} again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the ${from} when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. Each country site has its own slug: leave the Canada one empty to use the US slug.`,
   placeholder: example,
 })
+
+/** "Available in" (which country sites show the item). */
+const availableIn: Record<string, FieldHelp> = {
+  availableIn: { label: 'Available in', description: AVAILABLE_IN_HELP },
+}
+
+/** Per-country "Show on" switches for a template's optional sections. */
+const showOn = (sections: Record<string, string>): Record<string, FieldHelp> => {
+  const out: Record<string, FieldHelp> = {
+    showOn: { label: 'Show sections on', description: SHOW_ON_HELP },
+  }
+  for (const [name, where] of Object.entries(sections)) {
+    out[`showOn.${name}`] = { description: `${where} Untick a country to hide it on that site.` }
+    for (const c of COUNTRIES)
+      out[`showOn.${name}.${c.code}`] = { description: `Show it on the ${c.label} site.` }
+  }
+  return out
+}
 
 const SEO_TAB = {
   label: 'SEO',
@@ -80,9 +101,23 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'News, videos and photos for the event’s media hub. This tab only appears when “Media partner type” is “Media partner”.',
       },
-      2: SEO_TAB,
+      2: {
+        label: 'Sections by country',
+        description:
+          'Which country site shows each optional section of this event’s page. Media hub sections only appear here for media partners.',
+      },
+      3: SEO_TAB,
     },
     fields: {
+      ...availableIn,
+      ...showOn({
+        hubTiles: 'The media hub tiles near the top of a media partner’s event page.',
+        news: 'The “News and updates” section on a media partner’s event page.',
+        videos: 'The “From the floor” videos on a media partner’s event page.',
+        gallery: 'The photo gallery on a media partner’s event page.',
+        banner: 'The sponsored banner on this event’s page.',
+        related: 'The “Related events” cards at the bottom of this event’s page.',
+      }),
       name: {
         label: 'Event name',
         description:
@@ -327,6 +362,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       title: {
         label: 'Guide title',
         description:
@@ -433,6 +469,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       label: {
         label: 'Segment name',
         description:
@@ -480,6 +517,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       name: {
         label: 'Name',
         description: 'Required. The full name. Shows on: the state page heading and the filters.',
@@ -514,6 +552,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       name: {
         label: 'City name',
         description: 'Required. Shows on: event locations, the city page heading and the filters.',
@@ -579,6 +618,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
     description:
       'The ads visitors see. The banner spots are fixed, where the design has its ad: Home, All events, the segment, state, city, month and guide pages, and the event-page sidebar. Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. Untick Active to stop a banner.',
     fields: {
+      ...availableIn,
       name: {
         label: 'Internal name',
         description: 'Required. For the admin only; never shown on the site.',
@@ -678,6 +718,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       route: {
         label: 'Page',
         description:
@@ -931,6 +972,15 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
     description:
       'The homepage text, hero card and quick links, plus the footer’s state and city links. Changes go live when you save.',
     fields: {
+      ...showOn({
+        featured: 'The “Featured events” section on the homepage.',
+        top10: 'The “Top 10” guide section on the homepage.',
+        segments: 'The “Browse by segment” section on the homepage.',
+        upcoming: 'The “Coming up next” section on the homepage.',
+        banner: 'The sponsored banner on the homepage.',
+        states: 'The “By state and province” section on the homepage.',
+        months: 'The “By month” section on the homepage.',
+      }),
       heroEvent: {
         label: 'Hero event',
         description:
@@ -1072,6 +1122,17 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       },
     },
     fields: {
+      ...showOn({
+        segmentIntro: 'The intro text at the top of segment pages.',
+        stateIntro: 'The intro text at the top of state and province pages.',
+        cityIntro: 'The intro text at the top of city pages.',
+        monthIntro: 'The intro text at the top of month pages.',
+        guideIntro: 'The intro text at the top of guide pages.',
+        footerGuides: 'The “Popular guides” column in the footer.',
+        footerSegments: 'The “By segment” column in the footer.',
+        footerStates: 'The “By state and province” column in the footer.',
+        footerCities: 'The “By city” column in the footer.',
+      }),
       siteName: {
         label: 'Site name',
         description:

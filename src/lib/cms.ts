@@ -139,7 +139,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       .map((z) => ({ url: z.url, width: z.width }))
     return {
       url: m.url,
-      alt: m.alt,
+      alt: m.alt ?? '',
       width: m.width,
       height: m.height,
       focalX: m.focalX,
@@ -161,8 +161,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
 
   const segments: Segment[] = segDocs.docs.map((s: SegmentDoc) => ({
     id: String(s.id),
-    label: s.label,
-    slug: s.slug,
+    label: s.label ?? '',
+    slug: s.slug ?? '',
     description: str(s.description),
     color: s.color,
     lightBackground: Boolean(s.lightBackground),
@@ -173,9 +173,9 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   const regions: Region[] = regDocs.docs.map((r: RegionDoc) => ({
     id: String(r.id),
     code: r.code,
-    name: r.name,
+    name: r.name ?? '',
     country: r.country,
-    slug: r.slug,
+    slug: r.slug ?? '',
     seo: seo(r),
   }))
   const segById = new Map(segments.map((s) => [s.id, s]))
@@ -187,8 +187,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     if (!region) continue
     cities.push({
       id: String(c.id),
-      name: c.name,
-      slug: c.slug,
+      name: c.name ?? '',
+      slug: c.slug ?? '',
       region,
       tip: text(c.tip),
       seo: seo(c),
@@ -206,8 +206,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     const isPartner = e.partnerType === 'partner'
     events.push({
       id,
-      name: e.name,
-      slug: e.slug,
+      name: e.name ?? '',
+      slug: e.slug ?? '',
       startDate: day(e.startDate)!,
       endDate: day(e.endDate)!,
       datesConfirmed: Boolean(e.datesConfirmed),
@@ -241,7 +241,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
                     id: n.id ?? `${id}-news-${i}`,
                     date: n.date,
                     tag: str(n.tag),
-                    title: n.title.trim(),
+                    title: (n.title ?? '').trim(),
                     excerpt: str(n.excerpt),
                     url: text(n.url),
                   },
@@ -311,10 +311,10 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     }
     return {
       id: String(g.id),
-      title: g.title,
-      slug: g.slug,
-      linkLabel: g.linkLabel,
-      tag: g.tag,
+      title: g.title ?? '',
+      slug: g.slug ?? '',
+      linkLabel: g.linkLabel ?? '',
+      tag: g.tag ?? '',
       intro: str(g.intro),
       pinned,
       filter,
@@ -401,13 +401,13 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       ? SITE_SETTINGS
       : {
           siteName: site.siteName,
-          titleTemplate: site.titleTemplate,
-          defaultTitle: site.defaultTitle,
-          defaultDescription: site.defaultDescription,
-          organization: site.organization,
-          footerHeading: site.footerHeading,
-          footerSubheading: site.footerSubheading,
-          footerDisclaimer: site.footerDisclaimer,
+          titleTemplate: site.titleTemplate ?? '',
+          defaultTitle: site.defaultTitle ?? '',
+          defaultDescription: site.defaultDescription ?? '',
+          organization: { ...site.organization, name: site.organization.name ?? '' },
+          footerHeading: site.footerHeading ?? '',
+          footerSubheading: site.footerSubheading ?? '',
+          footerDisclaimer: site.footerDisclaimer ?? '',
           // Cleared wording is left out of the guide; defaults apply only before it's saved.
           planningGuide: site.planningGuide
             ? {
@@ -422,6 +422,6 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           postalAddress: text(site.postalAddress),
           social: socialUrls(site.social),
         },
-    pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title, seo: seo(p) })),
+    pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title ?? '', seo: seo(p) })),
   }
 })

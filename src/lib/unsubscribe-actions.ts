@@ -60,6 +60,6 @@ export async function applyUnsubscribe(
   return {
     ok: true,
     scope: 'event',
-    eventName: typeof sub.event === 'object' ? sub.event.name : null,
+    eventName: typeof sub.event === 'object' ? (sub.event.name ?? null) : null,
   }
 }
