@@ -38,8 +38,8 @@ export const publishedOrStaff: Access = ({ req }) =>
 /**
  * Fills an empty slug from another field (e.g. name), normalizes it, and makes it
  * unique in the collection by adding -2, -3… (spec §7f). Slugs are per locale and
- * unique within a locale. In a non-default locale an empty slug is only filled from
- * that locale's own title; otherwise it stays empty and the US slug is used.
+ * unique within a locale. In a non-default locale an empty slug stays empty: Canada
+ * inherits the US slug until its own slug is typed (src/lib/locale-inherit.ts).
  */
 const formatSlug =
   (from: string): FieldHook =>
@@ -47,7 +47,7 @@ const formatSlug =
     const own = data?.[from]
     const typed = typeof value === 'string' && value.trim()
     const defaultLocale = !req.locale || req.locale === DEFAULT_LOCALE || req.locale === 'all'
-    if (!defaultLocale && !typed && !(typeof own === 'string' && own.trim())) return value
+    if (!defaultLocale && !typed) return value
     const source = own ?? originalDoc?.[from]
     const base =
       typeof value === 'string' && value.trim()
