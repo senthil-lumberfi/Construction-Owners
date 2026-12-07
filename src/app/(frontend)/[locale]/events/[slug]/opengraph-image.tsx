@@ -8,6 +8,7 @@ import { SegmentIcon } from '@/components/icons'
 import { shortName } from '@/lib/format'
 import { getEventBySlug } from '@/lib/data'
 import { posterDays, posterMonth } from '@/lib/dates'
+import { isLocale, langOf, DEFAULT_LOCALE } from '@/lib/locales'
 
 export const alt = 'Construction Owners Events 2027'
 export const size = { width: 1200, height: 630 }
@@ -17,9 +18,14 @@ export const revalidate = 3600
 const BRAND = '#EC693B'
 const NAVY = '#13233A'
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const e = await getEventBySlug(slug)
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>
+}) {
+  const { locale: raw, slug } = await params
+  const locale = isLocale(raw) ? raw : DEFAULT_LOCALE
+  const e = await getEventBySlug(locale, slug)
   if (!e) {
     return new ImageResponse(
       <div
@@ -129,7 +135,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: 1 }}>{posterMonth(e)}</div>
+        <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: 1 }}>
+          {posterMonth(e, langOf(locale))}
+        </div>
         <div style={{ fontSize: 168, fontWeight: 800, lineHeight: 0.9, letterSpacing: -4 }}>
           {posterDays(e)}
         </div>

@@ -1,15 +1,19 @@
 import type { Metadata, Viewport } from 'next'
 import { Archivo } from 'next/font/google'
-import type { ReactNode } from 'react'
+import { NextIntlClientProvider } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
 import { Footer } from '@/components/Footer'
+import { GeoBar } from '@/components/GeoBar'
 import { Header } from '@/components/Header'
-import { VisitorProvider } from '@/components/VisitorProvider'
-import { getSegments, getSiteSettings } from '@/lib/data'
-
-import './globals.css'
 import { JsonLd, siteJsonLd } from '@/components/JsonLd'
+import { VisitorProvider } from '@/components/VisitorProvider'
+import { getAllSegments, getSiteSettings } from '@/lib/data'
+import { LOCALE_CODES, langOf } from '@/lib/locales'
+import { siteLocale } from '@/lib/site-locale'
 import { siteUrl } from '@/lib/site-url'
+
+import '../globals.css'
 
 // Archivo variable: weight 400–900 plus the width axis (62–125) used by `.display`
 // (font-stretch: 118%) and the poster numerals, as in the design.
@@ -20,9 +24,15 @@ const archivo = Archivo({
   variable: '--font-archivo',
 })
 
+/** One layout per site: /us/… (the US site, served without a prefix) and /ca/…. */
+export function generateStaticParams() {
+  return LOCALE_CODES.map((locale) => ({ locale }))
+}
+
 /** Default title, template and meta description come from the site-settings global. */
-export async function generateMetadata(): Promise<Metadata> {
-  const site = await getSiteSettings()
+export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
+  const locale = await siteLocale(params)
+  const site = await getSiteSettings(locale)
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: site.defaultTitle, template: site.titleTemplate },
@@ -38,22 +48,30 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 }
 
-export default async function FrontendLayout({ children }: { children: ReactNode }) {
-  const [segmentList, site] = await Promise.all([getSegments(), getSiteSettings()])
+export default async function FrontendLayout({ children, params }: LayoutProps<'/[locale]'>) {
+  const locale = await siteLocale(params)
+  const [segmentList, site, t] = await Promise.all([
+    getAllSegments(locale),
+    getSiteSettings(locale),
+    getTranslations({ locale, namespace: 'layout' }),
+  ])
   const segments = segmentList.map((s) => ({ slug: s.slug, label: s.label }))
   return (
     // data-scroll-behavior: the design uses smooth scrolling; Next turns it off while navigating.
-    <html lang="en" className={archivo.variable} data-scroll-behavior="smooth">
+    <html lang={langOf(locale)} className={archivo.variable} data-scroll-behavior="smooth">
       <body>
-        <JsonLd data={siteJsonLd(site, siteUrl())} />
+        <JsonLd data={siteJsonLd(site, siteUrl(), locale)} />
         <a className="sr skip" href="#app">
-          Skip to content
+          {t('skip')}
         </a>
-        <VisitorProvider segments={segments}>
-          <Header />
-          <main id="app">{children}</main>
-          <Footer />
-        </VisitorProvider>
+        <NextIntlClientProvider>
+          <VisitorProvider segments={segments}>
+            <GeoBar />
+            <Header />
+            <main id="app">{children}</main>
+            <Footer locale={locale} />
+          </VisitorProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   )

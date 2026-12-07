@@ -10,15 +10,18 @@ import {
 import { BannerSpot } from '@/components/banners/BannerSpot'
 import { getHomeData, getPageSeo, getSiteSettings } from '@/lib/data'
 import type { Metadata } from 'next'
-import { routes } from '@/lib/routes'
+import { routesFor } from '@/lib/routes'
 import { resolveSeo } from '@/lib/seo'
+import { siteLocale } from '@/lib/site-locale'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const [page, site] = await Promise.all([getPageSeo('/'), getSiteSettings()])
+export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
+  const locale = await siteLocale(params)
+  const [page, site] = await Promise.all([getPageSeo(locale, '/'), getSiteSettings(locale)])
   return resolveSeo(page?.seo, {
+    locale,
     title: page?.title ?? site.defaultTitle,
     description: site.defaultDescription,
-    path: routes.home(),
+    path: routesFor(locale).home(),
     absoluteTitle: true,
   })
 }
@@ -27,10 +30,15 @@ export async function generateMetadata(): Promise<Metadata> {
 // revalidate on save from Phase 2.
 export const revalidate = 3600
 
-/** Home / Explore (design `renderHome`), sections in the design's order. */
-export default async function HomePage() {
-  const home = await getHomeData()
+/**
+ * Home / Explore (design `renderHome`), sections in the design's order. Each section
+ * can be switched off per country ("Show on" in Homepage settings).
+ */
+export default async function HomePage({ params }: PageProps<'/[locale]'>) {
+  const locale = await siteLocale(params)
+  const home = await getHomeData(locale)
   const c = home.copy.sections
+  const show = home.showOn
   return (
     <>
       <Hero
@@ -39,18 +47,28 @@ export default async function HomePage() {
         quickLinks={home.quickLinks}
         copy={home.copy.hero}
       />
-      <FeaturedEvents events={home.featured} copy={home.copy.featured} />
+      {show.featured && <FeaturedEvents events={home.featured} copy={home.copy.featured} />}
       <div className="wrap">
-        <Top10 guide={home.top10} title={c.top10Title} sub={c.top10Subtitle} />
-        <SegmentsSection
-          segments={home.segments}
-          title={c.segmentsTitle}
-          sub={c.segmentsSubtitle}
-        />
-        <UpcomingSection events={home.upcoming} title={c.upcomingTitle} sub={c.upcomingSubtitle} />
-        <BannerSpot />
-        <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
-        <MonthsSection months={home.months} title={c.monthsTitle} />
+        {show.top10 && <Top10 guide={home.top10} title={c.top10Title} sub={c.top10Subtitle} />}
+        {show.segments && (
+          <SegmentsSection
+            segments={home.segments}
+            title={c.segmentsTitle}
+            sub={c.segmentsSubtitle}
+          />
+        )}
+        {show.upcoming && (
+          <UpcomingSection
+            events={home.upcoming}
+            title={c.upcomingTitle}
+            sub={c.upcomingSubtitle}
+          />
+        )}
+        {show.banner && <BannerSpot locale={locale} />}
+        {show.states && (
+          <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
+        )}
+        {show.months && <MonthsSection months={home.months} title={c.monthsTitle} />}
       </div>
     </>
   )

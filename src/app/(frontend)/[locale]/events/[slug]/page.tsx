@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 import { BannerSpot } from '@/components/banners/BannerSpot'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -22,24 +23,34 @@ import {
   getRelatedEvents,
   getSiteSettings,
 } from '@/lib/data'
-import { MON } from '@/data/options'
-import { daysUntil, isHappeningNow, longRange, monthIndex, shortRange } from '@/lib/dates'
+import {
+  daysUntil,
+  isHappeningNow,
+  longRange,
+  monthIndex,
+  monthShort,
+  shortRange,
+} from '@/lib/dates'
 import { isPartner, place, shortName } from '@/lib/format'
 import { hasContent, joinParts } from '@/lib/hasContent'
-import { routes } from '@/lib/routes'
+import { isLocale, langOf } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
+import { slugParams } from '@/lib/static-params'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
 import { JsonLd, eventJsonLd, videosJsonLd } from '@/components/JsonLd'
+import { siteLocale } from '@/lib/site-locale'
 import { siteUrl } from '@/lib/site-url'
 
 export const revalidate = 3600
 // Events published in Payload render on first request, without a redeploy.
 export const dynamicParams = true
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ locale: string; slug: string }> }
 
-export async function generateStaticParams() {
-  return (await getEventSlugs()).map((slug) => ({ slug }))
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  if (!isLocale(params.locale)) return []
+  return slugParams(await getEventSlugs(params.locale))
 }
 
 function summary(text: string, max = 160): string {
@@ -48,61 +59,81 @@ function summary(text: string, max = 160): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = await getEventBySlug((await params).slug)
+  const locale = await siteLocale(params)
+  const event = await getEventBySlug(locale, (await params).slug)
   if (!event) return {}
   // The OG image comes from ./opengraph-image (uploaded image or the poster).
   return resolveSeo(event.seo, {
+    locale,
     title: event.name,
     description: summary(event.about),
-    path: routes.event(event.slug),
+    path: routesFor(locale).event(event.slug),
     type: 'article',
   })
 }
 
-/** Event detail (design `renderEvent`), plus the media partner hub for partner events. */
+/**
+ * Event detail (design `renderEvent`), plus the media partner hub for partner events.
+ * Sections can be switched off per country ("Show on" on the event).
+ */
 export default async function EventPage({ params }: Props) {
+  const locale = await siteLocale(params)
   const { slug } = await params
-  const event = await getEventBySlug(slug)
-  if (!event) return redirectOrNotFound(routes.event(slug))
-  const [related, guides, going, site] = await Promise.all([
-    getRelatedEvents(event, 6),
-    getGuidesForEvent(event.id),
+  const routes = routesFor(locale)
+  const event = await getEventBySlug(locale, slug)
+  if (!event) return redirectOrNotFound(routes.event(slug), locale)
+  const [related, guides, going, site, t] = await Promise.all([
+    getRelatedEvents(locale, event, 6),
+    getGuidesForEvent(locale, event.id),
     getGoingSummary(event.id),
-    getSiteSettings(),
+    getSiteSettings(locale),
+    getTranslations({ locale, namespace: 'eventPage' }),
   ])
+  const lang = langOf(locale)
+  const show = event.showOn
+  const status = daysUntil(event)
   const startDay = Number(event.startDate.slice(8, 10))
   const partner = isPartner(event)
   // "At a glance" rows with a value; "Date status" always has one.
   const glance = (
     [
-      ['Format', event.format],
-      ['Trade focus', event.tradeFocus],
-      ['Exhibit floor', event.exhibitFloor],
-      ['Labor model', event.laborModel],
+      [t('glance.format'), event.format],
+      [t('glance.tradeFocus'), event.tradeFocus],
+      [t('glance.exhibitFloor'), event.exhibitFloor],
+      [t('glance.laborModel'), event.laborModel],
       [
-        'Date status',
-        event.datesConfirmed
-          ? 'Confirmed by the organizer'
-          : 'Dates to confirm. Check with the organizer before booking travel.',
+        t('glance.dateStatus'),
+        event.datesConfirmed ? t('glance.confirmed') : t('glance.toConfirm'),
       ],
-      ['Media partner', partner ? 'Construction Owners' : ''],
+      [t('glance.mediaPartner'), partner ? 'Construction Owners' : ''],
     ] as const
   ).filter(([, value]) => hasContent(value))
+  const videos = show.videos ? event.videos : []
+  const gallery = show.gallery ? event.gallery : []
+  const news = show.news ? event.news : []
+  const featuredIn = guides.length > 0 || event.region.available
 
   const base = siteUrl()
-  const videoLd = videosJsonLd(event, base)
+  const videoLd = videosJsonLd({ ...event, videos }, base)
   return (
     <div className="wrap">
-      <JsonLd data={eventJsonLd(event, base, `${base}/events/${event.slug}/opengraph-image`)} />
+      <JsonLd
+        data={eventJsonLd(
+          event,
+          base,
+          `${base}${routes.event(event.slug)}/opengraph-image`,
+          locale,
+        )}
+      />
       {videoLd ? <JsonLd data={videoLd} /> : null}
       <div className="ev-grid">
         <aside className="ev-side">
           <Poster event={event} badge={partner ? 'mp' : null} />
           <WhoGoing eventId={event.id} summary={going} expected={event.expectedAttendance} />
-          <BannerSpot shape="narrow" />
+          {show.banner && <BannerSpot shape="narrow" locale={locale} />}
         </aside>
         <article className="ev-main" id="ev-top">
-          <Breadcrumbs crumbs={getBreadcrumbs('event', event)} />
+          <Breadcrumbs crumbs={getBreadcrumbs('event', event, locale)} />
           <div className="ev-tags">
             <EventChips event={event} />
           </div>
@@ -111,13 +142,13 @@ export default async function EventPage({ params }: Props) {
             <div className="fact">
               <span className="ic">
                 <span>
-                  <small>{MON[monthIndex(event.startDate)]}</small>
+                  <small>{monthShort(monthIndex(event.startDate), lang)}</small>
                   <b>{startDay}</b>
                 </span>
               </span>
               <div>
-                <b>{longRange(event)}</b>
-                <span>{daysUntil(event)}</span>
+                <b>{longRange(event, lang, t('to'))}</b>
+                <span>{t(`status.${status.key}`, { days: status.days })}</span>
               </div>
             </div>
             <div className="fact">
@@ -142,7 +173,7 @@ export default async function EventPage({ params }: Props) {
                 </span>
                 <div>
                   <b>{event.organizer}</b>
-                  <span>Organizer</span>
+                  <span>{t('organizer')}</span>
                 </div>
               </div>
             </Section>
@@ -150,31 +181,29 @@ export default async function EventPage({ params }: Props) {
           {partner ? (
             <>
               <PartnerBanner shortName={shortName(event)} />
-              <HubNav
-                counts={{
-                  news: event.news.length,
-                  videos: event.videos.length,
-                  photos: event.gallery.length,
-                }}
-              />
+              {show.hubTiles && (
+                <HubNav
+                  counts={{ news: news.length, videos: videos.length, photos: gallery.length }}
+                />
+              )}
             </>
           ) : null}
           <RsvpBox event={event} />
           <AlertBox eventId={event.id} partner={partner} />
           <Section show={hasContent(event.about)}>
             <div className="ev-sec">
-              <h2>About the event</h2>
+              <h2>{t('about')}</h2>
               <p>{event.about}</p>
             </div>
           </Section>
           {partner ? (
             <>
-              <NewsFeed news={event.news} live={isHappeningNow(event)} />
+              <NewsFeed news={news} live={isHappeningNow(event)} />
               <MediaHub
                 eventKey={event.slug}
                 eventName={event.name}
-                videos={event.videos}
-                gallery={event.gallery}
+                videos={videos}
+                gallery={gallery}
                 galleryRatio={site.galleryAspectRatio}
                 galleryPaging={{ initial: site.galleryInitialCount, batch: site.galleryBatchSize }}
               />
@@ -182,12 +211,12 @@ export default async function EventPage({ params }: Props) {
           ) : null}
           <Section show={hasContent(event.audience)}>
             <div className="ev-sec">
-              <h2>Who you’ll meet</h2>
+              <h2>{t('whoYoullMeet')}</h2>
               <p>{event.audience.replace(/\.?$/, '.')}</p>
             </div>
           </Section>
           <div className="ev-sec">
-            <h2>At a glance</h2>
+            <h2>{t('atAGlance')}</h2>
             <table className="glance">
               <tbody>
                 {glance.map(([label, value]) => (
@@ -199,26 +228,32 @@ export default async function EventPage({ params }: Props) {
               </tbody>
             </table>
           </div>
-          <div className="ev-sec">
-            <h2>Featured in</h2>
-            <div className="ev-tags">
-              {guides.map((g) => (
-                <Chip key={g.id} href={routes.guide(g.slug)}>
-                  {g.tag}
-                </Chip>
-              ))}
-              <Chip href={routes.region(event.region.slug)}>Events in {event.region.name}</Chip>
-            </div>
-          </div>
-          {related.length ? (
+          <Section show={featuredIn}>
             <div className="ev-sec">
-              <h2>More {event.segment.label.toLowerCase()} events</h2>
+              <h2>{t('featuredIn')}</h2>
+              <div className="ev-tags">
+                {guides.map((g) => (
+                  <Chip key={g.id} href={routes.guide(g.slug)}>
+                    {g.tag}
+                  </Chip>
+                ))}
+                {event.region.available && (
+                  <Chip href={routes.region(event.region.slug)}>
+                    {t('eventsIn', { place: event.region.name })}
+                  </Chip>
+                )}
+              </div>
+            </div>
+          </Section>
+          {show.related && related.length ? (
+            <div className="ev-sec">
+              <h2>{t('moreEvents', { segment: event.segment.label.toLowerCase() })}</h2>
               <div className="more">
                 {related.map((r) => (
                   <Link key={r.id} href={routes.event(r.slug)}>
                     <Poster event={r} variant="tile" badge={isPartner(r) ? 'mp' : null} />
                     <b>{r.name}</b>
-                    <small>{joinParts([shortRange(r), r.city.name])}</small>
+                    <small>{joinParts([shortRange(r, lang), r.city.name])}</small>
                   </Link>
                 ))}
               </div>

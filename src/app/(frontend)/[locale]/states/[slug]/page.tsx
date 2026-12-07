@@ -1,63 +1,73 @@
 import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
 import { getBreadcrumbs } from '@/lib/breadcrumbs'
-import { getEventsByRegion, getRegionSlugs } from '@/lib/data'
-import { plural } from '@/lib/format'
-import { routes } from '@/lib/routes'
+import { getEventsByRegion, getRegionSlugs, getSiteSettings } from '@/lib/data'
+import { isLocale } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
+import { slugParams } from '@/lib/static-params'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { siteLocale } from '@/lib/site-locale'
 import { joinParts } from '@/lib/hasContent'
+import type { City, Event, Region } from '@/lib/types'
 
 export const revalidate = 3600
 // States/provinces with no events 404, but one that gets its first event renders
-// on request (no redeploy needed).
+// on request (no redeploy needed). On the Canada site this is /ca/provinces/[slug].
 export const dynamicParams = true
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ locale: string; slug: string }> }
+type Listing = Awaited<ReturnType<typeof getTranslations<'listing'>>>
 
-export async function generateStaticParams() {
-  return (await getRegionSlugs()).map((slug) => ({ slug }))
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  if (!isLocale(params.locale)) return []
+  return slugParams(await getRegionSlugs(params.locale))
 }
 
-function lead(name: string, count: number, cities: string[]) {
-  const where = joinParts(cities)
-  return `${plural(count, 'event')} in ${name} this year${where ? `, in ${where}` : ''}.`
+function lead(t: Listing, data: { region: Region; events: Event[]; cities: City[] }) {
+  const cities = joinParts(data.cities.map((c) => c.name))
+  const values = { count: data.events.length, place: data.region.name, cities }
+  return cities ? t('stateLeadCities', values) : t('stateLead', values)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const data = await getEventsByRegion((await params).slug)
+  const locale = await siteLocale(params)
+  const data = await getEventsByRegion(locale, (await params).slug)
   if (!data) return {}
-  const { region, events, cities } = data
-  return resolveSeo(region.seo, {
-    title: `Construction events in ${region.name}, 2027`,
-    description: lead(
-      region.name,
-      events.length,
-      cities.map((c) => c.name),
-    ),
-    path: routes.region(region.slug),
+  const t = await getTranslations({ locale, namespace: 'listing' })
+  return resolveSeo(data.region.seo, {
+    locale,
+    title: t('stateTitle', { place: data.region.name }),
+    description: lead(t, data),
+    path: routesFor(locale).region(data.region.slug),
   })
 }
 
-/** State / province landing (design `renderState`). */
+/**
+ * State / province landing (design `renderState`). One that isn't listed on this
+ * site 404s; the 404 links to the other site when it's listed there.
+ */
 export default async function StatePage({ params }: Props) {
+  const locale = await siteLocale(params)
   const { slug } = await params
-  const data = await getEventsByRegion(slug)
-  if (!data) return redirectOrNotFound(routes.region(slug))
-  const { region, events, cities } = data
+  const data = await getEventsByRegion(locale, slug)
+  if (!data) return redirectOrNotFound(routesFor(locale).region(slug), locale)
+  const [t, site] = await Promise.all([
+    getTranslations({ locale, namespace: 'listing' }),
+    getSiteSettings(locale),
+  ])
   return (
     <ListingPage
-      crumbs={getBreadcrumbs('state', region)}
-      title={`Construction events in ${region.name}, 2027`}
-      intro={lead(
-        region.name,
-        events.length,
-        cities.map((c) => c.name),
-      )}
+      locale={locale}
+      crumbs={getBreadcrumbs('state', data.region, locale)}
+      title={t('stateTitle', { place: data.region.name })}
+      intro={lead(t, data)}
+      showIntro={site.showOn.stateIntro}
     >
-      <MonthGroupedList events={events} />
+      <MonthGroupedList events={data.events} />
     </ListingPage>
   )
 }

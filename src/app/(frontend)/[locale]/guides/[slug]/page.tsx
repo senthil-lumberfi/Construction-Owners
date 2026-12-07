@@ -3,30 +3,36 @@ import type { Metadata } from 'next'
 import { MonthGroupedList, RankedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
 import { getBreadcrumbs } from '@/lib/breadcrumbs'
-import { getGuide, getGuideSlugs } from '@/lib/data'
-import { routes } from '@/lib/routes'
+import { getGuide, getGuideSlugs, getSiteSettings } from '@/lib/data'
+import { isLocale } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
+import { slugParams } from '@/lib/static-params'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
 import { JsonLd, itemListJsonLd } from '@/components/JsonLd'
+import { siteLocale } from '@/lib/site-locale'
 import { siteUrl } from '@/lib/site-url'
 
 export const revalidate = 3600
 // Guides created in Payload render on first request, without a redeploy.
 export const dynamicParams = true
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ locale: string; slug: string }> }
 
-export async function generateStaticParams() {
-  return (await getGuideSlugs()).map((slug) => ({ slug }))
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  if (!isLocale(params.locale)) return []
+  return slugParams(await getGuideSlugs(params.locale))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const guide = await getGuide((await params).slug)
+  const locale = await siteLocale(params)
+  const guide = await getGuide(locale, (await params).slug)
   if (!guide) return {}
   return resolveSeo(guide.seo, {
+    locale,
     title: guide.title,
     description: guide.intro,
-    path: routes.guide(guide.slug),
+    path: routesFor(locale).guide(guide.slug),
   })
 }
 
@@ -35,13 +41,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * "why" line; the others list their events by date, grouped by month.
  */
 export default async function GuidePage({ params }: Props) {
+  const locale = await siteLocale(params)
   const { slug } = await params
-  const guide = await getGuide(slug)
-  if (!guide) return redirectOrNotFound(routes.guide(slug))
+  const routes = routesFor(locale)
+  const guide = await getGuide(locale, slug)
+  if (!guide) return redirectOrNotFound(routes.guide(slug), locale)
+  const site = await getSiteSettings(locale)
   return (
-    <ListingPage crumbs={getBreadcrumbs('guide', guide)} title={guide.title} intro={guide.intro}>
+    <ListingPage
+      locale={locale}
+      crumbs={getBreadcrumbs('guide', guide, locale)}
+      title={guide.title}
+      intro={guide.intro}
+      showIntro={site.showOn.guideIntro}
+    >
       <JsonLd
-        data={itemListJsonLd(guide.title, routes.guide(guide.slug), guide.items, siteUrl())}
+        data={itemListJsonLd(guide.title, routes.guide(guide.slug), guide.items, siteUrl(), locale)}
       />
       {guide.ranked ? (
         <RankedList items={guide.items} />

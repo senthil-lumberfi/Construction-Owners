@@ -5,19 +5,29 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { EventsBrowser, type BrowserFilters } from '@/components/events/EventsBrowser'
 import { MONTH_SLUGS } from '@/data/options'
 import { getBreadcrumbs } from '@/lib/breadcrumbs'
-import { getEvents, getPageSeo, getRegionsWithCounts, getSegments } from '@/lib/data'
-import { routes } from '@/lib/routes'
-import type { Event } from '@/lib/types'
+import { getTranslations } from 'next-intl/server'
+
+import { getEvents, getPageSeo } from '@/lib/data'
+import { routesFor } from '@/lib/routes'
+import type { Event, Region, Segment } from '@/lib/types'
 import { resolveSeo } from '@/lib/seo'
+import { siteLocale } from '@/lib/site-locale'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-export async function generateMetadata(): Promise<Metadata> {
-  const page = await getPageSeo('/events')
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/events'>): Promise<Metadata> {
+  const locale = await siteLocale(params)
+  const [page, t] = await Promise.all([
+    getPageSeo(locale, '/events'),
+    getTranslations({ locale, namespace: 'eventsPage' }),
+  ])
   // Filtered URLs (?q=…) all canonicalize to /events (spec §8).
   return resolveSeo(page?.seo, {
-    title: page?.title ?? 'All 2027 construction events',
-    path: routes.events(),
+    locale,
+    title: page?.title ?? t('title'),
+    path: routesFor(locale).events(),
   })
 }
 
@@ -28,16 +38,33 @@ function listFields(e: Event): Event {
   return { ...e, about: '', hubBlurb: null, news: [], videos: [], gallery: [], seo: null }
 }
 
-/** All events (design `renderEvents`). Dynamic: reads the filters from the URL. */
-export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
+/** The distinct values of `pick` across `events`, by id. */
+function distinct<T extends { id: string }>(events: Event[], pick: (e: Event) => T): T[] {
+  return [...new Map(events.map((e) => [pick(e).id, pick(e)])).values()]
+}
+
+/**
+ * All events (design `renderEvents`). Dynamic: reads the filters from the URL. The
+ * segment and state choices come from this site's events, so every choice matches.
+ */
+export default async function EventsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>
+  searchParams: SearchParams
+}) {
+  const locale = await siteLocale(params)
   const sp = await searchParams
-  const [events, segments, regions] = await Promise.all([
-    getEvents(),
-    getSegments(),
-    getRegionsWithCounts(),
+  const [events, t] = await Promise.all([
+    getEvents(locale),
+    getTranslations({ locale, namespace: 'eventsPage' }),
   ])
-  const states = regions
-    .map((r) => ({ slug: r.item.slug, name: r.item.name }))
+  const segments = distinct<Segment>(events, (e) => e.segment).sort(
+    (a, b) => a.sortOrder - b.sortOrder,
+  )
+  const states = distinct<Region>(events, (e) => e.region)
+    .map((r) => ({ slug: r.slug, name: r.name }))
     .sort((a, b) => a.name.localeCompare(b.name))
 
   // Ignore values that don't match a real option, so the selects never show a blank choice.
@@ -55,12 +82,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   return (
     <div className="wrap">
       <div className="page-h" style={{ paddingBottom: 0 }}>
-        <Breadcrumbs crumbs={getBreadcrumbs('events')} />
-        <h1 className="display">All 2027 construction events</h1>
-        <p>
-          Every event in the hub, by month. Filter by segment, state or month, or search for an
-          association.
-        </p>
+        <Breadcrumbs crumbs={getBreadcrumbs('events', undefined, locale)} />
+        <h1 className="display">{t('title')}</h1>
+        <p>{t('intro')}</p>
       </div>
       <EventsBrowser
         // A real navigation to /events (nav link, home search) resets the filters.
@@ -69,7 +93,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
         segments={segments.map((s) => ({ slug: s.slug, label: s.label }))}
         states={states}
         initial={initial}
-        mid={<BannerSpot />}
+        mid={<BannerSpot locale={locale} />}
       />
     </div>
   )
