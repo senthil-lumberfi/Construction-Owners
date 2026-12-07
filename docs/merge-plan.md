@@ -8,8 +8,9 @@ then. The client guide is `docs/localization.md`; the build history is
 
 - Code: `localization` brings next-intl routing (Canada under `/ca`), per-country content
   and sections, the US | CA switcher and geo bar, per-site emails, CASL consent, and SEO
-  per site. One new dependency, `next-intl`. No new environment variables (it reads
-  Vercel's own `VERCEL_ENV` and `VERCEL_BRANCH_URL`).
+  per site. One new dependency, `next-intl`. No new Production environment variables (it reads
+  Vercel's own `VERCEL_ENV` and `VERCEL_BRANCH_URL`). The optional `PREVIEW_SITE_URL`
+  (Preview only) sets a preview's own address and trusted origin; Production ignores it.
 - Database: the Production build runs `payload migrate`, which applies three migrations
   after main's 17:
   1. `20261206_152824_localization`: moves every existing text, slug and SEO value into

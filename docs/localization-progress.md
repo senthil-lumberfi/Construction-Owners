@@ -311,6 +311,15 @@ set again, unchanged). Home settings, **US locale**:
 - They were Canada-only, so the US site already left them out: the US home output is the
   same (checked on the preview: after the redeploy, `/` and `/ca` at 1280 and 390 are identical to the snapshots taken before: head tags, JSON-LD, text and every screenshot). The US Home settings no longer show warnings.
 
+### PREVIEW_SITE_URL
+
+`PREVIEW_SITE_URL` (set in Vercel for Preview → `localization` only) is the preview's own
+address: on a preview it's used as the site URL (canonicals, OG, sitemap, emails,
+Payload `serverURL`) and added to Payload's trusted csrf and cors origins, before the
+branch and deployment URLs. A full URL or a bare host works. Ignored unless
+`VERCEL_ENV=preview`, so Production is unchanged. Code: `src/lib/site-url.ts` (tests in
+`site-url.test.ts`).
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
