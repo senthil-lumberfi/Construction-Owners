@@ -767,7 +767,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
   },
 
   visitors: {
-    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. ${LEADS_NOTE}`,
+    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. ${LEADS_NOTE}`,
     fields: {
       email: {
         label: 'Email',
@@ -833,6 +833,12 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'The email this RSVP was made with. Its confirmation, reminders and update emails go here only. Taken from the visitor; read-only.',
       },
+      locale: {
+        label: 'Site',
+        description:
+          'The site the RSVP was made on. Its emails use that site’s wording and links, and My events links the event there. Set by the site.',
+        options: { us: 'United States', ca: 'Canada' },
+      },
     },
   },
 
@@ -883,6 +889,27 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         label: 'Active',
         description: 'Unticked automatically when they unsubscribe. Inactive alerts get no email.',
       },
+      locale: {
+        label: 'Site',
+        description:
+          'The site the alert was turned on from. Its emails use that site’s wording and links. Set by the site.',
+        options: { us: 'United States', ca: 'Canada' },
+      },
+      consentAt: {
+        label: 'Consent given at',
+        description:
+          'Canada site only (anti-spam law, CASL): when they ticked the consent box. Empty for US sign-ups, which don’t ask.',
+      },
+      consentCountry: {
+        label: 'Consent country',
+        description:
+          'Canada site only: the country their connection came from when they consented (two letters, e.g. CA).',
+      },
+      consentWording: {
+        label: 'Consent wording',
+        description:
+          'Canada site only: which version of the consent text they agreed to (the text for each version is kept in the site code).',
+      },
       unsubscribeToken: {
         label: 'Unsubscribe code',
         description: 'Hidden. The private code in this subscription’s unsubscribe links.',
@@ -895,6 +922,12 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
     fields: {
       visitor: { label: 'Visitor', description: 'Who downloaded the guide.' },
       event: { label: 'Event', description: 'Which event’s guide they downloaded.' },
+      locale: {
+        label: 'Site',
+        description:
+          'The site the guide was downloaded from (that site’s wording). Set by the site.',
+        options: { us: 'United States', ca: 'Canada' },
+      },
     },
   },
 

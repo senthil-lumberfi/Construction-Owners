@@ -923,7 +923,7 @@ export interface Sponsor {
   createdAt: string;
 }
 /**
- * People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * People who signed up on the site to RSVP, download a planning guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "visitors".
@@ -997,6 +997,10 @@ export interface Rsvp {
    */
   event: number | Event;
   /**
+   * The site the RSVP was made on. Its emails use that site’s wording and links, and My events links the event there. Set by the site.
+   */
+  locale: 'us' | 'ca';
+  /**
    * The email this RSVP was made with. Its confirmation, reminders and update emails go here only. Taken from the visitor; read-only.
    */
   email?: string | null;
@@ -1063,6 +1067,22 @@ export interface EventSubscription {
    */
   active?: boolean | null;
   /**
+   * The site the alert was turned on from. Its emails use that site’s wording and links. Set by the site.
+   */
+  locale: 'us' | 'ca';
+  /**
+   * Canada site only (anti-spam law, CASL): when they ticked the consent box. Empty for US sign-ups, which don’t ask.
+   */
+  consentAt?: string | null;
+  /**
+   * Canada site only: the country their connection came from when they consented (two letters, e.g. CA).
+   */
+  consentCountry?: string | null;
+  /**
+   * Canada site only: which version of the consent text they agreed to (the text for each version is kept in the site code).
+   */
+  consentWording?: string | null;
+  /**
    * Hidden. The private code in this subscription’s unsubscribe links.
    */
   unsubscribeToken?: string | null;
@@ -1085,6 +1105,10 @@ export interface GuideDownload {
    * Which event’s guide they downloaded.
    */
   event: number | Event;
+  /**
+   * The site the guide was downloaded from (that site’s wording). Set by the site.
+   */
+  locale: 'us' | 'ca';
   updatedAt: string;
   createdAt: string;
 }
@@ -1755,6 +1779,7 @@ export interface VisitorsSelect<T extends boolean = true> {
 export interface RsvpsSelect<T extends boolean = true> {
   visitor?: T;
   event?: T;
+  locale?: T;
   email?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1782,6 +1807,10 @@ export interface EventSubscriptionsSelect<T extends boolean = true> {
   event?: T;
   visitor?: T;
   active?: T;
+  locale?: T;
+  consentAt?: T;
+  consentCountry?: T;
+  consentWording?: T;
   unsubscribeToken?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1793,6 +1822,7 @@ export interface EventSubscriptionsSelect<T extends boolean = true> {
 export interface GuideDownloadsSelect<T extends boolean = true> {
   visitor?: T;
   event?: T;
+  locale?: T;
   updatedAt?: T;
   createdAt?: T;
 }

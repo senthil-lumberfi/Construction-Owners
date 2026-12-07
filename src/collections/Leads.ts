@@ -2,9 +2,10 @@
  * Visitor data (spec §5). Written only by server actions through the Local API.
  * Visitors and RSVPs are admin-only; editors can read the other lead lists.
  */
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, SelectField } from 'payload'
 
 import { CANCEL_REASONS, CANCEL_NOTE_MAX, ROLES, SIZES } from '@/data/options'
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/locales'
 
 import { GROUP, adminOnly, staffOnly } from './shared'
 
@@ -12,6 +13,21 @@ const adminAccess = { read: adminOnly, create: adminOnly, update: adminOnly, del
 const leadAccess = { read: staffOnly, create: adminOnly, update: adminOnly, delete: adminOnly }
 
 const options = (values: readonly string[]) => values.map((v) => ({ label: v, value: v }))
+
+/**
+ * The site (locale) a lead was made on. Its emails use that locale's wording and
+ * links. Visitors themselves are shared by both sites (one per email), and
+ * unsubscribing stops email from both sites.
+ */
+const siteField: SelectField = {
+  name: 'locale',
+  label: 'Site',
+  type: 'select',
+  required: true,
+  defaultValue: DEFAULT_LOCALE,
+  options: LOCALES.map((l) => ({ label: l.label, value: l.code })),
+  admin: { readOnly: true },
+}
 
 export const Visitors: CollectionConfig = {
   slug: 'visitors',
@@ -88,10 +104,14 @@ export const Rsvps: CollectionConfig = {
   slug: 'rsvps',
   labels: { singular: 'RSVP', plural: 'RSVPs' },
   access: adminAccess,
-  admin: { group: GROUP.leads, defaultColumns: ['email', 'visitor', 'event', 'createdAt'] },
+  admin: {
+    group: GROUP.leads,
+    defaultColumns: ['email', 'visitor', 'event', 'locale', 'createdAt'],
+  },
   fields: [
     { name: 'visitor', type: 'relationship', relationTo: 'visitors', required: true, index: true },
     { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
+    siteField,
     // Read from the visitor (no database column): the email this RSVP was made with.
     { name: 'email', type: 'text', virtual: 'visitor.email', admin: { readOnly: true } },
   ],
@@ -165,7 +185,7 @@ export const EventSubscriptions: CollectionConfig = {
   admin: {
     group: GROUP.leads,
     useAsTitle: 'email',
-    defaultColumns: ['email', 'event', 'active', 'createdAt'],
+    defaultColumns: ['email', 'event', 'locale', 'active', 'createdAt'],
   },
   fields: [
     {
@@ -181,6 +201,21 @@ export const EventSubscriptions: CollectionConfig = {
     { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
     { name: 'visitor', type: 'relationship', relationTo: 'visitors' },
     { name: 'active', type: 'checkbox', defaultValue: true },
+    siteField,
+    // CASL (Canada's anti-spam law): the Canada site asks for consent with a checkbox.
+    // Kept as proof: when, the visitor's country (from their IP) and which wording.
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'consentAt',
+          type: 'date',
+          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+        },
+        { name: 'consentCountry', type: 'text', maxLength: 2, admin: { readOnly: true } },
+        { name: 'consentWording', type: 'text', admin: { readOnly: true } },
+      ],
+    },
     { name: 'unsubscribeToken', type: 'text', index: true, admin: { hidden: true } },
   ],
   indexes: [{ fields: ['email', 'event'], unique: true }],
@@ -190,10 +225,11 @@ export const GuideDownloads: CollectionConfig = {
   slug: 'guide-downloads',
   labels: { singular: 'Guide download', plural: 'Guide downloads' },
   access: leadAccess,
-  admin: { group: GROUP.leads, defaultColumns: ['visitor', 'event', 'createdAt'] },
+  admin: { group: GROUP.leads, defaultColumns: ['visitor', 'event', 'locale', 'createdAt'] },
   fields: [
     { name: 'visitor', type: 'relationship', relationTo: 'visitors', required: true },
     { name: 'event', type: 'relationship', relationTo: 'events', required: true, index: true },
+    siteField,
   ],
 }
 
