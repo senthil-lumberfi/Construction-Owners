@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { MyEvents } from '@/components/events/MyEvents'
 import { getBreadcrumbs } from '@/lib/breadcrumbs'
+import { LOCALE_CODES } from '@/lib/locales'
 import { getEvents, getGuides, getPageSeo } from '@/lib/data'
 import { routesFor } from '@/lib/routes'
 import type { Event } from '@/lib/types'
@@ -33,12 +34,22 @@ function listFields(e: Event): Event {
 }
 
 /**
- * My events (design `renderMine`). The list comes from the visitor's RSVPs; events
- * not listed on this site are left out.
+ * My events (design `renderMine`). The list comes from the visitor's RSVPs on both
+ * sites: each event links to the site its RSVP was made on, so the other site's
+ * events are loaded too.
  */
 export default async function MyEventsPage({ params }: PageProps<'/[locale]/my-events'>) {
   const locale = await siteLocale(params)
-  const [events, guides] = await Promise.all([getEvents(locale), getGuides(locale)])
+  const [events, guides, elsewhere] = await Promise.all([
+    getEvents(locale),
+    getGuides(locale),
+    Promise.all(
+      LOCALE_CODES.filter((l) => l !== locale).map(async (l) => ({
+        locale: l,
+        events: (await getEvents(l)).map(listFields),
+      })),
+    ),
+  ])
   const top10 = guides.find((g) => g.isHomepageTop10)
   return (
     <div className="wrap">
@@ -51,6 +62,7 @@ export default async function MyEventsPage({ params }: PageProps<'/[locale]/my-e
           />
         }
         events={events.map(listFields)}
+        elsewhere={elsewhere}
         top10Href={top10 ? routesFor(locale).guide(top10.slug) : null}
       />
     </div>

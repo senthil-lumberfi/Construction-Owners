@@ -12,6 +12,8 @@ import { GoingButton, GoingLabel } from '@/components/GoingButton'
 import { Poster } from '@/components/Poster'
 import { shortRange } from '@/lib/dates'
 import { fullPlace } from '@/lib/format'
+import type { Locale } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
 import { useLang, useRoutes } from '@/lib/use-routes'
 import type { Event } from '@/lib/types'
 import { joinParts, text } from '@/lib/hasContent'
@@ -22,6 +24,8 @@ export function EventRow({
   why,
   visitorId,
   emailTag,
+  locale,
+  siteTag,
 }: {
   event: Event
   rank?: number
@@ -31,9 +35,14 @@ export function EventRow({
   visitorId?: string
   /** My events with several emails: the masked email (n***@gmail.com). */
   emailTag?: string | null
+  /** My events: link to the event on this site (the one its RSVP was made on). */
+  locale?: Locale
+  /** My events with RSVPs from both sites: "US" or "Canada". */
+  siteTag?: string | null
 }) {
   const t = useTranslations('list')
-  const routes = useRoutes()
+  const here = useRoutes()
+  const routes = locale ? routesFor(locale) : here
   const lang = useLang()
   const href = routes.event(event.slug)
   // Ranked guides: the "why" line, else the audience (agreed fallback); nothing when both are empty.
@@ -58,6 +67,12 @@ export function EventRow({
             <span className="etag">
               <span className="sr">{t('rsvpEmail')} </span>
               {emailTag}
+            </span>
+          ) : null}
+          {siteTag ? (
+            <span className="etag">
+              <span className="sr">{t('siteLabel')} </span>
+              {siteTag}
             </span>
           ) : null}
         </div>
