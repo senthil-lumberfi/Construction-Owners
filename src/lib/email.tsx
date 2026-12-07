@@ -28,7 +28,7 @@ import {
   type EventChange,
 } from '@/emails/templates'
 import { emailText, type EmailText } from '@/emails/text'
-import type { City, Event as EventDoc, Region, Visitor } from '@/payload-types'
+import type { City, EmailLog, Event as EventDoc, Region, Visitor } from '@/payload-types'
 
 import { isAvailableIn } from './availability'
 import { getPayloadClient } from './cms'
@@ -36,6 +36,7 @@ import { range } from './dates'
 import { DEFAULT_LOCALE, countryOf, isLocale, langOf, otherLocale, type Locale } from './locales'
 import { routesFor } from './routes'
 import { siteUrl } from './site-url'
+import { isUniqueError } from './unique-error'
 import { oneClickUrl, unsubscribeUrl, type UnsubscribeKind } from './unsubscribe'
 import { addressLines, socialLinks, socialUrls } from '@/lib/social'
 
@@ -185,46 +186,80 @@ async function companyDetails(
   return { postalAddress, social: socialLinks(socialUrls(settings.social)) }
 }
 
+type LogStatus = NonNullable<EmailLog['status']>
+type SkipStatus = Extract<LogStatus, `skipped_${string}`>
+const SKIPPED: SkipStatus[] = ['skipped_test', 'skipped_no_test_list', 'skipped_no_key']
+
+/**
+ * Writes this email's log row. The unique index (email + event + type + change)
+ * rejects a second identical email. A skipped row holds that place too (so repeated
+ * skips add nothing), but a real send later takes it over.
+ * Returns the row id, or null when this email was already sent or skipped.
+ */
+async function claimLog(args: SendArgs, to: string, status: LogStatus): Promise<number | null> {
+  const payload = await getPayloadClient()
+  const key = {
+    email: to,
+    event: args.eventId,
+    type: args.type,
+    changeKey: args.changeKey ?? '',
+  }
+  const data = { ...key, visitor: args.visitorId ?? null, status, sentAt: new Date().toISOString() }
+  try {
+    return (await payload.create({ collection: 'email-log', data, depth: 0 })).id
+  } catch (err) {
+    if (!isUniqueError(err)) throw err
+  }
+  if (status !== 'sent') return null
+  // Skipped before: send now, in that row (only one sender can take it over).
+  const taken = await payload.update({
+    collection: 'email-log',
+    where: {
+      and: [
+        { email: { equals: key.email } },
+        { event: { equals: key.event } },
+        { type: { equals: key.type } },
+        { changeKey: { equals: key.changeKey } },
+        { status: { in: SKIPPED } },
+      ],
+    },
+    data: { status: 'sent', sentAt: data.sentAt, visitor: data.visitor },
+    depth: 0,
+  })
+  return taken.docs[0]?.id ?? null
+}
+
+/** Logs a send that was skipped on purpose, so it shows in the admin. */
+async function logSkip(args: SendArgs, to: string, status: SkipStatus, why: string) {
+  console.info(`[email] ${why}: skipped ${args.type}`)
+  await claimLog(args, to, status).catch((err) =>
+    console.error('[email] could not log a skipped send', err),
+  )
+  return 'skipped' as const
+}
+
 export async function sendTracked(args: SendArgs): Promise<SendResult> {
   const to = args.to.trim().toLowerCase()
   const allow = testRecipients()
   const vercelEnv = process.env.VERCEL_ENV
   if (!allow && vercelEnv && vercelEnv !== 'production') {
-    console.info(`[email] ${vercelEnv} deploy without EMAIL_TEST_RECIPIENTS: skipped ${args.type}`)
-    return 'skipped'
+    return logSkip(
+      args,
+      to,
+      'skipped_no_test_list',
+      `${vercelEnv} deploy without EMAIL_TEST_RECIPIENTS`,
+    )
   }
   if (allow && !allow.has(to)) {
-    console.info(`[email] test mode: skipped ${args.type} to a non-test recipient`)
-    return 'skipped'
+    return logSkip(args, to, 'skipped_test', 'test mode, not a test recipient')
   }
   const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey) {
-    console.info(`[email] RESEND_API_KEY not set: skipped ${args.type}`)
-    return 'skipped'
-  }
+  if (!apiKey) return logSkip(args, to, 'skipped_no_key', 'RESEND_API_KEY not set')
 
   const payload = await getPayloadClient()
   // Claim the send first: the unique index rejects a second identical email.
-  let logId: number
-  try {
-    const log = await payload.create({
-      collection: 'email-log',
-      data: {
-        email: to,
-        visitor: args.visitorId ?? null,
-        event: args.eventId,
-        type: args.type,
-        changeKey: args.changeKey ?? '',
-        status: 'sent',
-        sentAt: new Date().toISOString(),
-      },
-      depth: 0,
-    })
-    logId = log.id
-  } catch (err) {
-    if (/unique|duplicate|already/i.test(String(err))) return 'duplicate'
-    throw err
-  }
+  const logId = await claimLog(args, to, 'sent')
+  if (logId === null) return 'duplicate'
 
   const site = siteUrl()
   const routes = routesFor(args.locale)
