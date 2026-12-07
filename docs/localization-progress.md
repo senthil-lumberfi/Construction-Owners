@@ -197,12 +197,12 @@ temporary admin's leftover preference row was deleted.
 
 ### Since Phase 7: summary
 
-| Commit     | What                                                                                                                                           |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `321f12f`  | Warning under every picker (and Home quick link) whose item isn't on the edited site; `/ca` hero falls back to the first featured Canada event |
-| `37209c8`  | Sidebar link list removed (field warnings replace it); hero warning under the "Inherited from US" tag                                          |
-| `674c131`  | `scripts/canada-content.mjs`: Phase 2 Canada content change, plus `--with-home`                                                                |
-| this round | `--with-home` also removes cities and states that aren't on the US site from the US featured cities and footer states; applied here            |
+| Commit    | What                                                                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `321f12f` | Warning under every picker (and Home quick link) whose item isn't on the edited site; `/ca` hero falls back to the first featured Canada event |
+| `37209c8` | Sidebar link list removed (field warnings replace it); hero warning under the "Inherited from US" tag                                          |
+| `674c131` | `scripts/canada-content.mjs`: Phase 2 Canada content change, plus `--with-home`                                                                |
+| `f27d3a7` | `--with-home` also removes cities and states that aren't on the US site from the US featured cities and footer states; applied here            |
 
 - **Picker warnings:** "⚠ X isn't on the Canada site, so this is hidden on /ca. Pick a
   Canadian item or tick Canada on that event." (and the US version for Canada-only
@@ -309,7 +309,7 @@ set again, unchanged). Home settings, **US locale**:
 - US hero (World of Concrete) and quick links unchanged (the script checked both).
 - Only `home_settings_rels` changed (27 → 23).
 - They were Canada-only, so the US site already left them out: the US home output is the
-  same (checked on the preview below). The US Home settings no longer show warnings.
+  same (checked on the preview: after the redeploy, `/` and `/ca` at 1280 and 390 are identical to the snapshots taken before: head tags, JSON-LD, text and every screenshot). The US Home settings no longer show warnings.
 
 ## Decisions (yours)
 
