@@ -1,15 +1,20 @@
 import type { Metadata } from 'next'
 import { useTranslations } from 'next-intl'
-import { getTranslations } from 'next-intl/server'
 
 import { Chip } from '@/components/Chip'
 import { ListedElsewhere } from '@/components/ListedElsewhere'
+import { DEFAULT_LOCALE } from '@/lib/locales'
+import { messagesFor } from '@/lib/messages'
 import { useRoutes } from '@/lib/use-routes'
 
-/** The site's own wording; the locale comes from the [locale] layout. */
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('notFound')
-  return { title: t('metaTitle'), robots: { index: false } }
+/**
+ * Static: a not-found page gets no params, and asking next-intl for the locale here
+ * would read request headers and break the static pages that call notFound(). Both
+ * sites use the same words ("Page not found").
+ */
+export const metadata: Metadata = {
+  title: messagesFor(DEFAULT_LOCALE).notFound.metaTitle,
+  robots: { index: false },
 }
 
 /**

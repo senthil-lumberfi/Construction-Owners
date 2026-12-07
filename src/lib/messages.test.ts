@@ -47,3 +47,8 @@ test('the Canada site uses Canadian spelling', () => {
     assert.doesNotMatch(ca, us)
   }
 })
+
+test('the 404 title is the same on every site (its metadata is static, see not-found.tsx)', () => {
+  const titles = new Set(LOCALE_CODES.map((l) => flatten(load(l)).get('notFound.metaTitle')))
+  assert.equal(titles.size, 1)
+})

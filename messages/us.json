@@ -396,5 +396,11 @@
       "datesToConfirm": "Dates to confirm: check with the organizer before booking travel.",
       "inCanada": "{place}, Canada"
     }
+  },
+  "og": {
+    "brandTop": "Construction Owners",
+    "brandBottom": "Events 2027",
+    "canadaTag": "Canada",
+    "inCanada": "{place}, Canada"
   }
 }

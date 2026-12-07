@@ -5,14 +5,9 @@
 import { createTranslator } from 'next-intl'
 
 import type { Locale } from '@/lib/locales'
-
-import ca from '../../messages/ca.json'
-import us from '../../messages/us.json'
-
-// Both files have the same keys (messages.test.ts), so one type covers both.
-const MESSAGES: Record<Locale, typeof us> = { us, ca }
+import { messagesFor } from '@/lib/messages'
 
 export const emailText = (locale: Locale) =>
-  createTranslator({ locale, messages: MESSAGES[locale], namespace: 'emails' })
+  createTranslator({ locale, messages: messagesFor(locale), namespace: 'emails' })
 
 export type EmailText = ReturnType<typeof emailText>
