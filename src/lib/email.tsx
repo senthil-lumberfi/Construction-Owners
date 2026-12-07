@@ -9,23 +9,32 @@ import 'server-only'
  *   subscribers, deduplicated by email.
  * - Test mode: when EMAIL_TEST_RECIPIENTS is set, only those addresses receive email
  *   (needed while sending from onboarding@resend.dev before the domain is verified).
+ *   Preview and development deploys on Vercel send nothing without it.
+ * - Locale: each email uses its recipient's site (the RSVP's or subscription's
+ *   locale) for its text, dates, event name, links and footer.
  */
 import { render } from '@react-email/components'
 import type { Payload } from 'payload'
 import type { ReactElement } from 'react'
 
+import type { EventUpdateInfo, NeutralChange } from '@/collections/eventUpdateHooks'
 import type { EmailEvent, EmailLinks } from '@/emails/Layout'
 import {
   Confirmation,
   EventUpdate,
   Reminder,
   SubscribeConfirmation,
+  reminderSubject,
   type EventChange,
 } from '@/emails/templates'
+import { emailText, type EmailText } from '@/emails/text'
 import type { City, Event as EventDoc, Region, Visitor } from '@/payload-types'
 
+import { isAvailableIn } from './availability'
 import { getPayloadClient } from './cms'
 import { range } from './dates'
+import { DEFAULT_LOCALE, countryOf, isLocale, langOf, otherLocale, type Locale } from './locales'
+import { routesFor } from './routes'
 import { siteUrl } from './site-url'
 import { oneClickUrl, unsubscribeUrl, type UnsubscribeKind } from './unsubscribe'
 import { addressLines, socialLinks, socialUrls } from '@/lib/social'
@@ -39,6 +48,8 @@ const idOf = (v: unknown): number | null =>
   v == null
     ? null
     : Number(typeof v === 'object' && 'id' in (v as object) ? (v as { id: unknown }).id : v)
+
+const localeOf = (v: unknown): Locale => (isLocale(v) ? v : DEFAULT_LOCALE)
 
 function testRecipients(): Set<string> | null {
   const raw = process.env.EMAIL_TEST_RECIPIENTS?.trim()
@@ -69,26 +80,77 @@ export async function runAfterResponse(task: () => Promise<unknown>) {
 
 /* ---------------- event details for templates ---------------- */
 
-export async function emailEventFromDoc(payload: Payload, doc: EventDoc): Promise<EmailEvent> {
+/**
+ * The event as `locale`'s email shows it: dates in that site's format, name, city
+ * and links from `linkLocale`'s site (the site the links open; `doc` is read in it).
+ */
+export async function emailEventFromDoc(
+  payload: Payload,
+  doc: EventDoc,
+  locale: Locale = DEFAULT_LOCALE,
+  linkLocale: Locale = locale,
+): Promise<EmailEvent> {
+  const t = emailText(locale)
   const city =
     typeof doc.city === 'object'
       ? (doc.city as City)
-      : await payload.findByID({ collection: 'cities', id: doc.city, depth: 0 })
+      : await payload.findByID({ collection: 'cities', id: doc.city, depth: 0, locale: linkLocale })
   const region =
     typeof doc.region === 'object'
       ? (doc.region as Region)
-      : await payload.findByID({ collection: 'regions', id: doc.region, depth: 0 })
-  const place = `${city.name}, ${region.code}${region.country === 'CA' ? ', Canada' : ''}`
+      : await payload.findByID({
+          collection: 'regions',
+          id: doc.region,
+          depth: 0,
+          locale: linkLocale,
+        })
+  const local = `${city.name}, ${region.code}`
+  const place = region.country === 'CA' ? t('layout.inCanada', { place: local }) : local
   const site = siteUrl()
+  const slug = doc.slug ?? ''
+  const icsQuery = linkLocale === DEFAULT_LOCALE ? '' : `?locale=${linkLocale}`
   return {
     name: doc.name ?? '',
-    dates: range({ startDate: doc.startDate.slice(0, 10), endDate: doc.endDate.slice(0, 10) }),
+    dates: range(
+      { startDate: doc.startDate.slice(0, 10), endDate: doc.endDate.slice(0, 10) },
+      langOf(locale),
+    ),
     where: doc.venue?.trim() ? `${doc.venue.trim()}, ${place}` : place,
     datesConfirmed: Boolean(doc.datesConfirmed),
     cancelled: doc.status === 'cancelled',
-    eventUrl: `${site}/events/${doc.slug}`,
+    eventUrl: `${site}${routesFor(linkLocale).event(slug)}`,
     websiteUrl: doc.websiteUrl?.trim() || null,
-    icsUrl: `${site}/api/events/${doc.slug}/ics`,
+    icsUrl: `${site}/api/events/${encodeURIComponent(slug)}/ics${icsQuery}`,
+  }
+}
+
+async function loadEvent(eventId: number, locale: Locale): Promise<EventDoc | null> {
+  const payload = await getPayloadClient()
+  return payload
+    .findByID({ collection: 'events', id: eventId, depth: 1, draft: false, locale })
+    .catch(() => null)
+}
+
+/** The event for a recipient on `locale`'s site (null when it's gone). */
+async function emailEventFor(eventId: number, locale: Locale): Promise<EmailEvent | null> {
+  const payload = await getPayloadClient()
+  let doc = await loadEvent(eventId, locale)
+  if (!doc) return null
+  let linkLocale = locale
+  // Taken off this site since they signed up: link to the site that still lists it.
+  if (!isAvailableIn(doc.availableIn, countryOf(locale))) {
+    linkLocale = otherLocale(locale)
+    doc = (await loadEvent(eventId, linkLocale)) ?? doc
+  }
+  return emailEventFromDoc(payload, doc, locale, linkLocale)
+}
+
+/** One `emailEventFor` per locale, shared by every recipient of a batch. */
+function eventCache(eventId: number) {
+  const cache = new Map<Locale, Promise<EmailEvent | null>>()
+  return (locale: Locale) => {
+    if (!cache.has(locale)) cache.set(locale, emailEventFor(eventId, locale))
+    return cache.get(locale)!
   }
 }
 
@@ -100,16 +162,20 @@ interface SendArgs {
   eventId: number
   type: EmailType
   changeKey?: string
-  subject: string
+  /** The recipient's site: text, links and footer follow it. */
+  locale: Locale
+  subject: (t: EmailText) => string
   unsubscribe: { kind: UnsubscribeKind; token: string }
   build: (links: EmailLinks) => ReactElement
   attendee?: boolean
 }
 
-/** Postal address and social links for the email footer (Site settings). */
-async function companyDetails(): Promise<Pick<EmailLinks, 'postalAddress' | 'social'>> {
+/** Postal address and social links for the email footer (Site settings, per site). */
+async function companyDetails(
+  locale: Locale,
+): Promise<Pick<EmailLinks, 'postalAddress' | 'social'>> {
   const payload = await getPayloadClient()
-  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0, locale })
   const postalAddress = addressLines(settings.postalAddress)
   if (!postalAddress.length) {
     console.warn(
@@ -122,6 +188,11 @@ async function companyDetails(): Promise<Pick<EmailLinks, 'postalAddress' | 'soc
 export async function sendTracked(args: SendArgs): Promise<SendResult> {
   const to = args.to.trim().toLowerCase()
   const allow = testRecipients()
+  const vercelEnv = process.env.VERCEL_ENV
+  if (!allow && vercelEnv && vercelEnv !== 'production') {
+    console.info(`[email] ${vercelEnv} deploy without EMAIL_TEST_RECIPIENTS: skipped ${args.type}`)
+    return 'skipped'
+  }
   if (allow && !allow.has(to)) {
     console.info(`[email] test mode: skipped ${args.type} to a non-test recipient`)
     return 'skipped'
@@ -156,12 +227,17 @@ export async function sendTracked(args: SendArgs): Promise<SendResult> {
   }
 
   const site = siteUrl()
-  const company = await companyDetails()
+  const routes = routesFor(args.locale)
+  const t = emailText(args.locale)
+  const home = routes.home()
   const links: EmailLinks = {
+    t,
+    lang: langOf(args.locale),
     siteUrl: site,
-    unsubscribeUrl: unsubscribeUrl(args.unsubscribe.kind, args.unsubscribe.token),
-    myEventsUrl: args.attendee ? `${site}/my-events` : null,
-    ...company,
+    homeUrl: home === '/' ? site : `${site}${home}`,
+    unsubscribeUrl: unsubscribeUrl(args.unsubscribe.kind, args.unsubscribe.token, args.locale),
+    myEventsUrl: args.attendee ? `${site}${routes.myEvents()}` : null,
+    ...(await companyDetails(args.locale)),
   }
   const element = args.build(links)
   try {
@@ -172,7 +248,7 @@ export async function sendTracked(args: SendArgs): Promise<SendResult> {
       body: JSON.stringify({
         from: fromAddress(),
         to: [to],
-        subject: args.subject,
+        subject: args.subject(t),
         html,
         text,
         headers: {
@@ -206,6 +282,8 @@ export interface Recipient {
   visitorId: number | null
   name: string
   audience: 'attendee' | 'subscriber'
+  /** The site they RSVP'd or subscribed on. */
+  locale: Locale
   unsubscribe: { kind: UnsubscribeKind; token: string }
 }
 
@@ -247,6 +325,7 @@ export async function recipientsForEvent(eventId: number): Promise<Recipient[]> 
       visitorId: v.id,
       name: v.fullName,
       audience: 'attendee',
+      locale: localeOf(r.locale),
       unsubscribe: { kind: 'v', token: v.unsubscribeToken! },
     })
   }
@@ -259,6 +338,7 @@ export async function recipientsForEvent(eventId: number): Promise<Recipient[]> 
       visitorId: idOf(s.visitor),
       name: '',
       audience: 'subscriber',
+      locale: localeOf(s.locale),
       unsubscribe: { kind: 's', token: s.unsubscribeToken },
     })
   }
@@ -282,35 +362,32 @@ async function eachLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<
 
 /* ---------------- the four emails ---------------- */
 
-async function loadEvent(eventId: number): Promise<EventDoc | null> {
+/** "You're going" confirmation (new RSVP, visitor opted in), on the RSVP's site. */
+export async function sendConfirmation(
+  visitorId: number,
+  eventId: number,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<SendResult> {
   const payload = await getPayloadClient()
-  return payload
-    .findByID({ collection: 'events', id: eventId, depth: 1, draft: false })
-    .catch(() => null)
-}
-
-/** "You're going" confirmation (new RSVP, visitor opted in). */
-export async function sendConfirmation(visitorId: number, eventId: number): Promise<SendResult> {
-  const payload = await getPayloadClient()
-  const [visitor, doc] = await Promise.all([
+  const [visitor, event] = await Promise.all([
     payload.findByID({ collection: 'visitors', id: visitorId, depth: 0 }).catch(() => null),
-    loadEvent(eventId),
+    emailEventFor(eventId, locale),
   ])
-  if (!visitor || !doc || !canEmail(visitor)) return 'skipped'
-  const event = await emailEventFromDoc(payload, doc)
+  if (!visitor || !event || !canEmail(visitor)) return 'skipped'
   return sendTracked({
     to: visitor.email,
     visitorId,
     eventId,
     type: 'confirmation',
-    subject: `You’re going to ${doc.name}`,
+    locale,
+    subject: (t) => t('confirmation.subject', { name: event.name }),
     unsubscribe: { kind: 'v', token: visitor.unsubscribeToken! },
     attendee: true,
     build: (links) => <Confirmation event={event} links={links} name={visitor.fullName} />,
   })
 }
 
-/** "Alerts are on" confirmation for an event subscription. */
+/** "Alerts are on" confirmation for an event subscription, on its site. */
 export async function sendSubscribeConfirmation(subscriptionId: number): Promise<SendResult> {
   const payload = await getPayloadClient()
   const sub = await payload
@@ -318,15 +395,16 @@ export async function sendSubscribeConfirmation(subscriptionId: number): Promise
     .catch(() => null)
   if (!sub?.active || !sub.unsubscribeToken) return 'skipped'
   const eventId = idOf(sub.event)!
-  const doc = await loadEvent(eventId)
-  if (!doc) return 'skipped'
-  const event = await emailEventFromDoc(payload, doc)
+  const locale = localeOf(sub.locale)
+  const event = await emailEventFor(eventId, locale)
+  if (!event) return 'skipped'
   return sendTracked({
     to: sub.email,
     visitorId: idOf(sub.visitor),
     eventId,
     type: 'subscribe_confirm',
-    subject: `Alerts are on for ${doc.name}`,
+    locale,
+    subject: (t) => t('subscribe.subject', { name: event.name }),
     unsubscribe: { kind: 's', token: sub.unsubscribeToken },
     build: (links) => <SubscribeConfirmation event={event} links={links} />,
   })
@@ -334,51 +412,112 @@ export async function sendSubscribeConfirmation(subscriptionId: number): Promise
 
 /** Reminder to everyone following one event (cron, 14 and 2 days before). */
 export async function sendReminder(doc: EventDoc, days: 14 | 2) {
-  const payload = await getPayloadClient()
-  const event = await emailEventFromDoc(payload, doc)
+  const eventFor = eventCache(doc.id)
   const recipients = await recipientsForEvent(doc.id)
-  const when = days === 14 ? 'in two weeks' : 'in two days'
-  return eachLimit(recipients, 4, (r) =>
-    sendTracked({
+  return eachLimit(recipients, 4, async (r) => {
+    const event = await eventFor(r.locale)
+    if (!event) return 'skipped'
+    return sendTracked({
       to: r.email,
       visitorId: r.visitorId,
       eventId: doc.id,
       type: days === 14 ? 'reminder_14d' : 'reminder_2d',
-      subject: `${doc.name} starts ${when}`,
+      locale: r.locale,
+      subject: (t) => reminderSubject(t, days, event.name),
       unsubscribe: r.unsubscribe,
       attendee: r.audience === 'attendee',
       build: (links) => <Reminder event={event} links={links} days={days} audience={r.audience} />,
+    })
+  })
+}
+
+/** City names per locale, for the "Location" line of update emails. */
+function cityNames() {
+  const cache = new Map<string, Promise<string>>()
+  return (id: number, locale: Locale) => {
+    const key = `${locale}:${id}`
+    if (!cache.has(key)) {
+      cache.set(
+        key,
+        getPayloadClient()
+          .then((p) => p.findByID({ collection: 'cities', id, depth: 0, locale }))
+          .then((c) => c.name ?? '')
+          .catch(() => ''),
+      )
+    }
+    return cache.get(key)!
+  }
+}
+
+/** Writes an update's changes in `locale`'s language. */
+export async function changesIn(
+  changes: NeutralChange[],
+  locale: Locale,
+  cityName: (id: number, locale: Locale) => Promise<string>,
+): Promise<EventChange[]> {
+  const t = emailText(locale)
+  const lang = langOf(locale)
+  const place = async (p: { venue: string; cityId: number }) => {
+    const city = await cityName(p.cityId, locale)
+    return p.venue ? `${p.venue}, ${city}` : city
+  }
+  return Promise.all(
+    changes.map(async (c): Promise<EventChange> => {
+      switch (c.key) {
+        case 'status':
+          return { label: t('update.labels.status'), from: '', to: t('update.statusCancelled') }
+        case 'dates':
+          return {
+            label: t('update.labels.dates'),
+            from: range(c.from, lang),
+            to: range(c.to, lang),
+          }
+        case 'confirmed':
+          return { label: t('update.labels.confirmed'), from: '', to: range(c.to, lang) }
+        case 'location':
+          return {
+            label: t('update.labels.location'),
+            from: await place(c.from),
+            to: await place(c.to),
+          }
+      }
     }),
   )
 }
 
 /** Update email after a published event's dates, location or status change. */
-export async function sendEventUpdate(
-  doc: EventDoc,
-  update: { title: string; changes: EventChange[]; changeKey: string },
-) {
-  const payload = await getPayloadClient()
-  const event = await emailEventFromDoc(payload, doc)
-  const recipients = await recipientsForEvent(doc.id)
-  return eachLimit(recipients, 4, (r) =>
-    sendTracked({
+export async function sendEventUpdate(eventId: number, update: EventUpdateInfo) {
+  const eventFor = eventCache(eventId)
+  const cityName = cityNames()
+  const changesFor = new Map<Locale, Promise<EventChange[]>>()
+  const titleOf = (t: EmailText) => t(`update.titles.${update.kind}`)
+  const recipients = await recipientsForEvent(eventId)
+  return eachLimit(recipients, 4, async (r) => {
+    const event = await eventFor(r.locale)
+    if (!event) return 'skipped'
+    if (!changesFor.has(r.locale)) {
+      changesFor.set(r.locale, changesIn(update.changes, r.locale, cityName))
+    }
+    const changes = await changesFor.get(r.locale)!
+    return sendTracked({
       to: r.email,
       visitorId: r.visitorId,
-      eventId: doc.id,
+      eventId,
       type: 'update',
       changeKey: update.changeKey,
-      subject: `${update.title}: ${doc.name}`,
+      locale: r.locale,
+      subject: (t) => t('update.subject', { title: titleOf(t), name: event.name }),
       unsubscribe: r.unsubscribe,
       attendee: r.audience === 'attendee',
       build: (links) => (
         <EventUpdate
           event={event}
           links={links}
-          title={update.title}
-          changes={update.changes}
+          title={titleOf(links.t)}
+          changes={changes}
           audience={r.audience}
         />
       ),
-    }),
-  )
+    })
+  })
 }

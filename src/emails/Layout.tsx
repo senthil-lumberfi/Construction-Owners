@@ -21,6 +21,8 @@ import { Fragment, type ReactNode } from 'react'
 
 import type { SocialLink } from '@/lib/social'
 
+import type { EmailText } from './text'
+
 export interface EmailEvent {
   name: string
   /** "Jan 19–21, 2027" */
@@ -34,8 +36,16 @@ export interface EmailEvent {
   icsUrl: string
 }
 
+/** Per-recipient context: text and links follow the recipient's site (US or Canada). */
 export interface EmailLinks {
+  /** Email text in the recipient's locale. */
+  t: EmailText
+  /** <html lang>: 'en-US', 'en-CA'. */
+  lang: string
+  /** Site origin, for images. */
   siteUrl: string
+  /** The recipient's site home page ("https://…" or "https://…/ca"). */
+  homeUrl: string
   unsubscribeUrl: string
   /** Attendees only. */
   myEventsUrl?: string | null
@@ -100,7 +110,7 @@ const s = {
   small: { fontSize: 12, lineHeight: '18px', color: BRAND.muted, margin: '0 0 6px' },
 }
 
-export function EventCard({ event }: { event: EmailEvent }) {
+export function EventCard({ event, t }: { event: EmailEvent; t: EmailText }) {
   return (
     <Section style={s.card}>
       <Text style={s.cardName}>
@@ -109,43 +119,42 @@ export function EventCard({ event }: { event: EmailEvent }) {
         </Link>
       </Text>
       <Text style={s.cardLine}>
-        {event.cancelled ? `Cancelled (was ${event.dates})` : event.dates}
+        {event.cancelled ? t('layout.cancelledWas', { dates: event.dates }) : event.dates}
       </Text>
       <Text style={s.cardLine}>{event.where}</Text>
       {!event.datesConfirmed && !event.cancelled ? (
-        <Text style={s.note}>
-          Dates to confirm: check with the organizer before booking travel.
-        </Text>
+        <Text style={s.note}>{t('layout.datesToConfirm')}</Text>
       ) : null}
     </Section>
   )
 }
 
 export function EventActions({ event, links }: { event: EmailEvent; links: EmailLinks }) {
+  const { t } = links
   return (
     <>
       {event.websiteUrl && !event.cancelled ? (
         <Button href={event.websiteUrl} style={s.button}>
-          Official site
+          {t('layout.officialSite')}
         </Button>
       ) : null}
       <Text style={s.links}>
         {event.cancelled ? null : (
           <>
             <Link href={event.icsUrl} style={s.link}>
-              Add to calendar
+              {t('layout.addToCalendar')}
             </Link>
             {' · '}
           </>
         )}
         <Link href={event.eventUrl} style={s.link}>
-          Event page
+          {t('layout.eventPage')}
         </Link>
         {links.myEventsUrl ? (
           <>
             {' · '}
             <Link href={links.myEventsUrl} style={s.link}>
-              View my events
+              {t('layout.myEvents')}
             </Link>
           </>
         ) : null}
@@ -166,17 +175,18 @@ export function EmailLayout({
   reason: string
   children: ReactNode
 }) {
+  const { t } = links
   return (
-    <Html lang="en">
+    <Html lang={links.lang}>
       <Head />
       <Preview>{preview}</Preview>
       <Body style={s.body}>
         <Container style={s.container}>
           <Section style={s.head}>
-            <Link href={links.siteUrl}>
+            <Link href={links.homeUrl}>
               <Img
                 src={`${links.siteUrl}/brand/logo-full.png`}
-                alt="Construction Owners"
+                alt={t('layout.logoAlt')}
                 width="150"
                 style={{ display: 'block' }}
               />
@@ -190,11 +200,12 @@ export function EmailLayout({
             <Text style={s.small}>{reason}</Text>
             <Text style={s.small}>
               <Link href={links.unsubscribeUrl} style={{ color: BRAND.muted }}>
-                Unsubscribe
+                {t('layout.unsubscribe')}
               </Link>
-              {' · '}Construction Owners Events 2027 ·{' '}
-              <Link href={links.siteUrl} style={{ color: BRAND.muted }}>
-                {links.siteUrl.replace(/^https?:\/\//, '')}
+              {' · '}
+              {t('layout.brand')} ·{' '}
+              <Link href={links.homeUrl} style={{ color: BRAND.muted }}>
+                {links.homeUrl.replace(/^https?:\/\//, '')}
               </Link>
             </Text>
             {links.social.length ? (

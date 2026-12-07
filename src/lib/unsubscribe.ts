@@ -5,9 +5,15 @@ import 'server-only'
  * stored token plus an HMAC signed with UNSUBSCRIBE_SECRET, so it can't be forged.
  *   v.<token>.<sig>  visitor: stop all event emails (RSVPs stay)
  *   s.<token>.<sig>  one event subscription
+ *
+ * Unsubscribing is global per email: visitors are shared by the US and Canada sites,
+ * so stopping event emails on one site stops them from both. The page link opens on
+ * the recipient's site (/unsubscribe or /ca/unsubscribe); the token works on either.
  */
 import { createHmac, timingSafeEqual } from 'crypto'
 
+import { DEFAULT_LOCALE, type Locale } from './locales'
+import { routesFor } from './routes'
 import { siteUrl } from './site-url'
 
 export type UnsubscribeKind = 'v' | 's'
@@ -25,8 +31,12 @@ export function unsubscribeToken(kind: UnsubscribeKind, token: string): string {
   return `${kind}.${token}.${sign(kind, token)}`
 }
 
-export function unsubscribeUrl(kind: UnsubscribeKind, token: string): string {
-  return `${siteUrl()}/unsubscribe?token=${encodeURIComponent(unsubscribeToken(kind, token))}`
+export function unsubscribeUrl(
+  kind: UnsubscribeKind,
+  token: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return `${siteUrl()}${routesFor(locale).unsubscribe()}?token=${encodeURIComponent(unsubscribeToken(kind, token))}`
 }
 
 /** One-click endpoint for the List-Unsubscribe-Post header (RFC 8058). */
