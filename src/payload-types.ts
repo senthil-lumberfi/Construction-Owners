@@ -436,7 +436,7 @@ export interface Event {
     includeInSitemap?: boolean | null;
   };
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -492,7 +492,7 @@ export interface City {
    */
   tip?: string | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -546,7 +546,7 @@ export interface Region {
    */
   slug?: string | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -664,7 +664,7 @@ export interface Segment {
    */
   lightBackground?: boolean | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -779,7 +779,7 @@ export interface Guide {
    */
   isHomepageTop10?: boolean | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -873,7 +873,7 @@ export interface Banner {
    */
   showLabel?: boolean | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -1148,7 +1148,7 @@ export interface Page {
    */
   title?: string | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
