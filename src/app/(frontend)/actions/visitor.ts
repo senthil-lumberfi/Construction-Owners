@@ -28,6 +28,7 @@ import { isUniqueError } from '@/lib/unique-error'
 import { monthIndex } from '@/lib/dates'
 import { DEFAULT_LOCALE, LOCALE_CODES, countryOf, isLocale, type Locale } from '@/lib/locales'
 import { idsForSlug } from '@/lib/locale-pages'
+import { optInFields } from '@/lib/opt-in'
 import { routesFor } from '@/lib/routes'
 import type { DeviceState, GoingSummary } from '@/lib/types'
 import { cancelSchema, profileSchema, subscribeSchema } from '@/lib/validators'
@@ -146,13 +147,11 @@ async function upsertVisitor(
     })
   ).docs[0]
   const express = needsExpressConsent(locale)
-  // A restored copy keeps the stored choice; with nothing stored, Canada stays opted out.
-  const optIn = restore
-    ? existing
-      ? Boolean(existing.emailOptIn)
-      : p.emailOptIn && !express
-    : p.emailOptIn
   const now = new Date().toISOString()
+  // A restored copy keeps the stored choice; with nothing stored, Canada stays opted out.
+  const submitted = restore && !existing && express ? false : p.emailOptIn
+  const optInData = optInFields(submitted, existing, { restore, now })
+  const optIn = optInData.emailOptIn
   const data: RequiredDataFromCollectionSlug<'visitors'> = {
     email: p.email,
     fullName: p.fullName,
@@ -160,15 +159,8 @@ async function upsertVisitor(
     role: p.role,
     fieldEmployees: p.fieldEmployees,
     mainSegment,
-    emailOptIn: optIn,
-    // Record when they opted in (keep the first opt-in date).
-    optInAt: optIn ? (existing?.optInAt ?? now) : null,
+    ...optInData,
     unsubscribeToken: existing?.unsubscribeToken || newToken(),
-    // Opting in again re-enables email after an unsubscribe (not after a bounce).
-    emailStatus:
-      !restore && optIn && existing?.emailStatus === 'unsubscribed'
-        ? 'ok'
-        : (existing?.emailStatus ?? 'ok'),
     // Ticked on the Canada site: CASL consent. A new consent replaces the old one;
     // US saves keep whatever was stored.
     ...(express && optIn && !restore
