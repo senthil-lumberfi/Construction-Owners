@@ -13,6 +13,7 @@ import {
   staffOnly,
 } from './shared'
 import { prepareEventDelete } from './eventDeleteHooks'
+import { duplicateAsCanada } from './eventDuplicateCanada'
 import { availability, localize, showOnGroup, showOnSection } from './localize'
 import { captureBeforePublish, notifyOnChange } from './eventUpdateHooks'
 import { validateVideoUrl } from '@/lib/video'
@@ -254,6 +255,15 @@ export const Events: CollectionConfig = {
       { path: 'region', collection: 'regions', label: 'state or province', titleField: 'name' },
     ]),
     slugField('name'),
+    // "Duplicate as Canada event" (saved events available in the US).
+    {
+      name: 'duplicateAsCanada',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/DuplicateAsCanada#DuplicateAsCanada' },
+      },
+    },
     {
       name: 'partnerType',
       label: 'Media partner type',
@@ -300,6 +310,7 @@ export const Events: CollectionConfig = {
       },
     },
   ],
+  endpoints: [duplicateAsCanada],
   hooks: {
     beforeChange: [captureBeforePublish],
     afterChange: [revalidateAfterChange, redirectOnSlugChange('events'), notifyOnChange],
