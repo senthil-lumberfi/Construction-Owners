@@ -974,6 +974,18 @@ export interface Visitor {
    */
   emailStatus: 'ok' | 'bounced' | 'unsubscribed';
   /**
+   * Canada site only (anti-spam law, CASL): when they ticked “Send me updates about the events I pick”, which starts unticked there. Empty if they only signed up on the US site.
+   */
+  optInConsentAt?: string | null;
+  /**
+   * Canada site only: the country their connection came from when they consented (two letters, e.g. CA).
+   */
+  optInConsentCountry?: string | null;
+  /**
+   * Canada site only: which version of the opt-in text they agreed to (the text for each version is kept in the site code).
+   */
+  optInConsentWording?: string | null;
+  /**
    * Hidden. The private code in this visitor’s unsubscribe links.
    */
   unsubscribeToken?: string | null;
@@ -1113,7 +1125,7 @@ export interface GuideDownload {
   createdAt: string;
 }
 /**
- * Every email the site has sent, used to make sure nobody gets the same email twice. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * Every email the site has sent, used to make sure nobody gets the same email twice. Emails deliberately not sent (test mode on previews) are listed too, as “Skipped”. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "email-log".
@@ -1145,11 +1157,11 @@ export interface EmailLog {
    */
   resendId?: string | null;
   /**
-   * Updated automatically from Resend’s reports.
+   * Updated automatically from Resend’s reports. “Skipped” means the site chose not to send it (test mode on a preview); a real send later replaces it.
    */
-  status: 'sent' | 'bounced' | 'complained';
+  status: 'sent' | 'bounced' | 'complained' | 'skipped_test' | 'skipped_no_test_list' | 'skipped_no_key';
   /**
-   * When the email was sent.
+   * When the email was sent (or skipped).
    */
   sentAt?: string | null;
   updatedAt: string;
@@ -1768,6 +1780,9 @@ export interface VisitorsSelect<T extends boolean = true> {
   emailOptIn?: T;
   optInAt?: T;
   emailStatus?: T;
+  optInConsentAt?: T;
+  optInConsentCountry?: T;
+  optInConsentWording?: T;
   unsubscribeToken?: T;
   updatedAt?: T;
   createdAt?: T;

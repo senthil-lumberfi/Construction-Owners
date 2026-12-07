@@ -17,6 +17,7 @@ import * as migration_20261204_101814_banner_weight from './20261204_101814_bann
 import * as migration_20261204_101815_drop_banner_targeting from './20261204_101815_drop_banner_targeting'
 import * as migration_20261206_152824_localization from './20261206_152824_localization'
 import * as migration_20261207_074142_phase3_lead_locales from './20261207_074142_phase3_lead_locales'
+import * as migration_20261207_082223_phase3_optin_consent_skipped_emails from './20261207_082223_phase3_optin_consent_skipped_emails'
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261207_074142_phase3_lead_locales.up,
     down: migration_20261207_074142_phase3_lead_locales.down,
     name: '20261207_074142_phase3_lead_locales',
+  },
+  {
+    up: migration_20261207_082223_phase3_optin_consent_skipped_emails.up,
+    down: migration_20261207_082223_phase3_optin_consent_skipped_emails.down,
+    name: '20261207_082223_phase3_optin_consent_skipped_emails',
   },
 ]

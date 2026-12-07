@@ -96,6 +96,20 @@ export const Visitors: CollectionConfig = {
         },
       ],
     },
+    // CASL: the Canada profile form's opt-in box starts unticked; ticking it is
+    // consent. Kept as proof: when, IP country and which wording (latest consent).
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'optInConsentAt',
+          type: 'date',
+          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+        },
+        { name: 'optInConsentCountry', type: 'text', maxLength: 2, admin: { readOnly: true } },
+        { name: 'optInConsentWording', type: 'text', admin: { readOnly: true } },
+      ],
+    },
     { name: 'unsubscribeToken', type: 'text', index: true, admin: { hidden: true } },
   ],
 }
@@ -269,7 +283,16 @@ export const EmailLog: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'sent',
-      options: options(['sent', 'bounced', 'complained']),
+      // Skipped: deliberately not sent (test mode, a preview without test
+      // recipients, or no Resend key); logged so it's visible here.
+      options: options([
+        'sent',
+        'bounced',
+        'complained',
+        'skipped_test',
+        'skipped_no_test_list',
+        'skipped_no_key',
+      ]),
     },
     { name: 'sentAt', type: 'date' },
   ],

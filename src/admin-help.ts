@@ -803,6 +803,21 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         label: 'Opted in at',
         description: 'When they agreed to emails. Set by the site.',
       },
+      optInConsentAt: {
+        label: 'Canada consent given at',
+        description:
+          'Canada site only (anti-spam law, CASL): when they ticked “Send me updates about the events I pick”, which starts unticked there. Empty if they only signed up on the US site.',
+      },
+      optInConsentCountry: {
+        label: 'Canada consent country',
+        description:
+          'Canada site only: the country their connection came from when they consented (two letters, e.g. CA).',
+      },
+      optInConsentWording: {
+        label: 'Canada consent wording',
+        description:
+          'Canada site only: which version of the opt-in text they agreed to (the text for each version is kept in the site code).',
+      },
       emailStatus: {
         label: 'Email status',
         description:
@@ -932,7 +947,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
   },
 
   'email-log': {
-    description: `Every email the site has sent, used to make sure nobody gets the same email twice. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. ${LEADS_NOTE}`,
+    description: `Every email the site has sent, used to make sure nobody gets the same email twice. Emails deliberately not sent (test mode on previews) are listed too, as “Skipped”. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. ${LEADS_NOTE}`,
     fields: {
       visitor: { label: 'Visitor', description: 'The visitor the email went to, if any.' },
       email: { label: 'Recipient', description: 'The address the email was sent to.' },
@@ -960,10 +975,18 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       status: {
         label: 'Delivery status',
-        description: 'Updated automatically from Resend’s reports.',
-        options: { sent: 'Sent', bounced: 'Bounced', complained: 'Marked as spam' },
+        description:
+          'Updated automatically from Resend’s reports. “Skipped” means the site chose not to send it (test mode on a preview); a real send later replaces it.',
+        options: {
+          sent: 'Sent',
+          bounced: 'Bounced',
+          complained: 'Marked as spam',
+          skipped_test: 'Skipped (not a test recipient)',
+          skipped_no_test_list: 'Skipped (preview without test recipients)',
+          skipped_no_key: 'Skipped (no Resend key)',
+        },
       },
-      sentAt: { label: 'Sent at', description: 'When the email was sent.' },
+      sentAt: { label: 'Sent at', description: 'When the email was sent (or skipped).' },
     },
   },
 
