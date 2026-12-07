@@ -3,19 +3,22 @@
  * feed section. Rendered only when the event's partnerType is "partner".
  */
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
 import { UiIcon } from '@/components/icons'
 import { fmtDate } from '@/lib/dates'
 import { joinParts } from '@/lib/hasContent'
 import type { NewsItem } from '@/lib/types'
+import { useLang } from '@/lib/use-routes'
 
 export function PartnerBanner({ shortName }: { shortName: string }) {
+  const t = useTranslations('hub')
   return (
     <div className="mp-banner">
       <Image className="co" src="/brand/logo-icon.png" alt="" width={44} height={44} unoptimized />
       <div>
-        <b>Construction Owners is the official media partner of {shortName} 2027</b>
-        <span>News, on-site interviews and photos from the floor, all in one place.</span>
+        <b>{t('bannerTitle', { name: shortName })}</b>
+        <span>{t('bannerBody')}</span>
       </div>
     </div>
   )
@@ -23,6 +26,8 @@ export function PartnerBanner({ shortName }: { shortName: string }) {
 
 /** Hidden when there are no stories (the hub nav drops its link too). */
 export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
+  const t = useTranslations('hub')
+  const lang = useLang()
   const items = [...news].sort((a, b) => b.date.localeCompare(a.date))
   if (!items.length) return null
   return (
@@ -32,17 +37,15 @@ export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
           <span className="ic">
             <UiIcon name="news" />
           </span>
-          News feed
+          {t('news')}
         </h2>
         {live ? (
           <span className="live">
             <i />
-            Live
+            {t('live')}
           </span>
         ) : (
-          <small>
-            {items.length} {items.length === 1 ? 'story' : 'stories'}
-          </small>
+          <small>{t('stories', { count: items.length })}</small>
         )}
       </div>
       <div className="news">
@@ -52,13 +55,13 @@ export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
             <>
               {lead ? null : (
                 <div className="nd">
-                  <b>{fmtDate(n.date, { month: 'short', day: 'numeric' })}</b>
+                  <b>{fmtDate(n.date, { month: 'short', day: 'numeric' }, lang)}</b>
                   {n.date.slice(0, 4)}
                 </div>
               )}
               <div>
                 <span className="tag">
-                  {lead ? joinParts([n.tag, fmtDate(n.date)], ' · ') : n.tag}
+                  {lead ? joinParts([n.tag, fmtDate(n.date, undefined, lang)], ' · ') : n.tag}
                 </span>
                 <h3>{n.title}</h3>
                 {n.excerpt ? <p>{n.excerpt}</p> : null}
@@ -84,7 +87,7 @@ export function NewsFeed({ news, live }: { news: NewsItem[]; live: boolean }) {
           target="_blank"
           rel="noopener"
         >
-          More news on ConstructionOwners.com →
+          {t('moreNews')}
         </a>
       </div>
     </div>

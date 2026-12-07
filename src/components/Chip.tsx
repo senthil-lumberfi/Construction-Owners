@@ -4,6 +4,7 @@
  * Shared component.
  */
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { UiIcon } from '@/components/icons'
@@ -29,22 +30,24 @@ export function SegmentChip({ segment }: { segment: Pick<Segment, 'label' | 'col
 
 /** Design `mpChip()`. */
 export function PartnerChip() {
+  const t = useTranslations('event')
   return (
     <span className="chip partner">
       <UiIcon name="mic" />
-      Construction Owners media partner
+      {t('partnerChip')}
     </span>
   )
 }
 
 /** Segment, format, cancelled, "Dates to confirm" and media partner chips (design order). */
 export function EventChips({ event }: { event: Event }) {
+  const t = useTranslations('event')
   return (
     <>
       <SegmentChip segment={event.segment} />
       {hasContent(event.format) ? <span className="chip">{event.format}</span> : null}
-      {event.status === 'cancelled' ? <span className="chip cancel">Cancelled</span> : null}
-      {event.datesConfirmed ? null : <span className="chip">Dates to confirm</span>}
+      {event.status === 'cancelled' ? <span className="chip cancel">{t('cancelled')}</span> : null}
+      {event.datesConfirmed ? null : <span className="chip">{t('datesToConfirm')}</span>}
       {event.partnerType === 'partner' ? <PartnerChip /> : null}
     </>
   )

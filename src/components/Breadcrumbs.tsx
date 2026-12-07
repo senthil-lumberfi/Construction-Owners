@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 
 import { JsonLd } from '@/components/JsonLd'
 import { breadcrumbListJsonLd, type Crumb } from '@/lib/breadcrumbs'
@@ -16,13 +17,14 @@ export function Breadcrumbs({
   crumbs: Crumb[]
   structuredData?: boolean
 }) {
+  const t = useTranslations('common')
   if (crumbs.length < 2) return null
   const data = structuredData ? breadcrumbListJsonLd(crumbs, siteUrl()) : null
   const last = crumbs.length - 1
   return (
     <>
       {data ? <JsonLd data={data} /> : null}
-      <nav className="crumbs" aria-label="Breadcrumb">
+      <nav className="crumbs" aria-label={t('breadcrumb')}>
         <ol>
           {crumbs.map((c, i) => (
             <li key={c.url} className={i > 0 && i < last ? 'mid' : undefined}>

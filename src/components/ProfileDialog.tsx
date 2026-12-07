@@ -9,6 +9,7 @@
  * this device; "Not you? Use a different email" clears the form.
  */
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
@@ -64,6 +65,7 @@ export function ProfileDialog({
 }) {
   // The parent remounts the dialog each time it opens (via `key`), so the prefill
   // applies once and a refreshed prefill never wipes what's being typed.
+  const t = useTranslations('profile')
   const [message, setMessage] = useState<DialogMessage>(null)
   const [prefilled, setPrefilled] = useState(Boolean(initial))
   const {
@@ -112,20 +114,18 @@ export function ProfileDialog({
         >
           {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
           <div className="hp" aria-hidden="true">
-            <label htmlFor="fWebsite">Website</label>
+            <label htmlFor="fWebsite">{t('honeypot')}</label>
             <input id="fWebsite" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
           <DialogTitle asChild>
             <h2 id="leadH" className="display">
-              Tell us who you are
+              {t('title')}
             </h2>
           </DialogTitle>
           <DialogDescription id="leadMsg" className="sub">
-            {reason === 'going'
-              ? 'Event emails go to the address you enter here.'
-              : 'You only need to do this once.'}
+            {reason === 'going' ? t('subGoing') : t('subOnce')}
           </DialogDescription>
-          <label htmlFor="lName">Full name</label>
+          <label htmlFor="lName">{t('fullName')}</label>
           <input
             type="text"
             id="lName"
@@ -134,7 +134,7 @@ export function ProfileDialog({
             aria-invalid={errors.fullName ? true : undefined}
             {...register('fullName')}
           />
-          <label htmlFor="lEmail">Work email</label>
+          <label htmlFor="lEmail">{t('email')}</label>
           <input
             type="email"
             id="lEmail"
@@ -145,10 +145,10 @@ export function ProfileDialog({
           />
           {prefilled ? (
             <button type="button" className="linkbtn not-you" onClick={useDifferentEmail}>
-              Not you? Use a different email
+              {t('notYou')}
             </button>
           ) : null}
-          <label htmlFor="lCo">Company</label>
+          <label htmlFor="lCo">{t('company')}</label>
           <input
             type="text"
             id="lCo"
@@ -157,14 +157,14 @@ export function ProfileDialog({
             aria-invalid={errors.company ? true : undefined}
             {...register('company')}
           />
-          <label htmlFor="lRole">Your role</label>
+          <label htmlFor="lRole">{t('role')}</label>
           <select
             id="lRole"
             required
             aria-invalid={errors.role ? true : undefined}
             {...register('role')}
           >
-            <option value="">Choose one</option>
+            <option value="">{t('chooseOne')}</option>
             {ROLES.map((r) => (
               <option key={r} value={r}>
                 {r}
@@ -173,7 +173,7 @@ export function ProfileDialog({
           </select>
           <div className="two">
             <div>
-              <label htmlFor="lSize">Field employees</label>
+              <label htmlFor="lSize">{t('fieldEmployees')}</label>
               <select id="lSize" {...register('fieldEmployees')}>
                 {SIZES.map((x) => (
                   <option key={x} value={x}>
@@ -183,9 +183,9 @@ export function ProfileDialog({
               </select>
             </div>
             <div>
-              <label htmlFor="lSeg">Main segment</label>
+              <label htmlFor="lSeg">{t('mainSegment')}</label>
               <select id="lSeg" {...register('mainSegment')}>
-                <option value="">Choose one</option>
+                <option value="">{t('chooseOne')}</option>
                 {segments.map((x) => (
                   <option key={x.slug} value={x.slug}>
                     {x.label}
@@ -195,18 +195,17 @@ export function ProfileDialog({
             </div>
           </div>
           <label className="opt">
-            <input type="checkbox" id="lOpt" {...register('emailOptIn')} /> Send me updates about
-            the events I pick
+            <input type="checkbox" id="lOpt" {...register('emailOptIn')} /> {t('optIn')}
           </label>
           <div className={info ? 'err info' : 'err'} id="leadErr" role="alert">
             {shown}
           </div>
           <div className="foot">
             <button type="button" className="btn sec" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('cancel')}
             </button>
             <button type="submit" className="btn pri" disabled={isSubmitting}>
-              Continue
+              {t('continue')}
             </button>
           </div>
         </form>

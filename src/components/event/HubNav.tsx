@@ -6,16 +6,18 @@
  * section in view. Sections with nothing in them are hidden on the page, so their
  * links are left out; with none left, the nav isn't shown.
  */
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 const SECTIONS = [
-  { id: 'ev-top', label: 'Overview' },
-  { id: 'hub-news', label: 'News feed' },
-  { id: 'hub-floor', label: 'From the event floor' },
-  { id: 'hub-gallery', label: 'Media gallery' },
+  { id: 'ev-top', label: 'overview' },
+  { id: 'hub-news', label: 'news' },
+  { id: 'hub-floor', label: 'floor' },
+  { id: 'hub-gallery', label: 'gallery' },
 ] as const
 
 export function HubNav({ counts }: { counts: { news: number; videos: number; photos: number } }) {
+  const t = useTranslations('hub')
   const [active, setActive] = useState<string>('ev-top')
   const count: Record<string, number | undefined> = {
     'hub-news': counts.news,
@@ -53,7 +55,7 @@ export function HubNav({ counts }: { counts: { news: number; videos: number; pho
 
   if (sections.length < 2) return null
   return (
-    <nav className="hub-nav" aria-label="Event sections">
+    <nav className="hub-nav" aria-label={t('navLabel')}>
       {sections.map((s) => (
         <button
           key={s.id}
@@ -62,7 +64,7 @@ export function HubNav({ counts }: { counts: { news: number; videos: number; pho
           aria-current={active === s.id ? 'true' : undefined}
           onClick={() => jump(s.id)}
         >
-          {s.label}
+          {t(s.label)}
           {count[s.id] !== undefined ? <span className="cnt">{count[s.id]}</span> : null}
         </button>
       ))}

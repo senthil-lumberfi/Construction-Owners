@@ -3,14 +3,16 @@
  * month + day range, faint segment icon and, on full-size posters, the short name
  * and city. `mini` (list rows, "Coming up next") and `tile` (Top 10, related) drop
  * the name. Sizes scale with the poster's own width (container queries in the CSS).
- * Shared component: no hooks.
+ * Shared component (server and client).
  */
+import { useTranslations } from 'next-intl'
 import type { CSSProperties } from 'react'
 
 import { SegmentIcon } from '@/components/icons'
 import { posterDays, posterMonth } from '@/lib/dates'
 import { shortName } from '@/lib/format'
 import type { Event } from '@/lib/types'
+import { useLang } from '@/lib/use-routes'
 import { cn } from '@/lib/utils'
 
 export type PosterEvent = Pick<Event, 'name' | 'startDate' | 'endDate' | 'segment' | 'city'>
@@ -25,6 +27,8 @@ export function Poster({
   badge?: string | null
   variant?: 'mini' | 'tile'
 }) {
+  const t = useTranslations('event')
+  const lang = useLang()
   return (
     <span
       className={cn('poster', event.segment.lightBackground && 'light', variant)}
@@ -33,11 +37,11 @@ export function Poster({
     >
       {badge ? (
         <span className={cn('badge', badge === 'mp' && 'mp')}>
-          {badge === 'mp' ? 'Media partner' : badge}
+          {badge === 'mp' ? t('partnerBadge') : badge}
         </span>
       ) : null}
       <span className="when">
-        <span className="m">{posterMonth(event)}</span>
+        <span className="m">{posterMonth(event, lang)}</span>
         <span className="d">{posterDays(event)}</span>
       </span>
       <span className="art">

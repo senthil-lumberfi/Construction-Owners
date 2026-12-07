@@ -5,13 +5,14 @@
  * All events and My events.
  */
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 
 import { EventChips } from '@/components/Chip'
 import { GoingButton, GoingLabel } from '@/components/GoingButton'
 import { Poster } from '@/components/Poster'
 import { shortRange } from '@/lib/dates'
 import { fullPlace } from '@/lib/format'
-import { routes } from '@/lib/routes'
+import { useLang, useRoutes } from '@/lib/use-routes'
 import type { Event } from '@/lib/types'
 import { joinParts, text } from '@/lib/hasContent'
 
@@ -31,6 +32,9 @@ export function EventRow({
   /** My events with several emails: the masked email (n***@gmail.com). */
   emailTag?: string | null
 }) {
+  const t = useTranslations('list')
+  const routes = useRoutes()
+  const lang = useLang()
   const href = routes.event(event.slug)
   // Ranked guides: the "why" line, else the audience (agreed fallback); nothing when both are empty.
   const blurb = text(why) ?? (text(event.audience)?.replace(/\.?$/, '.') || null)
@@ -45,14 +49,14 @@ export function EventRow({
           <Link href={href}>{event.name}</Link>
         </h3>
         <p>
-          {joinParts([shortRange(event), fullPlace(event)])}
+          {joinParts([shortRange(event, lang), fullPlace(event)])}
           {rank && blurb ? `. ${blurb}` : ''}
         </p>
         <div className="tags">
           <EventChips event={event} />
           {emailTag ? (
             <span className="etag">
-              <span className="sr">RSVP email: </span>
+              <span className="sr">{t('rsvpEmail')} </span>
               {emailTag}
             </span>
           ) : null}

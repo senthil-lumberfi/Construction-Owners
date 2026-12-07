@@ -8,14 +8,15 @@
  * n***@gmail.com) and a filter. "Forget this device" clears the cookie only.
  */
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 
 import { EventRow } from '@/components/EventRow'
 import { MonthGroupedList } from '@/components/EventList'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
 import { ICS_FILENAME } from '@/lib/ics'
-import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
+import { useCurrentLocale, useRoutes } from '@/lib/use-routes'
 
 export function MyEvents({
   crumbs,
@@ -28,6 +29,9 @@ export function MyEvents({
   events: Event[]
   top10Href: string | null
 }) {
+  const t = useTranslations('mine')
+  const routes = useRoutes()
+  const locale = useCurrentLocale()
   const { ready, goingBy, emails, me, forgetDevice } = useVisitor()
   const toast = useToast()
   const [only, setOnly] = useState('all')
@@ -46,7 +50,7 @@ export function MyEvents({
 
   const forget = (
     <button type="button" className="linkbtn" onClick={() => void forgetDevice()}>
-      Forget this device
+      {t('forget')}
     </button>
   )
 
@@ -55,14 +59,14 @@ export function MyEvents({
       <>
         <div className="page-h">
           {crumbs}
-          <h1 className="display">My 2027 events</h1>
-          <p>You haven’t marked any events yet.</p>
+          <h1 className="display">{t('title')}</h1>
+          <p>{t('emptyLead')}</p>
         </div>
         <div className="empty">
-          Start with the{' '}
-          {top10Href ? <Link href={top10Href}>top 10 must-attend events</Link> : 'top 10'} or{' '}
-          <Link href={routes.events()}>browse them all</Link>, and select “I’m going” on the ones
-          you plan to attend.
+          {t.rich(top10Href ? 'emptyBody' : 'emptyBodyNoTop10', {
+            top10: (chunks) => <Link href={top10Href ?? routes.events()}>{chunks}</Link>,
+            all: (chunks) => <Link href={routes.events()}>{chunks}</Link>,
+          })}
         </div>
         {emails.length ? <p className="mine-forget">{forget}</p> : null}
       </>
@@ -73,28 +77,29 @@ export function MyEvents({
     <>
       <div className="page-h">
         {crumbs}
-        <h1 className="display">My 2027 events</h1>
+        <h1 className="display">{t('title')}</h1>
         {ready ? (
           <>
             <p>
-              {mine.length} event{mine.length === 1 ? '' : 's'} on your list
-              {first ? `, ${first}` : ''}.
+              {first
+                ? t('countNamed', { count: mine.length, name: first })
+                : t('count', { count: mine.length })}
             </p>
             <div className="mine-actions">
               <a
                 className="btn sec"
                 id="ics"
-                href="/api/my-events/ics"
+                href={`/api/my-events/ics?locale=${locale}`}
                 download={ICS_FILENAME}
-                onClick={() => toast('Calendar file downloading')}
+                onClick={() => toast(t('icsToast'))}
               >
-                Add to my calendar (.ics)
+                {t('ics')}
               </a>
               {forget}
             </div>
             {several ? (
-              <div className="mail-filter" role="group" aria-label="Show events for">
-                {[{ id: 'all', masked: 'All emails' }, ...used].map((m) => (
+              <div className="mail-filter" role="group" aria-label={t('filterLabel')}>
+                {[{ id: 'all', masked: t('allEmails') }, ...used].map((m) => (
                   <button
                     key={m.id}
                     type="button"

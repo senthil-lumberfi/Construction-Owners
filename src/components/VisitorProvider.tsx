@@ -11,6 +11,7 @@
  * Pages are statically cached, so per-visitor details (going marks, live counts,
  * the Insights link) come from `/api/visitor` after hydration.
  */
+import { useTranslations } from 'next-intl'
 import {
   createContext,
   useCallback,
@@ -36,6 +37,7 @@ import { visitorStore, type ServerVisitorState, type VisitorState } from '@/lib/
 import { shortName } from '@/lib/format'
 import type { DeviceEmail, GoingSummary } from '@/lib/types'
 import type { Cancel, Profile } from '@/lib/validators'
+import { useCurrentLocale } from '@/lib/use-routes'
 
 import {
   ProfileDialog,
@@ -87,7 +89,6 @@ export function useVisitor(): VisitorContextValue {
 }
 
 const noopSubscribe = () => () => {}
-const FAILED = 'Something went wrong. Please try again.'
 
 function VisitorStateProvider({
   children,
@@ -96,6 +97,9 @@ function VisitorStateProvider({
   children: ReactNode
   segments: SegmentOption[]
 }) {
+  const t = useTranslations('visitor')
+  const FAILED = t('failed')
+  const locale = useCurrentLocale()
   const state = useSyncExternalStore(
     visitorStore.subscribe,
     visitorStore.getSnapshot,
@@ -134,7 +138,7 @@ function VisitorStateProvider({
   // Load the server-side state once per page load.
   useEffect(() => {
     let cancelled = false
-    fetch('/api/visitor', { cache: 'no-store', credentials: 'same-origin' })
+    fetch(`/api/visitor?locale=${locale}`, { cache: 'no-store', credentials: 'same-origin' })
       .then((r) => (r.ok ? (r.json() as Promise<ServerVisitorState>) : null))
       .then((s) => {
         if (s && !cancelled) visitorStore.sync(s)
@@ -143,7 +147,7 @@ function VisitorStateProvider({
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [locale])
 
   const settle = useCallback((ok: boolean) => {
     pending.current?.(ok)
@@ -200,10 +204,10 @@ function VisitorStateProvider({
         visitorStore.confirmGoing(res, target.eventId, res.summary.total)
         setSummaries((m) => ({ ...m, [target.eventId]: res.summary }))
         // Same email again: no duplicate; say so and let them use another email.
-        if (res.already) return { text: `You’re already going with ${res.already}`, tone: 'info' }
+        if (res.already) return { text: t('alreadyGoing', { email: res.already }), tone: 'info' }
         setDialogOpen(false)
         settle(true)
-        toast(`Added ${shortName({ name: target.name })} to My events`)
+        toast(t('added', { name: shortName({ name: target.name }) }))
         return
       }
       const res = await saveProfile({ profile, website })
@@ -212,7 +216,7 @@ function VisitorStateProvider({
       setDialogOpen(false)
       settle(true)
     },
-    [settle, toast],
+    [settle, toast, t, FAILED],
   )
 
   const onOpenChange = useCallback(
@@ -240,7 +244,7 @@ function VisitorStateProvider({
       const choices =
         visitorId || going.length < 2
           ? []
-          : going.map((id) => ({ id, masked: masked(id) ?? 'another email' }))
+          : going.map((id) => ({ id, masked: masked(id) ?? t('anotherEmail') }))
       const one = visitorId ?? (going.length === 1 ? going[0] : null)
       setRemoving((r) => ({
         eventId,
@@ -256,7 +260,7 @@ function VisitorStateProvider({
         removeResolve.current = resolve
       })
     },
-    [settleRemove],
+    [settleRemove, t],
   )
 
   const undoRemove = useCallback(
@@ -269,9 +273,9 @@ function VisitorStateProvider({
       }
       visitorStore.confirmGoing(res, eventId, res.summary.total)
       setSummaries((m) => ({ ...m, [eventId]: res.summary }))
-      toast('Added back to your events.')
+      toast(t('addedBack'))
     },
-    [toast],
+    [toast, t, FAILED],
   )
 
   const confirmRemove = useCallback(
@@ -287,17 +291,17 @@ function VisitorStateProvider({
       settleRemove(true)
       const cancellationId = res.cancellationId
       toast(
-        'Removed from your events',
+        t('removed'),
         cancellationId === null
           ? undefined
           : {
               duration: 6000,
-              action: { label: 'Undo', onClick: () => void undoRemove(eventId, cancellationId) },
+              action: { label: t('undo'), onClick: () => void undoRemove(eventId, cancellationId) },
             },
       )
       return null
     },
-    [removing, settleRemove, toast, undoRemove],
+    [removing, settleRemove, toast, undoRemove, t, FAILED],
   )
 
   const onRemoveOpenChange = useCallback(
@@ -353,7 +357,7 @@ function VisitorStateProvider({
           return false
         }
         visitorStore.forgetDevice()
-        toast('This device is forgotten. Your RSVPs are kept.')
+        toast(t('forgotten'))
         return true
       },
       subscribe: async (eventId, email, website) => {
@@ -372,7 +376,18 @@ function VisitorStateProvider({
         visitorStore.addGuide(eventId)
       },
     }
-  }, [state, ready, summaries, loadSummary, requireProfile, openRsvp, requestRemove, toast])
+  }, [
+    state,
+    ready,
+    summaries,
+    loadSummary,
+    requireProfile,
+    openRsvp,
+    requestRemove,
+    toast,
+    t,
+    FAILED,
+  ])
 
   return (
     <VisitorContext.Provider value={value}>

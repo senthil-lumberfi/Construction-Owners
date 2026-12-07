@@ -5,13 +5,16 @@
  * Filtering runs in the browser as you type; the URL keeps the filters
  * (?q=&segment=&state=&month=&mine=1) so a filtered view can be shared.
  */
+import { useTranslations } from 'next-intl'
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { MonthGroupedList } from '@/components/EventList'
 import { useVisitor } from '@/components/VisitorProvider'
-import { MONTHS, MONTH_SLUGS } from '@/data/options'
+import { MONTH_SLUGS } from '@/data/options'
+import { monthLong } from '@/lib/dates'
 import { filterEvents } from '@/lib/filters'
 import type { Event } from '@/lib/types'
+import { useLang } from '@/lib/use-routes'
 
 export interface BrowserFilters {
   q: string
@@ -49,6 +52,8 @@ export function EventsBrowser({
   /** Banner spot, placed inside the month list. */
   mid?: ReactNode
 }) {
+  const t = useTranslations('browser')
+  const lang = useLang()
   const { going, ready } = useVisitor()
   const [f, setF] = useState<BrowserFilters>(initial)
 
@@ -78,18 +83,18 @@ export function EventsBrowser({
       <div className="filters" id="filters" role="search">
         <input
           id="fq"
-          placeholder="Search by event, city or organizer"
+          placeholder={t('searchPlaceholder')}
           value={f.q}
-          aria-label="Search"
+          aria-label={t('search')}
           onChange={(e) => update({ q: e.target.value })}
         />
         <select
           id="fseg"
-          aria-label="Segment"
+          aria-label={t('segment')}
           value={f.segment}
           onChange={(e) => update({ segment: e.target.value })}
         >
-          <option value="">All segments</option>
+          <option value="">{t('allSegments')}</option>
           {segments.map((s) => (
             <option key={s.slug} value={s.slug}>
               {s.label}
@@ -98,11 +103,11 @@ export function EventsBrowser({
         </select>
         <select
           id="fst"
-          aria-label="State or province"
+          aria-label={t('state')}
           value={f.state}
           onChange={(e) => update({ state: e.target.value })}
         >
-          <option value="">All states and provinces</option>
+          <option value="">{t('allStates')}</option>
           {states.map((s) => (
             <option key={s.slug} value={s.slug}>
               {s.name}
@@ -111,14 +116,14 @@ export function EventsBrowser({
         </select>
         <select
           id="fmo"
-          aria-label="Month"
+          aria-label={t('month')}
           value={f.month}
           onChange={(e) => update({ month: e.target.value })}
         >
-          <option value="">Any month</option>
-          {MONTHS.map((m, i) => (
-            <option key={m} value={MONTH_SLUGS[i]}>
-              {m}
+          <option value="">{t('anyMonth')}</option>
+          {MONTH_SLUGS.map((slug, i) => (
+            <option key={slug} value={slug}>
+              {monthLong(i, lang)}
             </option>
           ))}
         </select>
@@ -129,17 +134,19 @@ export function EventsBrowser({
             checked={f.mine}
             onChange={(e) => update({ mine: e.target.checked })}
           />{' '}
-          Only my events
+          {t('onlyMine')}
         </label>
       </div>
       <div className="count-row">
         <span aria-live="polite">
           {waiting
             ? ''
-            : `Showing ${shown.length === events.length ? 'all ' : ''}${shown.length} event${shown.length === 1 ? '' : 's'}`}
+            : shown.length === events.length
+              ? t('showingAll', { count: shown.length })
+              : t('showing', { count: shown.length })}
         </span>
         <button id="fclear" type="button" onClick={() => update(NO_FILTERS)}>
-          Clear filters
+          {t('clear')}
         </button>
       </div>
       <div id="list">{waiting ? null : <MonthGroupedList events={shown} mid={mid} />}</div>

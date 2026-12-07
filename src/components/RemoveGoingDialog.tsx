@@ -9,15 +9,11 @@
  * When several emails on this device are going, it asks which one to remove; only
  * that email's RSVP goes.
  */
+import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import {
-  CANCEL_NOTE_MAX,
-  CANCEL_REASON_KEYS,
-  CANCEL_REASONS,
-  type CancelReason,
-} from '@/data/options'
+import { CANCEL_NOTE_MAX, CANCEL_REASON_KEYS, type CancelReason } from '@/data/options'
 import type { DeviceEmail } from '@/lib/types'
 import { cancelSchema, type Cancel } from '@/lib/validators'
 
@@ -42,6 +38,7 @@ export function RemoveGoingDialog({
   onConfirm: (cancel: Cancel, visitorId: string | null) => Promise<string | null>
   onCloseAutoFocus?: (e: Event) => void
 }) {
+  const t = useTranslations('remove')
   const choose = emails.length > 1
   const [who, setWho] = useState('')
   const firstWho = useRef<HTMLInputElement>(null)
@@ -57,14 +54,14 @@ export function RemoveGoingDialog({
     e.preventDefault()
     if (busy) return
     if (choose && !who) {
-      setError('Choose which email to remove.')
+      setError(t('chooseEmail'))
       firstWho.current?.focus()
       return
     }
     const parsed = cancelSchema.safeParse({ reason: reason || undefined, note })
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
-      setError(issue?.message ?? 'Choose a reason.')
+      setError(issue?.message ?? t('chooseReason'))
       if (issue?.path[0] === 'note') noteRef.current?.focus()
       else firstRadio.current?.focus()
       return
@@ -89,11 +86,11 @@ export function RemoveGoingDialog({
       >
         <form className="dlg" noValidate onSubmit={submit}>
           <DialogTitle asChild>
-            <h2 className="display">Remove “{eventName}” from My events?</h2>
+            <h2 className="display">{t('title', { name: eventName })}</h2>
           </DialogTitle>
           {choose ? (
             <fieldset className="reasons">
-              <legend id="rmWho">Which email?</legend>
+              <legend id="rmWho">{t('whichEmail')}</legend>
               <div role="radiogroup" aria-labelledby="rmWho" aria-required="true">
                 {emails.map((e, i) => (
                   <label key={e.id} className="radio">
@@ -115,7 +112,7 @@ export function RemoveGoingDialog({
             </fieldset>
           ) : null}
           <fieldset className="reasons">
-            <legend id="rmLegend">Why are you removing it?</legend>
+            <legend id="rmLegend">{t('why')}</legend>
             <div
               role="radiogroup"
               aria-labelledby="rmLegend"
@@ -137,13 +134,13 @@ export function RemoveGoingDialog({
                       setError('')
                     }}
                   />
-                  <span>{CANCEL_REASONS[key]}</span>
+                  <span>{t(`reasons.${key}`)}</span>
                 </label>
               ))}
             </div>
             {reason === 'other' ? (
               <div>
-                <label htmlFor="rmOther">Tell us briefly (optional)</label>
+                <label htmlFor="rmOther">{t('other')}</label>
                 <input
                   type="text"
                   id="rmOther"
@@ -161,9 +158,7 @@ export function RemoveGoingDialog({
             ) : null}
           </fieldset>
           <DialogDescription className="note">
-            {email
-              ? `${email} will stop getting reminders and updates for this event.`
-              : 'You’ll stop getting reminders and updates for this event.'}
+            {email ? t('noteEmail', { email }) : t('note')}
           </DialogDescription>
           <div className="err" role="alert" id="rmErr">
             {error}
@@ -176,10 +171,10 @@ export function RemoveGoingDialog({
               disabled={busy}
               onClick={() => onOpenChange(false)}
             >
-              Keep it
+              {t('keep')}
             </button>
             <button type="submit" className="btn pri" disabled={busy} aria-busy={busy || undefined}>
-              {busy ? 'Removing…' : 'Remove'}
+              {busy ? t('removing') : t('remove')}
             </button>
           </div>
         </form>

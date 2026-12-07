@@ -1,10 +1,12 @@
 import Form from 'next/form'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 
 import { Poster } from '@/components/Poster'
 import { shortRange } from '@/lib/dates'
 import { place } from '@/lib/format'
-import { routes } from '@/lib/routes'
+import { localizePath } from '@/lib/locale-paths'
+import { useCurrentLocale, useLang, useRoutes } from '@/lib/use-routes'
 import type { HomeData } from '@/lib/types'
 import { Section } from '@/components/Section'
 import { hasContent, joinParts } from '@/lib/hasContent'
@@ -16,6 +18,10 @@ export function Hero({
   quickLinks,
   copy,
 }: Pick<HomeData, 'eventCount' | 'hero' | 'quickLinks'> & { copy: HomeData['copy']['hero'] }) {
+  const t = useTranslations('home')
+  const routes = useRoutes()
+  const locale = useCurrentLocale()
+  const lang = useLang()
   return (
     <section className="hero">
       <div className="wrap">
@@ -25,9 +31,9 @@ export function Hero({
             <p className="lede">{copy.lede.replaceAll('{count}', String(eventCount))}</p>
           </Section>
           {/* Plain GET form: works without JS; next/form makes it a client navigation. */}
-          <Form className="search" role="search" action="/events">
+          <Form className="search" role="search" action={routes.events()}>
             <label className="sr" htmlFor="hq">
-              Search events
+              {t('searchLabel')}
             </label>
             <input
               id="hq"
@@ -36,13 +42,13 @@ export function Hero({
               autoComplete="off"
             />
             <button className="btn pri" type="submit">
-              Search
+              {t('searchButton')}
             </button>
           </Form>
           {quickLinks.length ? (
             <div className="quick">
               {quickLinks.map((q) => (
-                <Link key={q.path + q.label} href={q.path}>
+                <Link key={q.path + q.label} href={localizePath(q.path, locale)}>
                   {q.label}
                 </Link>
               ))}
@@ -55,7 +61,7 @@ export function Hero({
             <h3>{hero.event.name}</h3>
             <p>
               {joinParts([
-                shortRange(hero.event),
+                shortRange(hero.event, lang),
                 hero.event.startDate.slice(0, 4),
                 place(hero.event),
               ])}

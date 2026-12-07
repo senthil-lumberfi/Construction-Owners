@@ -7,6 +7,8 @@
  * events?" dialog instead. Going covers every email on this device: "✓ Going
  * (2 emails)" when more than one of them is going.
  */
+import { useTranslations } from 'next-intl'
+
 import { useVisitor } from '@/components/VisitorProvider'
 import { cn } from '@/lib/utils'
 
@@ -25,6 +27,7 @@ export function GoingButton({
   /** Featured cards: grey button instead of orange when not going. */
   secondary?: boolean
 }) {
+  const t = useTranslations('going')
   const { isGoing, goingEmails, openRsvp, requestRemove } = useVisitor()
   const emails = goingEmails(eventId)
   const going = visitorId ? emails.includes(visitorId) : isGoing(eventId)
@@ -43,7 +46,7 @@ export function GoingButton({
       aria-pressed={going}
       onClick={onClick}
     >
-      {going ? (n > 1 ? `✓ Going (${n} emails)` : '✓ Going') : 'I’m going'}
+      {going ? (n > 1 ? t('goingEmails', { count: n }) : t('going')) : t('imGoing')}
     </button>
   )
 }
@@ -56,6 +59,7 @@ export function useGoingCount(eventId: string) {
 
 /** Row count (design `goingShort`): nothing until someone is going (only real counts). */
 export function GoingLabel({ eventId }: { eventId: string }) {
+  const t = useTranslations('going')
   const { n } = useGoingCount(eventId)
-  return n ? <small>{n} going</small> : null
+  return n ? <small>{t('count', { count: n })}</small> : null
 }
