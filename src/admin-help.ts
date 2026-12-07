@@ -36,7 +36,7 @@ const LEADS_NOTE =
 /** URL slug help, per public path. */
 const slug = (path: string, from: string, example: string): FieldHelp => ({
   label: 'URL slug',
-  description: `The last part of the page address: ${path}<slug>. On a new item it fills in from the ${from} as you type. Select “Edit” to type your own, or “Use name” to fill it from the ${from} again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the ${from} when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. Each country site has its own slug: leave the Canada one empty to use the US slug.`,
+  description: `The last part of the page address: ${path}<slug>. On a new item it fills in from the ${from} as you type. Select “Edit” to type your own, or “Use name” to fill it from the ${from} again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the ${from} when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.`,
   placeholder: example,
 })
 

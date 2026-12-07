@@ -436,11 +436,11 @@ export interface Event {
     includeInSitemap?: boolean | null;
   };
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
-   * The last part of the page address: /events/<slug>. On a new item it fills in from the event name as you type. Select “Edit” to type your own, or “Use name” to fill it from the event name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the event name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. Each country site has its own slug: leave the Canada one empty to use the US slug.
+   * The last part of the page address: /events/<slug>. On a new item it fills in from the event name as you type. Select “Edit” to type your own, or “Use name” to fill it from the event name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the event name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
   slug?: string | null;
   /**
@@ -480,7 +480,7 @@ export interface City {
    */
   name?: string | null;
   /**
-   * The last part of the page address: /cities/<slug>. On a new item it fills in from the city name as you type. Select “Edit” to type your own, or “Use name” to fill it from the city name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the city name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. Each country site has its own slug: leave the Canada one empty to use the US slug.
+   * The last part of the page address: /cities/<slug>. On a new item it fills in from the city name as you type. Select “Edit” to type your own, or “Use name” to fill it from the city name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the city name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
   slug?: string | null;
   /**
@@ -492,7 +492,7 @@ export interface City {
    */
   tip?: string | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -542,11 +542,11 @@ export interface Region {
    */
   country: 'US' | 'CA';
   /**
-   * The last part of the page address: /states/<slug>. On a new item it fills in from the name as you type. Select “Edit” to type your own, or “Use name” to fill it from the name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. Each country site has its own slug: leave the Canada one empty to use the US slug.
+   * The last part of the page address: /states/<slug>. On a new item it fills in from the name as you type. Select “Edit” to type your own, or “Use name” to fill it from the name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
   slug?: string | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -640,7 +640,7 @@ export interface Segment {
    */
   label?: string | null;
   /**
-   * The last part of the page address: /segments/<slug>. On a new item it fills in from the segment name as you type. Select “Edit” to type your own, or “Use name” to fill it from the segment name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the segment name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. Each country site has its own slug: leave the Canada one empty to use the US slug.
+   * The last part of the page address: /segments/<slug>. On a new item it fills in from the segment name as you type. Select “Edit” to type your own, or “Use name” to fill it from the segment name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the segment name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
   slug?: string | null;
   /**
@@ -664,7 +664,7 @@ export interface Segment {
    */
   lightBackground?: boolean | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -779,11 +779,11 @@ export interface Guide {
    */
   isHomepageTop10?: boolean | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
-   * The last part of the page address: /guides/<slug>. On a new item it fills in from the guide title as you type. Select “Edit” to type your own, or “Use name” to fill it from the guide title again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the guide title when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. Each country site has its own slug: leave the Canada one empty to use the US slug.
+   * The last part of the page address: /guides/<slug>. On a new item it fills in from the guide title as you type. Select “Edit” to type your own, or “Use name” to fill it from the guide title again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the guide title when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
   slug?: string | null;
   /**
@@ -873,7 +873,7 @@ export interface Banner {
    */
   showLabel?: boolean | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**
@@ -1148,7 +1148,7 @@ export interface Page {
    */
   title?: string | null;
   /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
   /**

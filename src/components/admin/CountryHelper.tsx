@@ -150,7 +150,7 @@ export function CountryHelper({ checks = [] }: { checks?: LinkCheck[] }) {
           ? `Shown on the ${countryLabel(single)} site only. You’re editing the ${
               locale.label && typeof locale.label === 'string' ? locale.label : locale.code
             } text.`
-          : `Shown on the ${listOf(countries)} sites. Empty ${countryLabel('ca')} fields use the ${countryLabel('us')} text.`}
+          : `Shown on the ${listOf(countries)} sites. ${countryLabel('ca')} fields follow the ${countryLabel('us')} text until edited for ${countryLabel('ca')}.`}
       </p>
       {warnings.length ? (
         <ul className={styles.warnings} role="status">

@@ -45,7 +45,7 @@ export function localize<T extends Field>(field: T): T {
 }
 
 export const AVAILABLE_IN_HELP =
-  'Choose which country site shows this. Edit the Canada text with the locale switcher at the top; empty Canada fields use the US text. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).'
+  'Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).'
 
 /** Which country sites show the item. Not localized. */
 export const availableInField: SelectField = {
@@ -54,7 +54,8 @@ export const availableInField: SelectField = {
   type: 'select',
   hasMany: true,
   required: true,
-  defaultValue: ['us'],
+  // New items: both sites. Existing items keep what they have.
+  defaultValue: ['us', 'ca'],
   options: COUNTRIES.map((c) => ({ label: c.label, value: c.code })),
   admin: { position: 'sidebar', description: AVAILABLE_IN_HELP },
 }
