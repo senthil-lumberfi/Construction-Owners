@@ -49,6 +49,16 @@ export const HomeSettings: GlobalConfig = {
           type: 'relationship',
           relationTo: 'events',
           filterOptions: { _status: { equals: 'published' } },
+          admin: {
+            components: {
+              afterInput: [
+                {
+                  path: '/components/admin/LinkAvailability#LinkAvailability',
+                  clientProps: { relationTo: 'events', hero: true },
+                },
+              ],
+            },
+          },
         }),
         localize({ name: 'heroBadge', type: 'text', defaultValue: 'Most anticipated' }),
       ],
@@ -67,6 +77,17 @@ export const HomeSettings: GlobalConfig = {
               required: true,
               validate: (v: string | null | undefined) =>
                 (v ?? '').startsWith('/') || 'Use an internal path starting with /',
+              // Warns when the page isn't on the site being edited (left out there).
+              admin: {
+                components: {
+                  afterInput: [
+                    {
+                      path: '/components/admin/LinkAvailability#LinkAvailability',
+                      clientProps: { mode: 'path' },
+                    },
+                  ],
+                },
+              },
             },
           ],
         },

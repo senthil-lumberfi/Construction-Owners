@@ -1969,7 +1969,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface HomeSetting {
   id: number;
   /**
-   * The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site.
+   * The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site. Canada can pick its own; empty uses the US pick. If the hero event isn’t on the Canada site, the Canada homepage shows the first featured event that is (by featured order) instead, and no hero only if there is none.
    */
   heroEvent?: (number | null) | Event;
   /**
@@ -1977,7 +1977,7 @@ export interface HomeSetting {
    */
   heroBadge?: string | null;
   /**
-   * Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site.
+   * Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site. A link to a page that isn’t on the site being edited is left out there (a warning shows under it).
    */
   quickLinks?:
     | {

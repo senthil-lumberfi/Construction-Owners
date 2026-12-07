@@ -1051,7 +1051,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       heroEvent: {
         label: 'Hero event',
         description:
-          'The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site.',
+          'The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site. Canada can pick its own; empty uses the US pick. If the hero event isn’t on the Canada site, the Canada homepage shows the first featured event that is (by featured order) instead, and no hero only if there is none.',
       },
       heroBadge: {
         label: 'Hero badge',
@@ -1061,7 +1061,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       quickLinks: {
         label: 'Quick links',
         description:
-          'Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site.',
+          'Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site. A link to a page that isn’t on the site being edited is left out there (a warning shows under it).',
       },
       'quickLinks.label': {
         label: 'Link text',

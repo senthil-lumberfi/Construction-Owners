@@ -16,7 +16,7 @@ import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
 import { getEventGoingSummary } from './attendance'
 import { isScheduled } from './banners'
 import { loadSnapshot } from './cms'
-import type { Locale } from './locales'
+import { DEFAULT_LOCALE, type Locale } from './locales'
 
 import { monthIndex, todayISO } from './dates'
 import { filterEvents, resolveMonth } from './filters'
@@ -229,7 +229,17 @@ export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {
   const events = await publishedEvents(locale)
   const { home } = await db(locale)
   const ids = new Set(events.map((e) => e.id))
-  const heroEvent = home.heroEvent && ids.has(home.heroEvent.id) ? home.heroEvent : null
+  const featured = events
+    .filter((e) => e.featured)
+    .sort(
+      (a, b) =>
+        (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) ||
+        a.startDate.localeCompare(b.startDate),
+    )
+  const picked = home.heroEvent && ids.has(home.heroEvent.id) ? home.heroEvent : null
+  // Canada (and later sites): when the hero event isn't on this site, the first
+  // featured event that is takes its place. The US keeps its rule (no hero).
+  const heroEvent = picked ?? (locale === DEFAULT_LOCALE ? null : (featured[0] ?? null))
   const guides = await getGuides(locale)
 
   const [segments, regions, months, upcoming] = await Promise.all([
@@ -243,13 +253,7 @@ export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {
     eventCount: events.length,
     hero: heroEvent ? { event: heroEvent, badge: home.heroBadge } : null,
     quickLinks: home.quickLinks,
-    featured: events
-      .filter((e) => e.featured)
-      .sort(
-        (a, b) =>
-          (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) ||
-          a.startDate.localeCompare(b.startDate),
-      ),
+    featured,
     copy: home.copy,
     top10: guides.find((g) => g.isHomepageTop10) ?? null,
     segments,

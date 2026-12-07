@@ -1,4 +1,5 @@
 import { LocaleInherit as LocaleInherit_8ac2348f68a6fe5a82c2b932100af734 } from '../../../components/admin/LocaleInherit'
+import { LinkAvailability as LinkAvailability_f6924ebdf39e97b2ad48cd046f94345f } from '../../../components/admin/LinkAvailability'
 import { GalleryBulkAdd as GalleryBulkAdd_61235ec258949ab813badd7bc93e70c2 } from '../../../components/admin/GalleryBulkAdd'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -18,6 +19,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/components/admin/LocaleInherit#LocaleInherit": LocaleInherit_8ac2348f68a6fe5a82c2b932100af734,
+  "/components/admin/LinkAvailability#LinkAvailability": LinkAvailability_f6924ebdf39e97b2ad48cd046f94345f,
   "/components/admin/GalleryBulkAdd#GalleryBulkAdd": GalleryBulkAdd_61235ec258949ab813badd7bc93e70c2,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,

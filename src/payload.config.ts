@@ -28,6 +28,7 @@ import { HomeSettings, SiteSettings } from './globals'
 import { docPath, type DocKind } from './lib/locale-paths'
 import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
 import { deploymentUrl, siteUrl, trustedOrigins } from './lib/site-url'
+import { linkAvailability } from './plugins/link-availability'
 import { localeInheritance } from './plugins/locale-inheritance'
 
 const filename = fileURLToPath(import.meta.url)
@@ -200,5 +201,7 @@ export default buildConfig({
     // Last: Canada inherits every localized field from the US until edited,
     // including the SEO plugin's fields.
     localeInheritance(),
+    // After it, so the warning sits under the "Inherited from US" tag.
+    linkAvailability(),
   ],
 })
