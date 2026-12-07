@@ -12,8 +12,11 @@ import { MONTH_SLUGS } from '@/data/options'
 import { getDeviceState, getEventGoingSummary } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
 import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@/lib/email'
+import { isAvailableIn } from '@/lib/availability'
 import { monthIndex } from '@/lib/dates'
-import { routes } from '@/lib/routes'
+import { DEFAULT_LOCALE, LOCALE_CODES, countryOf } from '@/lib/locales'
+import { idsForSlug } from '@/lib/locale-pages'
+import { routesFor } from '@/lib/routes'
 import type { DeviceState, GoingSummary } from '@/lib/types'
 import { cancelSchema, profileSchema, subscribeSchema } from '@/lib/validators'
 import {
@@ -55,24 +58,40 @@ async function publishedEvent(eventId: unknown): Promise<EventDoc | null> {
   return found.docs[0] ?? null
 }
 
-/** Pages that show going state or counts for this event (spec §7a step 2). */
-function revalidateEventPages(e: EventDoc) {
+/**
+ * Pages that show going state or counts for this event (spec §7a step 2), on each
+ * site that lists it, with that locale's slugs. Paths are the route files'
+ * (/us/events/x, /ca/states/x): the proxy rewrites the public URLs onto them.
+ */
+async function revalidateEventPages(e: EventDoc) {
   const slugOf = (v: unknown) => (v && typeof v === 'object' && 'slug' in v ? String(v.slug) : null)
-  const paths = [
-    routes.event(e.slug ?? ''),
-    routes.calendar(),
-    routes.myEvents(),
-    routes.events(),
-    routes.home(),
-    routes.month(MONTH_SLUGS[monthIndex(e.startDate.slice(0, 10))]),
-  ]
-  const seg = slugOf(e.segment)
-  const reg = slugOf(e.region)
-  const city = slugOf(e.city)
-  if (seg) paths.push(routes.segment(seg))
-  if (reg) paths.push(routes.region(reg))
-  if (city) paths.push(routes.city(city))
-  for (const p of paths) revalidatePath(p)
+  const routes = routesFor(DEFAULT_LOCALE)
+  const payload = await getPayloadClient()
+  for (const locale of LOCALE_CODES) {
+    if (!isAvailableIn(e.availableIn, countryOf(locale))) continue
+    const doc =
+      locale === DEFAULT_LOCALE
+        ? e
+        : await payload
+            .findByID({ collection: 'events', id: e.id, locale, depth: 1, draft: false })
+            .catch(() => null)
+    if (!doc) continue
+    const paths = [
+      routes.event(doc.slug ?? ''),
+      routes.calendar(),
+      routes.myEvents(),
+      routes.events(),
+      routes.home(),
+      routes.month(MONTH_SLUGS[monthIndex(doc.startDate.slice(0, 10))]),
+    ]
+    const seg = slugOf(doc.segment)
+    const reg = slugOf(doc.region)
+    const city = slugOf(doc.city)
+    if (seg) paths.push(routes.segment(seg))
+    if (reg) paths.push(routes.region(reg))
+    if (city) paths.push(routes.city(city))
+    for (const p of paths) revalidatePath(`/${locale}${p === '/' ? '' : p}`)
+  }
 }
 
 /**
@@ -87,15 +106,11 @@ async function upsertVisitor(
   const p = parsed.data
   const payload = await getPayloadClient()
 
+  // The dialog sends the segment's slug on the site it was filled in on (any locale).
   let mainSegment: number | null = null
   if (p.mainSegment) {
-    const seg = await payload.find({
-      collection: 'segments',
-      where: { slug: { equals: p.mainSegment } },
-      limit: 1,
-      depth: 0,
-    })
-    mainSegment = seg.docs[0]?.id ?? null
+    const [id] = await idsForSlug('segments', p.mainSegment)
+    mainSegment = id ? Number(id) : null
   }
 
   const existing = (
@@ -195,7 +210,7 @@ export async function markGoing(input: {
         already = true
       }
     }
-    if (!already) revalidateEventPages(event)
+    if (!already) await revalidateEventPages(event)
     return {
       ok: true,
       ...(await deviceState(deviceIds)),
@@ -267,7 +282,7 @@ export async function removeGoing(input: {
           depth: 0,
         })
       : null
-    if (event && removed.docs.length) revalidateEventPages(event)
+    if (event && removed.docs.length) await revalidateEventPages(event)
     return {
       ok: true,
       ...(await deviceState(ids)),
@@ -313,7 +328,7 @@ export async function restoreGoing(input: {
     } catch (err) {
       if (!/unique|duplicate/i.test(String(err))) throw err
     }
-    revalidateEventPages(event)
+    await revalidateEventPages(event)
     return {
       ok: true,
       ...(await deviceState(ids)),

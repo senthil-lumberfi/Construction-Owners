@@ -3,17 +3,20 @@
  * popup (from the newest RSVP on this device), which device emails are going to
  * which events (masked emails only), live going counts per event, and whether
  * they're signed in to the admin (shows the Insights link). Pages are statically
- * cached, so this fills in per-visitor details after hydration.
+ * cached, so this fills in per-visitor details after hydration. `?locale=ca`: the
+ * main segment comes back as its Canada slug.
  */
 import { headers } from 'next/headers'
 
 import { getDeviceState, getGoingCounts } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
+import { localeOfRequest } from '@/lib/locales'
 import { getDeviceVisitors, getVisitorIds, setVisitorIds } from '@/lib/visitor'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(req: Request) {
+  const locale = localeOfRequest(req)
   const payload = await getPayloadClient()
   const ids = await getVisitorIds()
   const [visitors, counts, auth] = await Promise.all([
@@ -29,7 +32,7 @@ export async function GET() {
   const segment =
     recent?.mainSegment != null
       ? await payload
-          .findByID({ collection: 'segments', id: Number(recent.mainSegment), depth: 0 })
+          .findByID({ collection: 'segments', id: Number(recent.mainSegment), locale, depth: 0 })
           .then((s) => s.slug)
           .catch(() => '')
       : ''
