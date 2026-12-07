@@ -33,3 +33,16 @@ export const countryOf = (locale: string | null | undefined): Country =>
 /** Path prefix of a locale's site ('' for the US, '/ca' for Canada). */
 export const prefixOf = (locale: Locale): string =>
   LOCALES.find((l) => l.code === locale)?.prefix ?? ''
+
+/** BCP 47 language tag of a locale ('en-US', 'en-CA'), for <html lang> and Intl. */
+export const langOf = (locale: Locale): string =>
+  LOCALES.find((l) => l.code === locale)?.lang ?? 'en-US'
+
+/** The `?locale=` of an API request (from a site page), US when missing or unknown. */
+export const localeOfRequest = (req: Request): Locale => {
+  const v = new URL(req.url).searchParams.get('locale')
+  return isLocale(v) ? v : DEFAULT_LOCALE
+}
+
+/** The other country's locale (switcher, "listed on our … site"). */
+export const otherLocale = (locale: Locale): Locale => (locale === 'ca' ? 'us' : 'ca')
