@@ -28,6 +28,7 @@ import { HomeSettings, SiteSettings } from './globals'
 import { docPath, type DocKind } from './lib/locale-paths'
 import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
 import { deploymentUrl, siteUrl, trustedOrigins } from './lib/site-url'
+import { localeInheritance } from './plugins/locale-inheritance'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -138,7 +139,8 @@ export default buildConfig({
     Users,
   ],
   globals: [HomeSettings, SiteSettings],
-  // US and Canada content (src/lib/locales.ts). An empty Canada field shows the US value.
+  // US and Canada content (src/lib/locales.ts). An empty Canada field shows the US value
+  // and is shown as "Inherited from US" in the admin (src/plugins/locale-inheritance.ts).
   localization: {
     locales: LOCALES.map((l) => ({ code: l.code, label: l.label })),
     defaultLocale: DEFAULT_LOCALE,
@@ -191,7 +193,10 @@ export default buildConfig({
       clientUploads: { access: ({ req }) => isStaff(req.user) },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
-    // Last, so it also labels the fields and tabs the plugins above add.
+    // After the plugins above, so it also labels the fields and tabs they add.
     adminHelp(),
+    // Last: Canada inherits every localized field from the US until edited,
+    // including the SEO plugin's fields.
+    localeInheritance(),
   ],
 })

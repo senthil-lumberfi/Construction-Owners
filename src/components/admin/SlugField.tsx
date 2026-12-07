@@ -13,6 +13,8 @@ import { useEffect, useState } from 'react'
 
 import { slugify } from '@/lib/format'
 
+import { LocaleInherit } from './LocaleInherit'
+
 const btn: React.CSSProperties = {
   background: 'none',
   border: 0,
@@ -66,6 +68,10 @@ export function SlugField({
       AfterInput={
         readOnly ? undefined : (
           <div style={{ display: 'flex', gap: 2, marginTop: 6, justifyContent: 'flex-end' }}>
+            {/* Canada: "Inherited from US" / "Edited for Canada" (see LocaleInherit). */}
+            <div style={{ marginRight: 'auto', marginTop: -6 }}>
+              <LocaleInherit kind="text" path={path} />
+            </div>
             {!locked ? (
               <button
                 type="button"
