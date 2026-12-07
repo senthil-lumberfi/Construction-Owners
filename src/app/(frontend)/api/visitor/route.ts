@@ -4,12 +4,14 @@
  * which events (masked emails only), live going counts per event, and whether
  * they're signed in to the admin (shows the Insights link). Pages are statically
  * cached, so this fills in per-visitor details after hydration. `?locale=ca`: the
- * main segment comes back as its Canada slug.
+ * main segment comes back as its Canada slug, and the email opt-in is ticked only
+ * after Canada consent.
  */
 import { headers } from 'next/headers'
 
 import { getDeviceState, getGoingCounts } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
+import { needsExpressConsent } from '@/lib/consent'
 import { localeOfRequest } from '@/lib/locales'
 import { getDeviceVisitors, getVisitorIds, setVisitorIds } from '@/lib/visitor'
 
@@ -45,7 +47,10 @@ export async function GET(req: Request) {
           role: recent.role,
           fieldEmployees: recent.fieldEmployees,
           mainSegment: segment,
-          emailOptIn: Boolean(recent.emailOptIn),
+          // Canada (CASL): ticked only when they gave consent on the Canada site.
+          emailOptIn:
+            Boolean(recent.emailOptIn) &&
+            (!needsExpressConsent(locale) || Boolean(recent.optInConsentAt)),
         }
       : null,
     ...device,

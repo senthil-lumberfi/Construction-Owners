@@ -15,6 +15,8 @@ import { useForm } from 'react-hook-form'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ROLES, ROLE_KEYS, SIZES, SIZE_KEYS, type Role } from '@/data/options'
+import { needsExpressConsent } from '@/lib/consent'
+import { useCurrentLocale } from '@/lib/use-routes'
 import { useErrorText } from '@/lib/use-error-text'
 import {
   PROFILE_FIELD_ORDER,
@@ -39,6 +41,12 @@ const DEFAULTS: ProfileInput = {
   mainSegment: '',
   emailOptIn: true,
 }
+
+/** Canada (CASL): the email opt-in starts unticked; the US keeps it ticked. */
+const defaultsFor = (locale: string): ProfileInput => ({
+  ...DEFAULTS,
+  emailOptIn: !needsExpressConsent(locale),
+})
 
 /** Shown under the form: an error, or a note such as "You're already going with …". */
 export type DialogMessage = { text: string; tone: 'error' | 'info' } | null
@@ -68,6 +76,7 @@ export function ProfileDialog({
   // applies once and a refreshed prefill never wipes what's being typed.
   const t = useTranslations('profile')
   const errorText = useErrorText()
+  const defaults = defaultsFor(useCurrentLocale())
   const [message, setMessage] = useState<DialogMessage>(null)
   const [prefilled, setPrefilled] = useState(Boolean(initial))
   const {
@@ -78,12 +87,12 @@ export function ProfileDialog({
     formState: { errors, isSubmitting },
   } = useForm<ProfileInput, unknown, Profile>({
     resolver: zodResolver(profileSchema),
-    defaultValues: initial ? { ...DEFAULTS, ...initial } : DEFAULTS,
+    defaultValues: initial ? { ...defaults, ...initial } : defaults,
     shouldFocusError: false,
   })
 
   function useDifferentEmail() {
-    reset(DEFAULTS)
+    reset(defaults)
     setPrefilled(false)
     setMessage(null)
     setFocus('fullName')

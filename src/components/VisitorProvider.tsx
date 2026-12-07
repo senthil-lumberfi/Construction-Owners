@@ -37,6 +37,7 @@ import { visitorStore, type ServerVisitorState, type VisitorState } from '@/lib/
 import { shortName } from '@/lib/format'
 import type { DeviceEmail, GoingSummary } from '@/lib/types'
 import type { Cancel, Profile } from '@/lib/validators'
+import { needsExpressConsent } from '@/lib/consent'
 import { useErrorText } from '@/lib/use-error-text'
 import { useCurrentLocale } from '@/lib/use-routes'
 
@@ -168,7 +169,7 @@ function VisitorStateProvider({
       if (s.known) return true
       // A profile saved in this browser but no cookie (cleared or expired): restore it.
       if (s.me) {
-        const res = await saveProfile({ profile: s.me })
+        const res = await saveProfile({ profile: s.me, locale, restore: true })
         if (res.ok) {
           visitorStore.setProfile(s.me)
           return true
@@ -183,7 +184,7 @@ function VisitorStateProvider({
         pending.current = resolve
       })
     },
-    [settle],
+    [settle, locale],
   )
 
   const openRsvp = useCallback(
@@ -221,7 +222,7 @@ function VisitorStateProvider({
         toast(t('added', { name: shortName({ name: target.name }) }))
         return
       }
-      const res = await saveProfile({ profile, website })
+      const res = await saveProfile({ profile, website, locale })
       if (!res.ok) return { text: errorText(res.error), tone: 'error' }
       visitorStore.setProfile(profile)
       setDialogOpen(false)
@@ -411,7 +412,14 @@ function VisitorStateProvider({
         key={dialogKey}
         open={dialogOpen}
         reason={reason}
-        initial={reason === 'going' ? state.me : null}
+        initial={
+          reason !== 'going' || !state.me
+            ? null
+            : // Canada: only the server's copy knows about Canada consent (CASL).
+              needsExpressConsent(locale) && !state.known
+              ? { ...state.me, emailOptIn: false }
+              : state.me
+        }
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
         segments={segments}

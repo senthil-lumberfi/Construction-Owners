@@ -11,7 +11,7 @@ import { useState, type FormEvent } from 'react'
 
 import { UiIcon } from '@/components/icons'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
-import { needsAlertConsent } from '@/lib/consent'
+import { needsExpressConsent } from '@/lib/consent'
 import { useCurrentLocale } from '@/lib/use-routes'
 import { useErrorText } from '@/lib/use-error-text'
 import { subscribeSchema } from '@/lib/validators'
@@ -28,7 +28,7 @@ export function AlertBox({
   const { subs, me, subscriptionFor, subscribe, unsubscribe } = useVisitor()
   const toast = useToast()
   const errorText = useErrorText()
-  const askConsent = needsAlertConsent(useCurrentLocale())
+  const askConsent = needsExpressConsent(useCurrentLocale())
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

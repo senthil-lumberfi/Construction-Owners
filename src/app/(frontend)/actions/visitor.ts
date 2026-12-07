@@ -18,7 +18,13 @@ import { getDeviceState, getEventGoingSummary } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
 import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@/lib/email'
 import { isAvailableIn } from '@/lib/availability'
-import { ALERT_CONSENT_VERSION, needsAlertConsent } from '@/lib/consent'
+import {
+  ALERT_CONSENT_VERSION,
+  OPT_IN_CONSENT_VERSION,
+  countryCode,
+  needsExpressConsent,
+} from '@/lib/consent'
+import { isUniqueError } from '@/lib/unique-error'
 import { monthIndex } from '@/lib/dates'
 import { DEFAULT_LOCALE, LOCALE_CODES, countryOf, isLocale, type Locale } from '@/lib/locales'
 import { idsForSlug } from '@/lib/locale-pages'
@@ -108,9 +114,16 @@ async function revalidateEventPages(e: EventDoc) {
 /**
  * Creates or updates the visitor by (lowercase) email, one record per email, and adds
  * it to this device's `visitor_id` cookie list.
+ *
+ * Email opt-in: a profile typed in the popup sets it. On the Canada site the box
+ * starts unticked and ticking it is CASL consent (time, IP country, wording stored).
+ * `restore` re-sends a profile saved in this browser (no form shown), so it never
+ * changes the stored opt-in: a stale copy can't undo an unsubscribe or count as
+ * Canada consent.
  */
 async function upsertVisitor(
   raw: unknown,
+  { locale, restore = false }: { locale: Locale; restore?: boolean },
 ): Promise<ActionResult<{ visitorId: number; email: string; deviceIds: number[] }>> {
   const parsed = profileSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
@@ -132,6 +145,14 @@ async function upsertVisitor(
       depth: 0,
     })
   ).docs[0]
+  const express = needsExpressConsent(locale)
+  // A restored copy keeps the stored choice; with nothing stored, Canada stays opted out.
+  const optIn = restore
+    ? existing
+      ? Boolean(existing.emailOptIn)
+      : p.emailOptIn && !express
+    : p.emailOptIn
+  const now = new Date().toISOString()
   const data: RequiredDataFromCollectionSlug<'visitors'> = {
     email: p.email,
     fullName: p.fullName,
@@ -139,15 +160,24 @@ async function upsertVisitor(
     role: p.role,
     fieldEmployees: p.fieldEmployees,
     mainSegment,
-    emailOptIn: p.emailOptIn,
+    emailOptIn: optIn,
     // Record when they opted in (keep the first opt-in date).
-    optInAt: p.emailOptIn ? (existing?.optInAt ?? new Date().toISOString()) : null,
+    optInAt: optIn ? (existing?.optInAt ?? now) : null,
     unsubscribeToken: existing?.unsubscribeToken || newToken(),
     // Opting in again re-enables email after an unsubscribe (not after a bounce).
     emailStatus:
-      p.emailOptIn && existing?.emailStatus === 'unsubscribed'
+      !restore && optIn && existing?.emailStatus === 'unsubscribed'
         ? 'ok'
         : (existing?.emailStatus ?? 'ok'),
+    // Ticked on the Canada site: CASL consent. A new consent replaces the old one;
+    // US saves keep whatever was stored.
+    ...(express && optIn && !restore
+      ? {
+          optInConsentAt: now,
+          optInConsentCountry: countryCode((await headers()).get('x-vercel-ip-country')),
+          optInConsentWording: OPT_IN_CONSENT_VERSION,
+        }
+      : {}),
   }
   const visitor = existing
     ? await payload.update({ collection: 'visitors', id: existing.id, data, depth: 0 })
@@ -169,10 +199,16 @@ async function upsertVisitor(
 export async function saveProfile(input: {
   profile: unknown
   website?: string
+  locale?: string
+  /** Re-sending a profile saved in this browser (no form was shown). */
+  restore?: boolean
 }): Promise<ActionResult> {
   if (input.website) return { ok: true }
   try {
-    const res = await upsertVisitor(input.profile)
+    const res = await upsertVisitor(input.profile, {
+      locale: siteOf(input.locale),
+      restore: input.restore === true,
+    })
     return res.ok ? { ok: true } : res
   } catch (err) {
     console.error('saveProfile failed', err)
@@ -199,7 +235,7 @@ export async function markGoing(input: {
     if (!event) return { ok: false, error: EVENT_GONE }
     if (!input.profile) return { ok: false, error: 'needProfile', needProfile: true }
 
-    const res = await upsertVisitor(input.profile)
+    const res = await upsertVisitor(input.profile, { locale: siteOf(input.locale) })
     if (!res.ok) return res
     const { visitorId, email, deviceIds } = res
 
@@ -221,7 +257,7 @@ export async function markGoing(input: {
         await runAfterResponse(() => sendConfirmation(visitorId, event.id, siteOf(input.locale)))
       } catch (err) {
         // A double click can race the unique (visitor, event) index: already saved.
-        if (!/unique|duplicate/i.test(String(err))) throw err
+        if (!isUniqueError(err)) throw err
         already = true
       }
     }
@@ -345,7 +381,7 @@ export async function restoreGoing(input: {
         data: { visitor: visitorId, event: event.id, locale: siteOf(input.locale) },
       })
     } catch (err) {
-      if (!/unique|duplicate/i.test(String(err))) throw err
+      if (!isUniqueError(err)) throw err
     }
     await revalidateEventPages(event)
     return {
@@ -389,7 +425,7 @@ export async function subscribeToEvent(input: {
   const locale = siteOf(input.locale)
   const parsed = subscribeSchema.safeParse({ email: input.email, consent: input.consent === true })
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
-  const consentNeeded = needsAlertConsent(locale)
+  const consentNeeded = needsExpressConsent(locale)
   if (consentNeeded && !parsed.data.consent) return { ok: false, error: 'consent' }
   try {
     const event = await publishedEvent(input.eventId)
@@ -413,7 +449,6 @@ export async function subscribeToEvent(input: {
       })
     ).docs[0]
     const token = existing?.unsubscribeToken || newToken()
-    const country = (await headers()).get('x-vercel-ip-country')
     const data = {
       email,
       event: event.id,
@@ -425,7 +460,7 @@ export async function subscribeToEvent(input: {
       ...(consentNeeded
         ? {
             consentAt: new Date().toISOString(),
-            consentCountry: /^[A-Z]{2}$/.test(country ?? '') ? country : null,
+            consentCountry: countryCode((await headers()).get('x-vercel-ip-country')),
             consentWording: ALERT_CONSENT_VERSION,
           }
         : {}),
