@@ -18,7 +18,29 @@ export type Role = (typeof ROLES)[number]
 export const SIZES = ['Prefer not to say', '1–24', '25–99', '100–249', '250–999', '1,000+'] as const
 export type FieldEmployees = (typeof SIZES)[number]
 
-/** "Who's going" breakdown labels, one per role (live site `ROLES`). */
+/**
+ * Message keys for the labels the site shows (messages: profile.roles, profile.sizes).
+ * The stored values above stay the same on both sites; only the labels are translated.
+ */
+export const ROLE_KEYS: Record<Role, string> = {
+  'Owner or CEO': 'owner',
+  'CFO or controller': 'cfo',
+  'Operations or field leader': 'ops',
+  'Payroll or HR': 'hr',
+  'Project manager': 'pm',
+  'Vendor or partner': 'vendor',
+  Other: 'other',
+}
+export const SIZE_KEYS: Record<FieldEmployees, string> = {
+  'Prefer not to say': 'none',
+  '1–24': 's1',
+  '25–99': 's2',
+  '100–249': 's3',
+  '250–999': 's4',
+  '1,000+': 's5',
+}
+
+/** "Who's going" breakdown labels, one per role (live site `ROLES`). Admin Insights only. */
 export const ROLE_PLURALS: Record<Role, string> = {
   'Owner or CEO': 'Owners and CEOs',
   'CFO or controller': 'CFOs and controllers',

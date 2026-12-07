@@ -31,6 +31,8 @@ export interface VisitorState {
   guides: string[]
   subs: Subscription[]
   /* ---- from the server (not stored) ---- */
+  /** Event id → visitor id → the site each RSVP was made on (from the server). */
+  sites: Record<string, Record<string, string>>
   /** True once /api/visitor has answered. */
   synced: boolean
   /** The server has a visitor record for this browser's cookie. */
@@ -51,6 +53,7 @@ const EMPTY: VisitorState = {
   emails: [],
   guides: [],
   subs: [],
+  sites: {},
   synced: false,
   known: false,
   serverGoing: [],
@@ -148,6 +151,7 @@ export const visitorStore = {
       going: s.going,
       goingBy: s.goingBy,
       emails: s.emails,
+      sites: s.sites ?? {},
       serverGoing: s.going,
       counts: s.counts,
       staff: s.staff,
@@ -164,7 +168,16 @@ export const visitorStore = {
   },
   /** "Forget this device": no prefill, no emails, no going marks on this device. */
   forgetDevice() {
-    write({ ...state, me: null, going: [], goingBy: {}, emails: [], serverGoing: [], known: false })
+    write({
+      ...state,
+      me: null,
+      going: [],
+      goingBy: {},
+      emails: [],
+      sites: {},
+      serverGoing: [],
+      known: false,
+    })
   },
   /** Optimistic toggle before the server answers. */
   setGoing(id: string, on: boolean) {
@@ -178,6 +191,7 @@ export const visitorStore = {
       going: device.going,
       goingBy: device.goingBy,
       emails: device.emails,
+      sites: device.sites ?? {},
       serverGoing: device.going,
       counts: { ...state.counts, [eventId]: total },
     })

@@ -15,6 +15,7 @@ import { useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { CANCEL_NOTE_MAX, CANCEL_REASON_KEYS, type CancelReason } from '@/data/options'
 import type { DeviceEmail } from '@/lib/types'
+import { useErrorText } from '@/lib/use-error-text'
 import { cancelSchema, type Cancel } from '@/lib/validators'
 
 export function RemoveGoingDialog({
@@ -39,6 +40,7 @@ export function RemoveGoingDialog({
   onCloseAutoFocus?: (e: Event) => void
 }) {
   const t = useTranslations('remove')
+  const errorText = useErrorText()
   const choose = emails.length > 1
   const [who, setWho] = useState('')
   const firstWho = useRef<HTMLInputElement>(null)
@@ -61,7 +63,7 @@ export function RemoveGoingDialog({
     const parsed = cancelSchema.safeParse({ reason: reason || undefined, note })
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
-      setError(issue?.message ?? t('chooseReason'))
+      setError(issue?.message ? errorText(issue.message) : t('chooseReason'))
       if (issue?.path[0] === 'note') noteRef.current?.focus()
       else firstRadio.current?.focus()
       return

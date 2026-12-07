@@ -9,6 +9,7 @@ import type { CountryCode } from '@/data/types'
 import type { Role } from '@/data/options'
 import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
+import type { Locale } from '@/lib/locales'
 import type { SocialUrls } from '@/lib/social'
 import type { EventSection, HomeSection, SiteSection } from '@/lib/sections'
 
@@ -214,6 +215,8 @@ export interface DeviceState {
   /** Event id → the device emails (visitor ids) going to it. */
   goingBy: Record<ID, ID[]>
   emails: DeviceEmail[]
+  /** Event id → device email (visitor id) → the site that RSVP was made on. */
+  sites: Record<ID, Record<ID, Locale>>
 }
 
 /** A sponsor company (Marketing → Sponsors); banners can link to one. */

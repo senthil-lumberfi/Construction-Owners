@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
 import { useVisitor } from '@/components/VisitorProvider'
+import { ROLE_KEYS, type Role } from '@/data/options'
 import type { GoingSummary } from '@/lib/types'
 
 export function WhoGoing({
@@ -23,6 +24,7 @@ export function WhoGoing({
   expected: string | null
 }) {
   const t = useTranslations('who')
+  const tp = useTranslations('profile')
   const { me, synced, isGoing, summaryFor, pendingDelta, loadSummary } = useVisitor()
   useEffect(() => loadSummary(eventId), [eventId, loadSummary])
   const live = summaryFor(eventId)
@@ -40,7 +42,12 @@ export function WhoGoing({
           <h3>{t('title')}</h3>
           <p>
             {mine
-              ? t('summaryYou', { count: total, role: me.role })
+              ? t('summaryYou', {
+                  count: total,
+                  role: ROLE_KEYS[me.role as Role]
+                    ? tp(`roles.${ROLE_KEYS[me.role as Role]}`)
+                    : me.role,
+                })
               : t('summary', { count: total })}
           </p>
         </>

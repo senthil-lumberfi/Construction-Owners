@@ -3,13 +3,17 @@
 /**
  * "Get updates about this event" (design `.notify`). Email only, no profile needed.
  * Saved as an event subscription on the server (§7c); the browser remembers it to
- * show the subscribed state, with a link to turn alerts off again.
+ * show the subscribed state, with a link to turn alerts off again. On the Canada
+ * site a consent box (CASL, unticked by default) must be ticked first.
  */
 import { useTranslations } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 
 import { UiIcon } from '@/components/icons'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
+import { needsAlertConsent } from '@/lib/consent'
+import { useCurrentLocale } from '@/lib/use-routes'
+import { useErrorText } from '@/lib/use-error-text'
 import { subscribeSchema } from '@/lib/validators'
 
 export function AlertBox({
@@ -23,6 +27,9 @@ export function AlertBox({
   const t = useTranslations('alerts')
   const { subs, me, subscriptionFor, subscribe, unsubscribe } = useVisitor()
   const toast = useToast()
+  const errorText = useErrorText()
+  const askConsent = needsAlertConsent(useCurrentLocale())
+  const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const email = subscriptionFor(eventId)
@@ -32,14 +39,24 @@ export function AlertBox({
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
-    const parsed = subscribeSchema.safeParse({ email: String(form.get('email') ?? '') })
+    const parsed = subscribeSchema.safeParse({ email: String(form.get('email') ?? ''), consent })
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? t('invalidEmail'))
+      const code = parsed.error.issues[0]?.message
+      setError(code ? errorText(code) : t('invalidEmail'))
+      return
+    }
+    if (askConsent && !consent) {
+      setError(errorText('consent'))
       return
     }
     setError('')
     setBusy(true)
-    const failed = await subscribe(eventId, parsed.data.email, String(form.get('website') ?? ''))
+    const failed = await subscribe(
+      eventId,
+      parsed.data.email,
+      String(form.get('website') ?? ''),
+      askConsent ? consent : undefined,
+    )
     setBusy(false)
     if (failed) {
       setError(failed)
@@ -97,6 +114,17 @@ export function AlertBox({
                 {t('subscribe')}
               </button>
             </form>
+            {askConsent ? (
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  name="consent"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                />
+                <span>{t('consent')}</span>
+              </label>
+            ) : null}
             <div className="err" role="alert">
               {error}
             </div>

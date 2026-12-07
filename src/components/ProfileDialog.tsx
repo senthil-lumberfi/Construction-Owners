@@ -14,7 +14,8 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { ROLES, SIZES, type Role } from '@/data/options'
+import { ROLES, ROLE_KEYS, SIZES, SIZE_KEYS, type Role } from '@/data/options'
+import { useErrorText } from '@/lib/use-error-text'
 import {
   PROFILE_FIELD_ORDER,
   profileSchema,
@@ -66,6 +67,7 @@ export function ProfileDialog({
   // The parent remounts the dialog each time it opens (via `key`), so the prefill
   // applies once and a refreshed prefill never wipes what's being typed.
   const t = useTranslations('profile')
+  const errorText = useErrorText()
   const [message, setMessage] = useState<DialogMessage>(null)
   const [prefilled, setPrefilled] = useState(Boolean(initial))
   const {
@@ -87,7 +89,8 @@ export function ProfileDialog({
     setFocus('fullName')
   }
 
-  const firstError = PROFILE_FIELD_ORDER.map((k) => errors[k]?.message).find(Boolean) ?? ''
+  const firstCode = PROFILE_FIELD_ORDER.map((k) => errors[k]?.message).find(Boolean)
+  const firstError = firstCode ? errorText(firstCode) : ''
   const shown = firstError || message?.text || ''
   const info = !firstError && message?.tone === 'info'
 
@@ -167,7 +170,7 @@ export function ProfileDialog({
             <option value="">{t('chooseOne')}</option>
             {ROLES.map((r) => (
               <option key={r} value={r}>
-                {r}
+                {t(`roles.${ROLE_KEYS[r]}`)}
               </option>
             ))}
           </select>
@@ -177,7 +180,7 @@ export function ProfileDialog({
               <select id="lSize" {...register('fieldEmployees')}>
                 {SIZES.map((x) => (
                   <option key={x} value={x}>
-                    {x}
+                    {t(`sizes.${SIZE_KEYS[x]}`)}
                   </option>
                 ))}
               </select>

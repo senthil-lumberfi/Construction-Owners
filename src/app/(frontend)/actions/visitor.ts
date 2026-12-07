@@ -4,8 +4,13 @@
  * Visitor server actions (spec §7a, §7b, §7c). Every input is re-validated with the
  * same Zod schemas as the forms. A filled honeypot (`website`) silently "succeeds".
  * Confirmation emails go out after the response (§7d).
+ *
+ * Each action gets the site (`locale`) it was used on: RSVPs and alert sign-ups keep
+ * it, so their emails use that site's wording and links. Errors are message keys
+ * (messages `errors`), shown in the site's wording by the browser.
  */
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
 import { MONTH_SLUGS } from '@/data/options'
@@ -13,8 +18,9 @@ import { getDeviceState, getEventGoingSummary } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
 import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@/lib/email'
 import { isAvailableIn } from '@/lib/availability'
+import { ALERT_CONSENT_VERSION, needsAlertConsent } from '@/lib/consent'
 import { monthIndex } from '@/lib/dates'
-import { DEFAULT_LOCALE, LOCALE_CODES, countryOf } from '@/lib/locales'
+import { DEFAULT_LOCALE, LOCALE_CODES, countryOf, isLocale, type Locale } from '@/lib/locales'
 import { idsForSlug } from '@/lib/locale-pages'
 import { routesFor } from '@/lib/routes'
 import type { DeviceState, GoingSummary } from '@/lib/types'
@@ -31,16 +37,21 @@ import type { Event as EventDoc } from '@/payload-types'
 export type ActionResult<T = object> =
   ({ ok: true } & T) | { ok: false; error: string; needProfile?: boolean }
 
-const GENERIC = 'Something went wrong. Please try again.'
-const EMPTY_DEVICE: DeviceState = { going: [], goingBy: {}, emails: [] }
+/** Error keys (messages `errors`). */
+const GENERIC = 'generic'
+const EVENT_GONE = 'eventGone'
+
+/** The site an action came from; anything unexpected counts as the US site. */
+const siteOf = (v: unknown): Locale => (isLocale(v) ? v : DEFAULT_LOCALE)
+const EMPTY_DEVICE: DeviceState = { going: [], goingBy: {}, emails: [], sites: {} }
 
 const idOf = (v: unknown): number =>
   Number(v && typeof v === 'object' && 'id' in v ? (v as { id: unknown }).id : v)
 
 /** Going state for the emails on this device (after the cookie was updated: pass `ids`). */
 async function deviceState(ids?: number[]): Promise<DeviceState> {
-  const { going, goingBy, emails } = await getDeviceState(await getDeviceVisitors(ids))
-  return { going, goingBy, emails }
+  const { going, goingBy, emails, sites } = await getDeviceState(await getDeviceVisitors(ids))
+  return { going, goingBy, emails, sites }
 }
 
 /** Published event by id, with its place and segment slugs for revalidation. */
@@ -180,12 +191,13 @@ export async function markGoing(input: {
   eventId: string
   profile?: unknown
   website?: string
+  locale?: string
 }): Promise<GoingResult> {
   if (input.website) return { ok: true, ...EMPTY_DEVICE, summary: emptySummary() }
   try {
     const event = await publishedEvent(input.eventId)
-    if (!event) return { ok: false, error: 'This event is no longer available.' }
-    if (!input.profile) return { ok: false, error: 'Tell us who you are first.', needProfile: true }
+    if (!event) return { ok: false, error: EVENT_GONE }
+    if (!input.profile) return { ok: false, error: 'needProfile', needProfile: true }
 
     const res = await upsertVisitor(input.profile)
     if (!res.ok) return res
@@ -201,9 +213,12 @@ export async function markGoing(input: {
     let already = existing.docs.length > 0
     if (!already) {
       try {
-        await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
+        await payload.create({
+          collection: 'rsvps',
+          data: { visitor: visitorId, event: event.id, locale: siteOf(input.locale) },
+        })
         // New RSVP: confirmation email to this email only (skipped unless it opted in).
-        await runAfterResponse(() => sendConfirmation(visitorId, event.id))
+        await runAfterResponse(() => sendConfirmation(visitorId, event.id, siteOf(input.locale)))
       } catch (err) {
         // A double click can race the unique (visitor, event) index: already saved.
         if (!/unique|duplicate/i.test(String(err))) throw err
@@ -255,7 +270,7 @@ export async function removeGoing(input: {
         depth: 0,
         select: { visitor: true },
       })
-      if (mine.docs.length > 1) return { ok: false, error: 'Choose which email to remove.' }
+      if (mine.docs.length > 1) return { ok: false, error: 'chooseEmail' }
       target = mine.docs.length ? idOf(mine.docs[0].visitor) : NaN
     }
 
@@ -302,12 +317,13 @@ export async function removeGoing(input: {
 export async function restoreGoing(input: {
   eventId: string
   cancellationId: number
+  locale?: string
 }): Promise<GoingResult> {
   try {
     const ids = await getVisitorIds()
     if (!ids.length) return { ok: false, error: GENERIC, needProfile: true }
     const event = await publishedEvent(input.eventId)
-    if (!event) return { ok: false, error: 'This event is no longer available.' }
+    if (!event) return { ok: false, error: EVENT_GONE }
     const payload = await getPayloadClient()
     // Only this device's own cancellation for this event.
     const removed = await payload.delete({
@@ -324,7 +340,10 @@ export async function restoreGoing(input: {
     const visitorId = removed.docs.length ? idOf(removed.docs[0].visitor) : null
     if (visitorId === null) return { ok: false, error: GENERIC }
     try {
-      await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
+      await payload.create({
+        collection: 'rsvps',
+        data: { visitor: visitorId, event: event.id, locale: siteOf(input.locale) },
+      })
     } catch (err) {
       if (!/unique|duplicate/i.test(String(err))) throw err
     }
@@ -354,18 +373,27 @@ export async function forgetDevice(): Promise<ActionResult> {
   }
 }
 
-/** "Get updates about this event" (§7c). Returns a token that turns the alert off. */
+/**
+ * "Get updates about this event" (§7c). Returns a token that turns the alert off.
+ * On the Canada site the CASL consent box must be ticked; the consent (time, IP
+ * country, wording version) is stored with the subscription.
+ */
 export async function subscribeToEvent(input: {
   eventId: string
   email: string
   website?: string
+  locale?: string
+  consent?: boolean
 }): Promise<ActionResult<{ token: string }>> {
   if (input.website) return { ok: true, token: '' }
-  const parsed = subscribeSchema.safeParse({ email: input.email })
+  const locale = siteOf(input.locale)
+  const parsed = subscribeSchema.safeParse({ email: input.email, consent: input.consent === true })
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
+  const consentNeeded = needsAlertConsent(locale)
+  if (consentNeeded && !parsed.data.consent) return { ok: false, error: 'consent' }
   try {
     const event = await publishedEvent(input.eventId)
-    if (!event) return { ok: false, error: 'This event is no longer available.' }
+    if (!event) return { ok: false, error: EVENT_GONE }
     const email = parsed.data.email
     const payload = await getPayloadClient()
     const visitor = (
@@ -385,12 +413,22 @@ export async function subscribeToEvent(input: {
       })
     ).docs[0]
     const token = existing?.unsubscribeToken || newToken()
+    const country = (await headers()).get('x-vercel-ip-country')
     const data = {
       email,
       event: event.id,
       visitor: visitor?.id ?? null,
       active: true,
       unsubscribeToken: token,
+      locale,
+      // A new consent replaces the old one; US sign-ups keep whatever was stored.
+      ...(consentNeeded
+        ? {
+            consentAt: new Date().toISOString(),
+            consentCountry: /^[A-Z]{2}$/.test(country ?? '') ? country : null,
+            consentWording: ALERT_CONSENT_VERSION,
+          }
+        : {}),
     }
     const saved = existing
       ? await payload.update({ collection: 'event-subscriptions', id: existing.id, data, depth: 0 })

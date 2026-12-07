@@ -28,7 +28,8 @@
   },
   "list": {
     "rsvpEmail": "RSVP email:",
-    "noMatch": "No events match. Try clearing a filter."
+    "noMatch": "No events match. Try clearing a filter.",
+    "siteLabel": "Site:"
   },
   "common": {
     "breadcrumb": "Breadcrumb"
@@ -105,7 +106,8 @@
     "emailLabel": "Email address",
     "emailPlaceholder": "you@company.com",
     "subscribe": "Subscribe",
-    "invalidEmail": "Enter a valid email, like name@company.com."
+    "invalidEmail": "Enter a valid email, like name@company.com.",
+    "consent": "Yes, email me updates about Canadian construction events. Unsubscribe any time."
   },
   "visitor": {
     "failed": "Something went wrong. Please try again.",
@@ -132,7 +134,24 @@
     "mainSegment": "Main segment",
     "optIn": "Send me updates about the events I pick",
     "cancel": "Cancel",
-    "continue": "Continue"
+    "continue": "Continue",
+    "roles": {
+      "owner": "Owner or CEO",
+      "cfo": "CFO or controller",
+      "ops": "Operations or field leader",
+      "hr": "Payroll or HR",
+      "pm": "Project manager",
+      "vendor": "Vendor or partner",
+      "other": "Other"
+    },
+    "sizes": {
+      "none": "Prefer not to say",
+      "s1": "1–24",
+      "s2": "25–99",
+      "s3": "100–249",
+      "s4": "250–999",
+      "s5": "1,000+"
+    }
   },
   "remove": {
     "chooseEmail": "Choose which email to remove.",
@@ -171,7 +190,11 @@
     "icsToast": "Calendar file downloading",
     "ics": "Add to my calendar (.ics)",
     "filterLabel": "Show events for",
-    "allEmails": "All emails"
+    "allEmails": "All emails",
+    "siteTag": {
+      "us": "US",
+      "ca": "Canada"
+    }
   },
   "browser": {
     "searchPlaceholder": "Search by event, city or organizer",
@@ -281,7 +304,8 @@
     "elsewhere": {
       "us": "This is listed on our <link>US site</link>.",
       "ca": "This is listed on our <link>Canada site</link>."
-    }
+    },
+    "metaTitle": "Page not found"
   },
   "calendar": {
     "metaTitle": "2027 construction events calendar",
@@ -308,5 +332,69 @@
     "invalid": "The unsubscribe link is incomplete or has expired. Use the link in your most recent email, or reply to it and we’ll take you off the list.",
     "explore": "Explore events",
     "myEvents": "My events"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "name": "Add your name.",
+    "email": "Add a valid work email, like name@company.com.",
+    "company": "Add your company name.",
+    "role": "Choose your role.",
+    "alertEmail": "Enter a valid email, like name@company.com.",
+    "consent": "Tick the box to agree to these emails.",
+    "reason": "Choose a reason.",
+    "noteTooLong": "Keep it under {max} characters.",
+    "eventGone": "This event is no longer available.",
+    "needProfile": "Tell us who you are first.",
+    "chooseEmail": "Choose which email to remove."
+  },
+  "emails": {
+    "reasonAttendee": "You get this email because you said you’re going to this event.",
+    "reasonSubscriber": "You get this email because you asked for updates about this event.",
+    "confirmation": {
+      "subject": "You’re going to {name}",
+      "thanks": "Thanks. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
+      "thanksNamed": "Thanks, {first}. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
+      "guide": "Download the free planning guide from the event page before you book travel."
+    },
+    "subscribe": {
+      "subject": "Alerts are on for {name}",
+      "body": "We’ll email you if the dates, venue or registration details change, and remind you before it starts. You can turn alerts off anytime."
+    },
+    "reminder": {
+      "subject14": "{name} starts in two weeks",
+      "subject2": "{name} starts in two days",
+      "body14": "Now is a good time to lock in your hotel, pick your sessions and set meetings with the people you want to see.",
+      "body2": "Last check before you travel: confirm your registration, your hotel and the meetings on your list."
+    },
+    "update": {
+      "subject": "{title}: {name}",
+      "titles": {
+        "cancelled": "Cancelled",
+        "confirmed": "Dates confirmed",
+        "dates": "Date change",
+        "location": "Location update"
+      },
+      "labels": {
+        "status": "Status",
+        "dates": "Dates",
+        "confirmed": "Dates confirmed",
+        "location": "Location"
+      },
+      "statusCancelled": "Cancelled",
+      "cancelledBody": "The organizer has cancelled this event. If you booked travel, check the organizer’s site for refund details.",
+      "updatedBody": "The organizer has updated this event. Here’s what changed:"
+    },
+    "layout": {
+      "officialSite": "Official site",
+      "addToCalendar": "Add to calendar",
+      "eventPage": "Event page",
+      "myEvents": "View my events",
+      "unsubscribe": "Unsubscribe",
+      "brand": "Construction Owners Events 2027",
+      "logoAlt": "Construction Owners",
+      "cancelledWas": "Cancelled (was {dates})",
+      "datesToConfirm": "Dates to confirm: check with the organizer before booking travel.",
+      "inCanada": "{place}, Canada"
+    }
   }
 }

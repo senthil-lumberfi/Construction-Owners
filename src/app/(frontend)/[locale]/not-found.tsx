@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
 import { Chip } from '@/components/Chip'
 import { ListedElsewhere } from '@/components/ListedElsewhere'
 import { useRoutes } from '@/lib/use-routes'
 
-export const metadata: Metadata = {
-  title: 'Page not found',
-  robots: { index: false },
+/** The site's own wording; the locale comes from the [locale] layout. */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('notFound')
+  return { title: t('metaTitle'), robots: { index: false } }
 }
 
 /**

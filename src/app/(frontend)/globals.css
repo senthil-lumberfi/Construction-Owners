@@ -524,6 +524,9 @@
   .notify .off{background:none;border:0;padding:0;margin-top:6px;color:var(--brand);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .notify .err{color:#E0533A;font-size:13px;margin-top:6px}
   .notify .err:empty{display:none}
+  /* Canada site: the CASL consent box under the alert form (starts unticked). */
+  .notify .consent{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px;line-height:1.4;color:var(--ink);cursor:pointer}
+  .notify .consent input{flex:none;width:16px;height:16px;margin:2px 0 0;padding:0;accent-color:var(--brand)}
   /* Media viewer close: Radix close button styled like the design's .x. */
   .dlg-content:focus{outline:none}
   /* Toast with an action (Undo). */
