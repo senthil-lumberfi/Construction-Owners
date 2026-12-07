@@ -24,7 +24,7 @@ const guide = { title: 'Top 10 must-attend events', slug: 'must-attend-2027' }
 
 test('index pages listed as existing are exactly the ones in the app', () => {
   for (const [key, page] of Object.entries(INDEX_PAGES)) {
-    const exists = existsSync(`src/app/(frontend)${page.path}/page.tsx`)
+    const exists = existsSync(`src/app/(frontend)/[locale]${page.path}/page.tsx`)
     assert.equal(page.exists, exists, `${key}: ${page.path}`)
   }
 })
@@ -124,6 +124,19 @@ test('locale: Canadian trails live under /ca with its own labels', () => {
     names(getBreadcrumbs('event', event)),
     names(getBreadcrumbs('event', event, 'us')),
   )
+})
+
+test('locale: Canadian provinces and their cities use /ca/provinces', () => {
+  const ontario = { name: 'Ontario', slug: 'ontario' }
+  const toronto = { name: 'Toronto', slug: 'toronto', region: ontario }
+  assert.deepEqual(urls(getBreadcrumbs('state', ontario, 'ca')), ['/ca', '/ca/provinces/ontario'])
+  assert.deepEqual(urls(getBreadcrumbs('city', toronto, 'ca')), [
+    '/ca',
+    '/ca/provinces/ontario',
+    '/ca/cities/toronto',
+  ])
+  assert.deepEqual(names(getBreadcrumbs('city', toronto, 'ca')), ['Home', 'Ontario', 'Toronto'])
+  assert.deepEqual(urls(getBreadcrumbs('calendar', undefined, 'ca')), ['/ca', '/ca/calendar'])
 })
 
 test('names are trimmed', () => {

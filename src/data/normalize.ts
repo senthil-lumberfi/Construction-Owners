@@ -17,6 +17,7 @@ import type {
 } from '@/lib/types'
 import { slugify } from '@/lib/format'
 import { resolveGuideItems } from '@/lib/guides'
+import { EVENT_SECTIONS, HOME_SECTIONS, allShown } from '@/lib/sections'
 
 import { EVENTS } from './events'
 import { FEATURED } from './featured'
@@ -42,6 +43,7 @@ function buildSegments(): Segment[] {
     lightBackground: Boolean(s.light),
     icon: s.key,
     sortOrder: i,
+    available: true,
     seo: null,
   }))
 }
@@ -53,6 +55,7 @@ function buildRegions(): Region[] {
     name: r.name,
     country: r.country,
     slug: slugify(r.name),
+    available: true,
     seo: null,
   }))
 }
@@ -70,6 +73,7 @@ function buildCities(regionsByKey: Map<string, Region>): City[] {
       slug,
       region,
       tip: CITY_TIPS[e.city] ?? null,
+      available: true,
       seo: null,
     })
   }
@@ -149,6 +153,7 @@ function mapEvent(
     featuredOrder: null,
     guidePdf: null,
     seo: null,
+    showOn: allShown(EVENT_SECTIONS),
     updatedAt: SEED_UPDATED_AT,
   }
 }
@@ -225,6 +230,7 @@ export function normalize(): NormalizedData {
       (r): r is Region => !!r,
     ),
     copy: HOME_COPY,
+    showOn: allShown(HOME_SECTIONS),
   }
 
   return { segments, regions, cities, events, guides, home }

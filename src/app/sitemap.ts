@@ -1,7 +1,8 @@
 /**
  * Sitemap (spec §8): home, static pages, published events and the segment, state,
  * city, month and guide pages that have events. lastModified comes from updatedAt;
- * pages marked noindex or "not in sitemap" in Payload are left out.
+ * pages marked noindex or "not in sitemap" in Payload are left out. US site only
+ * for now (content available in the US); the Canada site joins with hreflang later.
  */
 import type { MetadataRoute } from 'next'
 
@@ -14,7 +15,8 @@ import {
   getRegionsWithCounts,
   getSegmentsWithCounts,
 } from '@/lib/data'
-import { routes } from '@/lib/routes'
+import { DEFAULT_LOCALE } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
 import { inSitemap } from '@/lib/seo'
 import { siteUrl } from '@/lib/site-url'
 import type { Event } from '@/lib/types'
@@ -25,14 +27,16 @@ const latest = (events: Event[]) =>
   events.reduce<string | undefined>((m, e) => (!m || e.updatedAt > m ? e.updatedAt : m), undefined)
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const locale = DEFAULT_LOCALE
+  const routes = routesFor(locale)
   const base = siteUrl()
   const [events, segments, regions, cities, months, guides] = await Promise.all([
-    getEvents(),
-    getSegmentsWithCounts(),
-    getRegionsWithCounts(),
-    getCitiesWithEvents(),
-    getMonthCounts(),
-    getGuides(),
+    getEvents(locale),
+    getSegmentsWithCounts(locale),
+    getRegionsWithCounts(locale),
+    getCitiesWithEvents(locale),
+    getMonthCounts(locale),
+    getGuides(locale),
   ])
   const all = latest(events)
   const entry = (
@@ -51,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     [routes.events(), 0.9],
     [routes.calendar(), 0.8],
   ] as const) {
-    const page = await getPageSeo(path)
+    const page = await getPageSeo(locale, path)
     if (inSitemap(page?.seo)) out.push(entry(path, all, priority))
   }
   for (const e of events)

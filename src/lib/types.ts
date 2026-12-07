@@ -10,6 +10,7 @@ import type { Role } from '@/data/options'
 import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
 import type { SocialUrls } from '@/lib/social'
+import type { EventSection, HomeSection, SiteSection } from '@/lib/sections'
 
 export type ID = string
 
@@ -52,6 +53,8 @@ export interface Segment {
   lightBackground: boolean
   icon: SegmentIconKey
   sortOrder: number
+  /** Available on the current site: gets a page and links. */
+  available: boolean
   seo: SeoFields | null
 }
 
@@ -62,6 +65,8 @@ export interface Region {
   name: string
   country: CountryCode
   slug: string
+  /** Available on the current site: gets a page and links. */
+  available: boolean
   seo: SeoFields | null
 }
 
@@ -71,6 +76,8 @@ export interface City {
   slug: string
   region: Region
   tip: string | null
+  /** Available on the current site: gets a page and links. */
+  available: boolean
   seo: SeoFields | null
 }
 
@@ -144,6 +151,8 @@ export interface Event {
   featuredOrder: number | null
   /** Uploaded PDF that replaces the automatic planning guide. */
   guidePdf: MediaRef | null
+  /** Optional page sections shown on the current site. */
+  showOn: Record<EventSection, boolean>
   seo: SeoFields | null
   updatedAt: string
 }
@@ -268,6 +277,8 @@ export interface HomeSettings {
   footerStates: Region[]
   /** Homepage wording (defaults from the design). */
   copy: HomeCopy
+  /** Optional homepage sections shown on the current site. */
+  showOn: Record<HomeSection, boolean>
 }
 
 export interface SiteSettings {
@@ -291,6 +302,8 @@ export interface SiteSettings {
   postalAddress: string | null
   /** Social profile links; empty ones are hidden. */
   social: SocialUrls
+  /** Page intros and footer columns shown on the current site. */
+  showOn: Record<SiteSection, boolean>
 }
 
 export interface PageSeo {
@@ -346,6 +359,7 @@ export interface HomeData {
   upcoming: Event[]
   regions: WithCount<Region>[]
   months: MonthCount[]
+  showOn: Record<HomeSection, boolean>
 }
 
 export interface FooterData {

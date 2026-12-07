@@ -13,7 +13,8 @@ import {
 import { HOME_META_DESCRIPTION, PLANNING_GUIDE_COPY } from './copy'
 import { EMPTY_SOCIAL } from '@/lib/social'
 
-export const SITE_SETTINGS: SiteSettings = {
+/** The "Show on" switches come from the database (all on until saved). */
+export const SITE_SETTINGS: Omit<SiteSettings, 'showOn'> = {
   siteName: 'Construction Owners Events',
   titleTemplate: '%s | Construction Owners Events',
   defaultTitle: 'Construction Owners Events 2027 | Find construction events worth the trip',

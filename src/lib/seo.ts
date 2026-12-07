@@ -8,10 +8,13 @@ import 'server-only'
 import type { Metadata } from 'next'
 
 import { getSiteSettings } from './data'
+import { langOf, type Locale } from './locales'
 import { siteUrl } from './site-url'
 import type { MediaRef, SeoFields } from './types'
 
 export interface AutoSeo {
+  /** The site the page belongs to (its settings and og:locale). */
+  locale: Locale
   title: string
   description?: string | null
   /** Public path, e.g. /events/world-of-concrete */
@@ -31,7 +34,7 @@ export async function resolveSeo(
   seo: SeoFields | null | undefined,
   auto: AutoSeo,
 ): Promise<Metadata> {
-  const site = await getSiteSettings()
+  const site = await getSiteSettings(auto.locale)
   const base = siteUrl()
   const title = seo?.title?.trim() || auto.title
   const description = clip(
@@ -49,6 +52,7 @@ export async function resolveSeo(
     robots: seo?.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       type: auto.type ?? 'website',
+      locale: langOf(auto.locale).replace('-', '_'),
       siteName: site.siteName,
       title: ogTitle,
       description,

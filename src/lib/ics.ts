@@ -4,6 +4,8 @@
  */
 import { addDays } from './dates'
 import { fullPlace } from './format'
+import { DEFAULT_LOCALE, type Locale } from './locales'
+import { routesFor } from './routes'
 import type { Event } from './types'
 
 const day = (s: string) => s.replace(/-/g, '')
@@ -15,7 +17,9 @@ const text = (s: string) =>
 
 export const ICS_FILENAME = 'my-2027-construction-events.ics'
 
-export function buildIcs(events: Event[], origin = ''): string {
+/** `locale`: the site the event links point at. */
+export function buildIcs(events: Event[], origin = '', locale: Locale = DEFAULT_LOCALE): string {
+  const routes = routesFor(locale)
   const stamp = new Date()
     .toISOString()
     .replace(/[-:]/g, '')
@@ -34,7 +38,7 @@ export function buildIcs(events: Event[], origin = ''): string {
       `DTEND;VALUE=DATE:${day(addDays(e.endDate, 1))}`,
       `SUMMARY:${text(e.name)}`,
       `LOCATION:${text(fullPlace(e))}`,
-      ...(origin ? [`URL:${origin}/events/${e.slug}`] : []),
+      ...(origin ? [`URL:${origin}${routes.event(e.slug)}`] : []),
       'END:VEVENT',
     ]),
     'END:VCALENDAR',

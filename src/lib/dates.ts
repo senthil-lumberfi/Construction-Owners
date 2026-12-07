@@ -3,12 +3,30 @@
  * `range`, `shortRange`, poster labels, `daysUntil`) plus `longRange`/`fmtDate`.
  * Event dates are calendar dates (YYYY-MM-DD) with no time zone, so all math runs
  * in UTC to stay identical on the server and in every browser. Client-safe.
+ *
+ * Words come from Intl in the site's language (`lang`: 'en-US' or 'en-CA', see
+ * langOf in ./locales); the default keeps the US wording.
  */
-import { MON } from '@/data/options'
 
 type Dated = { startDate: string; endDate: string }
 
 const DAY = 864e5
+
+const US = 'en-US'
+
+/** Short month name for a 0-based month index: "Jan". */
+export function monthShort(index: number, lang = US): string {
+  return new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' }).format(
+    Date.UTC(2027, index, 15),
+  )
+}
+
+/** Full month name for a 0-based month index: "January". */
+export function monthLong(index: number, lang = US): string {
+  return new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(
+    Date.UTC(2027, index, 15),
+  )
+}
 
 /** YYYY-MM-DD → Date at UTC midnight. */
 export function parseDate(s: string): Date {
@@ -57,23 +75,26 @@ export function todayISO(timeZone = 'America/New_York', now = new Date()): strin
 /**
  * "Jan 19–21, 2027", "Jan 30–Feb 2, 2027" or "Jan 5, 2027".
  */
-export function range(e: Dated): string {
+export function range(e: Dated, lang = US): string {
   const year = e.startDate.slice(0, 4)
-  return `${shortRange(e)}, ${year}`
+  return `${shortRange(e, lang)}, ${year}`
 }
 
 /** "Jan 19–21", "Jan 30–Feb 2" or "Jan 5" (design `shortRange` / `dayPart`). */
-export function shortRange(e: Dated): string {
+export function shortRange(e: Dated, lang = US): string {
   const s = parseDate(e.startDate)
   const t = parseDate(e.endDate)
-  const a = `${MON[s.getUTCMonth()]} ${s.getUTCDate()}`
+  const a = `${monthShort(s.getUTCMonth(), lang)} ${s.getUTCDate()}`
   if (e.startDate === e.endDate) return a
   if (s.getUTCMonth() === t.getUTCMonth()) return `${a}–${t.getUTCDate()}`
-  return `${a}–${MON[t.getUTCMonth()]} ${t.getUTCDate()}`
+  return `${a}–${monthShort(t.getUTCMonth(), lang)} ${t.getUTCDate()}`
 }
 
-/** "Tuesday, January 19 to Thursday, January 21, 2027" (reference `longRange`). */
-export function longRange(e: Dated): string {
+/**
+ * "Tuesday, January 19 to Thursday, January 21, 2027" (reference `longRange`).
+ * `to` is the word between the two dates, from the messages ("to").
+ */
+export function longRange(e: Dated, lang = US, to = 'to'): string {
   const o: Intl.DateTimeFormatOptions = {
     weekday: 'long',
     month: 'long',
@@ -81,17 +102,17 @@ export function longRange(e: Dated): string {
     timeZone: 'UTC',
   }
   const year = e.startDate.slice(0, 4)
-  const s = parseDate(e.startDate).toLocaleDateString('en-US', o)
+  const s = parseDate(e.startDate).toLocaleDateString(lang, o)
   if (e.startDate === e.endDate) return `${s}, ${year}`
-  const t = parseDate(e.endDate).toLocaleDateString('en-US', o)
-  return `${s} to ${t}, ${year}`
+  const t = parseDate(e.endDate).toLocaleDateString(lang, o)
+  return `${s} ${to} ${t}, ${year}`
 }
 
 /** Poster month label: "Jan" or "Jan–Feb" (reference `posterMonth`). */
-export function posterMonth(e: Dated): string {
+export function posterMonth(e: Dated, lang = US): string {
   const a = monthIndex(e.startDate)
   const b = monthIndex(e.endDate)
-  return a === b ? MON[a] : `${MON[a]}–${MON[b]}`
+  return a === b ? monthShort(a, lang) : `${monthShort(a, lang)}–${monthShort(b, lang)}`
 }
 
 /** Poster day label: "19–21" or "5" (reference poster `.d`). */
@@ -100,13 +121,19 @@ export function posterDays(e: Dated): string {
   return e.startDate === e.endDate ? `${a}` : `${a}–${dayOfMonth(e.endDate)}`
 }
 
-/** Reference `daysUntil`: relative status line on the event page. */
-export function daysUntil(e: Dated, today = todayISO()): string {
+/**
+ * Reference `daysUntil`: which relative status line the event page shows, as a
+ * message key ("event.status.<key>") plus the day count for "inDays".
+ */
+export function daysUntil(
+  e: Dated,
+  today = todayISO(),
+): { key: 'ended' | 'now' | 'tomorrow' | 'inDays'; days: number } {
   const n = diffDays(today, e.startDate)
   const end = diffDays(today, e.endDate)
-  if (end < 0) return 'This event has ended'
-  if (n <= 0) return 'Happening now'
-  return n === 1 ? 'Starts tomorrow' : `Starts in ${n} days`
+  if (end < 0) return { key: 'ended', days: n }
+  if (n <= 0) return { key: 'now', days: n }
+  return n === 1 ? { key: 'tomorrow', days: n } : { key: 'inDays', days: n }
 }
 
 export function isHappeningNow(e: Dated, today = todayISO()): boolean {
@@ -117,6 +144,7 @@ export function isHappeningNow(e: Dated, today = todayISO()): boolean {
 export function fmtDate(
   s: string,
   opt: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' },
+  lang = US,
 ): string {
-  return parseDate(s).toLocaleDateString('en-US', { ...opt, timeZone: 'UTC' })
+  return parseDate(s).toLocaleDateString(lang, { ...opt, timeZone: 'UTC' })
 }

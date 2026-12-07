@@ -7,7 +7,18 @@ export default function robots(): MetadataRoute.Robots {
   const base = siteUrl()
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/admin', '/my-events', '/api/', '/unsubscribe'] },
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: [
+          '/admin',
+          '/my-events',
+          '/api/',
+          '/unsubscribe',
+          '/ca/my-events',
+          '/ca/unsubscribe',
+        ],
+      },
     ],
     sitemap: `${base}/sitemap.xml`,
     host: base,

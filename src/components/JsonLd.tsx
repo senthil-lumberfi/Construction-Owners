@@ -4,6 +4,8 @@
 import { fullPlace } from '@/lib/format'
 import type { Event, GuideItem, SiteSettings } from '@/lib/types'
 import { compact, hasContent } from '@/lib/hasContent'
+import { langOf, type Locale } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
 import { autoThumbnails, parseVideoUrl } from '@/lib/video'
 
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
@@ -15,7 +17,10 @@ export function JsonLd({ data }: { data: Record<string, unknown> | Record<string
   )
 }
 
-export function siteJsonLd(site: SiteSettings, base: string) {
+/** Organization plus the WebSite of `locale`'s site (its home and search address). */
+export function siteJsonLd(site: SiteSettings, base: string, locale: Locale) {
+  const routes = routesFor(locale)
+  const home = routes.home() === '/' ? base : `${base}${routes.home()}`
   const logo = site.organization.logoPath.startsWith('http')
     ? site.organization.logoPath
     : `${base}${site.organization.logoPath}`
@@ -31,13 +36,17 @@ export function siteJsonLd(site: SiteSettings, base: string) {
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      '@id': `${base}/#website`,
+      '@id': `${home}/#website`,
       name: site.siteName,
-      url: base,
+      url: home,
+      inLanguage: langOf(locale),
       publisher: { '@id': `${site.organization.url}#organization` },
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: `${base}/events?q={search_term_string}` },
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${base}${routes.events()}?q={search_term_string}`,
+        },
         'query-input': 'required name=search_term_string',
       },
     },
@@ -45,7 +54,7 @@ export function siteJsonLd(site: SiteSettings, base: string) {
 }
 
 /** Empty properties are left out (see `compact`). */
-export function eventJsonLd(e: Event, base: string, ogImage: string) {
+export function eventJsonLd(e: Event, base: string, ogImage: string, locale: Locale) {
   return compact({
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -74,7 +83,7 @@ export function eventJsonLd(e: Event, base: string, ogImage: string) {
     organizer: hasContent(e.organizer)
       ? { '@type': 'Organization', name: e.organizer, url: e.websiteUrl }
       : null,
-    url: `${base}/events/${e.slug}`,
+    url: `${base}${routesFor(locale).event(e.slug)}`,
     image: [e.image?.url ?? ogImage],
   })
 }
@@ -108,7 +117,14 @@ export function videosJsonLd(e: Event, base: string) {
   return items.length ? { '@context': 'https://schema.org', '@graph': items } : null
 }
 
-export function itemListJsonLd(name: string, path: string, items: GuideItem[], base: string) {
+export function itemListJsonLd(
+  name: string,
+  path: string,
+  items: GuideItem[],
+  base: string,
+  locale: Locale,
+) {
+  const routes = routesFor(locale)
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -119,7 +135,7 @@ export function itemListJsonLd(name: string, path: string, items: GuideItem[], b
     itemListElement: items.map((it, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      url: `${base}/events/${it.event.slug}`,
+      url: `${base}${routes.event(it.event.slug)}`,
       name: it.event.name,
     })),
   }
