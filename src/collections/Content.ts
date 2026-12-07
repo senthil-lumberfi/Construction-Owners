@@ -172,16 +172,7 @@ export const Guides: CollectionConfig = {
       defaultValue: false,
       admin: { position: 'sidebar' },
     },
-    ...availability([
-      { path: 'pinned.*.event', collection: 'events', label: 'pinned event', titleField: 'name' },
-      { path: 'filter.segments', collection: 'segments', label: 'segment', titleField: 'label' },
-      {
-        path: 'filter.regions',
-        collection: 'regions',
-        label: 'state or province',
-        titleField: 'name',
-      },
-    ]),
+    ...availability(),
     slugField('title'),
   ],
   hooks: {

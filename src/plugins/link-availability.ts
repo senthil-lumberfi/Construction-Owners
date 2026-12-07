@@ -4,8 +4,9 @@
  * segments, guides, states and provinces, cities, banners, pages), in those
  * collections and in the globals, including fields inside groups, tabs, rows and
  * arrays. Records (visitors, RSVPs, the email log) aren't per site and get none.
- * Fields that already have the component (set in their own config, e.g. the Home
- * hero event) are left as they are. Schema unchanged, so no migration.
+ * Runs after locale-inheritance, so the warning sits under the "Inherited from US"
+ * tag. Fields that already have the component are left as they are. Schema
+ * unchanged, so no migration.
  */
 import type { CollectionConfig, Config, CustomComponent, Field } from 'payload'
 
@@ -15,6 +16,7 @@ type AnyField = {
   type: string
   name?: string
   relationTo?: unknown
+  custom?: Record<string, unknown> & { linkWarning?: Record<string, unknown> }
   fields?: Field[]
   tabs?: { fields: Field[] }[]
   blocks?: { slug: string; fields: Field[] }[]
@@ -55,7 +57,11 @@ function withWarnings(fields: Field[], targets: Set<string>): Field[] {
           ...field.admin?.components,
           afterInput: [
             ...(field.admin?.components?.afterInput ?? []),
-            { path: PATH, clientProps: { relationTo: field.relationTo } },
+            {
+              path: PATH,
+              // `custom.linkWarning` adds props, e.g. { hero: true } on the Home hero event.
+              clientProps: { relationTo: field.relationTo, ...field.custom?.linkWarning },
+            },
           ],
         },
       }

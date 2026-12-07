@@ -158,9 +158,7 @@ export const Cities: CollectionConfig = {
     slugField('name'),
     { name: 'region', type: 'relationship', relationTo: 'regions', required: true },
     localize({ name: 'tip', type: 'textarea' }),
-    ...availability([
-      { path: 'region', collection: 'regions', label: 'state or province', titleField: 'name' },
-    ]),
+    ...availability(),
   ],
   hooks: {
     afterChange: [revalidateAfterChange, redirectOnSlugChange('cities')],

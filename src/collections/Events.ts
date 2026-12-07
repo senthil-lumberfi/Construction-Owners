@@ -250,11 +250,7 @@ export const Events: CollectionConfig = {
         },
       ],
     },
-    ...availability([
-      { path: 'segment', collection: 'segments', label: 'segment', titleField: 'label' },
-      { path: 'city', collection: 'cities', label: 'city', titleField: 'name' },
-      { path: 'region', collection: 'regions', label: 'state or province', titleField: 'name' },
-    ]),
+    ...availability(),
     slugField('name'),
     // "Duplicate as Canada event" (saved events available in the US).
     {

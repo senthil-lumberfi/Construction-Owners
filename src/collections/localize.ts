@@ -60,19 +60,12 @@ export const availableInField: SelectField = {
   admin: { position: 'sidebar', description: AVAILABLE_IN_HELP },
 }
 
-/** A link the sidebar helper checks (see src/components/admin/CountryHelper). */
-export interface LinkCheck {
-  path: string
-  collection: string
-  label: string
-  titleField: string
-}
-
 /**
  * "Available in" plus its sidebar helper: opens single-country items in their own
- * locale and warns about links to items not available in the same country.
+ * locale. Links to items not on the same site are warned about under each picker
+ * (src/plugins/link-availability).
  */
-export function availability(checks: LinkCheck[] = []): Field[] {
+export function availability(): Field[] {
   return [
     availableInField,
     {
@@ -83,7 +76,6 @@ export function availability(checks: LinkCheck[] = []): Field[] {
         components: {
           Field: {
             path: '/components/admin/CountryHelper#CountryHelper',
-            clientProps: { checks },
           },
         },
       },

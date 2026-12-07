@@ -16,15 +16,3 @@
   background: var(--theme-error-50, var(--theme-elevation-50));
   color: var(--theme-error-750, var(--theme-elevation-800));
 }
-
-.warnings {
-  margin: 8px 0 0;
-  padding: 8px 10px 8px 26px;
-  border-radius: var(--style-radius-s, 3px);
-  background: var(--theme-warning-50, var(--theme-elevation-50));
-  color: var(--theme-warning-750, var(--theme-elevation-800));
-}
-
-.warnings li + li {
-  margin-top: 6px;
-}

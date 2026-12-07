@@ -49,16 +49,8 @@ export const HomeSettings: GlobalConfig = {
           type: 'relationship',
           relationTo: 'events',
           filterOptions: { _status: { equals: 'published' } },
-          admin: {
-            components: {
-              afterInput: [
-                {
-                  path: '/components/admin/LinkAvailability#LinkAvailability',
-                  clientProps: { relationTo: 'events', hero: true },
-                },
-              ],
-            },
-          },
+          // The warning under it mentions the Canada hero fallback (link-availability).
+          custom: { linkWarning: { hero: true } },
         }),
         localize({ name: 'heroBadge', type: 'text', defaultValue: 'Most anticipated' }),
       ],
