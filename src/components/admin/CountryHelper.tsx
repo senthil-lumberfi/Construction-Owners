@@ -3,6 +3,8 @@
  * Sidebar helper under "Available in":
  * - Opens a single-country item in that country's locale (a Canada-only event opens
  *   in Canada, a US-only one in the US) when the address doesn't pick a locale.
+ * - Says plainly when the locale being edited belongs to a country the item isn't
+ *   available in (e.g. editing the Canada text of a US-only event).
  * - Warns when the item links to something that isn't available in the same country
  *   (e.g. a Canada event in a US-only segment). The site drops those links.
  */
@@ -11,7 +13,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
 import { availableCountries, editorLocaleFor } from '@/lib/availability'
-import { COUNTRIES, type Country } from '@/lib/locales'
+import { COUNTRIES, DEFAULT_LOCALE, countryOf, type Country } from '@/lib/locales'
 
 import styles from './CountryHelper.module.css'
 
@@ -129,8 +131,20 @@ export function CountryHelper({ checks = [] }: { checks?: LinkCheck[] }) {
   )
 
   const single = countries.length === 1 ? countries[0] : null
+  // Editing e.g. the Canada text of an item that isn't available in Canada: that text
+  // shows nowhere until the country is ticked. (The US text is the fallback for empty
+  // Canada fields, so it always matters.)
+  const editing = countryOf(locale.code)
+  const notHere = editing !== countryOf(DEFAULT_LOCALE) && !countries.includes(editing)
   return (
     <div className={styles.wrap}>
+      {notHere ? (
+        <p className={styles.notHere} role="status">
+          <strong>Not available in {countryLabel(editing)}.</strong> Tick {countryLabel(editing)}{' '}
+          under “Available in” to edit the {countryLabel(editing)} text. Until then it isn’t shown
+          anywhere.
+        </p>
+      ) : null}
       <p className={styles.note}>
         {single
           ? `Shown on the ${countryLabel(single)} site only. You’re editing the ${

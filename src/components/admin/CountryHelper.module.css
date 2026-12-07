@@ -9,6 +9,14 @@
   color: var(--theme-elevation-600);
 }
 
+.notHere {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: var(--style-radius-s, 3px);
+  background: var(--theme-error-50, var(--theme-elevation-50));
+  color: var(--theme-error-750, var(--theme-elevation-800));
+}
+
 .warnings {
   margin: 8px 0 0;
   padding: 8px 10px 8px 26px;
