@@ -9,6 +9,7 @@ import { CountryHelper as CountryHelper_767754ea9e6024988e20b96389e83f06 } from 
 import { SlugField as SlugField_d66ddfc75b0270bf9636e30c2125444d } from '../../../components/admin/SlugField'
 import { ImageSizeWarning as ImageSizeWarning_f578d6333ac8e65c2807dd56f455e1d2 } from '../../../components/admin/ImageSizeWarning'
 import { default as default_64b314b059dc827a4e2bc4167e8a4340 } from '../../../components/admin/InsightsNavLink'
+import { HowCanadaWorks as HowCanadaWorks_4a9238aec95209ac3e928777f23c6838 } from '../../../components/admin/HowCanadaWorks'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { default as default_d328d6d62be5a3b94fe354d7c87e1932 } from '../../../components/admin/Insights'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -26,6 +27,7 @@ export const importMap = {
   "/components/admin/SlugField#SlugField": SlugField_d66ddfc75b0270bf9636e30c2125444d,
   "/components/admin/ImageSizeWarning#ImageSizeWarning": ImageSizeWarning_f578d6333ac8e65c2807dd56f455e1d2,
   "/components/admin/InsightsNavLink#default": default_64b314b059dc827a4e2bc4167e8a4340,
+  "/components/admin/HowCanadaWorks#HowCanadaWorks": HowCanadaWorks_4a9238aec95209ac3e928777f23c6838,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "/components/admin/Insights#default": default_d328d6d62be5a3b94fe354d7c87e1932,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

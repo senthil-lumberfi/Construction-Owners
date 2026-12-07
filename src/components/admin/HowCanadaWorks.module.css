@@ -1,0 +1,30 @@
+/* "How Canada works" above the dashboard. Colours come from Payload's admin theme. */
+.box {
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 4px);
+  background: var(--theme-elevation-50);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--theme-elevation-800);
+}
+
+.list li + li {
+  margin-top: 6px;
+}
+
+.list code {
+  font-size: 13px;
+}

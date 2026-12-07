@@ -111,6 +111,8 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     components: {
       afterNavLinks: ['/components/admin/InsightsNavLink'],
+      // "How Canada works" (full guide for editors: docs/localization.md).
+      beforeDashboard: ['/components/admin/HowCanadaWorks#HowCanadaWorks'],
       views: {
         insights: {
           Component: '/components/admin/Insights',
