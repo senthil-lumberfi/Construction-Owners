@@ -69,10 +69,26 @@
   nav.main a:hover{color:var(--ink)}
   nav.main a.on{background:var(--chip);color:var(--ink);font-weight:700}
   .menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:14px}
+  .top-r{display:flex;align-items:center;gap:12px}
+  .site-switch{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px;font-weight:700;letter-spacing:.02em}
+  .site-switch>*{padding:7px 9px;line-height:1;text-decoration:none;color:var(--muted)}
+  .site-switch>*+*{border-left:1px solid var(--line)}
+  .site-switch a:hover{color:var(--ink);background:var(--bg2)}
+  .site-switch .on{background:var(--chip);color:var(--ink)}
+  .site-switch.in-menu{display:none}
+  .geo-bar{background:var(--navy);color:var(--onnavy);font-size:14px}
+  .geo-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .geo-bar p{margin:0;padding:9px 0}
+  .geo-bar a{color:inherit;font-weight:700;text-underline-offset:2px}
+  .geo-close{background:none;border:0;color:inherit;font-size:22px;line-height:1;padding:4px 8px;margin-right:-8px;border-radius:6px;cursor:pointer}
+  .geo-close:hover{background:var(--navy2)}
   @media (max-width:760px){
     nav.main{display:none;position:absolute;top:64px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:12px 24px}
     nav.main.open{display:flex}
     .menu-btn{display:block}
+    .top-r>.site-switch{display:none}
+    nav.main .site-switch.in-menu{display:flex;align-self:flex-start;margin:8px 0 4px}
+    nav.main .site-switch.in-menu>*{padding:8px 12px;border-radius:0}
   }
 
   /* buttons */
@@ -254,6 +270,8 @@
   .page-h{padding:40px 0 18px}
   .page-h h1{font-size:clamp(32px,5vw,52px);max-width:900px}
   .page-h p{color:var(--muted);font-size:17px;max-width:640px;margin:14px 0 0}
+  .page-h p.elsewhere{color:var(--ink);font-weight:700}
+  .page-h p.elsewhere a{color:var(--brand-d)}
   .crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
   .crumbs a{color:var(--muted)}
   /* One line. A middle crumb takes at most 40% of the line, and long names end in an
