@@ -11,6 +11,7 @@ import { getEvents, getPageSeo } from '@/lib/data'
 import { routesFor } from '@/lib/routes'
 import type { Event, Region, Segment } from '@/lib/types'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { siteLocale } from '@/lib/site-locale'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
@@ -28,6 +29,7 @@ export async function generateMetadata({
     locale,
     title: page?.title ?? t('title'),
     path: routesFor(locale).events(),
+    key: pageKey.events,
   })
 }
 

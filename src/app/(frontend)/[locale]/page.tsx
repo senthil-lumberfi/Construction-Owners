@@ -12,6 +12,7 @@ import { getHomeData, getPageSeo, getSiteSettings } from '@/lib/data'
 import type { Metadata } from 'next'
 import { routesFor } from '@/lib/routes'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { siteLocale } from '@/lib/site-locale'
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
     title: page?.title ?? site.defaultTitle,
     description: site.defaultDescription,
     path: routesFor(locale).home(),
+    key: pageKey.home,
     absoluteTitle: true,
   })
 }

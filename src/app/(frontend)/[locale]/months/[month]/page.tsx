@@ -10,6 +10,7 @@ import { monthLong } from '@/lib/dates'
 import { langOf } from '@/lib/locales'
 import { routesFor } from '@/lib/routes'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { siteLocale } from '@/lib/site-locale'
 
 export const revalidate = 3600
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t('monthTitle', { month }),
     description: t('monthLead', { count: data.events.length, month }),
     path: routesFor(locale).month(data.month.slug),
+    key: pageKey.month(data.month.slug),
   })
 }
 

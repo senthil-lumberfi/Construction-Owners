@@ -9,6 +9,7 @@ import { routesFor } from '@/lib/routes'
 import { slugParams } from '@/lib/static-params'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { JsonLd, itemListJsonLd } from '@/components/JsonLd'
 import { siteLocale } from '@/lib/site-locale'
 import { siteUrl } from '@/lib/site-url'
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: guide.title,
     description: guide.intro,
     path: routesFor(locale).guide(guide.slug),
+    key: pageKey.doc('guides', guide.id),
   })
 }
 

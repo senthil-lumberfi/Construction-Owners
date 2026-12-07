@@ -38,6 +38,7 @@ import { routesFor } from '@/lib/routes'
 import { slugParams } from '@/lib/static-params'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { JsonLd, eventJsonLd, videosJsonLd } from '@/components/JsonLd'
 import { siteLocale } from '@/lib/site-locale'
 import { siteUrl } from '@/lib/site-url'
@@ -68,6 +69,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: event.name,
     description: summary(event.about),
     path: routesFor(locale).event(event.slug),
+    key: pageKey.doc('events', event.id),
+    fileImage: true,
     type: 'article',
   })
 }

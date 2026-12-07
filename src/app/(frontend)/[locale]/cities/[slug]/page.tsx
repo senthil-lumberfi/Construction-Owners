@@ -11,6 +11,7 @@ import { slugParams } from '@/lib/static-params'
 import type { City } from '@/lib/types'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { siteLocale } from '@/lib/site-locale'
 import { joinParts } from '@/lib/hasContent'
 
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t('cityTitle', { city: data.city.name }),
     description: lead(t, data.city, data.events.length),
     path: routesFor(locale).city(data.city.slug),
+    key: pageKey.doc('cities', data.city.id),
   })
 }
 

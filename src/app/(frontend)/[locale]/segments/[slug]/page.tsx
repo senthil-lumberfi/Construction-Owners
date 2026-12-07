@@ -10,6 +10,7 @@ import { routesFor } from '@/lib/routes'
 import { slugParams } from '@/lib/static-params'
 import { redirectOrNotFound } from '@/lib/redirects'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { siteLocale } from '@/lib/site-locale'
 import { joinParts } from '@/lib/hasContent'
 
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t('segmentTitle', { segment: data.segment.label }),
     description: data.segment.description,
     path: routesFor(locale).segment(data.segment.slug),
+    key: pageKey.doc('segments', data.segment.id),
   })
 }
 

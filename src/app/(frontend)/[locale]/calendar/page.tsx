@@ -12,6 +12,7 @@ import { langOf } from '@/lib/locales'
 import { routesFor } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 import { resolveSeo } from '@/lib/seo'
+import { pageKey } from '@/lib/indexable'
 import { siteLocale } from '@/lib/site-locale'
 
 // Phase 1: going state comes from localStorage in the browser, so the page is static.
@@ -29,6 +30,7 @@ export async function generateMetadata({
     locale,
     title: page?.title ?? t('metaTitle'),
     path: routesFor(locale).calendar(),
+    key: pageKey.calendar,
   })
 }
 
