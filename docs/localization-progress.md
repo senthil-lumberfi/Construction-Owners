@@ -114,7 +114,10 @@ images 200 `image/png`, tampered or other-locale signatures 404; event JSON-LD h
   through the preview's API (temporary admin): a US edit updated both `/events/…` and
   `/ca/events/…` (Canada inheriting); a Canada edit updated only `/ca`; a Canada slug
   change redirected the old `/ca` address only; a US slug change redirected the old US
-  address only. No redirect left after the delete (once `a5ded91` is deployed).
+  address only. Rerun after deploying `a5ded91`: no redirect left after the delete.
+- **Admin on the preview** (`8f49bb8`): the dashboard shows "How Canada works"; "Duplicate
+  as Canada event" refuses signed-out requests, makes a Canada-only draft
+  `src-convention-canada` that opens in the admin and isn't public (404). Copy deleted.
 - Redirects answer **308**, not 301 (`permanentRedirect()` in `src/lib/redirects.ts`,
   same as on `main`). Google treats both as permanent. Left as is.
 - "Duplicate as Canada event" tested on the localization DB through the real handler
