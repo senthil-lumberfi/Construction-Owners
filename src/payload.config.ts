@@ -27,11 +27,12 @@ import { Cities, Regions, Segments } from './collections/Taxonomy'
 import { HomeSettings, SiteSettings } from './globals'
 import { docPath, type DocKind } from './lib/locale-paths'
 import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
+import { deploymentUrl, siteUrl, trustedOrigins } from './lib/site-url'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
+const SITE_URL = siteUrl()
 
 /** Collections with a public page per document (paths per locale: src/lib/locale-paths.ts). */
 const DOC_KINDS: string[] = [
@@ -97,7 +98,12 @@ const seoExtraFields: Field[] = [
 ]
 
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+  // This deployment's own address (a preview's branch URL on previews), and the
+  // origins allowed to make signed-in requests: without its own origin here, a
+  // preview's admin can view but every save is refused (see src/lib/site-url.ts).
+  serverURL: deploymentUrl() ?? undefined,
+  csrf: trustedOrigins(),
+  cors: trustedOrigins(),
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' | Construction Owners Events admin' },

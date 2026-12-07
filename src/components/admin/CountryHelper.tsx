@@ -38,7 +38,8 @@ const listOf = (cs: Country[]) => cs.map(countryLabel).join(' and ')
 
 export function CountryHelper({ checks = [] }: { checks?: LinkCheck[] }) {
   const { config } = useConfig()
-  const api = `${config.serverURL ?? ''}${config.routes.api}`
+  // Same-origin API path: on a preview, serverURL may name another deployment.
+  const api = config.routes.api
   const { id } = useDocumentInfo()
   const locale = useLocale()
   const router = useRouter()
