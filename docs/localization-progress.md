@@ -170,7 +170,7 @@ The spec's 15 checks, on a production build (`next start`) against the localizat
 11. Breadcrumbs: visible trail and BreadcrumbList match, with each site's names and URLs (e.g. Home › Ontario › test-toronto on `/ca`). **Pass**
 12. Sitemap 142 URLs (32 Canada, 44 with alternates) with the fixtures; samples correct; Canada event JSON-LD `inLanguage` en-CA. **Pass**
 13. Geo bar with a mocked CA header on US: shown, links to the switcher, close remembered, no redirect; none on `/ca`; US header on `/ca` shows "Visiting from the US?". **Pass**
-14. Admin: the Canada-only event's sidebar warns "The segment 'test-us-segment' isn't available in Canada…"; the Canada page doesn't link the segment. **Pass**
+14. Admin: the Canada-only event's sidebar warned (since replaced by the warning under the field) "The segment 'test-us-segment' isn't available in Canada…"; the Canada page doesn't link the segment. **Pass**
 15. US pages (14 pages × 1280 and 390, after the fixtures were deleted): pixel-identical to the Phase 2 snapshot; only differences are Phase 4's hreflang and `inLanguage`. Against the pre-localization snapshot: the planned switcher and content changes only (Canadian provinces Canada-only on this DB). **Pass**
 
 Also checked:
@@ -228,6 +228,42 @@ Tested on the preview (temporary admin, every edit reverted):
   `/ca` again.
 - Counts identical before and after (67 tables); temporary admin and its preference
   removed.
+
+### Canada home content for the client review
+
+| Commit    | What                                                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `37209c8` | Sidebar link list removed (the field warnings replace it); hero warning now under the "Inherited from US" tag                       |
+| `674c131` | `scripts/canada-content.mjs`: the Phase 2 Canada content change, plus `--with-home` (dry run by default; `--apply --host=<prefix>`) |
+
+Featuring BUILDEX would also have added it to the US home (the flag is shared and
+Canadian events are on both sites), so, as you chose, Canada picks its own hero instead
+and no shared field changed.
+
+Set on the localization DB (`--with-home --apply --host=ep-damp-recipe-bcik0l85`),
+Home settings, **Canada locale only** (before: all inherited from the US):
+
+- Hero event: BUILDEX Vancouver 2027 (id 10). Hero badge still inherits "Most anticipated".
+- Featured cities: Mississauga, Vancouver, Edmonton, Niagara Falls (most Canada events first).
+- Footer states: Ontario, British Columbia, Alberta.
+- Quick links: All events in Canada → `/ca/events`; Ontario → `/ca/provinces/ontario`;
+  British Columbia → `/ca/provinces/british-columbia`; Canadian Roofing Expo →
+  `/ca/events/canadian-roofing-expo`.
+- The Phase 2 part found nothing to change (already applied here).
+- US values unchanged (hero World of Concrete, 11 cities, 9 states, 5 quick links,
+  checked in the DB and by the script). Rows added: `home_settings_quick_links` 5 → 9,
+  `home_settings_rels` 20 → 27; every other table the same.
+
+Checked on the preview after the deploy:
+
+- `/ca` at 1280 and 390: hero BUILDEX Vancouver, the 4 quick links, footer provinces
+  and cities; every link returns 200.
+- US home: identical to the snapshot taken before (head tags, JSON-LD, text, both widths).
+- Admin, Canada Home settings: no warnings. US Home settings: 4 warnings, because the US
+  featured cities and footer states include Canada-only Vancouver, Mississauga, Ontario
+  and British Columbia (US values left as they are).
+- Event editor: the sidebar list is gone; the field warnings remain.
+- Temporary admin and its preference removed.
 
 ## Decisions (yours)
 

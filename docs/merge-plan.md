@@ -78,18 +78,36 @@ then. The client guide is `docs/localization.md`; the build history is
 ## Canada content step (decision needed before the merge)
 
 On the localization database a one-off content change made the Canadian items match the
-Canada site (Phase 2, `canada-content` script, through the Local API):
+Canada site. It's now `scripts/canada-content.mjs` (Local API, so hooks and versions run
+as for an editor's save):
 
 - the 13 provinces and territories: Available in **Canada only** (`/states/ontario` then
   answers 404 with a link to `/ca/provinces/ontario`, and they leave the US homepage's
   "by state" grid);
 - cities: the same as their province or state;
 - events in Canada: **US and Canada**.
+- with `--with-home`, Home settings in the **Canada locale only**: hero event BUILDEX
+  Vancouver, featured cities and footer provinces that have published Canada events
+  (most events first), and Canada quick links (All events in Canada, Ontario, British
+  Columbia, Canadian Roofing Expo; each only if its page exists). US values are checked
+  unchanged after the save.
 
-The migration doesn't do this, so on Production the provinces stay US-only. Either run
-the same change once after the deploy (a script like the Phase 2 one, dry run first, or
-by hand in the admin), or leave it to the editors. `docs/localization.md` says the
-provinces are "set to Canada", so if the step doesn't run, change that line.
+The migration doesn't do this, so on Production the provinces stay US-only. If the
+client approves, run it once after the deploy:
+
+1. Dry run, which prints the database host and every planned change:
+   `npx payload run scripts/canada-content.mjs -- --with-home`
+2. Apply, with `--host` set to the start of the Production host (`ep-rough-field-bc11u8x7`):
+   `npx payload run scripts/canada-content.mjs -- --with-home --apply --host=ep-rough-field-bc11u8x7`
+   (the `--` is needed, or `payload run` drops the flags and only a dry run happens).
+3. The script runs outside the site, so the pages don't refresh on their own: save Home
+   settings once in the admin (no change needed), which refreshes every page.
+
+Otherwise leave it to the editors; `docs/localization.md` says the provinces are "set to
+Canada", so if the step doesn't run, change that line. After the step, the US Home
+settings' featured cities and footer states still list Vancouver, Mississauga, Ontario
+and British Columbia (now Canada-only, so left out on the US site and warned about in
+the admin); remove them from the US lists or leave them.
 
 ## After go-live (content, by the client)
 
