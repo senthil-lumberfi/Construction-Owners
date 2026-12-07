@@ -90,6 +90,10 @@ The sidebar warns when an item links to something that isn't available in the sa
 
 The homepage **quick links** (Home settings, under the search box) work the same way. The Canada site uses the US links until you edit them in Canada. A link to an event, guide, segment, state or province, or city goes to that item's page on each site, with its Canada address if it has one. On a site where the item isn't available, the link is left out. Today most of the US quick links point to US-only guides and cities, so the Canada homepage shows only "See the full calendar" until Canada links are added.
 
+Under every picker and quick link, a warning shows when the chosen item isn't on the site whose text you're editing. In Canada, for example: _"⚠ World of Concrete 2027 isn't on the Canada site, so this is hidden on /ca. Pick a Canadian item or tick Canada on that event."_ The same shows in the US text for Canada-only items. It appears for inherited US picks too, so you can see what Canada leaves out.
+
+**Hero event:** Canada uses the US hero event until you pick its own. If that event isn't on the Canada site, the Canada homepage shows the first featured event that is on it (by featured order) instead, and no hero only if there is none. The US homepage shows no hero when its hero event isn't on the US site.
+
 ## Publishing
 
 Publishing publishes **both countries' text together**. There's one draft and one published version per item, not a separate one per country. If the Canada text isn't ready, leave Canada unticked under Available in until it is.

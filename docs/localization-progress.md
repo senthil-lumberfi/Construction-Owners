@@ -193,6 +193,42 @@ rsvp_cancellations 2, event_subscriptions 0, guide_downloads 3, email_log 0, use
 redirects 0, `_events_v` 83). The test redirects were removed by the delete hook; the
 temporary admin's leftover preference row was deleted.
 
+### After Phase 7: picker warnings and the Canada hero
+
+| Commit    | What                                                                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `321f12f` | Warning under every picker whose item isn't on the edited site; Home quick links too (`/api/link-check`, staff only); `/ca` hero falls back to the first featured Canada event |
+
+Reported: Home settings in Canada showed "Inherited from US: World of Concrete 2027", a
+US-only event, and `/ca` hid the hero without saying why.
+
+- `src/plugins/link-availability.ts` adds `LinkAvailability` under every relationship to
+  a collection with "Available in", in those collections and the globals: Home hero
+  event, featured cities, footer states; guide segments, states and pinned events; event
+  city, state and segment; city state. Records (visitors, RSVPs, email log) get none.
+  It warns only when the item being edited is itself on that site. Wording in
+  `src/lib/link-warning.ts` (7 unit tests).
+- Quick links (typed paths) ask `/api/link-check`, which uses the homepage's
+  `sitePathFor`, so the warning matches what the site does (403 when signed out).
+- Hero: on non-US sites, a hero event not on that site is replaced by the first featured
+  event on it (featured order, then date); no hero only if there's none. The US rule is
+  unchanged. Help text updated; no schema change, no migration.
+
+Tested on the preview (temporary admin, every edit reverted):
+
+- Canada Home settings: the hero warning ("…so /ca shows the first featured Canadian
+  event in the hero instead…"), plus quick links to US-only guides and Las Vegas, and
+  the inherited US featured cities and footer states.
+- US Home settings: warnings for Canada-only Vancouver, Mississauga, Ontario and British
+  Columbia. "Canadian Roofing Expo 2027" in the US locale: Mississauga and Ontario.
+- `/ca` had no hero (no featured Canada event). A Canada-only featured copy
+  (`test-ca-hero-expo`, made with "Duplicate as Canada event") became the `/ca` hero;
+  the US hero stayed World of Concrete. Picking it as Canada's own hero removed the
+  warning; reverted (Canada stored empty again, inheriting). Copy deleted: no hero on
+  `/ca` again.
+- Counts identical before and after (67 tables); temporary admin and its preference
+  removed.
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
