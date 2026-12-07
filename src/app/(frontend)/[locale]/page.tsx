@@ -13,6 +13,7 @@ import type { Metadata } from 'next'
 import { routesFor } from '@/lib/routes'
 import { resolveSeo } from '@/lib/seo'
 import { pageKey } from '@/lib/indexable'
+import { sitePathFor } from '@/lib/locale-pages'
 import { siteLocale } from '@/lib/site-locale'
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
@@ -41,12 +42,22 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const home = await getHomeData(locale)
   const c = home.copy.sections
   const show = home.showOn
+  // Canada inherits the US quick links: each follows its item to this site, or is
+  // left out when the item isn't on this site.
+  const quickLinks = (
+    await Promise.all(
+      home.quickLinks.map(async (q) => {
+        const path = await sitePathFor(q.path, locale)
+        return path ? { ...q, path } : null
+      }),
+    )
+  ).filter((q) => q !== null)
   return (
     <>
       <Hero
         eventCount={home.eventCount}
         hero={home.hero}
-        quickLinks={home.quickLinks}
+        quickLinks={quickLinks}
         copy={home.copy.hero}
       />
       {show.featured && <FeaturedEvents events={home.featured} copy={home.copy.featured} />}

@@ -13,7 +13,7 @@ import {
   getRegionsWithCounts,
   getSegments,
 } from './data'
-import { PATH_SEGMENTS, docPath, type DocKind } from './locale-paths'
+import { PATH_SEGMENTS, docPath, localizePath, type DocKind } from './locale-paths'
 import { DEFAULT_LOCALE, LOCALE_CODES, prefixOf, type Locale } from './locales'
 
 /** IDs of the documents of `kind` that use `slug` in any locale (published or not). */
@@ -40,6 +40,24 @@ export async function idsForSlug(kind: DocKind, slug: string): Promise<string[]>
 export async function pageFor(locale: Locale, kind: DocKind, id: string): Promise<string | null> {
   const slug = await slugOn(locale, kind, id)
   return slug ? docPath(kind, slug, locale) : null
+}
+
+/**
+ * An editor-typed internal path (Home quick links) as a link on `locale`'s site. An
+ * item's path follows the item to this site's own slug; null when the item has no page
+ * here, so the link is left out instead of leading to a 404. Other paths only get the
+ * site's prefix.
+ */
+export async function sitePathFor(path: string, locale: Locale): Promise<string | null> {
+  const doc = parseDocPath(path)
+  if (!doc) return localizePath(path, locale)
+  const cut = path.search(/[?#]/)
+  const suffix = cut < 0 ? '' : path.slice(cut)
+  for (const id of await idsForSlug(doc.kind, doc.slug)) {
+    const url = await pageFor(locale, doc.kind, id)
+    if (url) return url + suffix
+  }
+  return null
 }
 
 async function slugOn(locale: Locale, kind: DocKind, id: string): Promise<string | null> {
