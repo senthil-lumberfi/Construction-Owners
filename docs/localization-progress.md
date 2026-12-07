@@ -1,12 +1,12 @@
 # Localization (US / Canada): progress
 
 Internal working notes for the `localization` branch. Not a client document (the
-client-facing guide will be `docs/localization.md`, Phase 6).
+client-facing guide is `docs/localization.md`).
 
 Spec: `design/prompt-localization-us-ca.md` (kept in the main project folder, untracked).
 Re-read this file and the spec at the start of every phase.
 
-Last updated: 2026-12-07, after Phase 4.
+Last updated: 2026-12-07, after Phases 5 and 6.
 
 ## Where things are
 
@@ -14,7 +14,9 @@ Last updated: 2026-12-07, after Phase 4.
   folder, `main`, Production and the main database are never touched.
 - Preview: https://construction-events-git-localization-nimesh23.vercel.app
 - `main` tip at the last merge check: `41aa02d` (nothing new to merge at the start of
-  Phases 3 and 4).
+  Phases 3, 4 and 5).
+- `main`'s two bug fixes (unsubscribe-undo, duplicate RSVP) weren't on `origin/main` or
+  local `main` at the start of Phase 5. Merge them at the start of Phase 7.
 - Nothing is merged into `main`, no PR is open and nothing is deployed to Production.
   All of that waits for an explicit OK.
 
@@ -94,6 +96,41 @@ page carries only its own tag; sitemap 135 URLs (28 Canada, 40 with alternates);
 images 200 `image/png`, tampered or other-locale signatures 404; event JSON-LD has
 `inLanguage` and the right country; robots.txt unchanged.
 
+### Phase 5: other integrations
+
+| Commit    | What                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `86c8db3` | "How Canada works" note above the admin dashboard                                                                                     |
+| `ad8b0fb` | "Duplicate as Canada event" in the event sidebar (`POST /api/events/:id/duplicate-canada`, rules in `src/lib/canada-copy.ts`)         |
+| `a5ded91` | Deleting an item drops redirects to every locale's address (found by the revalidation test: a separate Canada slug kept its redirect) |
+| `cafc32f` | Payload types regenerated for the Phase 4 help text                                                                                   |
+
+- **Webflow news sync:** doesn't exist (no news collection or sync), skipped. If it's
+  built later, add a US / Canada / both tag field and filter on it.
+- **Cron reminders:** re-checked, no change needed. Each recipient's locale comes from
+  their RSVP or subscription; text, links and footer follow it, and an event taken off
+  that site links to the other site.
+- **Revalidation:** tested on the preview with a `test-reval` event made and edited
+  through the preview's API (temporary admin): a US edit updated both `/events/…` and
+  `/ca/events/…` (Canada inheriting); a Canada edit updated only `/ca`; a Canada slug
+  change redirected the old `/ca` address only; a US slug change redirected the old US
+  address only. No redirect left after the delete (once `a5ded91` is deployed).
+- Redirects answer **308**, not 301 (`permanentRedirect()` in `src/lib/redirects.ts`,
+  same as on `main`). Google treats both as permanent. Left as is.
+- "Duplicate as Canada event" tested on the localization DB through the real handler
+  (19 checks): staff only, Canada text = US text, `<slug>-canada` (then `-canada-2`),
+  Canada only, draft, no gallery, news and videos copied, not featured, no custom
+  canonical, US locale empty, source unchanged, refused for Canada-only events, no RSVPs,
+  subscribers or redirects added. Copies deleted.
+- The Canada copy keeps the US city and state, so the sidebar shows the cross-link warning
+  until a Canadian city and province are picked (intended: the editor changes them).
+
+### Phase 6: documentation
+
+| Commit    | What                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
+| `cbc342d` | `docs/localization.md` (client guide) and item 24 in `docs/differences-from-design.md` |
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
@@ -113,6 +150,9 @@ images 200 `image/png`, tampered or other-locale signatures 404; event JSON-LD h
 - `EMAIL_TEST_RECIPIENTS` is set on Preview (branch `localization`). Skipped sends are
   written to the email log so they show in the admin.
 - Emails go only to `EMAIL_TEST_RECIPIENTS` while testing.
+- Webflow news sync: skip; if built later, add a US / Canada / both tag.
+- "Duplicate as Canada event": US text into the Canada locale, Canada only, draft,
+  `<slug>-canada`, no RSVPs, subscribers or gallery; opens the new draft.
 
 ## Decisions (implementation, made along the way)
 
@@ -128,6 +168,11 @@ images 200 `image/png`, tampered or other-locale signatures 404; event JSON-LD h
 - A later real send takes over a skipped email-log row.
 - Restoring a profile from the browser keeps the stored opt-in (it can't undo an
   unsubscribe or count as Canada consent).
+- The Canada copy also leaves out the featured flag and a custom canonical URL (it would
+  point Google at the US page). It's refused for Canada-only events (no US version), and
+  the button is disabled while the form has unsaved changes.
+- Redirect cleanup on delete uses each locale's own slug (or the US slug it falls back
+  to), so it never removes another item's redirect.
 
 ## Open items
 
@@ -145,42 +190,20 @@ images 200 `image/png`, tampered or other-locale signatures 404; event JSON-LD h
 - Rollback after the merge needs a Neon restore, not a git revert (the migrations move
   content into locales).
 
-## Row counts after Phase 4 cleanup
+## Row counts after Phase 5 and 6 cleanup
 
 events 43, guides 7, segments 10, visitors 2, rsvps 4, rsvp_cancellations 2,
 event_subscriptions 0, guide_downloads 3, email_log 0, users 1, redirects 0,
-`_events_v` 83.
+`_events_v` 83. Every table matches the end of Phase 4.
 
 ## Still to do
 
-### Phase 5: other integrations
-
-- **Webflow news sync:** not built. No news collection or sync exists, so there's
-  nothing to tag; report that and ask whether to add the country tag field later.
-- **Cron reminders:** already use the RSVP locale for text and links (Phase 3). Re-check
-  only.
-- **Revalidation:** content changes call `revalidatePath('/', 'layout')`, which covers
-  both sites and old slugs, plus the banner rotation per locale. Confirm both locale
-  paths and old-slug 301s update without a redeploy.
-- **Admin:** keep the admin in English. Add a short "How Canada works" note to the
-  dashboard and to an admin guide in `docs/` (none exists yet).
-
-### Phase 6: documentation
-
-- `docs/localization.md`, client-facing, plain English, no internal notes: making an item
-  US-only, Canada-only or both; editing Canada text and slugs with the locale switcher;
-  inheritance and Reset to US; Show on for sections.
-- Limitations: shared facts (dates, venue, images, links, status; a different Canada
-  date or venue means a separate Canada-only event); both locales publish together; one
-  locale at a time in the editor; duplicate-content risk; geo detection is only a
-  suggestion bar; currency and units typed by hand; shared visitors and global
-  unsubscribe; rollback needs a Neon restore; legal notes (CASL, PIPEDA and a privacy
-  policy update, Quebec French rules; not legal advice).
-- Add a summary item to `docs/differences-from-design.md` for the switcher, the geo bar
-  and the breadcrumbs.
-
 ### Phase 7: test, then push the branch
 
+- First merge `main`, including its two bug fixes (unsubscribe-undo, duplicate RSVP)
+  once they're on `origin/main`.
+- Also check on the preview: the "How Canada works" note and "Duplicate as Canada
+  event" in the real admin (opens the Canada draft).
 - On the localization database only, create `test-*` fixtures and run the spec's 15
   checks (US-only and Canada-only events with cross-links, different Canada title and
   slug, fallback text, `/ca/provinces/ontario` with a Canada city, per-site home
