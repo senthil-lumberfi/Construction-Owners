@@ -238,7 +238,7 @@ export interface Event {
    */
   coverageUrl?: string | null;
   /**
-   * Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty.
+   * Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   about?: string | null;
   /**
@@ -413,7 +413,7 @@ export interface Event {
     };
   };
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Event name} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the start of “About the event”. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Event name} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the start of “About the event”. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -423,7 +423,7 @@ export interface Event {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -496,7 +496,7 @@ export interface City {
    */
   availableIn: ('us' | 'ca')[];
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{City name} construction events and trade shows, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{City name} construction events and trade shows, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -506,7 +506,7 @@ export interface City {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -550,7 +550,7 @@ export interface Region {
    */
   availableIn: ('us' | 'ca')[];
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “Construction events in {Name}, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “Construction events in {Name}, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -560,7 +560,7 @@ export interface Region {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -644,7 +644,7 @@ export interface Segment {
    */
   slug?: string | null;
   /**
-   * One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty.
+   * One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   description?: string | null;
   /**
@@ -668,7 +668,7 @@ export interface Segment {
    */
   availableIn: ('us' | 'ca')[];
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Segment name} events in 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the segment description. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Segment name} events in 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the segment description. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -678,7 +678,7 @@ export interface Segment {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -714,7 +714,7 @@ export interface Guide {
    */
   tag?: string | null;
   /**
-   * Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty.
+   * Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   intro?: string | null;
   /**
@@ -787,7 +787,7 @@ export interface Guide {
    */
   slug?: string | null;
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Guide title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the intro. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Guide title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the intro. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -797,7 +797,7 @@ export interface Guide {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -1188,7 +1188,7 @@ export interface Page {
    */
   availableIn: ('us' | 'ca')[];
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Page title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the default meta description from “SEO defaults”. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Page title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the default meta description from “SEO defaults”. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -1198,7 +1198,7 @@ export interface Page {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -2430,7 +2430,7 @@ export interface SiteSetting {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
