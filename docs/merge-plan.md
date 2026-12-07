@@ -104,10 +104,10 @@ client approves, run it once after the deploy:
    settings once in the admin (no change needed), which refreshes every page.
 
 Otherwise leave it to the editors; `docs/localization.md` says the provinces are "set to
-Canada", so if the step doesn't run, change that line. After the step, the US Home
-settings' featured cities and footer states still list Vancouver, Mississauga, Ontario
-and British Columbia (now Canada-only, so left out on the US site and warned about in
-the admin); remove them from the US lists or leave them.
+Canada", so if the step doesn't run, change that line. `--with-home` also removes the
+cities and states that are no longer on the US site (Vancouver, Mississauga, Ontario,
+British Columbia on today's data) from the US featured cities and footer states; the US
+site already leaves them out, so its output doesn't change.
 
 ## After go-live (content, by the client)
 

@@ -14,12 +14,15 @@
 //   - Canadian provinces and territories: Available in = Canada only
 //   - cities: the same as their province or state
 //   - events in Canada: Available in = US and Canada
-// With --with-home, Home settings in the CANADA locale only (US values untouched):
+// With --with-home, Home settings in the CANADA locale:
 //   - hero event: BUILDEX Vancouver (if it's published and on the Canada site)
 //   - featured cities: Canadian cities with published Canada events (most events first)
 //   - footer states: provinces with published Canada events (most events first)
 //   - quick links: All events in Canada, Ontario, British Columbia, Canadian Roofing Expo
 //     (each only if its page exists on the Canada site)
+// and in the US locale only this: cities and states that aren't on the US site are
+// removed from the US featured cities and footer states (the US site already leaves
+// them out, so its output doesn't change). The US hero and quick links are untouched.
 import { getPayload } from 'payload'
 
 import config from '../src/payload.config.ts'
@@ -151,18 +154,45 @@ if (withHome) {
   )
   note(`home (Canada) quick links: ${quickLinks.map((q) => `${q.label} -> ${q.path}`).join(' | ')}`)
 
+  // US locale: drop cities and states that aren't on the US site (Canada-only after the
+  // step above) from the US featured cities and footer states. The US site leaves them
+  // out already, so its output doesn't change; the admin stops warning about them.
   const usBefore = await payload.findGlobal({ slug: 'home-settings', locale: 'us', depth: 0 })
+  const idOf = (v) => String(v && typeof v === 'object' ? v.id : v)
+  const onUs = (avail) => (avail ?? []).includes('us')
+  const usCities = (usBefore.featuredCities ?? []).map(idOf)
+  const usStates = (usBefore.footerStates ?? []).map(idOf)
+  const keepCities = usCities.filter((id) => onUs(plannedCity.get(id)?.availableIn))
+  const keepStates = usStates.filter((id) => onUs(regionAvail.get(id)))
+  const nameOf = (list, id) => list.find((d) => String(d.id) === id)?.name ?? id
+  const droppedCities = usCities.filter((id) => !keepCities.includes(id))
+  const droppedStates = usStates.filter((id) => !keepStates.includes(id))
+  const usData = {
+    ...(droppedCities.length ? { featuredCities: keepCities.map(Number) } : {}),
+    ...(droppedStates.length ? { footerStates: keepStates.map(Number) } : {}),
+  }
+  const cityList = [...plannedCity.values()]
+  note(
+    `home (US) featured cities: remove ${droppedCities.map((id) => nameOf(cityList, id)).join(', ') || 'nothing'}`,
+  )
+  note(
+    `home (US) footer states: remove ${droppedStates.map((id) => nameOf(regions, id)).join(', ') || 'nothing'}`,
+  )
+
   if (apply) {
     await payload.updateGlobal({ slug: 'home-settings', locale: 'ca', data, depth: 0 })
+    if (Object.keys(usData).length)
+      await payload.updateGlobal({ slug: 'home-settings', locale: 'us', data: usData, depth: 0 })
     const usAfter = await payload.findGlobal({ slug: 'home-settings', locale: 'us', depth: 0 })
-    const pick = (h) =>
-      JSON.stringify([
-        h.heroEvent,
-        h.featuredCities,
-        h.footerStates,
-        h.quickLinks?.map((q) => [q.label, q.path]),
-      ])
-    console.log('US home settings unchanged:', pick(usBefore) === pick(usAfter))
+    const rest = (h) =>
+      JSON.stringify([idOf(h.heroEvent), h.quickLinks?.map((q) => [q.label, q.path])])
+    const lists = (h) =>
+      JSON.stringify([(h.featuredCities ?? []).map(idOf), (h.footerStates ?? []).map(idOf)])
+    console.log('US hero and quick links unchanged:', rest(usBefore) === rest(usAfter))
+    console.log(
+      'US lists are the planned ones:',
+      lists(usAfter) === JSON.stringify([keepCities, keepStates]),
+    )
   }
 }
 

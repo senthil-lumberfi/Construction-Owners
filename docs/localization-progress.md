@@ -6,7 +6,7 @@ client-facing guide is `docs/localization.md`).
 Spec: `design/prompt-localization-us-ca.md` (kept in the main project folder, untracked).
 Re-read this file and the spec at the start of every phase.
 
-Last updated: 2026-12-07, after Phase 7.
+Last updated: 2026-12-07, after Phase 7 and the follow-ups. **Parked** until you say otherwise.
 
 ## Where things are
 
@@ -16,6 +16,8 @@ Last updated: 2026-12-07, after Phase 7.
 - `main` tip at the last merge: `d4baab0` (merged at the start of Phase 7, `59ca482`).
 - Nothing is merged into `main`, no PR is open and nothing is deployed to Production.
   All of that waits for an explicit OK. The steps are in `docs/merge-plan.md`.
+- **Status: parked.** Phases 1 to 7 and the follow-ups below are done and pushed; the
+  preview is ready for the client review. No further work until you say so.
 
 ## Database host check
 
@@ -193,6 +195,36 @@ rsvp_cancellations 2, event_subscriptions 0, guide_downloads 3, email_log 0, use
 redirects 0, `_events_v` 83). The test redirects were removed by the delete hook; the
 temporary admin's leftover preference row was deleted.
 
+### Since Phase 7: summary
+
+| Commit     | What                                                                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `321f12f`  | Warning under every picker (and Home quick link) whose item isn't on the edited site; `/ca` hero falls back to the first featured Canada event |
+| `37209c8`  | Sidebar link list removed (field warnings replace it); hero warning under the "Inherited from US" tag                                          |
+| `674c131`  | `scripts/canada-content.mjs`: Phase 2 Canada content change, plus `--with-home`                                                                |
+| this round | `--with-home` also removes cities and states that aren't on the US site from the US featured cities and footer states; applied here            |
+
+- **Picker warnings:** "⚠ X isn't on the Canada site, so this is hidden on /ca. Pick a
+  Canadian item or tick Canada on that event." (and the US version for Canada-only
+  items), under Home hero, featured cities, footer states, quick links; guide segments,
+  states and pinned events; event city, state and segment; city state.
+- **Hero:** on `/ca`, a hero event not on Canada falls back to the first featured Canada
+  event; none only if there's none. On this DB Canada now has its own pick (BUILDEX
+  Vancouver), because featuring BUILDEX would also have changed the US home.
+- **Home content (localization DB):** Canada locale filled in; the US lists no longer
+  hold Canada-only items. The US home output is unchanged throughout.
+- **Script:** `npx payload run scripts/canada-content.mjs -- [--with-home] [--apply --host=<db host prefix>]`
+  - always: provinces Canada only; cities follow their province or state; events in
+    Canada on both sites;
+  - `--with-home`, Canada locale: hero BUILDEX Vancouver, featured cities and footer
+    provinces with published Canada events (most events first), 4 Canada quick links
+    (each only if its page exists);
+  - `--with-home`, US locale: removes cities and states not on the US site from the US
+    featured cities and footer states; US hero and quick links untouched (checked after
+    saving);
+  - dry run by default; `--apply` needs a matching `--host`; the `--` is needed or
+    `payload run` drops the flags.
+
 ### After Phase 7: picker warnings and the Canada hero
 
 | Commit    | What                                                                                                                                                                           |
@@ -265,6 +297,20 @@ Checked on the preview after the deploy:
 - Event editor: the sidebar list is gone; the field warnings remain.
 - Temporary admin and its preference removed.
 
+### US home lists cleaned up
+
+Applied with `--with-home --apply --host=ep-damp-recipe-bcik0l85` (the Canada values were
+set again, unchanged). Home settings, **US locale**:
+
+- Featured cities: removed **Vancouver** and **Mississauga**. Now Las Vegas, Orlando, New
+  Orleans, San Antonio, Chicago, Indianapolis, Fort Worth, Grapevine, Phoenix.
+- Footer states: removed **Ontario** and **British Columbia**. Now Nevada, Texas,
+  Florida, Louisiana, California, Illinois, Indiana.
+- US hero (World of Concrete) and quick links unchanged (the script checked both).
+- Only `home_settings_rels` changed (27 → 23).
+- They were Canada-only, so the US site already left them out: the US home output is the
+  same (checked on the preview below). The US Home settings no longer show warnings.
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
@@ -287,6 +333,12 @@ Checked on the preview after the deploy:
 - Webflow news sync: skip; if built later, add a US / Canada / both tag.
 - "Duplicate as Canada event": US text into the Canada locale, Canada only, draft,
   `<slug>-canada`, no RSVPs, subscribers or gallery; opens the new draft.
+- Picker warnings under each field; the sidebar link list is dropped.
+- Canada hero: falls back to the first featured Canada event when the hero isn't on
+  Canada (US rule unchanged). For the review, Canada picks its own hero (BUILDEX
+  Vancouver) instead of featuring it, because "featured" is shared with the US.
+- Canada home content and the US list cleanup are in `scripts/canada-content.mjs
+--with-home`, to run after a merge only if the client approves.
 
 ## Decisions (implementation, made along the way)
 
@@ -319,9 +371,12 @@ Checked on the preview after the deploy:
 - `mcaa-mason-convention` was published in the admin at 08:19 UTC on 2026-12-07, not by
   me (`_events_v` 82 → 83). Left alone.
 - **Canada content step on Production** (see `docs/merge-plan.md`): the migration leaves
-  provinces, Canadian cities and Canadian events US-only. Run the Phase 2 content change
-  once after the merge, or leave it to editors (then fix the "set to Canada" line in
+  provinces, Canadian cities and Canadian events US-only. Run
+  `scripts/canada-content.mjs -- --with-home` (dry run, then `--apply --host=...`) once
+  after the merge, or leave it to editors (then fix the "set to Canada" line in
   `docs/localization.md`).
+- Canada's "Coming up next" starts with MCAA Annual Convention (Las Vegas): the event
+  published in the admin on 2026-12-07 is available in both countries. Client's call.
 - **Postal address** is missing in Site settings; every email footer needs one (CASL).
 - The event page sends the whole event, gallery included, to the "Planning to attend?"
   box, so a gallery hidden on Canada is still in the page data (not shown). Same on
@@ -332,5 +387,9 @@ Checked on the preview after the deploy:
 
 ## Still to do
 
-- Your review of the preview. Then, only after the client's OK, the merge in
-  `docs/merge-plan.md` (remove the build guard first).
+Parked. When you pick it up again:
+
+- Your and the client's review of the preview.
+- Only after the client's OK: merge `main` in again, then the merge in
+  `docs/merge-plan.md` (remove the build guard first; run `canada-content.mjs` after
+  the deploy if wanted).
