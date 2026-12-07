@@ -156,7 +156,7 @@ function VisitorStateProvider({
       if (s.known) return true
       // A profile saved in this browser but no cookie (cleared or expired): restore it.
       if (s.me) {
-        const res = await saveProfile({ profile: s.me })
+        const res = await saveProfile({ profile: s.me, restore: true })
         if (res.ok) {
           visitorStore.setProfile(s.me)
           return true

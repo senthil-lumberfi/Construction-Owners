@@ -27,6 +27,7 @@ import type { City, Event as EventDoc, Region, Visitor } from '@/payload-types'
 import { getPayloadClient } from './cms'
 import { range } from './dates'
 import { siteUrl } from './site-url'
+import { isUniqueError } from './unique-error'
 import { oneClickUrl, unsubscribeUrl, type UnsubscribeKind } from './unsubscribe'
 import { addressLines, socialLinks, socialUrls } from '@/lib/social'
 
@@ -151,7 +152,7 @@ export async function sendTracked(args: SendArgs): Promise<SendResult> {
     })
     logId = log.id
   } catch (err) {
-    if (/unique|duplicate|already/i.test(String(err))) return 'duplicate'
+    if (isUniqueError(err)) return 'duplicate'
     throw err
   }
 

@@ -13,8 +13,10 @@ import { getDeviceState, getEventGoingSummary } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
 import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@/lib/email'
 import { monthIndex } from '@/lib/dates'
+import { optInFields } from '@/lib/opt-in'
 import { routes } from '@/lib/routes'
 import type { DeviceState, GoingSummary } from '@/lib/types'
+import { isUniqueError } from '@/lib/unique-error'
 import { cancelSchema, profileSchema, subscribeSchema } from '@/lib/validators'
 import {
   getDeviceVisitors,
@@ -78,9 +80,13 @@ function revalidateEventPages(e: EventDoc) {
 /**
  * Creates or updates the visitor by (lowercase) email, one record per email, and adds
  * it to this device's `visitor_id` cookie list.
+ *
+ * `restore` re-sends a profile saved in this browser (no form shown): it never
+ * changes the stored email opt-in, so a stale copy can't undo an unsubscribe.
  */
 async function upsertVisitor(
   raw: unknown,
+  { restore = false }: { restore?: boolean } = {},
 ): Promise<ActionResult<{ visitorId: number; email: string; deviceIds: number[] }>> {
   const parsed = profileSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
@@ -113,15 +119,8 @@ async function upsertVisitor(
     role: p.role,
     fieldEmployees: p.fieldEmployees,
     mainSegment,
-    emailOptIn: p.emailOptIn,
-    // Record when they opted in (keep the first opt-in date).
-    optInAt: p.emailOptIn ? (existing?.optInAt ?? new Date().toISOString()) : null,
+    ...optInFields(p.emailOptIn, existing, { restore }),
     unsubscribeToken: existing?.unsubscribeToken || newToken(),
-    // Opting in again re-enables email after an unsubscribe (not after a bounce).
-    emailStatus:
-      p.emailOptIn && existing?.emailStatus === 'unsubscribed'
-        ? 'ok'
-        : (existing?.emailStatus ?? 'ok'),
   }
   const visitor = existing
     ? await payload.update({ collection: 'visitors', id: existing.id, data, depth: 0 })
@@ -143,10 +142,12 @@ async function upsertVisitor(
 export async function saveProfile(input: {
   profile: unknown
   website?: string
+  /** Re-sending a profile saved in this browser (no form was shown). */
+  restore?: boolean
 }): Promise<ActionResult> {
   if (input.website) return { ok: true }
   try {
-    const res = await upsertVisitor(input.profile)
+    const res = await upsertVisitor(input.profile, { restore: input.restore === true })
     return res.ok ? { ok: true } : res
   } catch (err) {
     console.error('saveProfile failed', err)
@@ -191,7 +192,7 @@ export async function markGoing(input: {
         await runAfterResponse(() => sendConfirmation(visitorId, event.id))
       } catch (err) {
         // A double click can race the unique (visitor, event) index: already saved.
-        if (!/unique|duplicate/i.test(String(err))) throw err
+        if (!isUniqueError(err)) throw err
         already = true
       }
     }
@@ -311,7 +312,7 @@ export async function restoreGoing(input: {
     try {
       await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
     } catch (err) {
-      if (!/unique|duplicate/i.test(String(err))) throw err
+      if (!isUniqueError(err)) throw err
     }
     revalidateEventPages(event)
     return {
