@@ -6,19 +6,16 @@ client-facing guide is `docs/localization.md`).
 Spec: `design/prompt-localization-us-ca.md` (kept in the main project folder, untracked).
 Re-read this file and the spec at the start of every phase.
 
-Last updated: 2026-12-07, after Phases 5 and 6.
+Last updated: 2026-12-07, after Phase 7.
 
 ## Where things are
 
 - Branch: `localization`, in the worktree `construction-events-localization`. The main
   folder, `main`, Production and the main database are never touched.
 - Preview: https://construction-events-git-localization-nimesh23.vercel.app
-- `main` tip at the last merge check: `41aa02d` (nothing new to merge at the start of
-  Phases 3, 4 and 5).
-- `main`'s two bug fixes (unsubscribe-undo, duplicate RSVP) weren't on `origin/main` or
-  local `main` at the start of Phase 5. Merge them at the start of Phase 7.
+- `main` tip at the last merge: `d4baab0` (merged at the start of Phase 7, `59ca482`).
 - Nothing is merged into `main`, no PR is open and nothing is deployed to Production.
-  All of that waits for an explicit OK.
+  All of that waits for an explicit OK. The steps are in `docs/merge-plan.md`.
 
 ## Database host check
 
@@ -134,6 +131,68 @@ images 200 `image/png`, tampered or other-locale signatures 404; event JSON-LD h
 | --------- | -------------------------------------------------------------------------------------- |
 | `cbc342d` | `docs/localization.md` (client guide) and item 24 in `docs/differences-from-design.md` |
 
+### Phase 7: test, then push
+
+| Commit    | What                                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
+| `59ca482` | Merge `origin/main` `d4baab0` (duplicate detection, opt-in kept on restore)                                |
+| `9eb34cd` | Home quick links follow their item to each site; dropped where the item isn't available (found by check 6) |
+
+Merge conflicts (3), all resolved toward the localization behaviour:
+
+- `actions/visitor.ts`: uses main's `optInFields` helper (and its tests). Canada keeps its
+  extra rule: a restored profile with nothing stored stays opted out, and CASL consent is
+  recorded only on a typed Canada opt-in, never on a restore.
+- `VisitorProvider.tsx`: `restore: true` plus the site's locale.
+- `email.tsx`: kept `claimLog`, which already used `isUniqueError`. `unique-error.ts`
+  and its test were identical on both sides.
+- `main` has no new migrations; the three localization migrations still run after main's 17.
+
+Fixtures (localization DB, Local API, all named `test-*`, no media uploaded): a US-only
+event, a Canada-only event made in the Canada locale only (Toronto, Ontario, linked to a
+US-only segment), an event on both sites with its own Canada title and slug and the
+gallery hidden on Canada, a both-sites event with no Canada text, a Canada-only and a
+both-sites banner, Home "Show on" changed for the test. Edits that need revalidation went
+through the running server's REST API as a temporary admin, like an editor's save.
+
+The spec's 15 checks, on a production build (`next start`) against the localization DB:
+
+1. US-only event: 200 on US; `/ca` 404 shows "This is listed on our US site" with the link; only `en-US` hreflang. **Pass**
+2. Canada-only event (no US fields): 200 on `/ca`; US 404 links to `/ca/...`; only `en-CA`. **Pass**
+3. Both sites, own Canada title and slug: both URLs, hreflang pair plus x-default, per-locale canonicals, the switcher jumps between them (and to `/ca` for a US-only item). **Pass**
+4. Empty Canada fields show the US text. **Pass**
+5. `/ca/provinces/ontario` lists the Toronto event and names the city; `/ca/cities/test-toronto` works; `/states/ontario` and `/cities/test-toronto` 404. **Pass**
+6. Segments Canada-only and Months US-only on Home; gallery shown on US, hidden on Canada (no Photos tab). **Pass**. Found a bug: Canada inherited the US quick links and `/ca/cities/las-vegas` was a 404. Fixed in `9eb34cd`.
+7. Banner rotation: US = Lumber + both banner; Canada = Canada-only + both, no Lumber. **Pass**
+8. RSVP on `/ca` with the opt-in ticked: the real email (fetched back from Resend) has the Canada title and only `/ca` links (event, `.ics?locale=ca`, My events, unsubscribe); My events lists both sites with "Site: Canada" / "Site: US" tags; un-going shows the reason dialog and the Undo toast, cancellation stored. **Pass**
+9. Canada alert: consent box unticked, refused without it, stored with time and `ca-alerts-2026-12` (country empty locally, no Vercel header); no box on US. **Pass**
+10. Slug change per locale: old Canada slug 308 on `/ca` only, old US slug 308 on US only, no cross-site redirect; the old inherited Canada address also redirects on `/ca`. **Pass**
+11. Breadcrumbs: visible trail and BreadcrumbList match, with each site's names and URLs (e.g. Home › Ontario › test-toronto on `/ca`). **Pass**
+12. Sitemap 142 URLs (32 Canada, 44 with alternates) with the fixtures; samples correct; Canada event JSON-LD `inLanguage` en-CA. **Pass**
+13. Geo bar with a mocked CA header on US: shown, links to the switcher, close remembered, no redirect; none on `/ca`; US header on `/ca` shows "Visiting from the US?". **Pass**
+14. Admin: the Canada-only event's sidebar warns "The segment 'test-us-segment' isn't available in Canada…"; the Canada page doesn't link the segment. **Pass**
+15. US pages (14 pages × 1280 and 390, after the fixtures were deleted): pixel-identical to the Phase 2 snapshot; only differences are Phase 4's hreflang and `inLanguage`. Against the pre-localization snapshot: the planned switcher and content changes only (Canadian provinces Canada-only on this DB). **Pass**
+
+Also checked:
+
+- Real admin (local): "How Canada works" on the dashboard; "Duplicate as Canada event"
+  opens the new Canada draft (`<slug>-canada`, Canada only, draft); copy deleted.
+- No horizontal overflow at 390 or 1280 on 12 Canada and US pages; screenshots reviewed.
+- Lint 0 errors (warnings only in the untracked scratch folder), typecheck, 97 unit
+  tests and `next build` pass.
+- `/events` is dynamic (`?q=`), so Next 16 streams its `<title>` and hreflang into the
+  body for browsers and Googlebot; Bingbot and Facebook get them in `<head>`. Documented
+  Next behaviour, left as is.
+- `robots.txt`: the US rules are unchanged; `/ca/my-events` and `/ca/unsubscribe` were
+  added in Phase 2 (the Phase 4 note "unchanged" meant no other change).
+- `scripts/db-counts.mjs`: read-only row counts and compare, for the merge.
+
+Row counts: before and after Phase 7 every one of the 67 tables is identical (events 43,
+guides 7, segments 10, regions 64, cities 26, media 5, banners 1, visitors 2, rsvps 4,
+rsvp_cancellations 2, event_subscriptions 0, guide_downloads 3, email_log 0, users 1,
+redirects 0, `_events_v` 83). The test redirects were removed by the delete hook; the
+temporary admin's leftover preference row was deleted.
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
@@ -187,33 +246,19 @@ images 200 `image/png`, tampered or other-locale signatures 404; event JSON-LD h
 - **Test versions and empty Canada rows** stay as they are (your call, no direct DB edits).
 - `mcaa-mason-convention` was published in the admin at 08:19 UTC on 2026-12-07, not by
   me (`_events_v` 82 → 83). Left alone.
-- Two bugs that exist on `main` are fixed only here: Payload unique-index errors weren't
-  recognised (double-click guards), and restoring a profile could undo an unsubscribe.
-  They reach `main` with the merge.
+- **Canada content step on Production** (see `docs/merge-plan.md`): the migration leaves
+  provinces, Canadian cities and Canadian events US-only. Run the Phase 2 content change
+  once after the merge, or leave it to editors (then fix the "set to Canada" line in
+  `docs/localization.md`).
+- **Postal address** is missing in Site settings; every email footer needs one (CASL).
+- The event page sends the whole event, gallery included, to the "Planning to attend?"
+  box, so a gallery hidden on Canada is still in the page data (not shown). Same on
+  `main`. Small follow-up: pass only the fields the box uses.
+- Segment cards say "1 events" (`{count} events`, same on `main`). Small follow-up.
 - Rollback after the merge needs a Neon restore, not a git revert (the migrations move
   content into locales).
 
-## Row counts after Phase 5 and 6 cleanup
-
-events 43, guides 7, segments 10, visitors 2, rsvps 4, rsvp_cancellations 2,
-event_subscriptions 0, guide_downloads 3, email_log 0, users 1, redirects 0,
-`_events_v` 83. Every table matches the end of Phase 4.
-
 ## Still to do
 
-### Phase 7: test, then push the branch
-
-- First merge `main`, including its two bug fixes (unsubscribe-undo, duplicate RSVP)
-  once they're on `origin/main`.
-- Also check on the preview: the "How Canada works" note and "Duplicate as Canada
-  event" in the real admin (opens the Canada draft).
-- On the localization database only, create `test-*` fixtures and run the spec's 15
-  checks (US-only and Canada-only events with cross-links, different Canada title and
-  slug, fallback text, `/ca/provinces/ontario` with a Canada city, per-site home
-  sections, gallery hidden on Canada, banners, Canada RSVP email and My events, CASL
-  consent, per-locale slug 301, breadcrumbs, sitemap and hreflang samples, geo bar with
-  a mocked header, cross-link warning, US pages pixel-identical).
-- 1280px and 390px checks; lint, typecheck, unit tests and build.
-- Delete all test data and report counts before and after.
-- Push `localization`, send the preview URL, a summary, the path segments and open
-  questions. No merge into `main`.
+- Your review of the preview. Then, only after the client's OK, the merge in
+  `docs/merge-plan.md` (remove the build guard first).

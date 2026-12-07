@@ -88,6 +88,8 @@ Banners also have **Available in**. The banner rotation on each site only uses t
 
 The sidebar warns when an item links to something that isn't available in the same country, for example a Canada event in a US-only segment or city. The site leaves those links out instead of linking to a page that doesn't exist. Make the linked item available in that country too, or pick another one.
 
+The homepage **quick links** (Home settings, under the search box) work the same way. The Canada site uses the US links until you edit them in Canada. A link to an event, guide, segment, state or province, or city goes to that item's page on each site, with its Canada address if it has one. On a site where the item isn't available, the link is left out. Today most of the US quick links point to US-only guides and cities, so the Canada homepage shows only "See the full calendar" until Canada links are added.
+
 ## Publishing
 
 Publishing publishes **both countries' text together**. There's one draft and one published version per item, not a separate one per country. If the Canada text isn't ready, leave Canada unticked under Available in until it is.
