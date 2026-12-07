@@ -181,16 +181,61 @@ export function blockDeleteWhileUsed(
   }
 }
 
+const slugsKey = (collection: string, id: number | string) =>
+  `slugsBeforeDelete:${collection}:${id}`
+
+/**
+ * Before a delete, remember the document's slug in every locale: the delete itself
+ * only sees the slug of the locale it runs in, and a Canada slug of its own would
+ * otherwise keep its redirects (see cleanRedirectsOnDelete).
+ */
+export const rememberSlugsOnDelete: CollectionBeforeDeleteHook = async ({
+  id,
+  req,
+  collection,
+}) => {
+  const doc = await req.payload
+    .findByID({
+      collection: collection.slug as CollectionSlug,
+      id,
+      locale: 'all',
+      depth: 0,
+      req,
+    })
+    .catch(() => null)
+  const slug = (doc as { slug?: unknown } | null)?.slug
+  if (slug && typeof slug === 'object') req.context[slugsKey(collection.slug, id)] = slug
+}
+
+/** The page's path in each locale: its own slug there, or the US slug it falls back to. */
+export function pathsPerLocale(
+  kind: DocKind,
+  slugs: Partial<Record<Locale, string | null | undefined>>,
+): string[] {
+  return LOCALE_CODES.flatMap((l) => {
+    const slug = slugs[l] || slugs[DEFAULT_LOCALE]
+    return slug ? [docPath(kind, slug, l)] : []
+  })
+}
+
 /**
  * After a delete, drop redirects that lead to the deleted page (they would 404),
  * whether they point at its address in any locale or at the document itself.
  */
 export function cleanRedirectsOnDelete(kind: DocKind): CollectionAfterDeleteHook {
-  return async ({ doc, req, collection }) => {
-    if (doc?.slug) {
+  return async ({ id, doc, req, collection }) => {
+    const remembered = req.context[slugsKey(collection.slug, id)] as
+      Partial<Record<Locale, string | null>> | undefined
+    // Without remembered slugs (the lookup failed): the slug the delete saw, as before.
+    const paths = remembered
+      ? pathsPerLocale(kind, remembered)
+      : doc?.slug
+        ? LOCALE_CODES.map((l) => docPath(kind, doc.slug, l))
+        : []
+    if (paths.length) {
       await req.payload.delete({
         collection: 'redirects',
-        where: { 'to.url': { in: LOCALE_CODES.map((l) => docPath(kind, doc.slug, l)) } },
+        where: { 'to.url': { in: paths } },
         req,
       })
     }

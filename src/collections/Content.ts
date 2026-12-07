@@ -15,6 +15,7 @@ import {
   cleanRedirectsOnDelete,
   isAdmin,
   redirectOnSlugChange,
+  rememberSlugsOnDelete,
   revalidateAfterChange,
   revalidateAfterDelete,
   slugField,
@@ -186,6 +187,7 @@ export const Guides: CollectionConfig = {
   hooks: {
     beforeChange: [singleTop10],
     afterChange: [revalidateAfterChange, redirectOnSlugChange('guides')],
+    beforeDelete: [rememberSlugsOnDelete],
     afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('guides')],
   },
 }

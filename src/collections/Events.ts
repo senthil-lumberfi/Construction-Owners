@@ -7,6 +7,7 @@ import {
   isAdmin,
   publishedOrStaff,
   redirectOnSlugChange,
+  rememberSlugsOnDelete,
   revalidateAfterChange,
   revalidateAfterDelete,
   slugField,
@@ -314,7 +315,7 @@ export const Events: CollectionConfig = {
   hooks: {
     beforeChange: [captureBeforePublish],
     afterChange: [revalidateAfterChange, redirectOnSlugChange('events'), notifyOnChange],
-    beforeDelete: [prepareEventDelete],
+    beforeDelete: [prepareEventDelete, rememberSlugsOnDelete],
     afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('events')],
   },
 }
