@@ -11,6 +11,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 
 import type { SpotShape } from '@/lib/types'
+import { useCurrentLocale } from '@/lib/use-routes'
 import { cn } from '@/lib/utils'
 
 import { BannerView } from './BannerView'
@@ -30,10 +31,11 @@ export function BannerSpotClient({
   const ref = useRef<HTMLDivElement>(null)
   // A new page (client-side navigation) gets new picks.
   const pathname = usePathname()
+  const locale = useCurrentLocale()
   useEffect(() => {
     const el = ref.current
-    return el ? registerSpot(id, el, shape) : undefined
-  }, [id, shape, pathname])
+    return el ? registerSpot(id, el, shape, locale) : undefined
+  }, [id, shape, pathname, locale])
   // Server and hydration render: undefined (the empty reserved box).
   const pick = useSyncExternalStore(
     subscribe,

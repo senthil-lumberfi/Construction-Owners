@@ -3,6 +3,8 @@
  * (`adHTML`); image banners fill the box (cropped to fit, centred) with the wide image,
  * or the sidebar image in narrow spots. Links carry rel="sponsored" (spec §5).
  */
+import { useTranslations } from 'next-intl'
+
 import type { Banner, ImageBanner } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -23,8 +25,9 @@ export function BannerView({
   /** Picked for a narrow spot (sidebar or phone): image banners use the sidebar image. */
   narrow?: boolean
 }) {
-  const label = b.showLabel ? <span className="spon">Sponsored</span> : null
-  const aria = b.showLabel ? 'Sponsored' : 'Banner'
+  const t = useTranslations('banner')
+  const label = b.showLabel ? <span className="spon">{t('sponsored')}</span> : null
+  const aria = b.showLabel ? t('sponsored') : t('banner')
 
   if (b.kind === 'text') {
     return (
@@ -37,7 +40,7 @@ export function BannerView({
         </div>
         {b.linkUrl ? (
           <a className="btn" href={b.linkUrl} {...linkProps(b)}>
-            {b.buttonLabel || 'Learn more'}
+            {b.buttonLabel || t('learnMore')}
           </a>
         ) : null}
       </aside>
