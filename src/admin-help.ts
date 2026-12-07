@@ -64,17 +64,25 @@ const SEO_TAB = {
     'How this page appears in Google and in link previews on social media. Everything here is optional.',
 }
 
+/**
+ * Canada SEO note for the text that matters most in search. The two sites tell
+ * Google they're the same page for the US and Canada (hreflang), so identical text
+ * is safe, but Canada-specific text ranks better in Canada.
+ */
+const CANADA_SEO_NOTE =
+  'Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).'
+
 /** The SEO group: the plugin's title/description/image inputs don't show field descriptions. */
 const seoGroup = (autoTitle: string, autoDescription: string): FieldHelp => ({
   label: 'Search and sharing',
-  description: `Meta title: aim for about 60 characters. Leave it empty to use the auto title “${autoTitle} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use ${autoDescription}. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.`,
+  description: `Meta title: aim for about 60 characters. Leave it empty to use the auto title “${autoTitle} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use ${autoDescription}. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. ${CANADA_SEO_NOTE}`,
 })
 
 const seoExtras: Record<string, FieldHelp> = {
   'meta.canonicalURL': {
     label: 'Canonical URL',
     description:
-      'Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.',
+      'Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).',
     placeholder: 'https://construction-events.vercel.app/events/world-of-concrete',
   },
   'meta.noindex': {
@@ -218,7 +226,8 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       about: {
         label: 'About the event',
         description:
-          'Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty.',
+          'Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. ' +
+          CANADA_SEO_NOTE,
         placeholder:
           'The largest annual gathering for commercial concrete and masonry contractors, with three days of exhibits and education sessions.',
       },
@@ -384,7 +393,8 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       intro: {
         label: 'Intro',
         description:
-          'Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty.',
+          'Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty. ' +
+          CANADA_SEO_NOTE,
         placeholder:
           'Our editors’ shortlist: the events where you’ll meet the most construction owners per square foot.',
       },
@@ -480,7 +490,8 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       description: {
         label: 'Description',
         description:
-          'One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty.',
+          'One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty. ' +
+          CANADA_SEO_NOTE,
         placeholder:
           'Conventions and trade shows for electrical, low-voltage and solar contractors.',
       },

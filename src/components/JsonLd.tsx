@@ -59,6 +59,8 @@ export function eventJsonLd(e: Event, base: string, ogImage: string, locale: Loc
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: e.name,
+    // The language of this site's page (en-US / en-CA).
+    inLanguage: langOf(locale),
     description: e.about,
     startDate: e.startDate,
     // schema.org end dates are inclusive, so the last day itself.
