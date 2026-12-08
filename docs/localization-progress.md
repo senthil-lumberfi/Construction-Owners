@@ -320,6 +320,25 @@ branch and deployment URLs. A full URL or a bare host works. Ignored unless
 `VERCEL_ENV=preview`, so Production is unchanged. Code: `src/lib/site-url.ts` (tests in
 `site-url.test.ts`).
 
+Checked on the preview (2026-12-08, value `https://construction-events-localization-ca.vercel.app`):
+
+- On both preview domains, canonicals, `og:url`, the home OG image, `robots.txt` and the
+  sitemap use that address.
+- Signed-in API requests with that Origin are accepted; another site's Origin is refused.
+- Admin UI save on that domain: logged in as a temporary admin, edited World of Concrete
+  and clicked "Publish changes" twice. Both saves returned `PATCH /api/events/4 -> 200`
+  ("Updated successfully").
+  - The admin opens a US-only event in the US locale, so the test changed the **US** name
+    for about a minute (no emails; the email log is empty for that hour). The second save
+    put back the exact name.
+  - The stored names are again US "World of Concrete 2027" and Canada `null` (inherited).
+    `/events/world-of-concrete`, `/` and `/events` on both domains don't show the test name.
+  - Event 4 has 2 more versions in its history.
+  - The temporary admin was deleted (users 2 → 1).
+- Event `og:image` (file-based `opengraph-image`) still uses the git branch domain on
+  previews: Next.js uses `VERCEL_BRANCH_URL` for those on a Vercel preview and ignores
+  `metadataBase` there. The image loads from both domains. Production uses `metadataBase`.
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
@@ -390,6 +409,10 @@ branch and deployment URLs. A full URL or a bare host works. Ignored unless
 - The event page sends the whole event, gallery included, to the "Planning to attend?"
   box, so a gallery hidden on Canada is still in the page data (not shown). Same on
   `main`. Small follow-up: pass only the fields the box uses.
+- Event and guide `og:image` URLs include the internal `/us/` (or `/ca/`) prefix,
+  e.g. `/us/events/<slug>/opengraph-image-…`, which 307-redirects to the image. It
+  works (crawlers follow it), but it would be cleaner without the redirect. Same after the
+  merge on Production. Small follow-up.
 - Segment cards say "1 events" (`{count} events`, same on `main`). Small follow-up.
 - Rollback after the merge needs a Neon restore, not a git revert (the migrations move
   content into locales).
