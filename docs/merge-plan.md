@@ -24,10 +24,10 @@ then. The client guide is `docs/localization.md`; the build history is
   4. `20261208_075545_homepage_banner_localization`: the homepage banner in Home settings
      becomes per country. Its current values become the US values; Canada starts empty
      and inherits them. Needs main's `065354` first, which is its place in the list.
-  Main's `065354` has one change on this branch: it copies the Lumber banner from the
-  US locale when banners are already localized (only the localization database ran it
-  after 1). On main's schema it does exactly what main's does, and if it has already
-  run on Production it doesn't run again. If it hasn't, it runs in either order.
+     Main's `065354` has one change on this branch: it copies the Lumber banner from the
+     US locale when banners are already localized (only the localization database ran it
+     after 1). On main's schema it does exactly what main's does, and if it has already
+     run on Production it doesn't run again. If it hasn't, it runs in either order.
 - After it, the US site looks the same as before, apart from the US | CA switcher in the
   header (`docs/differences-from-design.md`, item 24). Canadian events, provinces and
   cities stay US-only (Ontario stays at `/states/ontario`) until the Canada content step

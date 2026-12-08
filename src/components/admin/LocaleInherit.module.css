@@ -35,3 +35,17 @@
   cursor: pointer;
   font: inherit;
 }
+
+/*
+ * Checkboxes: Payload puts the tag inside the small checkbox box, next to the label.
+ * Lay it on its own line under the checkbox and its label instead.
+ */
+.checkbox {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
+:global(.checkbox-input):has(.checkbox) {
+  padding-bottom: 28px;
+}

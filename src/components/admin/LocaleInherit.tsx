@@ -105,12 +105,14 @@ export function LocaleInherit({
   const us = valueAtPath(base.doc, path)
   if (isEmpty(kind, us) && isEmpty(kind, value)) return null
 
+  // Payload renders a checkbox's afterInput inside its small box: see the CSS.
+  const wrap = kind === 'checkbox' ? `${styles.wrap} ${styles.checkbox}` : styles.wrap
   const here = shortOf(countryOf(locale.code))
   const from = shortOf(countryOf(DEFAULT_LOCALE))
 
   if (sameLocaleValue(kind, value, us, defaultValue)) {
     return (
-      <div className={styles.wrap}>
+      <div className={wrap}>
         <span className={`${styles.tag} ${styles.inherited}`}>Inherited from {from}</span>
       </div>
     )
@@ -135,7 +137,7 @@ export function LocaleInherit({
   }
 
   return (
-    <div className={styles.wrap}>
+    <div className={wrap}>
       <span className={`${styles.tag} ${styles.edited}`}>Edited for {here}</span>
       <button type="button" className={styles.reset} onClick={reset}>
         Reset to {from}

@@ -6,15 +6,16 @@ client-facing guide is `docs/localization.md`).
 Spec: `design/prompt-localization-us-ca.md` (kept in the main project folder, untracked).
 Re-read this file and the spec at the start of every phase.
 
-Last updated: 2026-12-08, after merging main's Home banners. **Parked** until you say otherwise.
+Last updated: 2026-12-08, after merging main's homepage banner (Home settings). **Parked** until you say otherwise.
 
 ## Where things are
 
 - Branch: `localization`, in the worktree `construction-events-localization`. The main
   folder, `main`, Production and the main database are never touched.
 - Preview: https://construction-events-git-localization-nimesh23.vercel.app
-- `main` tip at the last merge: `4152134` (Home banners, merged in `d949a14`). Before
-  that: `d4baab0` (start of Phase 7, `59ca482`).
+- `main` tip at the last merge: `4148f4f` (homepage banner in Home settings, Home banners
+  removed; merged in `9cd06ca`). Before that: `4152134` (Home banners, `d949a14`) and
+  `d4baab0` (start of Phase 7, `59ca482`).
 - Nothing is merged into `main`, no PR is open and nothing is deployed to Production.
   All of that waits for an explicit OK. The steps are in `docs/merge-plan.md`.
 - **Status: parked.** Phases 1 to 7 and the follow-ups below are done and pushed; the
@@ -342,6 +343,8 @@ Checked on the preview (2026-12-08, value `https://construction-events-localizat
 
 ### Home banners (main `4152134`, merged in `d949a14`)
 
+_Superseded: main removed Home banners in `4148f4f` (next section). Kept as history._
+
 Main added Homepage → Home banners: the homepage spot rotates them, and falls back to
 site-wide Banners when Home settings allows it. Merged, with the same US / Canada rules
 as Banners:
@@ -395,6 +398,71 @@ REST API as a temporary admin:
 - Not tested on the preview: the fallback switch turned off (unchanged logic from main,
   covered by `src/lib/banners.test.ts`); it would have changed the shared Home settings.
 
+### Homepage banner in Home settings (main `4148f4f`, merged in `9cd06ca`)
+
+Main dropped the Home banners collection and moved the homepage ad into Home settings →
+Homepage banner: Show on homepage (Hidden / Custom banner / Site-wide banners) and one
+custom banner (the shared banner fields, optional dates, "Outside these dates, show
+site-wide banners instead"). Followed here:
+
+- **Home banners removed** with everything this branch had added to them: Available in,
+  Canada wording, `/api/home-banner-rotation` and `/api/home-banner-rotation/<locale>`,
+  the home source in the browser rotation. `BANNER_COLUMNS` is Banners-only again.
+- **Per country, field by field.** Every Homepage banner field is localized: Canada can
+  choose its own mode and its own banner; each field it leaves empty inherits the US
+  one (the usual "Inherited from US" / "Edited for Canada" / "Reset to US"). In
+  `bannerFields()`, the embedded (homepage) layout localizes every field; Banners keep
+  their schema (only the wording is localized, as before).
+- **Per site.** The homepage spot reads Home settings in the site's locale. "Site-wide
+  banners" on `/ca` rotates the banners available in Canada (`/api/banner-rotation/ca`).
+  The browser rotation keeps main's fixed-banner logic, with one list per site.
+- **Admin fix.** The inheritance tag on a checkbox sat inside Payload's checkbox box,
+  over its label. It's now on its own line under the checkbox (`LocaleInherit`; the
+  localized checkboxes are the three homepage banner ones and SEO "Include in sitemap").
+- **Migrations.**
+  - `20261208_053716_home_banners_localization` (this branch's, never on Production)
+    was rolled back on this database with its own `down` (`home_banners` was empty) and
+    removed.
+  - Main's `20261208_065354_homepage_banner_in_home_settings`: one addition. When
+    banners are already localized (only this database, which ran the localization
+    migration first), it copies the Lumber banner from the US locale. On main's schema
+    it runs exactly as main's.
+  - New `20261208_075545_homepage_banner_localization`: the homepage banner columns
+    move from `home_settings` to `home_settings_locales`. Current values become the US
+    values; Canada is cleared (Postgres writes the column defaults into existing rows),
+    so it inherits everything. `down` copies the US values back. Generated against
+    the localization snapshot, SQL hand-edited.
+  - Tested first in a transaction that was rolled back: main's up, then up, down and up
+    of the new one (US row = the Lumber text ad, Canada row empty each time).
+  - Run on this database: `home_banners*` (3 empty tables) gone, `payload_migrations`
+    22 → 23. Every other table's count unchanged.
+- **Checks.** Lint (warnings only in untracked scratch scripts), typecheck, 110 tests and
+  the build pass.
+
+Tested on the preview (`PREVIEW_SITE_URL` domain) through the REST API as a temporary
+admin. Only the Canada locale of the homepage banner was changed, plus one new test
+banner:
+
+| Step                                               | `/` homepage spot | `/ca` homepage spot                                         |
+| -------------------------------------------------- | ----------------- | ----------------------------------------------------------- |
+| Before                                             | Lumber (custom)   | Lumber (inherited from the US)                              |
+| Canada: own headline, body, button, link           | Lumber            | the Canada banner (logo text "Lumber" still inherited)      |
+| Canada: Site-wide banners, test banner Canada only | Lumber            | the Canada test banner (rotation of Canada banners only)    |
+| Canada: Hidden                                     | Lumber            | no spot                                                     |
+| Canada: Custom banner again                        | Lumber            | the Canada banner; mode stored empty again (same as the US) |
+| After cleanup                                      | Lumber            | Lumber (inherited)                                          |
+
+- Stored: the Canada row held only the fields changed for Canada (Banner type "Text ad"
+  matched the US, so it stayed empty).
+- Chrome, 1280 and 390 px: `/` and `/ca` showed the expected banner each time.
+- Admin, Home settings in the Canada locale: tags on every homepage banner field
+  (the checkbox fix was checked on the live page by applying the same CSS before
+  pushing it).
+- Cleanup: the test banner deleted; the Canada homepage banner fields set back to empty
+  (all 16 checked in the database); the temporary admin and its admin preference
+  deleted. Canada's other Home settings (hero, featured cities, footer provinces, quick
+  links) unchanged; every table's count is the same as before the test.
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
@@ -441,9 +509,8 @@ REST API as a temporary admin:
 - The Canada copy also leaves out the featured flag and a custom canonical URL (it would
   point Google at the US page). It's refused for Canada-only events (no US version), and
   the button is disabled while the form has unsaved changes.
-- Home banners follow Banners: Canada wording and link, Available in (existing ones US
-  only at the merge). The Home banner fallback switch is shared by both sites; each site
-  falls back to its own site-wide banners.
+- The homepage banner (Home settings) is per country field by field, like the rest of
+  Home settings; Canada starts empty and inherits the US banner and mode.
 - Redirect cleanup on delete uses each locale's own slug (or the US slug it falls back
   to), so it never removes another item's redirect.
 
