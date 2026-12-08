@@ -1,6 +1,7 @@
-/** Globals: home settings and site settings (spec §5). */
+/** Globals: home settings (with the homepage banner) and site settings (spec §5). */
 import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
+import { bannerFields } from '@/collections/Banners'
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
 import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
 import {
@@ -18,6 +19,10 @@ const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
 }
 
 const access = { read: () => true, update: staffOnly }
+
+/** Homepage banner: its own fields apply only when "Custom banner" is chosen. */
+const isCustom = (_: unknown, sib: Record<string, unknown> | undefined) =>
+  (sib?.mode ?? 'custom') === 'custom'
 
 /** A group of text fields whose defaults are the design's wording (src/data/copy.ts). */
 function copyGroup(name: string, defaults: Record<string, string>, long: string[] = []): Field {
@@ -82,8 +87,38 @@ export const HomeSettings: GlobalConfig = {
       relationTo: 'regions',
       hasMany: true,
     },
-    // Homepage banner spot: a site-wide banner when no Home banner is live (default on).
-    { name: 'homeBannerFallback', type: 'checkbox', defaultValue: true },
+    // The homepage's banner spot (after "Coming up next"): src/components/banners.
+    {
+      name: 'homepageBanner',
+      type: 'group',
+      fields: [
+        {
+          name: 'mode',
+          type: 'radio',
+          required: true,
+          defaultValue: 'custom',
+          options: [
+            { label: 'Hidden', value: 'hidden' },
+            { label: 'Custom banner', value: 'custom' },
+            { label: 'Site-wide banners', value: 'site' },
+          ],
+          admin: { layout: 'horizontal' },
+        },
+        ...bannerFields({
+          wide: 'desktopImage',
+          narrow: 'mobileImage',
+          requiredMessage: 'Upload the desktop image.',
+          layout: 'embedded',
+          inUse: isCustom,
+        }),
+        {
+          name: 'fallbackOutsideDates',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { condition: isCustom },
+        },
+      ],
+    },
     copyGroup('heroCopy', HOME_COPY.hero, ['lede']),
     copyGroup('featuredCopy', HOME_COPY.featured),
     copyGroup('sectionCopy', HOME_COPY.sections),

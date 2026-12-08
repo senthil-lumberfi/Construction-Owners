@@ -19,5 +19,5 @@ export async function BannerSpot({
   const desktop = banners.some((b) => fitsSpot(b, shape))
   const phone = banners.some((b) => fitsSpot(b, 'narrow'))
   if (!desktop && !phone) return null
-  return <BannerSpotClient source="site" shape={shape} desktop={desktop} phone={phone} />
+  return <BannerSpotClient shape={shape} desktop={desktop} phone={phone} />
 }

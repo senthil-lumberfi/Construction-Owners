@@ -19,6 +19,20 @@ import { BANNERS, SPONSORS } from '@/data/sponsors'
 const overwrite = process.env.SEED_OVERWRITE === '1'
 const context = { skipRevalidate: true, seeding: true }
 
+/**
+ * The homepage's custom banner starts as the design's Lumber ad (the site-wide Lumber
+ * banner's content), so the homepage looks the same as the design.
+ */
+function homepageBannerSeed(sponsorIds: Map<string, number | string>) {
+  const { sponsor, name: _name, active: _active, weight: _weight, ...lumber } = BANNERS[0]
+  return {
+    mode: 'custom' as const,
+    ...lumber,
+    sponsor: (sponsorIds.get(sponsor) as number | undefined) ?? null,
+    fallbackOutsideDates: false,
+  }
+}
+
 type Id = number | string
 
 async function main() {
@@ -198,6 +212,7 @@ async function main() {
         heroCopy: data.home.copy.hero,
         featuredCopy: data.home.copy.featured,
         sectionCopy: data.home.copy.sections,
+        homepageBanner: homepageBannerSeed(sponsorIds),
       },
     })
   }

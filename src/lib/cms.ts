@@ -33,6 +33,7 @@ import { hasContent, text } from './hasContent'
 import type {
   Banner,
   BannerImage,
+  HomepageBanner,
   City,
   Event,
   Guide,
@@ -93,8 +94,6 @@ export interface Snapshot extends NormalizedData {
   pages: PageSeo[]
   /** Active banners that have something to show (dates are checked when used). */
   banners: Banner[]
-  /** The same for Homepage → Home banners. */
-  homeBanners: Banner[]
 }
 
 export const loadSnapshot = cache(async (): Promise<Snapshot> => {
@@ -109,7 +108,6 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     eventDocs,
     guideDocs,
     bannerDocs,
-    homeBannerDocs,
     pageDocs,
     home,
     site,
@@ -126,7 +124,6 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     }),
     payload.find({ collection: 'guides', ...all, sort: 'sortOrder' }),
     payload.find({ collection: 'banners', ...all, where: { active: { equals: true } } }),
-    payload.find({ collection: 'home-banners', ...all, where: { active: { equals: true } } }),
     payload.find({ collection: 'pages', ...all }),
     payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false }),
@@ -338,12 +335,26 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     return m ? { url: m.url, width: m.width ?? null, height: m.height ?? null } : null
   }
   type BannerDoc = (typeof bannerDocs.docs)[number]
+  // The homepage banner's type can be empty (its fields are conditional): image then.
+  type BannerFields = Pick<
+    BannerDoc,
+    | 'alt'
+    | 'wordmark'
+    | 'headline'
+    | 'body'
+    | 'buttonLabel'
+    | 'linkUrl'
+    | 'newTab'
+    | 'showLabel'
+    | 'startDate'
+    | 'endDate'
+  > & { kind?: BannerDoc['kind'] | null; weight?: number | null }
   const toBanner = (
-    b: Omit<BannerDoc, 'wideImage' | 'sidebarImage'>,
+    b: BannerFields,
     id: string,
-    wide: BannerDoc['wideImage'],
-    narrow: BannerDoc['sidebarImage'],
-  ): Banner[] => {
+    wide: Rel<MediaDoc>,
+    narrow: Rel<MediaDoc>,
+  ): Banner | null => {
     const base = {
       id,
       linkUrl: text(b.linkUrl),
@@ -355,25 +366,28 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     }
     if (b.kind === 'text') {
       const headline = text(b.headline)
-      if (!headline) return []
+      if (!headline) return null
       const extra = {
         wordmark: str(b.wordmark),
         body: str(b.body),
         buttonLabel: str(b.buttonLabel),
       }
-      return [{ ...base, kind: 'text', headline, ...extra }]
+      return { ...base, kind: 'text', headline, ...extra }
     }
     const wideImage = bannerImage(wide)
-    if (!wideImage) return []
+    if (!wideImage) return null
     const alt = text(b.alt) ?? mediaRef(wide)?.alt ?? ''
-    return [{ ...base, kind: 'image', wideImage, sidebarImage: bannerImage(narrow), alt }]
+    return { ...base, kind: 'image', wideImage, sidebarImage: bannerImage(narrow), alt }
   }
-  const banners = bannerDocs.docs.flatMap((b) =>
-    toBanner(b, String(b.id), b.wideImage, b.sidebarImage),
+  const banners = bannerDocs.docs.flatMap(
+    (b) => toBanner(b, String(b.id), b.wideImage, b.sidebarImage) ?? [],
   )
-  const homeBanners = homeBannerDocs.docs.flatMap((b) =>
-    toBanner(b, `home-${b.id}`, b.desktopImage, b.mobileImage),
-  )
+  const hb = home.homepageBanner
+  const homepageBanner: HomepageBanner = {
+    mode: hb?.mode === 'hidden' || hb?.mode === 'site' ? hb.mode : 'custom',
+    banner: hb ? toBanner(hb, 'homepage', hb.desktopImage, hb.mobileImage) : null,
+    fallbackOutsideDates: Boolean(hb?.fallbackOutsideDates),
+  }
 
   const steps = (site.planningGuide?.beforeYouGo ?? []).flatMap((i) => text(i.text) ?? [])
 
@@ -384,7 +398,6 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     events,
     guides,
     banners,
-    homeBanners,
     home: {
       heroEvent: eventById.get(relId(home.heroEvent) ?? '') ?? null,
       heroBadge: str(home.heroBadge),
@@ -412,7 +425,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           'monthsTitle',
         ]),
       },
-      homeBannerFallback: home.homeBannerFallback !== false,
+      homepageBanner,
     },
     // Fresh database before the seed: fall back to the reference settings.
     site: !site.siteName

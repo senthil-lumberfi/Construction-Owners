@@ -164,7 +164,7 @@ export const Guides: CollectionConfig = {
   },
 }
 
-/** Sponsor companies; Marketing → Banners and Homepage → Home banners link to them. */
+/** Sponsor companies; Marketing → Banners and the homepage banner link to them. */
 export const Sponsors: CollectionConfig = {
   slug: 'sponsors',
   labels: { singular: 'Sponsor', plural: 'Sponsors' },
@@ -182,22 +182,11 @@ export const Sponsors: CollectionConfig = {
         { name: 'url', type: 'text' },
       ],
     },
-    // Read-only lists of the banners that point at this sponsor (no database column).
+    // Read-only list of the banners that point at this sponsor (no database column).
     {
       name: 'banners',
       type: 'join',
       collection: 'banners',
-      on: 'sponsor',
-      defaultSort: 'name',
-      admin: {
-        allowCreate: false,
-        defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate'],
-      },
-    },
-    {
-      name: 'homeBanners',
-      type: 'join',
-      collection: 'home-banners',
       on: 'sponsor',
       defaultSort: 'name',
       admin: {

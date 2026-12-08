@@ -225,7 +225,8 @@ export function normalize(): NormalizedData {
       (r): r is Region => !!r,
     ),
     copy: HOME_COPY,
-    homeBannerFallback: true,
+    // The seed fills the custom banner with the Lumber ad (src/data/sponsors.ts).
+    homepageBanner: { mode: 'custom', banner: null, fallbackOutsideDates: false },
   }
 
   return { segments, regions, cities, events, guides, home }

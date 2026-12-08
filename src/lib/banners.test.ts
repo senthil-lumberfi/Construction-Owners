@@ -6,11 +6,11 @@ import {
   assignBanners,
   clampWeight,
   fitsSpot,
-  homeSpotBanners,
+  homepageSpot,
   isScheduled,
   pickWeighted,
 } from './banners.ts'
-import type { Banner, BannerImage } from './types.ts'
+import type { Banner, BannerImage, HomepageBanner } from './types.ts'
 
 const TODAY = '2027-03-10'
 const IMG: BannerImage = { url: '/x.png', width: 1180, height: 200 }
@@ -123,31 +123,48 @@ test('the sidebar gets a banner that fits it, even when a wide spot comes first'
   )
 })
 
-const ids = (list: Banner[]) => list.map((b) => b.id)
-
-test('homeSpotBanners: live Home banners only, never site-wide ones alongside', () => {
-  const spot = homeSpotBanners([text('home-1'), image('home-2', true)], [text('s1')], true)
-  assert.deepEqual(ids(spot.wide), ['home-1', 'home-2'])
-  assert.deepEqual(ids(spot.narrow), ['home-1', 'home-2'])
+function hb(over: Partial<HomepageBanner>): HomepageBanner {
+  return { mode: 'custom', banner: text('homepage'), fallbackOutsideDates: false, ...over }
+}
+const dated = (b: Banner, startDate: string | null, endDate: string | null): Banner => ({
+  ...b,
+  startDate,
+  endDate,
 })
 
-test('homeSpotBanners: no Home banner, fallback on → site-wide banners that fit', () => {
-  const spot = homeSpotBanners([], [text('s1'), image('s2', false)], true)
-  assert.deepEqual(ids(spot.wide), ['s1', 's2'])
-  assert.deepEqual(ids(spot.narrow), ['s1'])
+test('homepageSpot: hidden shows nothing, site-wide rotates', () => {
+  assert.deepEqual(homepageSpot(hb({ mode: 'hidden' }), TODAY), { show: 'nothing' })
+  assert.deepEqual(homepageSpot(hb({ mode: 'site' }), TODAY), { show: 'site' })
 })
 
-test('homeSpotBanners: no Home banner, fallback off → nothing', () => {
-  const spot = homeSpotBanners([], [text('s1')], false)
-  assert.deepEqual(spot, { wide: [], narrow: [] })
+test('homepageSpot: custom banner inside its dates', () => {
+  const banner = dated(text('homepage'), '2027-03-01', '2027-03-10')
+  assert.deepEqual(homepageSpot(hb({ banner }), TODAY), {
+    show: 'custom',
+    fixed: { banner, fallback: false },
+    phone: true,
+  })
 })
 
-test('homeSpotBanners: falls back per shape (image Home banner without a mobile image)', () => {
-  const site = [text('s1'), image('s2', false)]
-  const on = homeSpotBanners([image('home-1', false)], site, true)
-  assert.deepEqual(ids(on.wide), ['home-1'])
-  assert.deepEqual(ids(on.narrow), ['s1'])
-  const off = homeSpotBanners([image('home-1', false)], site, false)
-  assert.deepEqual(ids(off.wide), ['home-1'])
-  assert.deepEqual(off.narrow, [])
+test('homepageSpot: outside its dates → nothing, or site-wide with the fallback', () => {
+  for (const banner of [
+    dated(text('homepage'), '2027-03-11', null),
+    dated(text('homepage'), null, '2027-03-09'),
+  ]) {
+    assert.deepEqual(homepageSpot(hb({ banner }), TODAY), { show: 'nothing' })
+    assert.deepEqual(homepageSpot(hb({ banner, fallbackOutsideDates: true }), TODAY), {
+      show: 'site',
+    })
+  }
+})
+
+test('homepageSpot: image ad without a mobile image skips phones', () => {
+  const spot = homepageSpot(hb({ banner: image('homepage', false) }), TODAY)
+  assert.equal(spot.show === 'custom' && spot.phone, false)
+  const withMobile = homepageSpot(hb({ banner: image('homepage', true) }), TODAY)
+  assert.equal(withMobile.show === 'custom' && withMobile.phone, true)
+})
+
+test('homepageSpot: a custom banner with nothing to show is hidden', () => {
+  assert.deepEqual(homepageSpot(hb({ banner: null }), TODAY), { show: 'nothing' })
 })
