@@ -456,8 +456,8 @@ banner:
   matched the US, so it stayed empty).
 - Chrome, 1280 and 390 px: `/` and `/ca` showed the expected banner each time.
 - Admin, Home settings in the Canada locale: tags on every homepage banner field
-  (the checkbox fix was checked on the live page by applying the same CSS before
-  pushing it).
+  (the checkbox fix was checked by applying the same CSS on the live page, then again
+  after it was deployed, with a second temporary admin, also deleted).
 - Cleanup: the test banner deleted; the Canada homepage banner fields set back to empty
   (all 16 checked in the database); the temporary admin and its admin preference
   deleted. Canada's other Home settings (hero, featured cities, footer provinces, quick
