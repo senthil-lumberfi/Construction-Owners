@@ -225,6 +225,7 @@ export function normalize(): NormalizedData {
       (r): r is Region => !!r,
     ),
     copy: HOME_COPY,
+    homeBannerFallback: true,
   }
 
   return { segments, regions, cities, events, guides, home }

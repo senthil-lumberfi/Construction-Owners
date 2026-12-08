@@ -7,7 +7,7 @@ import {
   Top10,
   UpcomingSection,
 } from '@/components/home/HomeSections'
-import { BannerSpot } from '@/components/banners/BannerSpot'
+import { HomeBannerSpot } from '@/components/banners/HomeBannerSpot'
 import { getHomeData, getPageSeo, getSiteSettings } from '@/lib/data'
 import type { Metadata } from 'next'
 import { routes } from '@/lib/routes'
@@ -48,7 +48,7 @@ export default async function HomePage() {
           sub={c.segmentsSubtitle}
         />
         <UpcomingSection events={home.upcoming} title={c.upcomingTitle} sub={c.upcomingSubtitle} />
-        <BannerSpot />
+        <HomeBannerSpot />
         <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
         <MonthsSection months={home.months} title={c.monthsTitle} />
       </div>

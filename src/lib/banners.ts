@@ -7,7 +7,7 @@
  * page never shows the same banner twice; spots left over when banners run out stay
  * empty. Narrow spots (event sidebar, phones) need a text ad or a sidebar image.
  */
-import type { Banner, SpotShape } from './types.ts'
+import type { Banner, HomeSpotBanners, SpotShape } from './types.ts'
 
 export const MIN_WEIGHT = 1
 export const MAX_WEIGHT = 5
@@ -20,6 +20,24 @@ export function isScheduled(b: Pick<Banner, 'startDate' | 'endDate'>, today: str
 /** Text ads fit everywhere; image banners need the sidebar image for narrow spots. */
 export function fitsSpot(b: Banner, shape: SpotShape): boolean {
   return b.kind === 'text' || shape === 'wide' || b.sidebarImage !== null
+}
+
+/**
+ * What the homepage spot can show, per shape: the live Home banners that fit it, or,
+ * when none do and the fallback is on, the site-wide banners that fit it. Checked per
+ * shape, so an image Home banner without a mobile image still lets phones fall back.
+ */
+export function homeSpotBanners(
+  home: readonly Banner[],
+  site: readonly Banner[],
+  fallback: boolean,
+): HomeSpotBanners {
+  const forShape = (shape: SpotShape) => {
+    const own = home.filter((b) => fitsSpot(b, shape))
+    if (own.length || !fallback) return own
+    return site.filter((b) => fitsSpot(b, shape))
+  }
+  return { wide: forShape('wide'), narrow: forShape('narrow') }
 }
 
 /** Weight as entered, kept to 1–5 (whole numbers). */

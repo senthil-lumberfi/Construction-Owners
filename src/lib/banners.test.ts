@@ -2,7 +2,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { assignBanners, clampWeight, fitsSpot, isScheduled, pickWeighted } from './banners.ts'
+import {
+  assignBanners,
+  clampWeight,
+  fitsSpot,
+  homeSpotBanners,
+  isScheduled,
+  pickWeighted,
+} from './banners.ts'
 import type { Banner, BannerImage } from './types.ts'
 
 const TODAY = '2027-03-10'
@@ -114,4 +121,33 @@ test('the sidebar gets a banner that fits it, even when a wide spot comes first'
     assignBanners(['narrow'], [wideOnly], random).map((p) => p?.id ?? null),
     [null],
   )
+})
+
+const ids = (list: Banner[]) => list.map((b) => b.id)
+
+test('homeSpotBanners: live Home banners only, never site-wide ones alongside', () => {
+  const spot = homeSpotBanners([text('home-1'), image('home-2', true)], [text('s1')], true)
+  assert.deepEqual(ids(spot.wide), ['home-1', 'home-2'])
+  assert.deepEqual(ids(spot.narrow), ['home-1', 'home-2'])
+})
+
+test('homeSpotBanners: no Home banner, fallback on → site-wide banners that fit', () => {
+  const spot = homeSpotBanners([], [text('s1'), image('s2', false)], true)
+  assert.deepEqual(ids(spot.wide), ['s1', 's2'])
+  assert.deepEqual(ids(spot.narrow), ['s1'])
+})
+
+test('homeSpotBanners: no Home banner, fallback off → nothing', () => {
+  const spot = homeSpotBanners([], [text('s1')], false)
+  assert.deepEqual(spot, { wide: [], narrow: [] })
+})
+
+test('homeSpotBanners: falls back per shape (image Home banner without a mobile image)', () => {
+  const site = [text('s1'), image('s2', false)]
+  const on = homeSpotBanners([image('home-1', false)], site, true)
+  assert.deepEqual(ids(on.wide), ['home-1'])
+  assert.deepEqual(ids(on.narrow), ['s1'])
+  const off = homeSpotBanners([image('home-1', false)], site, false)
+  assert.deepEqual(ids(off.wide), ['home-1'])
+  assert.deepEqual(off.narrow, [])
 })

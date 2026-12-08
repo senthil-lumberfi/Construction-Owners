@@ -93,6 +93,8 @@ export interface Snapshot extends NormalizedData {
   pages: PageSeo[]
   /** Active banners that have something to show (dates are checked when used). */
   banners: Banner[]
+  /** The same for Homepage → Home banners. */
+  homeBanners: Banner[]
 }
 
 export const loadSnapshot = cache(async (): Promise<Snapshot> => {
@@ -107,6 +109,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     eventDocs,
     guideDocs,
     bannerDocs,
+    homeBannerDocs,
     pageDocs,
     home,
     site,
@@ -123,6 +126,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     }),
     payload.find({ collection: 'guides', ...all, sort: 'sortOrder' }),
     payload.find({ collection: 'banners', ...all, where: { active: { equals: true } } }),
+    payload.find({ collection: 'home-banners', ...all, where: { active: { equals: true } } }),
     payload.find({ collection: 'pages', ...all }),
     payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false }),
@@ -333,9 +337,15 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     const m = mediaRef(v)
     return m ? { url: m.url, width: m.width ?? null, height: m.height ?? null } : null
   }
-  const banners: Banner[] = bannerDocs.docs.flatMap((b): Banner[] => {
+  type BannerDoc = (typeof bannerDocs.docs)[number]
+  const toBanner = (
+    b: Omit<BannerDoc, 'wideImage' | 'sidebarImage'>,
+    id: string,
+    wide: BannerDoc['wideImage'],
+    narrow: BannerDoc['sidebarImage'],
+  ): Banner[] => {
     const base = {
-      id: String(b.id),
+      id,
       linkUrl: text(b.linkUrl),
       newTab: Boolean(b.newTab),
       showLabel: b.showLabel !== false,
@@ -353,11 +363,17 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       }
       return [{ ...base, kind: 'text', headline, ...extra }]
     }
-    const wideImage = bannerImage(b.wideImage)
+    const wideImage = bannerImage(wide)
     if (!wideImage) return []
-    const alt = text(b.alt) ?? mediaRef(b.wideImage)?.alt ?? ''
-    return [{ ...base, kind: 'image', wideImage, sidebarImage: bannerImage(b.sidebarImage), alt }]
-  })
+    const alt = text(b.alt) ?? mediaRef(wide)?.alt ?? ''
+    return [{ ...base, kind: 'image', wideImage, sidebarImage: bannerImage(narrow), alt }]
+  }
+  const banners = bannerDocs.docs.flatMap((b) =>
+    toBanner(b, String(b.id), b.wideImage, b.sidebarImage),
+  )
+  const homeBanners = homeBannerDocs.docs.flatMap((b) =>
+    toBanner(b, `home-${b.id}`, b.desktopImage, b.mobileImage),
+  )
 
   const steps = (site.planningGuide?.beforeYouGo ?? []).flatMap((i) => text(i.text) ?? [])
 
@@ -368,6 +384,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     events,
     guides,
     banners,
+    homeBanners,
     home: {
       heroEvent: eventById.get(relId(home.heroEvent) ?? '') ?? null,
       heroBadge: str(home.heroBadge),
@@ -395,6 +412,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           'monthsTitle',
         ]),
       },
+      homeBannerFallback: home.homeBannerFallback !== false,
     },
     // Fresh database before the seed: fall back to the reference settings.
     site: !site.siteName

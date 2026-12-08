@@ -215,12 +215,25 @@ export interface Sponsor {
 }
 
 /**
+ * What a banner spot rotates: the site-wide Banners, or the homepage's Home banners
+ * (with the site-wide ones as a fallback).
+ */
+export type SpotSource = 'site' | 'home'
+
+/** The banners a homepage spot can pick from, per spot shape (desktop / phone). */
+export interface HomeSpotBanners {
+  wide: Banner[]
+  narrow: Banner[]
+}
+
+/**
  * The shape of a banner spot: full width (home, listing pages, under event pages) or
  * the event sidebar. On phones every spot is narrow.
  */
 export type SpotShape = 'wide' | 'narrow'
 
 interface BannerBase {
+  /** Home banners get a `home-` prefix: the two collections number their ids alike. */
   id: ID
   linkUrl: string | null
   newTab: boolean
@@ -268,6 +281,11 @@ export interface HomeSettings {
   footerStates: Region[]
   /** Homepage wording (defaults from the design). */
   copy: HomeCopy
+  /**
+   * The homepage banner spot shows a site-wide banner when no Home banner is live for
+   * the screen size. Off: the spot is left out instead.
+   */
+  homeBannerFallback: boolean
 }
 
 export interface SiteSettings {

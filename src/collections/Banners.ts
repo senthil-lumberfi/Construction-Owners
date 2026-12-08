@@ -1,12 +1,14 @@
 /**
  * Sponsor / ad banners (Marketing → Banners). Every live banner rotates through every
- * banner spot on the site: the browser picks one per spot on each page load, weighted
- * (src/lib/banners.ts, src/components/banners). Labels and help text live in
+ * banner spot on the site except the homepage's (Homepage → Home banners, which uses
+ * these only as a fallback): the browser picks one per spot on each page load,
+ * weighted (src/lib/banners.ts, src/components/banners). Labels and help text live in
  * src/admin-help.ts.
  */
 import type {
   CollectionConfig,
   DateFieldValidation,
+  Field,
   NumberFieldSingleValidation,
   TextFieldSingleValidation,
   UploadFieldSingleValidation,
@@ -61,17 +63,18 @@ const endAfterStart: DateFieldValidation = (value, { siblingData }) => {
 
 const dayOnly = { date: { pickerAppearance: 'dayOnly' as const } }
 
-export const Banners: CollectionConfig = {
-  slug: 'banners',
-  labels: { singular: 'Banner', plural: 'Banners' },
-  access: { read: anyone, create: staffOnly, update: staffOnly, delete: staffOnly },
-  admin: {
-    group: GROUP.marketing,
-    useAsTitle: 'name',
-    defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate', 'sponsor'],
-  },
-  defaultSort: 'name',
-  fields: [
+/**
+ * The fields of a banner, shared by Banners (site-wide) and Home banners (homepage):
+ * same layout, checks and defaults. Only the two image fields are named per collection.
+ */
+export function bannerFields(images: {
+  /** The full-width image (required for image banners). */
+  wide: string
+  /** The optional image for narrow spots (sidebar, phones). */
+  narrow: string
+  requiredMessage: string
+}): Field[] {
+  return [
     {
       type: 'row',
       fields: [
@@ -96,15 +99,15 @@ export const Banners: CollectionConfig = {
       admin: { condition: isImage },
       fields: [
         {
-          name: 'wideImage',
+          name: images.wide,
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
-          validate: requiredForImage('Upload the wide image.'),
+          validate: requiredForImage(images.requiredMessage),
           admin: { condition: isImage, width: '50%' },
         },
         {
-          name: 'sidebarImage',
+          name: images.narrow,
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
@@ -171,6 +174,23 @@ export const Banners: CollectionConfig = {
       validate: wholeWeight,
       admin: { position: 'sidebar', step: 1 },
     },
-  ],
+  ]
+}
+
+export const Banners: CollectionConfig = {
+  slug: 'banners',
+  labels: { singular: 'Banner', plural: 'Banners' },
+  access: { read: anyone, create: staffOnly, update: staffOnly, delete: staffOnly },
+  admin: {
+    group: GROUP.marketing,
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate', 'sponsor'],
+  },
+  defaultSort: 'name',
+  fields: bannerFields({
+    wide: 'wideImage',
+    narrow: 'sidebarImage',
+    requiredMessage: 'Upload the wide image.',
+  }),
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

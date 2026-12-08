@@ -217,8 +217,9 @@ export async function revalidateSite() {
   try {
     const { revalidatePath } = await import('next/cache')
     revalidatePath('/', 'layout')
-    // Route handlers sit outside the layouts: the banner list the spots fetch.
+    // Route handlers sit outside the layouts: the banner lists the spots fetch.
     revalidatePath('/api/banner-rotation')
+    revalidatePath('/api/home-banner-rotation')
   } catch {
     // Not running inside Next.js (seed script / migrations).
   }

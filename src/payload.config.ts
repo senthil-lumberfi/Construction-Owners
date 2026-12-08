@@ -12,6 +12,7 @@ import { fileURLToPath } from 'url'
 
 import { adminHelp } from './admin-help'
 import { Banners } from './collections/Banners'
+import { HomeBanners } from './collections/HomeBanners'
 import { Guides, Media, Pages, Sponsors, Users } from './collections/Content'
 import { Events } from './collections/Events'
 import {
@@ -119,6 +120,8 @@ export default buildConfig({
     EmailLog,
     Pages,
     Users,
+    // Last: its Homepage group then stays at the end of the admin menu, after Site settings.
+    HomeBanners,
   ],
   globals: [HomeSettings, SiteSettings],
   editor: lexicalEditor(),
