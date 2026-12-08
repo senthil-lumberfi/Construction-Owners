@@ -409,7 +409,7 @@ Checked on the preview (2026-12-08, value `https://construction-events-localizat
 - The event page sends the whole event, gallery included, to the "Planning to attend?"
   box, so a gallery hidden on Canada is still in the page data (not shown). Same on
   `main`. Small follow-up: pass only the fields the box uses.
-- Event and guide `og:image` URLs include the internal `/us/` (or `/ca/`) prefix,
+- Event page `og:image` URLs include the internal `/us/` (or `/ca/`) prefix,
   e.g. `/us/events/<slug>/opengraph-image-…`, which 307-redirects to the image. It
   works (crawlers follow it), but it would be cleaner without the redirect. Same after the
   merge on Production. Small follow-up.
