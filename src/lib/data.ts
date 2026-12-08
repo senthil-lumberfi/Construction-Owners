@@ -14,7 +14,7 @@ import { cache } from 'react'
 import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
 
 import { getEventGoingSummary } from './attendance'
-import { isScheduled } from './banners'
+import { homeSpotBanners, isScheduled } from './banners'
 import { loadSnapshot } from './cms'
 import { DEFAULT_LOCALE, type Locale } from './locales'
 
@@ -37,6 +37,7 @@ import type {
   Segment,
   SiteSettings,
   Banner,
+  HomeSpotBanners,
   WithCount,
 } from './types'
 
@@ -223,6 +224,23 @@ export const getMonthCounts = cache(async (locale: Locale): Promise<MonthCount[]
  */
 export async function getLiveBanners(locale: Locale, today = todayISO()): Promise<Banner[]> {
   return (await db(locale)).banners.filter((b) => isScheduled(b, today))
+}
+
+/**
+ * The homepage banner spot's choices on one site (its Home banners, or its site-wide
+ * banners as the Home settings fallback), per spot shape, for the spot and
+ * /api/home-banner-rotation/<locale>. Dates are checked here like getLiveBanners.
+ */
+export async function getHomeSpotBanners(
+  locale: Locale,
+  today = todayISO(),
+): Promise<HomeSpotBanners> {
+  const { homeBanners, home } = await db(locale)
+  return homeSpotBanners(
+    homeBanners.filter((b) => isScheduled(b, today)),
+    await getLiveBanners(locale, today),
+    home.homeBannerFallback,
+  )
 }
 
 export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {

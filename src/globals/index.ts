@@ -97,6 +97,9 @@ export const HomeSettings: GlobalConfig = {
       relationTo: 'regions',
       hasMany: true,
     }),
+    // Homepage banner spot: a site-wide banner when no Home banner is live (default on).
+    // Shared by both sites: each falls back to its own site-wide banners.
+    { name: 'homeBannerFallback', type: 'checkbox', defaultValue: true },
     copyGroup('heroCopy', HOME_COPY.hero, ['lede']),
     copyGroup('featuredCopy', HOME_COPY.featured),
     copyGroup('sectionCopy', HOME_COPY.sections),

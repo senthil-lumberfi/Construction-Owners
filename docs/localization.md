@@ -5,14 +5,14 @@ The website now has two country sites that share one admin:
 - **United States**: the site as it was, at the same addresses (for example `/events/world-of-concrete`).
 - **Canada**: the same site under `/ca` (for example `/ca/events/world-of-concrete`).
 
-Both are in English. Each event, segment, guide, state or province, city, banner and page can be shown on the US site, the Canada site or both, and can have its own Canada wording, address and search-engine text.
+Both are in English. Each event, segment, guide, state or province, city, banner, home banner and page can be shown on the US site, the Canada site or both, and can have its own Canada wording, address and search-engine text.
 
 ## Choosing which sites show an item
 
 Every item has **Available in** in the right-hand sidebar of the editor. Tick **United States**, **Canada** or both.
 
 - New items start with both ticked. Existing items were set to United States only, so the US site looks exactly as before.
-- An item that isn't available on a site isn't listed there anywhere: lists, the homepage, the calendar, month, segment, state and city pages, guides, related events, the footer, search, the sitemap and the banner rotation.
+- An item that isn't available on a site isn't listed there anywhere: lists, the homepage, the calendar, month, segment, state and city pages, guides, related events, the footer, search, the sitemap and the banner rotations (site-wide and homepage).
 - If someone opens its address on the other site, they see a "Page not found" page that says _"This is listed on our US site"_ (or _Canada site_), with a link.
 - An item available in one country only opens in that country's text when you open it in the admin.
 
@@ -82,7 +82,11 @@ A hidden section isn't shown at all, and its tab or homepage tile is left out. I
 
 ## Banners
 
-Banners also have **Available in**. The banner rotation on each site only uses that site's banners, with that site's text for text ads.
+Banners and **Home banners** (Homepage → Home banners) also have **Available in**, and their wording and link can differ in Canada. The banner rotation on each site only uses that site's banners, with that site's text for text ads.
+
+- The homepage spot on each site shows the Home banners available in that country. `/ca` shows only Home banners available in Canada.
+- When none is live for a screen size and Home settings has "If no Home banner is active, show a site-wide banner instead" ticked, the spot falls back to that site's own site-wide banners: on `/ca`, the Banners available in Canada. The switch is shared by both sites.
+- New Home banners start with both countries ticked, like other new items. Home banners that existed before the Canada site launches are set to United States only.
 
 ## Links between the two sites
 

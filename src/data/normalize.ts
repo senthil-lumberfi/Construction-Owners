@@ -231,6 +231,7 @@ export function normalize(): NormalizedData {
     ),
     copy: HOME_COPY,
     showOn: allShown(HOME_SECTIONS),
+    homeBannerFallback: true,
   }
 
   return { segments, regions, cities, events, guides, home }

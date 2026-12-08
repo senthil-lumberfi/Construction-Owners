@@ -11,8 +11,8 @@ then. The client guide is `docs/localization.md`; the build history is
   per site. One new dependency, `next-intl`. No new Production environment variables (it reads
   Vercel's own `VERCEL_ENV` and `VERCEL_BRANCH_URL`). The optional `PREVIEW_SITE_URL`
   (Preview only) sets a preview's own address and trusted origin; Production ignores it.
-- Database: the Production build runs `payload migrate`, which applies three migrations
-  after main's 17:
+- Database: the Production build runs `payload migrate`, which applies four migrations
+  (main's 18, `20261208_045255_home_banners` included, already ran on Production):
   1. `20261206_152824_localization`: moves every existing text, slug and SEO value into
      the US locale, adds the Canada locale, "Available in" (set to US only on every
      existing item, the 13 provinces and territories included) and "Show on".
@@ -20,6 +20,10 @@ then. The client guide is `docs/localization.md`; the build history is
      downloads (existing rows become US).
   3. `20261207_082223_phase3_optin_consent_skipped_emails`: consent fields and the
      skipped email statuses.
+  4. `20261208_053716_home_banners_localization`: Home banners get "Available in"
+     (existing ones US only) and their wording and link move into the US locale, like
+     Banners. Payload runs the migrations it hasn't run yet, so on Production 1 to 4 run
+     after main's Home banners migration, which is what 4 expects.
 - After it, the US site looks the same as before, apart from the US | CA switcher in the
   header (`docs/differences-from-design.md`, item 24). Canadian events, provinces and
   cities stay US-only (Ontario stays at `/states/ontario`) until the Canada content step
@@ -56,7 +60,7 @@ then. The client guide is `docs/localization.md`; the build history is
    the migration commit stay readable).
 2. Review the PR diff for the build guard (gone) and the migration index (main's
    migrations first).
-3. Merge. Vercel builds Production; the build runs the three migrations, then `next build`.
+3. Merge. Vercel builds Production; the build runs the four migrations, then `next build`.
    If the build fails before or during `payload migrate`, the live site keeps serving the
    previous deployment. Check the build log for the migration lines.
 
