@@ -83,7 +83,6 @@ export interface Config {
     'email-log': EmailLog;
     pages: Page;
     users: User;
-    'home-banners': HomeBanner;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -93,7 +92,6 @@ export interface Config {
   collectionsJoins: {
     sponsors: {
       banners: 'banners';
-      homeBanners: 'home-banners';
     };
   };
   collectionsSelect: {
@@ -113,7 +111,6 @@ export interface Config {
     'email-log': EmailLogSelect<false> | EmailLogSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
-    'home-banners': HomeBannersSelect<false> | HomeBannersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -816,7 +813,7 @@ export interface Guide {
   createdAt: string;
 }
 /**
- * The ads visitors see on every page except the homepage. The banner spots are fixed, where the design has its ad: All events, the segment, state, city, month and guide pages, and the event-page sidebar. Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. The homepage has its own ads (Homepage → Home banners); these show there only as a stand-in when no Home banner is live and Home settings allows it. Untick Active to stop a banner.
+ * The ads visitors see. The banner spots are fixed, where the design has its ad: All events, the segment, state, city, month and guide pages, and the event-page sidebar. Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. The homepage spot shows them only when Home settings → Homepage banner is set to “Site-wide banners” (or its custom banner is outside its dates and falls back to them). Untick Active to stop a banner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
@@ -836,7 +833,7 @@ export interface Banner {
    */
   kind: 'image' | 'text';
   /**
-   * Required for image banners. Shows on: the full-width spots (All events, listing pages) on computers and tablets. The spot is the design’s ad box, 1132 × 127 px on a laptop: make the image 2264 × 254 px, JPG or WebP, under 500 KB. It fills the box and is cropped to fit, centred. On smaller laptops and tablets the box is taller, so the sides get cropped: keep the logo and message in the middle third, and clear of the top-right corner (the “Sponsored” label).
+   * Required for image banners. Shows on: the full-width spots (All events, listing pages, and Home when it uses site-wide banners) on computers and tablets. The spot is the design’s ad box, 1132 × 127 px on a laptop: make the image 2264 × 254 px, JPG or WebP, under 500 KB. It fills the box and is cropped to fit, centred. On smaller laptops and tablets the box is taller, so the sides get cropped: keep the logo and message in the middle third, and clear of the top-right corner (the “Sponsored” label).
    */
   wideImage?: (number | null) | Media;
   /**
@@ -892,14 +889,14 @@ export interface Banner {
    */
   endDate?: string | null;
   /**
-   * All active banners rotate randomly in every banner spot on the site (not the homepage’s, unless it falls back to them). A whole number from 1 to 5: weight 2 shows about twice as often as weight 1.
+   * All active banners rotate randomly in every banner spot on the site. Weight 2 shows about twice as often as weight 1.
    */
   weight: number;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * The list of advertiser companies (name and website). Not shown on the site by itself — it’s used by Banners and Home banners. Add a company here once, then create its ads in Banners or Home banners.
+ * The list of advertiser companies (name and website). Not shown on the site by itself — it’s used by Banners. Add a company here once, then create its ads in Banners.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sponsors".
@@ -907,7 +904,7 @@ export interface Banner {
 export interface Sponsor {
   id: number;
   /**
-   * Required. The company name. Shows on: the admin only (sponsor lists, banners and home banners).
+   * Required. The company name. Shows on: the admin only (sponsor lists and banners).
    */
   name?: string | null;
   /**
@@ -922,97 +919,6 @@ export interface Sponsor {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  /**
-   * Read-only. Every homepage banner linked to this company; select one to open it. To add or change one, go to Homepage → Home banners.
-   */
-  homeBanners?: {
-    docs?: (number | HomeBanner)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * The homepage’s own ads, for its one banner spot (after “Coming up next”, where the design has its ad). Every active Home banner inside its dates rotates there: each page load picks one at random, more often for a higher Weight. The site-wide Banners (Marketing → Banners) don’t show on the homepage; with no Home banner live, the spot shows one of them instead only if “If no Home banner is active, show a site-wide banner instead” is ticked in Home settings, and otherwise nothing. Untick Active to stop a Home banner. Each country site rotates only the Home banners available in it (“Available in”), with that country’s wording, and falls back to its own site-wide banners.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "home-banners".
- */
-export interface HomeBanner {
-  id: number;
-  /**
-   * Required. For the admin only; never shown on the site.
-   */
-  name: string;
-  /**
-   * Optional. The company this banner is for (Marketing → Sponsors). Admin only.
-   */
-  sponsor?: (number | null) | Sponsor;
-  /**
-   * Image banner: your own artwork (desktop image, plus an optional mobile image). Text ad: the site’s cream ad card with logo text, headline, body and a button (no artwork needed; fits every screen).
-   */
-  kind: 'image' | 'text';
-  /**
-   * Required for image banners. Shows on: the homepage spot on computers and tablets. The spot is the design’s ad box, 1132 × 127 px on a laptop: make the image 2264 × 254 px, JPG or WebP, under 500 KB. It fills the box and is cropped to fit, centred. On smaller laptops and tablets the box is taller (about 935 × 151 px, then 711 × 175 px), so the sides get cropped: keep the logo and message in the middle third, and clear of the top-right corner (the “Sponsored” label).
-   */
-  desktopImage?: (number | null) | Media;
-  /**
-   * Optional. Shows on: the homepage spot on phones (342 × 306 px on a typical phone). Make it 684 × 612 px, JPG or WebP, under 500 KB; it is cropped to fit, centred. Without it, this banner doesn’t show on phones: a text ad or another banner with a mobile image shows there instead (or a site-wide banner, if Home settings allows it).
-   */
-  mobileImage?: (number | null) | Media;
-  /**
-   * Required for image banners. What the banner says, for screen readers and search engines, e.g. “Lumber: payroll built for construction. See how it works.”
-   */
-  alt?: string | null;
-  /**
-   * Text ads. Short brand text shown in place of a logo, on the left of the card (up to 14 characters). Leave empty to hide.
-   */
-  wordmark?: string | null;
-  /**
-   * Required for text ads. Shows on: the card, in bold. The spot keeps the design’s ad size, so keep it about as long as the example (30 characters); longer text is cut short with “…”.
-   */
-  headline?: string | null;
-  /**
-   * Text ads. One or two sentences under the headline, about 160 characters like the Lumber ad; longer text is cut short with “…” to keep the design’s ad size. Leave empty to hide.
-   */
-  body?: string | null;
-  /**
-   * Text ads. Shows on: the card’s button (needs a Link URL), up to 24 characters. Leave empty to use “Learn more”.
-   */
-  buttonLabel?: string | null;
-  /**
-   * Optional. Where the banner goes when clicked: a full address with https:// (add any tracking parameters) or a site path like /events. Links are marked as sponsored for search engines. Leave empty for a banner that isn’t a link (text ads then show no button).
-   */
-  linkUrl?: string | null;
-  /**
-   * Opens the link in a new browser tab.
-   */
-  newTab?: boolean | null;
-  /**
-   * Shows a small “Sponsored” label in the top-right corner of the banner. Keep it on for paid placements.
-   */
-  showLabel?: boolean | null;
-  /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
-   */
-  availableIn: ('us' | 'ca')[];
-  /**
-   * Untick to stop showing this banner on the homepage, whatever its dates. The homepage updates when you save.
-   */
-  active?: boolean | null;
-  /**
-   * Optional. First day the banner shows (US Eastern time); it appears within an hour of midnight. Leave empty to start straight away.
-   */
-  startDate?: string | null;
-  /**
-   * Optional. Last day the banner shows (US Eastern time); it stops at midnight when that day ends. Leave empty to keep it running.
-   */
-  endDate?: string | null;
-  /**
-   * How often this banner is picked compared with the other live Home banners: a whole number from 1 to 5. Weight 2 shows about twice as often as weight 1.
-   */
-  weight: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -1491,10 +1397,6 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
-        relationTo: 'home-banners';
-        value: number | HomeBanner;
-      } | null)
-    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null);
@@ -1861,7 +1763,6 @@ export interface SponsorsSelect<T extends boolean = true> {
   name?: T;
   url?: T;
   banners?: T;
-  homeBanners?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2004,32 +1905,6 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "home-banners_select".
- */
-export interface HomeBannersSelect<T extends boolean = true> {
-  name?: T;
-  sponsor?: T;
-  kind?: T;
-  desktopImage?: T;
-  mobileImage?: T;
-  alt?: T;
-  wordmark?: T;
-  headline?: T;
-  body?: T;
-  buttonLabel?: T;
-  linkUrl?: T;
-  newTab?: T;
-  showLabel?: T;
-  availableIn?: T;
-  active?: T;
-  startDate?: T;
-  endDate?: T;
-  weight?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -2086,7 +1961,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * The homepage text, hero card and quick links, the homepage banner fallback, plus the footer’s state and city links. Changes go live when you save.
+ * The homepage text, hero card, quick links and banner, plus the footer’s state and city links. Changes go live when you save.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-settings".
@@ -2126,9 +2001,74 @@ export interface HomeSetting {
    */
   footerStates?: (number | Region)[] | null;
   /**
-   * The homepage banner spot (after “Coming up next”) shows Homepage → Home banners. When none is live for a screen size (computers or phones), ticked: a site-wide banner from Marketing → Banners shows there instead. Unticked: the spot is left out. On by default. Shared by both countries: on /ca the spot uses the Home banners available in Canada and falls back to the site-wide banners available in Canada.
+   * The ad on the homepage, after “Coming up next” (where the design has its ad). Custom banner shows only on the homepage. Site-wide banners are managed in Marketing → Banners. Per country: switch the locale at the top to give Canada its own setting or banner. Each field Canada leaves as it is inherits the US one (“Inherited from US”) and follows later US edits; on /ca, Site-wide banners rotates the banners available in Canada.
    */
-  homeBannerFallback?: boolean | null;
+  homepageBanner?: {
+    /**
+     * Hidden: no ad on the homepage. Custom banner: the banner set up below, only on the homepage. Site-wide banners: the same random rotation as the rest of the site (Marketing → Banners).
+     */
+    mode?: ('hidden' | 'custom' | 'site') | null;
+    /**
+     * Optional. The company this banner is for (Marketing → Sponsors). Admin only.
+     */
+    sponsor?: (number | null) | Sponsor;
+    /**
+     * Image banner: your own artwork (desktop image, plus an optional mobile image). Text ad: the site’s cream ad card with logo text, headline, body and a button (no artwork needed; fits every screen).
+     */
+    kind?: ('image' | 'text') | null;
+    /**
+     * Required for image banners. Shows on: the homepage spot on computers and tablets. The spot is the design’s ad box, 1132 × 127 px on a laptop: make the image 2264 × 254 px, JPG or WebP, under 500 KB. It fills the box and is cropped to fit, centred. On smaller laptops and tablets the box is taller (about 935 × 151 px, then 711 × 175 px), so the sides get cropped: keep the logo and message in the middle third, and clear of the top-right corner (the “Sponsored” label).
+     */
+    desktopImage?: (number | null) | Media;
+    /**
+     * Optional. Shows on: the homepage spot on phones (342 × 306 px on a typical phone). Make it 684 × 612 px, JPG or WebP, under 500 KB; it is cropped to fit, centred, so keep the message in the middle third. Without it, phones show no banner (text ads fit phones automatically).
+     */
+    mobileImage?: (number | null) | Media;
+    /**
+     * Required for image banners. What the banner says, for screen readers and search engines, e.g. “Lumber: payroll built for construction. See how it works.”
+     */
+    alt?: string | null;
+    /**
+     * Text ads. Short brand text shown in place of a logo, on the left of the card (up to 14 characters). Leave empty to hide.
+     */
+    wordmark?: string | null;
+    /**
+     * Required for text ads. Shows on: the card, in bold. The spot keeps the design’s ad size, so keep it about as long as the example (30 characters); longer text is cut short with “…”.
+     */
+    headline?: string | null;
+    /**
+     * Text ads. One or two sentences under the headline, about 160 characters like the Lumber ad; longer text is cut short with “…” to keep the design’s ad size. Leave empty to hide.
+     */
+    body?: string | null;
+    /**
+     * Text ads. Shows on: the card’s button (needs a Link URL), up to 24 characters. Leave empty to use “Learn more”.
+     */
+    buttonLabel?: string | null;
+    /**
+     * Optional. Where the banner goes when clicked: a full address with https:// (add any tracking parameters) or a site path like /events. Links are marked as sponsored for search engines. Leave empty for a banner that isn’t a link (text ads then show no button).
+     */
+    linkUrl?: string | null;
+    /**
+     * Opens the link in a new browser tab.
+     */
+    newTab?: boolean | null;
+    /**
+     * Shows a small “Sponsored” label in the top-right corner of the banner. Keep it on for paid placements.
+     */
+    showLabel?: boolean | null;
+    /**
+     * Optional. First day the banner shows (US Eastern time); it appears within an hour of midnight. Leave empty to start straight away.
+     */
+    startDate?: string | null;
+    /**
+     * Optional. Last day the banner shows (US Eastern time); it stops at midnight when that day ends. Leave empty to keep it running.
+     */
+    endDate?: string | null;
+    /**
+     * Before the start date or after the end date: ticked, the homepage shows the site-wide rotation (Marketing → Banners); unticked, it shows no banner. Off by default.
+     */
+    fallbackOutsideDates?: boolean | null;
+  };
   /**
    * The heading, intro and search box at the top of the homepage.
    */
@@ -2590,7 +2530,26 @@ export interface HomeSettingsSelect<T extends boolean = true> {
       };
   featuredCities?: T;
   footerStates?: T;
-  homeBannerFallback?: T;
+  homepageBanner?:
+    | T
+    | {
+        mode?: T;
+        sponsor?: T;
+        kind?: T;
+        desktopImage?: T;
+        mobileImage?: T;
+        alt?: T;
+        wordmark?: T;
+        headline?: T;
+        body?: T;
+        buttonLabel?: T;
+        linkUrl?: T;
+        newTab?: T;
+        showLabel?: T;
+        startDate?: T;
+        endDate?: T;
+        fallbackOutsideDates?: T;
+      };
   heroCopy?:
     | T
     | {

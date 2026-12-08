@@ -227,25 +227,12 @@ export interface Sponsor {
 }
 
 /**
- * What a banner spot rotates: the site-wide Banners, or the homepage's Home banners
- * (with the site-wide ones as a fallback).
- */
-export type SpotSource = 'site' | 'home'
-
-/** The banners a homepage spot can pick from, per spot shape (desktop / phone). */
-export interface HomeSpotBanners {
-  wide: Banner[]
-  narrow: Banner[]
-}
-
-/**
  * The shape of a banner spot: full width (home, listing pages, under event pages) or
  * the event sidebar. On phones every spot is narrow.
  */
 export type SpotShape = 'wide' | 'narrow'
 
 interface BannerBase {
-  /** Home banners get a `home-` prefix: the two collections number their ids alike. */
   id: ID
   linkUrl: string | null
   newTab: boolean
@@ -283,6 +270,30 @@ export interface TextBanner extends BannerBase {
 
 export type Banner = ImageBanner | TextBanner
 
+/** A spot that shows one set banner instead of rotating (the homepage's custom banner). */
+export interface FixedBanner {
+  banner: Banner
+  /** Past the banner's dates, rotate the site-wide banners instead of showing nothing. */
+  fallback: boolean
+}
+
+/** Home settings → Homepage banner: what the homepage's banner spot shows. */
+export interface HomepageBanner {
+  /** Hidden: nothing. Custom: the banner below. Site: the site-wide rotation. */
+  mode: 'hidden' | 'custom' | 'site'
+  /** The custom banner; null when it has nothing to show. */
+  banner: Banner | null
+  /** Outside the custom banner's dates, show the site-wide rotation instead of nothing. */
+  fallbackOutsideDates: boolean
+}
+
+/** What the homepage spot does today (src/lib/banners.ts `homepageSpot`). */
+export type HomepageSpot =
+  | { show: 'nothing' }
+  | { show: 'site' }
+  /** `phone`: it fits phones too (a text ad, or an image ad with a mobile image). */
+  | { show: 'custom'; fixed: FixedBanner; phone: boolean }
+
 export interface HomeSettings {
   heroEvent: Event | null
   heroBadge: string
@@ -295,11 +306,8 @@ export interface HomeSettings {
   copy: HomeCopy
   /** Optional homepage sections shown on the current site. */
   showOn: Record<HomeSection, boolean>
-  /**
-   * The homepage banner spot shows a site-wide banner when no Home banner is live for
-   * the screen size. Off: the spot is left out instead.
-   */
-  homeBannerFallback: boolean
+  /** The current site's homepage banner (Canada inherits each field from the US). */
+  homepageBanner: HomepageBanner
 }
 
 export interface SiteSettings {

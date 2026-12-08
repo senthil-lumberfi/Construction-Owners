@@ -1,9 +1,8 @@
 /**
  * Sponsor / ad banners (Marketing → Banners). Every live banner rotates through every
- * banner spot on the site except the homepage's (Homepage → Home banners, which uses
- * these only as a fallback): the browser picks one per spot on each page load,
- * weighted (src/lib/banners.ts, src/components/banners). Labels and help text live in
- * src/admin-help.ts.
+ * banner spot on the site: the browser picks one per spot on each page load, weighted
+ * (src/lib/banners.ts, src/components/banners). The homepage spot uses them when Home
+ * settings → Homepage banner says so. Labels and help text live in src/admin-help.ts.
  */
 import type {
   CollectionConfig,
@@ -20,21 +19,10 @@ import { GROUP, anyone, revalidateAfterChange, revalidateAfterDelete, staffOnly 
 import { availability, localize } from './localize'
 
 type Sib = { kind?: 'image' | 'text' } & Record<string, unknown>
-const isImage = (_: unknown, sib: Sib) => (sib?.kind ?? 'image') === 'image'
-const isText = (_: unknown, sib: Sib) => sib?.kind === 'text'
-
-const requiredForImage =
-  (message: string): UploadFieldSingleValidation =>
-  (value, { siblingData }) =>
-    (siblingData as Sib)?.kind === 'text' || value ? true : message
-
-const altForImage: TextFieldSingleValidation = (value, { siblingData }) =>
-  (siblingData as Sib)?.kind === 'text' || hasContent(value)
-    ? true
-    : 'Describe the image for screen readers, e.g. “Lumber: payroll built for construction”.'
-
-const headlineForText: TextFieldSingleValidation = (value, { siblingData }) =>
-  (siblingData as Sib)?.kind !== 'text' || hasContent(value) ? true : 'A text ad needs a headline.'
+/** Admin condition: (document data, sibling data). */
+type When = (data: unknown, sib: Sib) => boolean
+const isImage: When = (_, sib) => (sib?.kind ?? 'image') === 'image'
+const isText: When = (_, sib) => sib?.kind === 'text'
 
 export const LINK_URL_ERROR =
   'Use a full address starting with https://, or a site path like /events.'
@@ -62,8 +50,8 @@ const endAfterStart: DateFieldValidation = (value, { siblingData }) => {
     : 'The end date is before the start date.'
 }
 
-/** The admin list columns of both banner collections. */
-export const BANNER_COLUMNS = [
+/** The admin list columns of Banners. */
+const BANNER_COLUMNS = [
   'name',
   'kind',
   'availableIn',
@@ -77,26 +65,84 @@ export const BANNER_COLUMNS = [
 const dayOnly = { date: { pickerAppearance: 'dayOnly' as const } }
 
 /**
- * The fields of a banner, shared by Banners (site-wide) and Home banners (homepage):
- * same layout, checks, defaults, Canada wording and "Available in". Only the two image
- * fields are named per collection.
+ * The fields of a banner, shared by Banners (site-wide) and the homepage banner in Home
+ * settings: same layout, checks and defaults. Only the image fields are named per use.
+ * US / Canada: a Banner has "Available in" and Canada wording (alt text, text-ad text,
+ * link); the homepage banner is per country as a whole (every field, so Canada can
+ * have its own banner), each empty Canada field inheriting the US one.
  */
-export function bannerFields(images: {
+export function bannerFields(opts: {
   /** The full-width image (required for image banners). */
   wide: string
   /** The optional image for narrow spots (sidebar, phones). */
   narrow: string
   requiredMessage: string
+  /**
+   * 'collection': a banner of its own (internal name; Active, dates and Weight in the
+   * sidebar). 'embedded': part of another form (no name, Active or Weight; dates inline).
+   */
+  layout: 'collection' | 'embedded'
+  /** When the fields apply at all: hidden and left unchecked otherwise. */
+  inUse?: When
 }): Field[] {
+  // Conditions only where there is something to check: a condition on a required field
+  // makes its database column nullable.
+  const inUse = opts.inUse
+  const used: When | undefined = inUse
+  const both = (c: When): When => (inUse ? (data, sib) => inUse(data, sib) && c(data, sib) : c)
+  // The checks skip fields that are hidden (other type, or not in use).
+  const skip = (sib: unknown) => (inUse ? !inUse(undefined, sib as Sib) : false)
+  const kindOf = (sib: unknown) => (sib as Sib)?.kind
+
+  const requiredForImage: UploadFieldSingleValidation = (value, { siblingData }) =>
+    skip(siblingData) || kindOf(siblingData) === 'text' || value ? true : opts.requiredMessage
+  const altForImage: TextFieldSingleValidation = (value, { siblingData }) =>
+    skip(siblingData) || kindOf(siblingData) === 'text' || hasContent(value)
+      ? true
+      : 'Describe the image for screen readers, e.g. “Lumber: payroll built for construction”.'
+  const headlineForText: TextFieldSingleValidation = (value, { siblingData }) =>
+    skip(siblingData) || kindOf(siblingData) !== 'text' || hasContent(value)
+      ? true
+      : 'A text ad needs a headline.'
+  const link: TextFieldSingleValidation = (value, args) =>
+    skip(args.siblingData) ? true : linkUrl(value, args)
+  const end: DateFieldValidation = (value, args) =>
+    skip(args.siblingData) ? true : endAfterStart(value, args)
+
+  const collection = opts.layout === 'collection'
+  const side = collection ? { position: 'sidebar' as const } : {}
+  // Per locale: the wording always; every other field only in the embedded (homepage)
+  // banner, so a country can have a banner of its own. Banners keep their schema.
+  const text = localize
+  const own = <T extends Field>(f: T): T => (collection ? f : localize(f))
+
+  const sponsor: Field = own({
+    name: 'sponsor',
+    type: 'relationship',
+    relationTo: 'sponsors',
+    admin: { condition: used, width: '40%' },
+  })
+  const dates: Field[] = [
+    own({ name: 'startDate', type: 'date', admin: { condition: used, ...side, ...dayOnly } }),
+    own({
+      name: 'endDate',
+      type: 'date',
+      validate: end,
+      admin: { condition: used, ...side, ...dayOnly },
+    }),
+  ]
+
   return [
-    {
-      type: 'row',
-      fields: [
-        { name: 'name', type: 'text', required: true, admin: { width: '60%' } },
-        { name: 'sponsor', type: 'relationship', relationTo: 'sponsors', admin: { width: '40%' } },
-      ],
-    },
-    {
+    collection
+      ? {
+          type: 'row',
+          fields: [
+            { name: 'name', type: 'text', required: true, admin: { width: '60%' } },
+            sponsor,
+          ],
+        }
+      : sponsor,
+    own({
       name: 'kind',
       type: 'radio',
       required: true,
@@ -105,90 +151,95 @@ export function bannerFields(images: {
         { label: 'Image banner', value: 'image' },
         { label: 'Text ad', value: 'text' },
       ],
-      admin: { layout: 'horizontal' },
-    },
+      admin: { condition: used, layout: 'horizontal' },
+    }),
     // Image banner
     {
       type: 'row',
-      admin: { condition: isImage },
+      admin: { condition: both(isImage) },
       fields: [
-        {
-          name: images.wide,
+        own({
+          name: opts.wide,
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
-          validate: requiredForImage(images.requiredMessage),
-          admin: { condition: isImage, width: '50%' },
-        },
-        {
-          name: images.narrow,
+          validate: requiredForImage,
+          admin: { condition: both(isImage), width: '50%' },
+        }),
+        own({
+          name: opts.narrow,
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
-          admin: { condition: isImage, width: '50%' },
-        },
+          admin: { condition: both(isImage), width: '50%' },
+        }),
       ],
     },
-    localize({ name: 'alt', type: 'text', validate: altForImage, admin: { condition: isImage } }),
+    text({ name: 'alt', type: 'text', validate: altForImage, admin: { condition: both(isImage) } }),
     // Text ad (the design's cream card)
     {
       type: 'row',
-      admin: { condition: isText },
+      admin: { condition: both(isText) },
       fields: [
-        localize({
+        text({
           name: 'wordmark',
           type: 'text',
           maxLength: 14,
-          admin: { condition: isText, width: '35%' },
+          admin: { condition: both(isText), width: '35%' },
         }),
-        localize({
+        text({
           name: 'headline',
           type: 'text',
           validate: headlineForText,
-          admin: { condition: isText, width: '65%' },
+          admin: { condition: both(isText), width: '65%' },
         }),
       ],
     },
-    localize({ name: 'body', type: 'textarea', admin: { condition: isText } }),
-    localize({ name: 'buttonLabel', type: 'text', maxLength: 24, admin: { condition: isText } }),
+    text({ name: 'body', type: 'textarea', admin: { condition: both(isText) } }),
+    text({
+      name: 'buttonLabel',
+      type: 'text',
+      maxLength: 24,
+      admin: { condition: both(isText) },
+    }),
     // Link
     {
       type: 'row',
+      admin: { condition: used },
       fields: [
-        localize({ name: 'linkUrl', type: 'text', validate: linkUrl, admin: { width: '70%' } }),
-        {
+        text({
+          name: 'linkUrl',
+          type: 'text',
+          validate: link,
+          admin: { condition: used, width: '70%' },
+        }),
+        own({
           name: 'newTab',
           type: 'checkbox',
           defaultValue: false,
-          admin: { width: '30%', style: { alignSelf: 'center' } },
-        },
+          admin: { condition: used, width: '30%', style: { alignSelf: 'center' } },
+        }),
       ],
     },
-    { name: 'showLabel', type: 'checkbox', defaultValue: true },
-    // Sidebar: countries, on/off, schedule, weight
-    ...availability(),
-    { name: 'active', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
-    {
-      name: 'startDate',
-      type: 'date',
-      admin: { position: 'sidebar', ...dayOnly },
-    },
-    {
-      name: 'endDate',
-      type: 'date',
-      validate: endAfterStart,
-      admin: { position: 'sidebar', ...dayOnly },
-    },
-    {
-      name: 'weight',
-      type: 'number',
-      required: true,
-      defaultValue: MIN_WEIGHT,
-      min: MIN_WEIGHT,
-      max: MAX_WEIGHT,
-      validate: wholeWeight,
-      admin: { position: 'sidebar', step: 1 },
-    },
+    own({ name: 'showLabel', type: 'checkbox', defaultValue: true, admin: { condition: used } }),
+    ...(collection
+      ? ([
+          // Sidebar: countries, on/off, schedule, weight
+          ...availability(),
+          { name: 'active', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
+          ...dates,
+          {
+            name: 'weight',
+            type: 'number',
+            required: true,
+            defaultValue: MIN_WEIGHT,
+            min: MIN_WEIGHT,
+            max: MAX_WEIGHT,
+            validate: wholeWeight,
+            admin: { position: 'sidebar', step: 1 },
+          },
+        ] satisfies Field[])
+      : ([{ type: 'row', admin: { condition: used }, fields: dates }] satisfies Field[])),
   ]
 }
 
@@ -206,6 +257,7 @@ export const Banners: CollectionConfig = {
     wide: 'wideImage',
     narrow: 'sidebarImage',
     requiredMessage: 'Upload the wide image.',
+    layout: 'collection',
   }),
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

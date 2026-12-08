@@ -10,7 +10,7 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 
-import type { SpotShape, SpotSource } from '@/lib/types'
+import type { FixedBanner, SpotShape } from '@/lib/types'
 import { useCurrentLocale } from '@/lib/use-routes'
 import { cn } from '@/lib/utils'
 
@@ -18,13 +18,13 @@ import { BannerView } from './BannerView'
 import { getPick, registerSpot, subscribe } from './rotation'
 
 export function BannerSpotClient({
-  source,
   shape,
   desktop,
   phone,
+  fixed,
 }: {
-  /** 'home': the homepage spot (Home banners, ./rotation.ts); 'site': everywhere else. */
-  source: SpotSource
+  /** Show this banner instead of rotating (the homepage's custom banner, ./rotation.ts). */
+  fixed?: FixedBanner
   shape: SpotShape
   /** Some live banner fits this spot on larger screens / on phones (else no box there). */
   desktop: boolean
@@ -37,8 +37,8 @@ export function BannerSpotClient({
   const locale = useCurrentLocale()
   useEffect(() => {
     const el = ref.current
-    return el ? registerSpot(id, el, shape, locale, source) : undefined
-  }, [id, shape, source, pathname, locale])
+    return el ? registerSpot(id, el, shape, locale, fixed) : undefined
+  }, [id, shape, fixed, pathname, locale])
   // Server and hydration render: undefined (the empty reserved box).
   const pick = useSyncExternalStore(
     subscribe,

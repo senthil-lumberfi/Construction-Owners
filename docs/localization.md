@@ -82,11 +82,12 @@ A hidden section isn't shown at all, and its tab or homepage tile is left out. I
 
 ## Banners
 
-Banners and **Home banners** (Homepage → Home banners) also have **Available in**, and their wording and link can differ in Canada. The banner rotation on each site only uses that site's banners, with that site's text for text ads.
+Banners also have **Available in**, and their wording and link can differ in Canada. The banner rotation on each site only uses that site's banners, with that site's text for text ads.
 
-- The homepage spot on each site shows the Home banners available in that country. `/ca` shows only Home banners available in Canada.
-- When none is live for a screen size and Home settings has "If no Home banner is active, show a site-wide banner instead" ticked, the spot falls back to that site's own site-wide banners: on `/ca`, the Banners available in Canada. The switch is shared by both sites.
-- New Home banners start with both countries ticked, like other new items. Home banners that existed before the Canada site launches are set to United States only.
+The **homepage banner** (Home settings → Homepage banner) is set per country with the locale switcher, like the rest of Home settings:
+
+- In the Canada locale, every field starts as the US one ("Inherited from US") and follows later US edits. Change "Show on homepage" for Canada to hide the ad or use the site-wide banners there, or change the banner's fields to give `/ca` a banner of its own. "Reset to US" goes back to the US value.
+- "Site-wide banners" on `/ca` rotates the Banners available in Canada.
 
 ## Links between the two sites
 

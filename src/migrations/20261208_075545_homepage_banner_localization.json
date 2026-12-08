@@ -7489,429 +7489,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.home_banners_available_in": {
-      "name": "home_banners_available_in",
-      "schema": "",
-      "columns": {
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "value": {
-          "name": "value",
-          "type": "enum_home_banners_available_in",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "home_banners_available_in_order_idx": {
-          "name": "home_banners_available_in_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "home_banners_available_in_parent_idx": {
-          "name": "home_banners_available_in_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "home_banners_available_in_parent_fk": {
-          "name": "home_banners_available_in_parent_fk",
-          "tableFrom": "home_banners_available_in",
-          "tableTo": "home_banners",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.home_banners": {
-      "name": "home_banners",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sponsor_id": {
-          "name": "sponsor_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "kind": {
-          "name": "kind",
-          "type": "enum_home_banners_kind",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'image'"
-        },
-        "desktop_image_id": {
-          "name": "desktop_image_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "mobile_image_id": {
-          "name": "mobile_image_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "new_tab": {
-          "name": "new_tab",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
-        },
-        "show_label": {
-          "name": "show_label",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": true
-        },
-        "active": {
-          "name": "active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": true
-        },
-        "start_date": {
-          "name": "start_date",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "end_date": {
-          "name": "end_date",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "weight": {
-          "name": "weight",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "home_banners_sponsor_idx": {
-          "name": "home_banners_sponsor_idx",
-          "columns": [
-            {
-              "expression": "sponsor_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "home_banners_desktop_image_idx": {
-          "name": "home_banners_desktop_image_idx",
-          "columns": [
-            {
-              "expression": "desktop_image_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "home_banners_mobile_image_idx": {
-          "name": "home_banners_mobile_image_idx",
-          "columns": [
-            {
-              "expression": "mobile_image_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "home_banners_updated_at_idx": {
-          "name": "home_banners_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "home_banners_created_at_idx": {
-          "name": "home_banners_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "home_banners_sponsor_id_sponsors_id_fk": {
-          "name": "home_banners_sponsor_id_sponsors_id_fk",
-          "tableFrom": "home_banners",
-          "tableTo": "sponsors",
-          "columnsFrom": [
-            "sponsor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "home_banners_desktop_image_id_media_id_fk": {
-          "name": "home_banners_desktop_image_id_media_id_fk",
-          "tableFrom": "home_banners",
-          "tableTo": "media",
-          "columnsFrom": [
-            "desktop_image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "home_banners_mobile_image_id_media_id_fk": {
-          "name": "home_banners_mobile_image_id_media_id_fk",
-          "tableFrom": "home_banners",
-          "tableTo": "media",
-          "columnsFrom": [
-            "mobile_image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.home_banners_locales": {
-      "name": "home_banners_locales",
-      "schema": "",
-      "columns": {
-        "alt": {
-          "name": "alt",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "wordmark": {
-          "name": "wordmark",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "headline": {
-          "name": "headline",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "body": {
-          "name": "body",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "button_label": {
-          "name": "button_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "link_url": {
-          "name": "link_url",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "home_banners_locales_locale_parent_id_unique": {
-          "name": "home_banners_locales_locale_parent_id_unique",
-          "columns": [
-            {
-              "expression": "_locale",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "home_banners_locales_parent_id_idx": {
-          "name": "home_banners_locales_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "home_banners_locales_parent_id_fk": {
-          "name": "home_banners_locales_parent_id_fk",
-          "tableFrom": "home_banners_locales",
-          "tableTo": "home_banners",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.redirects": {
       "name": "redirects",
       "schema": "",
@@ -8541,12 +8118,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "home_banners_id": {
-          "name": "home_banners_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "redirects_id": {
           "name": "redirects_id",
           "type": "integer",
@@ -8840,21 +8411,6 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_home_banners_id_idx": {
-          "name": "payload_locked_documents_rels_home_banners_id_idx",
-          "columns": [
-            {
-              "expression": "home_banners_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_redirects_id_idx": {
           "name": "payload_locked_documents_rels_redirects_id_idx",
           "columns": [
@@ -9086,19 +8642,6 @@
           "tableTo": "users",
           "columnsFrom": [
             "users_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_home_banners_fk": {
-          "name": "payload_locked_documents_rels_home_banners_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "home_banners",
-          "columnsFrom": [
-            "home_banners_id"
           ],
           "columnsTo": [
             "id"
@@ -9544,13 +9087,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "home_banner_fallback": {
-          "name": "home_banner_fallback",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": true
-        },
         "show_on_featured_us": {
           "name": "show_on_featured_us",
           "type": "boolean",
@@ -9686,6 +9222,109 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'Most anticipated'"
+        },
+        "homepage_banner_mode": {
+          "name": "homepage_banner_mode",
+          "type": "enum_home_settings_homepage_banner_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'custom'"
+        },
+        "homepage_banner_sponsor_id": {
+          "name": "homepage_banner_sponsor_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_kind": {
+          "name": "homepage_banner_kind",
+          "type": "enum_home_settings_homepage_banner_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'image'"
+        },
+        "homepage_banner_desktop_image_id": {
+          "name": "homepage_banner_desktop_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_mobile_image_id": {
+          "name": "homepage_banner_mobile_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_alt": {
+          "name": "homepage_banner_alt",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_wordmark": {
+          "name": "homepage_banner_wordmark",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_headline": {
+          "name": "homepage_banner_headline",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_body": {
+          "name": "homepage_banner_body",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_button_label": {
+          "name": "homepage_banner_button_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_link_url": {
+          "name": "homepage_banner_link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_new_tab": {
+          "name": "homepage_banner_new_tab",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "homepage_banner_show_label": {
+          "name": "homepage_banner_show_label",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "homepage_banner_start_date": {
+          "name": "homepage_banner_start_date",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_end_date": {
+          "name": "homepage_banner_end_date",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "homepage_banner_fallback_outside_dates": {
+          "name": "homepage_banner_fallback_outside_dates",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         },
         "hero_copy_title": {
           "name": "hero_copy_title",
@@ -9841,6 +9480,69 @@
           "method": "btree",
           "with": {}
         },
+        "home_settings_homepage_banner_homepage_banner_sponsor_idx": {
+          "name": "home_settings_homepage_banner_homepage_banner_sponsor_idx",
+          "columns": [
+            {
+              "expression": "homepage_banner_sponsor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "home_settings_homepage_banner_homepage_banner_desktop_im_idx": {
+          "name": "home_settings_homepage_banner_homepage_banner_desktop_im_idx",
+          "columns": [
+            {
+              "expression": "homepage_banner_desktop_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "home_settings_homepage_banner_homepage_banner_mobile_ima_idx": {
+          "name": "home_settings_homepage_banner_homepage_banner_mobile_ima_idx",
+          "columns": [
+            {
+              "expression": "homepage_banner_mobile_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "home_settings_locales_locale_parent_id_unique": {
           "name": "home_settings_locales_locale_parent_id_unique",
           "columns": [
@@ -9892,6 +9594,19 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
+        "home_settings_locales_homepage_banner_sponsor_id_sponsors_id_fk": {
+          "name": "home_settings_locales_homepage_banner_sponsor_id_sponsors_id_fk",
+          "tableFrom": "home_settings_locales",
+          "tableTo": "sponsors",
+          "columnsFrom": [
+            "homepage_banner_sponsor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "home_settings_locales_parent_id_fk": {
           "name": "home_settings_locales_parent_id_fk",
           "tableFrom": "home_settings_locales",
@@ -9903,6 +9618,32 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "home_settings_locales_homepage_banner_desktop_image_f8f7ef4c_fk": {
+          "name": "home_settings_locales_homepage_banner_desktop_image_f8f7ef4c_fk",
+          "tableFrom": "home_settings_locales",
+          "tableTo": "media",
+          "columnsFrom": [
+            "homepage_banner_desktop_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "home_settings_locales_homepage_banner_mobile_image__d92a46f8_fk": {
+          "name": "home_settings_locales_homepage_banner_mobile_image__d92a46f8_fk",
+          "tableFrom": "home_settings_locales",
+          "tableTo": "media",
+          "columnsFrom": [
+            "homepage_banner_mobile_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -10942,22 +10683,6 @@
         "editor"
       ]
     },
-    "public.enum_home_banners_available_in": {
-      "name": "enum_home_banners_available_in",
-      "schema": "public",
-      "values": [
-        "us",
-        "ca"
-      ]
-    },
-    "public.enum_home_banners_kind": {
-      "name": "enum_home_banners_kind",
-      "schema": "public",
-      "values": [
-        "image",
-        "text"
-      ]
-    },
     "public.enum_redirects_to_type": {
       "name": "enum_redirects_to_type",
       "schema": "public",
@@ -10972,6 +10697,23 @@
       "values": [
         "301",
         "302"
+      ]
+    },
+    "public.enum_home_settings_homepage_banner_mode": {
+      "name": "enum_home_settings_homepage_banner_mode",
+      "schema": "public",
+      "values": [
+        "hidden",
+        "custom",
+        "site"
+      ]
+    },
+    "public.enum_home_settings_homepage_banner_kind": {
+      "name": "enum_home_settings_homepage_banner_kind",
+      "schema": "public",
+      "values": [
+        "image",
+        "text"
       ]
     },
     "public.enum_site_settings_gallery_aspect_ratio": {
@@ -10995,6 +10737,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "8e39da95-411d-46c7-b49e-152c088967ad",
+  "id": "f55d5e2d-27b7-4bcc-94a2-a124bb7d355f",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

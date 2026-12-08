@@ -7,7 +7,7 @@ import {
   Top10,
   UpcomingSection,
 } from '@/components/home/HomeSections'
-import { HomeBannerSpot } from '@/components/banners/HomeBannerSpot'
+import { HomepageBannerSpot } from '@/components/banners/HomepageBannerSpot'
 import { getHomeData, getPageSeo, getSiteSettings } from '@/lib/data'
 import type { Metadata } from 'next'
 import { routesFor } from '@/lib/routes'
@@ -77,7 +77,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
             sub={c.upcomingSubtitle}
           />
         )}
-        {show.banner && <HomeBannerSpot locale={locale} />}
+        {show.banner && <HomepageBannerSpot locale={locale} />}
         {show.states && (
           <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
         )}

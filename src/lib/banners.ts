@@ -7,7 +7,7 @@
  * page never shows the same banner twice; spots left over when banners run out stay
  * empty. Narrow spots (event sidebar, phones) need a text ad or a sidebar image.
  */
-import type { Banner, HomeSpotBanners, SpotShape } from './types.ts'
+import type { Banner, HomepageBanner, HomepageSpot, SpotShape } from './types.ts'
 
 export const MIN_WEIGHT = 1
 export const MAX_WEIGHT = 5
@@ -23,21 +23,21 @@ export function fitsSpot(b: Banner, shape: SpotShape): boolean {
 }
 
 /**
- * What the homepage spot can show, per shape: the live Home banners that fit it, or,
- * when none do and the fallback is on, the site-wide banners that fit it. Checked per
- * shape, so an image Home banner without a mobile image still lets phones fall back.
+ * What the homepage banner spot shows today (Home settings → Homepage banner): nothing,
+ * the site-wide rotation, or the custom banner while inside its dates. Outside them,
+ * nothing, or the site-wide rotation when the fallback is ticked.
  */
-export function homeSpotBanners(
-  home: readonly Banner[],
-  site: readonly Banner[],
-  fallback: boolean,
-): HomeSpotBanners {
-  const forShape = (shape: SpotShape) => {
-    const own = home.filter((b) => fitsSpot(b, shape))
-    if (own.length || !fallback) return own
-    return site.filter((b) => fitsSpot(b, shape))
+export function homepageSpot(hb: HomepageBanner, today: string): HomepageSpot {
+  if (hb.mode === 'site') return { show: 'site' }
+  if (hb.mode === 'hidden' || !hb.banner) return { show: 'nothing' }
+  if (!isScheduled(hb.banner, today)) {
+    return hb.fallbackOutsideDates ? { show: 'site' } : { show: 'nothing' }
   }
-  return { wide: forShape('wide'), narrow: forShape('narrow') }
+  return {
+    show: 'custom',
+    fixed: { banner: hb.banner, fallback: hb.fallbackOutsideDates },
+    phone: fitsSpot(hb.banner, 'narrow'),
+  }
 }
 
 /** Weight as entered, kept to 1–5 (whole numbers). */

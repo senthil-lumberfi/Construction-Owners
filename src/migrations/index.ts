@@ -19,7 +19,8 @@ import * as migration_20261206_152824_localization from './20261206_152824_local
 import * as migration_20261207_074142_phase3_lead_locales from './20261207_074142_phase3_lead_locales'
 import * as migration_20261207_082223_phase3_optin_consent_skipped_emails from './20261207_082223_phase3_optin_consent_skipped_emails'
 import * as migration_20261208_045255_home_banners from './20261208_045255_home_banners'
-import * as migration_20261208_053716_home_banners_localization from './20261208_053716_home_banners_localization'
+import * as migration_20261208_065354_homepage_banner_in_home_settings from './20261208_065354_homepage_banner_in_home_settings'
+import * as migration_20261208_075545_homepage_banner_localization from './20261208_075545_homepage_banner_localization'
 
 export const migrations = [
   {
@@ -128,8 +129,13 @@ export const migrations = [
     name: '20261208_045255_home_banners',
   },
   {
-    up: migration_20261208_053716_home_banners_localization.up,
-    down: migration_20261208_053716_home_banners_localization.down,
-    name: '20261208_053716_home_banners_localization',
+    up: migration_20261208_065354_homepage_banner_in_home_settings.up,
+    down: migration_20261208_065354_homepage_banner_in_home_settings.down,
+    name: '20261208_065354_homepage_banner_in_home_settings',
+  },
+  {
+    up: migration_20261208_075545_homepage_banner_localization.up,
+    down: migration_20261208_075545_homepage_banner_localization.down,
+    name: '20261208_075545_homepage_banner_localization',
   },
 ]
