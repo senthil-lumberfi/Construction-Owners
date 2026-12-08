@@ -6,14 +6,15 @@ client-facing guide is `docs/localization.md`).
 Spec: `design/prompt-localization-us-ca.md` (kept in the main project folder, untracked).
 Re-read this file and the spec at the start of every phase.
 
-Last updated: 2026-12-07, after Phase 7 and the follow-ups. **Parked** until you say otherwise.
+Last updated: 2026-12-08, after merging main's Home banners. **Parked** until you say otherwise.
 
 ## Where things are
 
 - Branch: `localization`, in the worktree `construction-events-localization`. The main
   folder, `main`, Production and the main database are never touched.
 - Preview: https://construction-events-git-localization-nimesh23.vercel.app
-- `main` tip at the last merge: `d4baab0` (merged at the start of Phase 7, `59ca482`).
+- `main` tip at the last merge: `4152134` (Home banners, merged in `d949a14`). Before
+  that: `d4baab0` (start of Phase 7, `59ca482`).
 - Nothing is merged into `main`, no PR is open and nothing is deployed to Production.
   All of that waits for an explicit OK. The steps are in `docs/merge-plan.md`.
 - **Status: parked.** Phases 1 to 7 and the follow-ups below are done and pushed; the
@@ -339,6 +340,61 @@ Checked on the preview (2026-12-08, value `https://construction-events-localizat
   previews: Next.js uses `VERCEL_BRANCH_URL` for those on a Vercel preview and ignores
   `metadataBase` there. The image loads from both domains. Production uses `metadataBase`.
 
+### Home banners (main `4152134`, merged in `d949a14`)
+
+Main added Homepage → Home banners: the homepage spot rotates them, and falls back to
+site-wide Banners when Home settings allows it. Merged, with the same US / Canada rules
+as Banners:
+
+- **Fields.** `bannerFields()` (main's shared field list) now has the localization
+  changes Banners had: Canada wording and link (alt, logo text, headline, body, button
+  label, link URL), "Available in" and its sidebar helper. Both list views show
+  Available in. New Home banners start with both countries ticked.
+- **Per site.** The homepage spot, `/api/home-banner-rotation/<locale>` and the browser
+  rotation are per site. `/ca` shows only Home banners available in Canada (Canada
+  wording), and falls back to the site-wide banners available in Canada.
+  `/api/home-banner-rotation` stays as the US list for pages loaded before.
+  "If no Home banner is active, show a site-wide banner instead" stays one switch for
+  both sites (help text says so).
+- **Pickers.** Home banners have no pickers to items with Available in (sponsor and
+  media only), so no warning applies to them. The link-availability plugin covers them
+  automatically if one is added.
+- **Migration** `20261208_053716_home_banners_localization`, after main's
+  `20261208_045255_home_banners` (main's files unchanged; the index runs in date order):
+  - existing Home banners become US only, and their text moves into the US locale;
+  - `down` copies the US text back.
+  - Generated against the localization snapshot (the JSON next to it is the full
+    schema; `migrate:create --skip-empty` finds no drift), SQL hand-edited.
+- **Checks.**
+  - Lint, typecheck, 109 tests and the build pass.
+  - Up, then down, then up tested on a main-shaped test row inside a transaction that
+    was rolled back.
+  - Run on this database: only `home_banners*` (3 new tables) and `payload_migrations`
+    (20 → 22) changed.
+
+Tested on the preview (`PREVIEW_SITE_URL` domain) with test items only, through the
+REST API as a temporary admin:
+
+| Step          | Test items                                                                                         | `/` home spot      | `/ca` home spot                                         |
+| ------------- | -------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------- |
+| Before        | none (only the existing Lumber banner, US only)                                                    | Lumber (fallback)  | none                                                    |
+| 1             | site-wide banner, Canada only; Home banner, US only; Home banner with no countries given, inactive | the US Home banner | the Canada site-wide banner (fallback; Lumber not used) |
+| 2             | plus a Home banner, Canada only, written in Canada                                                 | the US Home banner | only the Canada Home banner, Canada text                |
+| After cleanup | none                                                                                               | Lumber (fallback)  | none                                                    |
+
+- The Home banner created without countries got `["us","ca"]` (the default). Inactive
+  banners aren't listed.
+- Chrome, 1280 and 390 px: `/` and `/ca` showed the expected banner each time.
+- Admin: the Canada-only Home banner opens in the Canada locale ("Shown on the Canada
+  site only"), fields marked "— Canada"; the list shows an Available in column.
+- Cleanup:
+  - 4 test items deleted; the temporary admin deleted (users 2 → 1);
+  - its orphaned admin preferences removed, plus one left by the temporary admin of
+    the `PREVIEW_SITE_URL` test (`payload_preferences` 23 → 22);
+  - every other table's count is the same as before the test.
+- Not tested on the preview: the fallback switch turned off (unchanged logic from main,
+  covered by `src/lib/banners.test.ts`); it would have changed the shared Home settings.
+
 ## Decisions (yours)
 
 - Paths: only regions differ. US `/states/...`, Canada `/ca/provinces/...`. Everything
@@ -385,6 +441,9 @@ Checked on the preview (2026-12-08, value `https://construction-events-localizat
 - The Canada copy also leaves out the featured flag and a custom canonical URL (it would
   point Google at the US page). It's refused for Canada-only events (no US version), and
   the button is disabled while the form has unsaved changes.
+- Home banners follow Banners: Canada wording and link, Available in (existing ones US
+  only at the merge). The Home banner fallback switch is shared by both sites; each site
+  falls back to its own site-wide banners.
 - Redirect cleanup on delete uses each locale's own slug (or the US slug it falls back
   to), so it never removes another item's redirect.
 
