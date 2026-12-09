@@ -198,6 +198,11 @@ const isEmpty = (v) => v == null || (typeof v === 'string' && !v.trim())
 /* ---------------- main ---------------- */
 
 const payload = await getPayload({ config })
+// A dropped database connection (Neon closes idle ones) fails that save, not the whole run:
+// the save is reported as FAILED and a re-run picks it up.
+const dropped = (err) => console.warn(`  Database connection dropped: ${err.message}`)
+payload.db.pool?.on('error', dropped)
+payload.db.pool?.on('connect', (client) => client.on('error', dropped))
 const all = { pagination: false, depth: 0, overrideAccess: true }
 const [segDocs, typeDocs, regDocs, cityDocs, eventDocs] = await Promise.all([
   payload.find({ collection: 'segments', ...all, sort: 'sortOrder' }),
