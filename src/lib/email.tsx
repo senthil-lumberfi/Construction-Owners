@@ -17,7 +17,12 @@ import { render } from '@react-email/components'
 import type { Payload } from 'payload'
 import type { ReactElement } from 'react'
 
-import type { EventUpdateInfo, NeutralChange } from '@/collections/eventUpdateHooks'
+import type {
+  DayRange,
+  EventUpdateInfo,
+  NeutralChange,
+  Place,
+} from '@/collections/eventUpdateHooks'
 import type { EmailEvent, EmailLinks } from '@/emails/Layout'
 import {
   Confirmation,
@@ -92,36 +97,56 @@ export async function emailEventFromDoc(
   linkLocale: Locale = locale,
 ): Promise<EmailEvent> {
   const t = emailText(locale)
+  // City and state can be to be announced.
   const city =
-    typeof doc.city === 'object'
-      ? (doc.city as City)
-      : await payload.findByID({ collection: 'cities', id: doc.city, depth: 0, locale: linkLocale })
+    doc.city == null
+      ? null
+      : typeof doc.city === 'object'
+        ? (doc.city as City)
+        : await payload.findByID({
+            collection: 'cities',
+            id: doc.city,
+            depth: 0,
+            locale: linkLocale,
+          })
   const region =
-    typeof doc.region === 'object'
-      ? (doc.region as Region)
-      : await payload.findByID({
-          collection: 'regions',
-          id: doc.region,
-          depth: 0,
-          locale: linkLocale,
-        })
-  const local = `${city.name}, ${region.code}`
-  const place = region.country === 'CA' ? t('layout.inCanada', { place: local }) : local
+    doc.region == null
+      ? null
+      : typeof doc.region === 'object'
+        ? (doc.region as Region)
+        : await payload.findByID({
+            collection: 'regions',
+            id: doc.region,
+            depth: 0,
+            locale: linkLocale,
+          })
+  const local = city ? [city.name, region?.code].filter(Boolean).join(', ') : region?.name
+  const place = !local
+    ? t('layout.locationTba')
+    : region?.country === 'CA'
+      ? t('layout.inCanada', { place: local })
+      : local
+  const start = doc.startDate?.slice(0, 10)
+  const end = doc.endDate?.slice(0, 10)
+  const note = doc.timingNote?.trim()
   const site = siteUrl()
   const slug = doc.slug ?? ''
   const icsQuery = linkLocale === DEFAULT_LOCALE ? '' : `?locale=${linkLocale}`
   return {
     name: doc.name ?? '',
-    dates: range(
-      { startDate: doc.startDate.slice(0, 10), endDate: doc.endDate.slice(0, 10) },
-      langOf(locale),
-    ),
+    dates:
+      start && end
+        ? range({ startDate: start, endDate: end }, langOf(locale))
+        : note
+          ? t('layout.datesTbaNote', { note })
+          : t('layout.datesTba'),
     where: doc.venue?.trim() ? `${doc.venue.trim()}, ${place}` : place,
     datesConfirmed: Boolean(doc.datesConfirmed),
     cancelled: doc.status === 'cancelled',
     eventUrl: `${site}${routesFor(linkLocale).event(slug)}`,
     websiteUrl: doc.websiteUrl?.trim() || null,
-    icsUrl: `${site}/api/events/${encodeURIComponent(slug)}/ics${icsQuery}`,
+    // No calendar file until the dates are announced.
+    icsUrl: start && end ? `${site}/api/events/${encodeURIComponent(slug)}/ics${icsQuery}` : null,
   }
 }
 
@@ -492,8 +517,12 @@ export async function changesIn(
 ): Promise<EventChange[]> {
   const t = emailText(locale)
   const lang = langOf(locale)
-  const place = async (p: { venue: string; cityId: number }) => {
-    const city = await cityName(p.cityId, locale)
+  const dates = (d: DayRange) =>
+    d.startDate && d.endDate
+      ? range({ startDate: d.startDate, endDate: d.endDate }, lang)
+      : t('layout.datesTba')
+  const place = async (p: Place) => {
+    const city = p.cityId == null ? t('update.cityTba') : await cityName(p.cityId, locale)
     return p.venue ? `${p.venue}, ${city}` : city
   }
   return Promise.all(
@@ -504,11 +533,11 @@ export async function changesIn(
         case 'dates':
           return {
             label: t('update.labels.dates'),
-            from: range(c.from, lang),
-            to: range(c.to, lang),
+            from: dates(c.from),
+            to: dates(c.to),
           }
         case 'confirmed':
-          return { label: t('update.labels.confirmed'), from: '', to: range(c.to, lang) }
+          return { label: t('update.labels.confirmed'), from: '', to: dates(c.to) }
         case 'location':
           return {
             label: t('update.labels.location'),

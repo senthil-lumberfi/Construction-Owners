@@ -25,11 +25,13 @@ import {
 } from '@/lib/data'
 import {
   daysUntil,
+  isDated,
   isHappeningNow,
   longRange,
   monthIndex,
   monthShort,
   shortRange,
+  whenText,
 } from '@/lib/dates'
 import { isPartner, place, shortName } from '@/lib/format'
 import { hasContent, joinParts } from '@/lib/hasContent'
@@ -94,19 +96,23 @@ export default async function EventPage({ params }: Props) {
   ])
   const lang = langOf(locale)
   const show = event.showOn
-  const status = daysUntil(event)
-  const startDay = Number(event.startDate.slice(8, 10))
+  const dated = isDated(event) ? event : null
+  const status = dated ? daysUntil(dated) : null
   const partner = isPartner(event)
   // "At a glance" rows with a value; "Date status" always has one.
   const glance = (
     [
-      [t('glance.format'), event.format],
+      [t('glance.eventType'), event.format],
       [t('glance.tradeFocus'), event.tradeFocus],
       [t('glance.exhibitFloor'), event.exhibitFloor],
       [t('glance.laborModel'), event.laborModel],
       [
         t('glance.dateStatus'),
-        event.datesConfirmed ? t('glance.confirmed') : t('glance.toConfirm'),
+        !dated
+          ? t('glance.toBeAnnounced')
+          : event.datesConfirmed
+            ? t('glance.confirmed')
+            : t('glance.toConfirm'),
       ],
       [t('glance.mediaPartner'), partner ? 'Construction Owners' : ''],
     ] as const
@@ -114,20 +120,20 @@ export default async function EventPage({ params }: Props) {
   const videos = show.videos ? event.videos : []
   const gallery = show.gallery ? event.gallery : []
   const news = show.news ? event.news : []
-  const featuredIn = guides.length > 0 || event.region.available
+  const featuredIn = guides.length > 0 || Boolean(event.region?.available)
 
   const base = siteUrl()
   const videoLd = videosJsonLd({ ...event, videos }, base)
+  // No Event data for search engines until the dates are announced.
+  const eventLd = eventJsonLd(
+    event,
+    base,
+    `${base}${routes.event(event.slug)}/opengraph-image`,
+    locale,
+  )
   return (
     <div className="wrap">
-      <JsonLd
-        data={eventJsonLd(
-          event,
-          base,
-          `${base}${routes.event(event.slug)}/opengraph-image`,
-          locale,
-        )}
-      />
+      {eventLd ? <JsonLd data={eventLd} /> : null}
       {videoLd ? <JsonLd data={videoLd} /> : null}
       <div className="ev-grid">
         <aside className="ev-side">
@@ -138,22 +144,35 @@ export default async function EventPage({ params }: Props) {
         <article className="ev-main" id="ev-top">
           <Breadcrumbs crumbs={getBreadcrumbs('event', event, locale)} />
           <div className="ev-tags">
-            <EventChips event={event} />
+            <EventChips event={event} allSegments />
           </div>
           <h1 className="display">{event.name}</h1>
           <div className="facts">
-            <div className="fact">
-              <span className="ic">
-                <span>
-                  <small>{monthShort(monthIndex(event.startDate), lang)}</small>
-                  <b>{startDay}</b>
+            {dated && status ? (
+              <div className="fact">
+                <span className="ic">
+                  <span>
+                    <small>{monthShort(monthIndex(dated.startDate), lang)}</small>
+                    <b>{Number(dated.startDate.slice(8, 10))}</b>
+                  </span>
                 </span>
-              </span>
-              <div>
-                <b>{longRange(event, lang, t('to'))}</b>
-                <span>{t(`status.${status.key}`, { days: status.days })}</span>
+                <div>
+                  <b>{longRange(dated, lang, t('to'))}</b>
+                  <span>{t(`status.${status.key}`, { days: status.days })}</span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="fact">
+                <span className="ic">
+                  <UiIcon name="cal" />
+                </span>
+                <div>
+                  <b>{t('datesTba')}</b>
+                  {/* The timing note, e.g. "Spring 2027", only while there are no dates. */}
+                  <span>{event.timingNote ?? t('checkBackSoon')}</span>
+                </div>
+              </div>
+            )}
             <div className="fact">
               <span className="ic">
                 <UiIcon name="pin" />
@@ -201,7 +220,7 @@ export default async function EventPage({ params }: Props) {
           </Section>
           {partner ? (
             <>
-              <NewsFeed news={news} live={isHappeningNow(event)} />
+              <NewsFeed news={news} live={dated ? isHappeningNow(dated) : false} />
               <MediaHub
                 eventKey={event.slug}
                 eventName={event.name}
@@ -240,7 +259,7 @@ export default async function EventPage({ params }: Props) {
                     {g.tag}
                   </Chip>
                 ))}
-                {event.region.available && (
+                {event.region?.available && (
                   <Chip href={routes.region(event.region.slug)}>
                     {t('eventsIn', { place: event.region.name })}
                   </Chip>
@@ -256,7 +275,12 @@ export default async function EventPage({ params }: Props) {
                   <Link key={r.id} href={routes.event(r.slug)}>
                     <Poster event={r} variant="tile" badge={isPartner(r) ? 'mp' : null} />
                     <b>{r.name}</b>
-                    <small>{joinParts([shortRange(r, lang), r.city.name])}</small>
+                    <small>
+                      {joinParts([
+                        whenText(r, (d) => shortRange(d, lang)),
+                        r.city?.name ?? r.region?.name,
+                      ])}
+                    </small>
                   </Link>
                 ))}
               </div>

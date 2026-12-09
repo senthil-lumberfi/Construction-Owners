@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { PartnerChip } from '@/components/Chip'
 import { SegmentIcon } from '@/components/icons'
 import { Poster } from '@/components/Poster'
-import { shortRange } from '@/lib/dates'
+import { shortRange, whenText } from '@/lib/dates'
 import { isPartner, place } from '@/lib/format'
 import { useLang, useRoutes } from '@/lib/use-routes'
 import type { Event, Guide, MonthCount, Region, Segment, WithCount } from '@/lib/types'
@@ -59,7 +59,9 @@ export function Top10({ guide, title, sub }: { guide: Guide | null; title: strin
             <div className="rank">{i + 1}</div>
             <Poster event={e} variant="tile" badge={isPartner(e) ? 'mp' : null} />
             <h3>{e.name}</h3>
-            <p>{joinParts([shortRange(e, lang), e.city.name])}</p>
+            <p>
+              {joinParts([whenText(e, (d) => shortRange(d, lang)), e.city?.name ?? e.region?.name])}
+            </p>
           </Link>
         ))}
       </div>
@@ -78,8 +80,8 @@ export function SegmentsSection({
 }) {
   const t = useTranslations('home')
   const routes = useRoutes()
-  // A segment with no published events yet would lead to an empty page.
-  const shown = segments.filter(({ count }) => count > 0)
+  // Only segments ticked "Show on homepage"; one with no published events yet would lead to an empty page.
+  const shown = segments.filter(({ item, count }) => item.showOnHomepage && count > 0)
   if (!shown.length) return null
   return (
     <Section title={title} sub={sub} link={{ href: routes.events(), label: t('segmentsLink') }}>
@@ -124,7 +126,7 @@ export function UpcomingSection({
             <Poster event={e} variant="mini" />
             <span>
               <b>{e.name}</b>
-              <small>{joinParts([shortRange(e, lang), place(e)])}</small>
+              <small>{joinParts([whenText(e, (d) => shortRange(d, lang)), place(e)])}</small>
               {isPartner(e) ? (
                 <div style={{ marginTop: 6 }}>
                   <PartnerChip />

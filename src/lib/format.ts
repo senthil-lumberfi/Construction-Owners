@@ -3,7 +3,7 @@
  * `shortName`, `isPartner`). Client-safe.
  */
 import type { Event } from './types'
-import { joinParts } from '@/lib/hasContent'
+import { joinParts } from './hasContent.ts'
 
 type Placed = Pick<Event, 'city' | 'region' | 'venue'>
 
@@ -18,14 +18,42 @@ export function slugify(s: string): string {
     .replace(/^-|-$/g, '')
 }
 
-/** "Las Vegas, NV" or "Mississauga, ON, Canada". */
+/**
+ * Key for matching names (segments, event types, cities): capitals, accents, spacing
+ * and punctuation are ignored, and "&" equals "and". "Paving & Site" = "paving and site".
+ */
+export function nameKey(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+/** Shown when neither the city nor the state is known yet. */
+export const PLACE_TBA = 'Location to be announced'
+
+/**
+ * "Las Vegas, NV" or "Mississauga, ON, Canada"; "Florida" or "Ontario, Canada" while
+ * the city is to be announced; "Location to be announced" when neither is known.
+ */
 export function place(e: Placed): string {
-  return joinParts([e.city.name, e.region.code, e.region.country === 'CA' && 'Canada'])
+  const r = e.region
+  const canada = r?.country === 'CA' && 'Canada'
+  if (e.city) return joinParts([e.city.name, r?.code, canada])
+  return r ? joinParts([r.name, canada]) : PLACE_TBA
+}
+
+/** Whether the city or at least the state is known. */
+export function hasPlace(e: Placed): boolean {
+  return Boolean(e.city || e.region)
 }
 
 /** Venue + place when the venue is known. */
 export function fullPlace(e: Placed): string {
-  return joinParts([e.venue, place(e)])
+  return hasPlace(e) ? joinParts([e.venue, place(e)]) : e.venue || PLACE_TBA
 }
 
 /** Name without the trailing year, "Annual Conference & Exhibition" or a leading "The". */

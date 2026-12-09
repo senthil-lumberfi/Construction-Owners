@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl'
 import { EventChips } from '@/components/Chip'
 import { GoingButton, GoingLabel } from '@/components/GoingButton'
 import { Poster } from '@/components/Poster'
-import { shortRange } from '@/lib/dates'
+import { shortRange, whenText } from '@/lib/dates'
 import { fullPlace } from '@/lib/format'
 import type { Locale } from '@/lib/locales'
 import { routesFor } from '@/lib/routes'
@@ -58,7 +58,7 @@ export function EventRow({
           <Link href={href}>{event.name}</Link>
         </h3>
         <p>
-          {joinParts([shortRange(event, lang), fullPlace(event)])}
+          {joinParts([whenText(event, (d) => shortRange(d, lang)), fullPlace(event)])}
           {rank && blurb ? `. ${blurb}` : ''}
         </p>
         <div className="tags">

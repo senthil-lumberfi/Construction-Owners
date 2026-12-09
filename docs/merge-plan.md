@@ -11,9 +11,12 @@ then. The client guide is `docs/localization.md`; the build history is
   per site. One new dependency, `next-intl`. No new Production environment variables (it reads
   Vercel's own `VERCEL_ENV` and `VERCEL_BRANCH_URL`). The optional `PREVIEW_SITE_URL`
   (Preview only) sets a preview's own address and trusted origin; Production ignores it.
-- Database: the Production build runs `payload migrate`, which applies four migrations
-  (after main's 19, which end with `20261208_045255_home_banners` and
-  `20261208_065354_homepage_banner_in_home_settings`):
+- Database: the Production build runs `payload migrate`, which applies five migrations
+  (after main's 21, which end with `20261208_065354_homepage_banner_in_home_settings`,
+  `20261209_081058_event_import_schema` and `20261209_090320_segment_show_on_homepage`).
+  `payload migrate` runs the pending files in file-name order, so these five run after
+  main's even though three are dated earlier. The localization database was reset from
+  main on 2026-12-09 and ran them in exactly this order, as Production will:
   1. `20261206_152824_localization`: moves every existing text, slug and SEO value into
      the US locale, adds the Canada locale, "Available in" (set to US only on every
      existing item, the 13 provinces and territories included) and "Show on".
@@ -23,11 +26,17 @@ then. The client guide is `docs/localization.md`; the build history is
      skipped email statuses.
   4. `20261208_075545_homepage_banner_localization`: the homepage banner in Home settings
      becomes per country. Its current values become the US values; Canada starts empty
-     and inherits them. Needs main's `065354` first, which is its place in the list.
-     Main's `065354` has one change on this branch: it copies the Lumber banner from the
-     US locale when banners are already localized (only the localization database ran it
-     after 1). On main's schema it does exactly what main's does, and if it has already
-     run on Production it doesn't run again. If it hasn't, it runs in either order.
+     and inherits them. Needs main's `065354` first.
+  5. `20261209_101500_import_schema_localization`: main's import schema per country:
+     event type names and slugs, and the events' Timing note, move to locale tables
+     (current values become the US values). Needs main's `081058` first. Hand-written
+     (`migrate:create` needs a terminal for its rename questions); its snapshot was
+     generated from the config and matches the database after the run, column for
+     column.
+  Main's `065354` has one change on this branch: it copies the Lumber banner from the
+  US locale when banners are already localized (only on a fresh database, where
+  migrations run by file name and 1 runs first). On main's schema it does exactly what
+  main's does, and on Production it has already run.
 - After it, the US site looks the same as before, apart from the US | CA switcher in the
   header (`docs/differences-from-design.md`, item 24). Canadian events, provinces and
   cities stay US-only (Ontario stays at `/states/ontario`) until the Canada content step
@@ -45,7 +54,9 @@ then. The client guide is `docs/localization.md`; the build history is
    "Database guard". Do this as the last commit on the merge branch.
 3. **Merge the latest `main` into `localization`** again, resolve conflicts, and rerun
    `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. If `main` has new
-   migrations, regenerate `src/migrations/index.ts` so main's run first.
+   migrations, add them to `src/migrations/index.ts` (file-name order) and check that
+   this branch's migrations still run after them on a copy (see the 2026-12-09 reset in
+   the progress notes).
 4. **Production settings (Vercel, Production only):**
    - `EMAIL_TEST_RECIPIENTS` must **not** be set, or only test addresses get email.
    - `RESEND_API_KEY`, `EMAIL_FROM` and the site URL stay as they are.
@@ -94,10 +105,14 @@ as for an editor's save):
   answers 404 with a link to `/ca/provinces/ontario`, and they leave the US homepage's
   "by state" grid);
 - cities: the same as their province or state;
-- events in Canada: **US and Canada**.
+- segments: **US and Canada**;
+- events in Canada (by province, or by city when no province is set): the six original
+  Canadian events **US and Canada**, the imported ones **Canada only**; other events
+  keep US.
+  (On today's data: 123 events in Canada, 6 on both sites, 117 Canada only.)
 - with `--with-home`, Home settings in the **Canada locale only**: hero event BUILDEX
-  Vancouver, featured cities and footer provinces that have published Canada events
-  (most events first), and Canada quick links (All events in Canada, Ontario, British
+  Vancouver, featured cities (as many as the US home has) and footer provinces that
+  have published Canada events (most events first), and Canada quick links (All events in Canada, Ontario, British
   Columbia, Canadian Roofing Expo; each only if its page exists). US values are checked
   unchanged after the save.
 

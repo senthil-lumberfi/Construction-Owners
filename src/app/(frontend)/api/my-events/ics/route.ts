@@ -4,6 +4,7 @@
  * when one of the device's RSVPs for it was made here). `?locale=ca` from the
  * Canada site.
  */
+import { compareByDate } from '@/lib/dates'
 import { getDeviceState } from '@/lib/attendance'
 import { getEvents } from '@/lib/data'
 import { buildIcs, ICS_FILENAME } from '@/lib/ics'
@@ -39,7 +40,7 @@ export async function GET(req: Request) {
     siteOf.set(event, site)
     events.push(event)
   }
-  events.sort((a, b) => a.startDate.localeCompare(b.startDate))
+  events.sort(compareByDate)
   return new Response(
     buildIcs(events, new URL(req.url).origin, locale, (e) => siteOf.get(e) ?? locale),
     {

@@ -7,7 +7,7 @@ import { Fragment, type ReactNode } from 'react'
 
 import { EventRow } from '@/components/EventRow'
 import { groupByMonth } from '@/lib/filters'
-import { monthLong } from '@/lib/dates'
+import { DATES_TBA, monthLong } from '@/lib/dates'
 import type { Event, GuideItem } from '@/lib/types'
 import { useLang } from '@/lib/use-routes'
 
@@ -36,9 +36,9 @@ export function MonthGroupedList({
   return (
     <>
       {groups.map(({ month, events: list }, i) => (
-        <Fragment key={month}>
+        <Fragment key={month ?? 'tba'}>
           <div className="mgrp">
-            <h2>{monthLong(month, lang)}</h2>
+            <h2>{month === null ? DATES_TBA : monthLong(month, lang)}</h2>
             {list.map((e) =>
               renderRow ? (
                 <Fragment key={e.id}>{renderRow(e)}</Fragment>

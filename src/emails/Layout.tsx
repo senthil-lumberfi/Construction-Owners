@@ -25,7 +25,7 @@ import type { EmailText } from './text'
 
 export interface EmailEvent {
   name: string
-  /** "Jan 19–21, 2027" */
+  /** "Jan 19–21, 2027", or "Dates to be announced" */
   dates: string
   /** "Las Vegas Convention Center, Las Vegas, NV" */
   where: string
@@ -33,7 +33,8 @@ export interface EmailEvent {
   cancelled: boolean
   eventUrl: string
   websiteUrl: string | null
-  icsUrl: string
+  /** null while the dates are to be announced (no calendar file yet). */
+  icsUrl: string | null
 }
 
 /** Per-recipient context: text and links follow the recipient's site (US or Canada). */
@@ -139,7 +140,7 @@ export function EventActions({ event, links }: { event: EmailEvent; links: Email
         </Button>
       ) : null}
       <Text style={s.links}>
-        {event.cancelled ? null : (
+        {event.cancelled || !event.icsUrl ? null : (
           <>
             <Link href={event.icsUrl} style={s.link}>
               {t('layout.addToCalendar')}

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 import { Poster } from '@/components/Poster'
-import { shortRange } from '@/lib/dates'
+import { range, whenText } from '@/lib/dates'
 import { place } from '@/lib/format'
 import { localizePath } from '@/lib/locale-paths'
 import { useCurrentLocale, useLang, useRoutes } from '@/lib/use-routes'
@@ -59,13 +59,7 @@ export function Hero({
           <Link className="hero-card" href={routes.event(hero.event.slug)}>
             <Poster event={hero.event} badge={hero.badge} />
             <h3>{hero.event.name}</h3>
-            <p>
-              {joinParts([
-                shortRange(hero.event, lang),
-                hero.event.startDate.slice(0, 4),
-                place(hero.event),
-              ])}
-            </p>
+            <p>{joinParts([whenText(hero.event, (d) => range(d, lang)), place(hero.event)])}</p>
           </Link>
         ) : null}
       </div>

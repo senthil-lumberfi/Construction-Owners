@@ -20,7 +20,7 @@ import {
 
 import type { PlanningGuideCopy } from '@/data/copy'
 
-import { longRange } from './dates'
+import { longRange, whenText } from './dates'
 import { fullPlace } from './format'
 import type { Event } from './types'
 import { hasContent, joinParts } from '@/lib/hasContent'
@@ -110,7 +110,7 @@ function GuideDocument({
         {logo ? <Image src={logo} style={s.logo} /> : null}
         {hasContent(copy.kicker) ? <Text style={s.kicker}>{copy.kicker}</Text> : null}
         <Text style={s.h1}>{ev.name}</Text>
-        <Text style={s.small}>{joinParts([longRange(ev), fullPlace(ev)], ' · ')}</Text>
+        <Text style={s.small}>{joinParts([whenText(ev, longRange), fullPlace(ev)], ' · ')}</Text>
         {ev.status === 'cancelled' ? (
           <View style={s.box}>
             <Text>The organizer has cancelled this event.</Text>

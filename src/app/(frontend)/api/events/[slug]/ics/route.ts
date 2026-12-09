@@ -1,5 +1,6 @@
 /** One event as an .ics file (spec §7e). `?locale=ca` for the Canada site's event. */
 import { getEventBySlug } from '@/lib/data'
+import { isDated } from '@/lib/dates'
 import { buildIcs } from '@/lib/ics'
 import { localeOfRequest } from '@/lib/locales'
 
@@ -7,7 +8,8 @@ export async function GET(req: Request, ctx: RouteContext<'/api/events/[slug]/ic
   const { slug } = await ctx.params
   const locale = localeOfRequest(req)
   const event = await getEventBySlug(locale, slug)
-  if (!event) return new Response('Not found', { status: 404 })
+  // No calendar file until the dates are announced.
+  if (!event || !isDated(event)) return new Response('Not found', { status: 404 })
   return new Response(buildIcs([event], new URL(req.url).origin, locale), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',

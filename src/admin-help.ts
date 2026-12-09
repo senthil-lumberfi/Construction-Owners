@@ -134,11 +134,17 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       startDate: {
         label: 'Start date',
-        description: `Required. First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. ${NOTIFY_NOTE}`,
+        description: `First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. Leave both dates empty while they’re to be announced: the site then shows “Dates to be announced” and the Timing note, lists the event after the dated ones, and leaves it out of the calendar, month pages, reminder emails, calendar downloads and search-engine event data until dates are set. ${NOTIFY_NOTE}`,
       },
       endDate: {
         label: 'End date',
-        description: `Required. Last day of the event (the same as the start date for a one-day event). Shows on: the event page, event cards and the calendar. ${NOTIFY_NOTE}`,
+        description: `Last day of the event (the same as the start date for a one-day event). Needed whenever there’s a start date. Shows on: the event page, event cards and the calendar. ${NOTIFY_NOTE}`,
+      },
+      timingNote: {
+        label: 'Timing note',
+        description:
+          'Only used while both dates are empty (this field hides once dates are set). A short note on when the event is expected, e.g. “Spring 2027” or “October”. Shows on: under “Dates to be announced” on the event page, and on event cards. Leave empty to show just “Dates to be announced”.',
+        placeholder: 'Spring 2027',
       },
       status: {
         label: 'Event status',
@@ -152,57 +158,56 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       city: {
         label: 'City',
-        description: `Required. The host city, picked from the Cities list (add a new city there first). Shows on: the location line on the event page and cards, and lists the event on that city’s page. ${NOTIFY_NOTE}`,
+        description: `The host city, picked from the Cities list (add a new city there first). Shows on: the location line on the event page and cards, and lists the event on that city’s page. Leave empty while it’s to be announced: the location line then shows the state or province, or “Location to be announced”. ${NOTIFY_NOTE}`,
       },
       region: {
         label: 'State or province',
         description:
-          'Required. Must match the city’s state or province. Shows on: after the city name, e.g. “Las Vegas, NV”, and lists the event on that state’s page.',
+          'Must match the city’s state or province. Shows on: after the city name, e.g. “Las Vegas, NV”, and lists the event on that state’s page. It also sets the event’s country (US or Canada) for guides. Leave empty while it’s to be announced.',
       },
       venue: {
         label: 'Venue',
         description: `The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to hide this on the site. The city and state still show. ${NOTIFY_NOTE}`,
         placeholder: 'Las Vegas Convention Center',
       },
-      segment: {
-        label: 'Primary segment',
+      segments: {
+        label: 'Segments',
         description:
-          'Required. The main trade segment. Shows on: the event’s colour, icon and segment tag, the segment page it’s listed on, and “More … events” on the event page.',
+          'Required. The trade segments this event is for, main one first (drag to reorder). The first one is the main segment: it sets the event’s colour, icon and segment tag, its calendar row and “More … events” on the event page. The event is listed on the page of every segment here, and segment filters and guides match any of them.',
+      },
+      eventType: {
+        label: 'Event type',
+        description:
+          'What kind of event it is, picked from Content → Event types (or add a new one from here). Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it, e.g. “trade show”. Leave empty to hide this on the site.',
       },
       tradeFocus: {
         label: 'Trade focus',
         description:
-          'Required. Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide.',
+          'Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide. Leave empty to hide this on the site.',
         placeholder: 'Concrete and masonry',
-      },
-      format: {
-        label: 'Format',
-        description:
-          'Required. What kind of event it is. Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it, e.g. “trade show”.',
-        placeholder: 'Trade show and conference',
       },
       audience: {
         label: 'Who you’ll meet',
         description:
-          'Required. One sentence on who attends, without a full stop at the end (the site adds it). Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.',
+          'One or two sentences on who attends, without a full stop at the end (the site adds it). Leave empty to hide this on the site. Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.',
         placeholder: 'Commercial concrete contractors, producers and equipment buyers',
       },
       exhibitFloor: {
         label: 'Exhibit floor',
         description:
-          'Required. Size of the exhibit hall. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.',
+          'Size of the exhibit hall. Leave empty to hide this on the site. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.',
         placeholder: 'Very large (1,500+ exhibitors)',
       },
       laborModel: {
         label: 'Labor model',
         description:
-          'Required. Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Type “n/a” to hide the row. Guide filters look for the words “union” and “merit”.',
+          'Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Leave empty (or type “n/a”) to hide the row. Guide filters look for the words “union” and “merit”.',
         placeholder: 'Union and merit shop',
       },
       organizer: {
         label: 'Organizer',
         description:
-          'Required. The company or association running the event. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.',
+          'The company or association running the event. Leave empty to hide this on the site. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.',
         placeholder: 'Informa Markets',
       },
       expectedAttendance: {
@@ -226,7 +231,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       about: {
         label: 'About the event',
         description:
-          'Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. ' +
+          'Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. ' +
           CANADA_SEO_NOTE,
         placeholder:
           'The largest annual gathering for commercial concrete and masonry contractors, with three days of exhibits and education sessions.',
@@ -423,8 +428,9 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         options: { any: 'Any', union: 'Union only (not merit shop)', 'merit-shop': 'Merit shop' },
       },
       'filter.formatContains': {
-        label: 'Format contains',
-        description: 'Only events whose “Format” includes this text. Leave empty for any format.',
+        label: 'Event type contains',
+        description:
+          'Only events whose “Event type” includes this text. Leave empty for any event type.',
         placeholder: 'trade show',
       },
       'filter.largeExpoOnly': {
@@ -498,12 +504,13 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       color: {
         label: 'Colour',
         description:
-          'Required. A 6-digit hex colour code. Shows on: the posters, tags and share images of events in this segment.',
+          'Required. A 6-digit hex colour code. New segments (including ones an event import adds) start with a neutral grey, #6B7280: change it here. Shows on: the posters, tags and share images of events whose main segment this is.',
         placeholder: '#1F6FB2',
       },
       icon: {
         label: 'Icon',
-        description: 'Required. Shows on: event posters, share images and the Explore tiles.',
+        description:
+          'Required. New segments start with the neutral “General” icon: pick a better one here. Shows on: event posters, share images and the Explore tiles.',
       },
       sortOrder: {
         label: 'Sort order',
@@ -515,8 +522,32 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'Tick for light colours such as electrical yellow, so text on posters and tiles is dark navy instead of white.',
       },
+      showOnHomepage: {
+        label: 'Show on homepage',
+        description:
+          'Tick to show this segment in the homepage “Explore by segment” tiles (only while it has published events). New segments start unticked. Its own page, filters and menus show it either way.',
+      },
       meta: seoGroup('{Segment name} events in 2027', 'the segment description'),
       ...seoExtras,
+    },
+  },
+
+  'event-types': {
+    description:
+      'Kinds of event, such as “Trade show” or “Conference”. Each event can link to one. Event imports reuse a type when its name matches (ignoring capitals, and “&” versus “and”), so keep one entry per type. Changes go live when you save.',
+    fields: {
+      name: {
+        label: 'Event type',
+        description:
+          'Required. Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it.',
+        placeholder: 'Trade show',
+      },
+      slug: {
+        label: 'Slug',
+        description:
+          'Filled in from the name when you save. Only used to tell types apart; there is no page for it.',
+        placeholder: 'trade-show',
+      },
     },
   },
 

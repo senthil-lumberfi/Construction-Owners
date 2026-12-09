@@ -48,3 +48,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# client import files (spreadsheets and the dry-run review)
+/data/import/

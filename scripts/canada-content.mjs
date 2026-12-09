@@ -13,10 +13,14 @@
 // Always (the Phase 2 change on the localization database):
 //   - Canadian provinces and territories: Available in = Canada only
 //   - cities: the same as their province or state
-//   - events in Canada: Available in = US and Canada
+//   - segments: Available in = US and Canada
+//   - events in Canada (their province, or their city's): the original six Canadian
+//     events (ORIGINAL_CANADIAN) = US and Canada; every other one (the import) = Canada
+//     only. Events elsewhere keep what they have (US after the migration).
 // With --with-home, Home settings in the CANADA locale:
 //   - hero event: BUILDEX Vancouver (if it's published and on the Canada site)
-//   - featured cities: Canadian cities with published Canada events (most events first)
+//   - featured cities: Canadian cities with published Canada events (most events first),
+//     as many as the US home has
 //   - footer states: provinces with published Canada events (most events first)
 //   - quick links: All events in Canada, Ontario, British Columbia, Canadian Roofing Expo
 //     (each only if its page exists on the Canada site)
@@ -49,6 +53,15 @@ if (apply && (!hostArg || hosts.some(([, h]) => !h.startsWith(hostArg)))) {
 }
 
 const HERO_SLUG = 'buildex-vancouver'
+/** The Canadian events of the original data (src/data/events.ts): on both sites. */
+const ORIGINAL_CANADIAN = [
+  'canadian-roofing-expo',
+  'buildex-vancouver',
+  'canadian-concrete-expo',
+  'cca-annual-conference',
+  'alberta-equipment-expo',
+  'payroll-university',
+]
 const QUICK_LINKS = [
   { label: 'All events in Canada', path: '/ca/events' },
   { label: 'Ontario', path: '/ca/provinces/ontario', region: 'ontario' },
@@ -84,21 +97,45 @@ for (const c of (await payload.find({ collection: 'cities', ...all })).docs) {
   note(`city ${c.name}: ${JSON.stringify(c.availableIn)} -> ${JSON.stringify(want)}`)
   if (apply) await payload.update({ collection: 'cities', id: c.id, data: { availableIn: want } })
 }
+for (const s of (await payload.find({ collection: 'segments', ...all })).docs) {
+  const want = ['us', 'ca']
+  if (same(s.availableIn, want)) continue
+  note(`segment ${s.label}: ${JSON.stringify(s.availableIn)} -> ${JSON.stringify(want)}`)
+  if (apply) await payload.update({ collection: 'segments', id: s.id, data: { availableIn: want } })
+}
 const caRegionIds = regions.filter((r) => r.country === 'CA').map((r) => r.id)
+const caCityIds = (
+  await payload.find({ collection: 'cities', where: { region: { in: caRegionIds } }, ...all })
+).docs.map((c) => c.id)
+// In Canada by its province, or by its city's when the province isn't set.
 const caEvents = (
-  await payload.find({ collection: 'events', where: { region: { in: caRegionIds } }, ...all })
+  await payload.find({
+    collection: 'events',
+    where: { or: [{ region: { in: caRegionIds } }, { city: { in: caCityIds } }] },
+    ...all,
+  })
 ).docs
+const missing = ORIGINAL_CANADIAN.filter((slug) => !caEvents.some((e) => e.slug === slug))
+if (missing.length) note(`original Canadian events not found: ${missing.join(', ')}`)
+let both = 0
+let canadaOnly = 0
 for (const e of caEvents) {
-  if (same(e.availableIn, ['us', 'ca'])) continue
-  note(`event ${e.name} [${e._status}]: ${JSON.stringify(e.availableIn)} -> ["us","ca"]`)
+  const want = ORIGINAL_CANADIAN.includes(e.slug) ? ['us', 'ca'] : ['ca']
+  if (want.length === 2) both++
+  else canadaOnly++
+  if (same(e.availableIn, want)) continue
+  note(
+    `event ${e.name} [${e._status}]: ${JSON.stringify(e.availableIn)} -> ${JSON.stringify(want)}`,
+  )
   if (apply)
     await payload.update({
       collection: 'events',
       id: e.id,
-      data: { availableIn: ['us', 'ca'] },
+      data: { availableIn: want },
       draft: false,
     })
 }
+note(`events in Canada: ${caEvents.length} (US and Canada: ${both}, Canada only: ${canadaOnly})`)
 
 // ---- --with-home: Home settings, Canada locale only ----
 if (withHome) {
@@ -121,10 +158,13 @@ if (withHome) {
       .sort((a, b) => n.get(String(b.id)) - n.get(String(a.id)) || a.name.localeCompare(b.name))
 
   const cityCounts = count('city')
+  // As many as the US home shows (its featured cities list).
+  const usCityCount = (await payload.findGlobal({ slug: 'home-settings', locale: 'us', depth: 0 }))
+    .featuredCities?.length
   const cities = byCount(
     cityCounts,
     [...plannedCity.values()].filter((c) => onCanada(c)),
-  )
+  ).slice(0, usCityCount || undefined)
   const regionCounts = count('region')
   const provinces = byCount(
     regionCounts,

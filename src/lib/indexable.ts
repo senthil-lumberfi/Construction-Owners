@@ -90,15 +90,15 @@ export const indexablePages = cache(async (locale: Locale): Promise<Map<string, 
   }
   for (const { item, count } of segments) {
     if (!count) continue
-    const own = events.filter((e) => e.segment.id === item.id)
+    const own = events.filter((e) => e.segments.some((s) => s.id === item.id))
     add(pageKey.doc('segments', item.id), item.seo, routes.segment(item.slug), latest(own))
   }
   for (const { item } of regions) {
-    const own = events.filter((e) => e.region.id === item.id)
+    const own = events.filter((e) => e.region?.id === item.id)
     add(pageKey.doc('regions', item.id), item.seo, routes.region(item.slug), latest(own))
   }
   for (const c of cities) {
-    const own = events.filter((e) => e.city.id === c.id)
+    const own = events.filter((e) => e.city?.id === c.id)
     add(pageKey.doc('cities', c.id), c.seo, routes.city(c.slug), latest(own))
   }
   for (const m of months) add(pageKey.month(m.slug), null, routes.month(m.slug), all, 0.5)

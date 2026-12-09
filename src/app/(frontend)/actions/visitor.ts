@@ -100,12 +100,14 @@ async function revalidateEventPages(e: EventDoc) {
       routes.myEvents(),
       routes.events(),
       routes.home(),
-      routes.month(MONTH_SLUGS[monthIndex(doc.startDate.slice(0, 10))]),
     ]
-    const seg = slugOf(doc.segment)
+    if (doc.startDate) paths.push(routes.month(MONTH_SLUGS[monthIndex(doc.startDate.slice(0, 10))]))
     const reg = slugOf(doc.region)
     const city = slugOf(doc.city)
-    if (seg) paths.push(routes.segment(seg))
+    for (const s of doc.segments ?? []) {
+      const seg = slugOf(s)
+      if (seg) paths.push(routes.segment(seg))
+    }
     if (reg) paths.push(routes.region(reg))
     if (city) paths.push(routes.city(city))
     for (const p of paths) revalidatePath(`/${locale}${p === '/' ? '' : p}`)

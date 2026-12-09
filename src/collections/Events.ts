@@ -20,13 +20,29 @@ import { captureBeforePublish, notifyOnChange } from './eventUpdateHooks'
 import { validateVideoUrl } from '@/lib/video'
 
 const isPartner: Condition = (data) => data?.partnerType === 'partner'
+/** The timing note is only used while the event has no dates. */
+const isUndated: Condition = (data) => !data?.startDate && !data?.endDate
+
+type DateSiblings = { startDate?: string | null; endDate?: string | null }
+
+/** Dates are optional, but come as a pair: both empty (dates to be announced) or both set. */
+const validateDates = (value: unknown, { siblingData }: { siblingData: DateSiblings }) => {
+  const { startDate, endDate } = siblingData ?? {}
+  if (!startDate !== !endDate) {
+    return value ? true : 'Set both dates, or leave both empty while the dates are to be announced.'
+  }
+  if (startDate && endDate && endDate.slice(0, 10) < startDate.slice(0, 10)) {
+    return value === endDate ? 'The end date can’t be before the start date.' : true
+  }
+  return true
+}
 
 const dateField = (name: string, label: string) =>
   ({
     name,
     label,
     type: 'date',
-    required: true,
+    validate: validateDates,
     admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'MMM d, yyyy' } },
   }) as const
 
@@ -49,7 +65,7 @@ export const Events: CollectionConfig = {
       'name',
       'startDate',
       'city',
-      'segment',
+      'segments',
       'availableIn',
       'partnerType',
       'featured',
@@ -85,6 +101,7 @@ export const Events: CollectionConfig = {
                 },
               ],
             },
+            localize({ name: 'timingNote', type: 'text', admin: { condition: isUndated } }),
             {
               name: 'datesConfirmed',
               type: 'checkbox',
@@ -93,8 +110,8 @@ export const Events: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'city', type: 'relationship', relationTo: 'cities', required: true },
-                { name: 'region', type: 'relationship', relationTo: 'regions', required: true },
+                { name: 'city', type: 'relationship', relationTo: 'cities' },
+                { name: 'region', type: 'relationship', relationTo: 'regions' },
               ],
             },
             {
@@ -102,43 +119,32 @@ export const Events: CollectionConfig = {
               type: 'text',
             },
             {
+              // Ordered: the first is the main segment (colour, icon, tag).
+              name: 'segments',
+              type: 'relationship',
+              relationTo: 'segments',
+              hasMany: true,
+              required: true,
+            },
+            {
               type: 'row',
               fields: [
-                {
-                  name: 'segment',
-                  type: 'relationship',
-                  relationTo: 'segments',
-                  required: true,
-                },
-                localize({ name: 'tradeFocus', type: 'text', required: true }),
+                { name: 'eventType', type: 'relationship', relationTo: 'event-types' },
+                localize({ name: 'tradeFocus', type: 'text' }),
+              ],
+            },
+            localize({ name: 'audience', type: 'textarea' }),
+            {
+              type: 'row',
+              fields: [
+                { name: 'exhibitFloor', type: 'text' },
+                { name: 'laborModel', type: 'text' },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'format', type: 'text', required: true },
-                localize({
-                  name: 'audience',
-                  type: 'text',
-                  required: true,
-                }),
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                { name: 'exhibitFloor', type: 'text', required: true },
-                {
-                  name: 'laborModel',
-                  type: 'text',
-                  required: true,
-                },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                localize({ name: 'organizer', type: 'text', required: true }),
+                localize({ name: 'organizer', type: 'text' }),
                 localize({ name: 'expectedAttendance', type: 'text' }),
               ],
             },
@@ -153,7 +159,7 @@ export const Events: CollectionConfig = {
                 },
               ],
             },
-            localize({ name: 'about', type: 'textarea', required: true }),
+            localize({ name: 'about', type: 'textarea' }),
             { name: 'image', type: 'upload', relationTo: 'media' },
             {
               // Replaces the auto-generated planning guide PDF when set.

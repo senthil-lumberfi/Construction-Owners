@@ -6,9 +6,9 @@
 import { ImageResponse } from 'next/og'
 
 import { SegmentIcon } from '@/components/icons'
-import { shortName } from '@/lib/format'
+import { PLACE_TBA, shortName } from '@/lib/format'
 import { getEventBySlug } from '@/lib/data'
-import { posterDays, posterMonth } from '@/lib/dates'
+import { isDated, posterDays, posterMonth } from '@/lib/dates'
 import { isLocale, langOf, DEFAULT_LOCALE } from '@/lib/locales'
 import { ogText } from '@/lib/messages'
 import { OG_BRAND as BRAND, OG_NAVY as NAVY, OG_SIZE, OgBrand, OgCard } from '@/lib/og-card'
@@ -54,6 +54,10 @@ export default async function Image({
   }
 
   const light = e.segment.lightBackground
+  // "Mississauga, ON", or the state alone while the city is to be announced.
+  const where = e.city
+    ? [e.city.name, e.region?.code].filter(Boolean).join(', ')
+    : (e.region?.name ?? '')
   const ink = light ? NAVY : '#ffffff'
   return new ImageResponse(
     <div
@@ -98,18 +102,20 @@ export default async function Image({
       <OgBrand top={t('brandTop')} bottom={t('brandBottom')} />
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: 1 }}>
-          {posterMonth(e, langOf(locale))}
+          {isDated(e) ? posterMonth(e, langOf(locale)) : 'Dates'}
         </div>
         <div style={{ fontSize: 168, fontWeight: 800, lineHeight: 0.9, letterSpacing: -4 }}>
-          {posterDays(e)}
+          {isDated(e) ? posterDays(e) : 'TBA'}
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 900 }}>
         <div style={{ fontSize: 56, fontWeight: 750, lineHeight: 1.08 }}>{shortName(e)}</div>
         <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, opacity: 0.92 }}>
-          {e.region.country === 'CA'
-            ? t('inCanada', { place: `${e.city.name}, ${e.region.code}` })
-            : `${e.city.name}, ${e.region.code}`}
+          {where
+            ? e.region?.country === 'CA'
+              ? t('inCanada', { place: where })
+              : where
+            : PLACE_TBA}
         </div>
       </div>
     </div>,

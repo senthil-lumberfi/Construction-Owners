@@ -4,6 +4,7 @@ import { MonthGroupedList, RankedList } from '@/components/EventList'
 import { ListingPage } from '@/components/ListingPage'
 import { getBreadcrumbs } from '@/lib/breadcrumbs'
 import { getGuide, getGuideSlugs, getSiteSettings } from '@/lib/data'
+import { compareByDate } from '@/lib/dates'
 import { isLocale } from '@/lib/locales'
 import { routesFor } from '@/lib/routes'
 import { slugParams } from '@/lib/static-params'
@@ -63,11 +64,7 @@ export default async function GuidePage({ params }: Props) {
       {guide.ranked ? (
         <RankedList items={guide.items} />
       ) : (
-        <MonthGroupedList
-          events={guide.items
-            .map((i) => i.event)
-            .sort((a, b) => a.startDate.localeCompare(b.startDate))}
-        />
+        <MonthGroupedList events={guide.items.map((i) => i.event).sort(compareByDate)} />
       )}
     </ListingPage>
   )

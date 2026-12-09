@@ -29,7 +29,7 @@ Under each Canada field you'll see one of two tags:
 
 **Reset to US** next to an edited field puts it back to inheriting the US text.
 
-Only wording is per country: titles, descriptions, button labels, section titles, image alt text and captions, addresses (slugs) and search-engine text. Everything else (dates, venue, city, segment, images, links, status, featured settings) is shared by both countries. See "Different dates or venue in Canada" below.
+Only wording is per country: titles, descriptions, button labels, section titles, image alt text and captions, addresses (slugs) and search-engine text. On events that includes the Timing note (shown with "Dates to be announced"); event type names (Content → Event types) can also be worded for Canada. Everything else (dates, venue, city, segments, event type, images, links, status, featured settings, a segment's "Show on homepage") is shared by both countries. See "Different dates or venue in Canada" below.
 
 **Prices, measurements and spelling aren't converted automatically.** In Canada text, give prices in Canadian dollars (CAD), measurements in metric (km, m², °C) and use Canadian spelling (centre, colour, labour). The site's own fixed wording (buttons, menus, messages) already uses Canadian spelling on the Canada site.
 

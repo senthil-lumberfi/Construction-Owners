@@ -9,6 +9,7 @@ import type { ReactNode } from 'react'
 
 import { UiIcon } from '@/components/icons'
 import type { Event, Segment } from '@/lib/types'
+import { isDated } from '@/lib/dates'
 import { hasContent } from '@/lib/hasContent'
 
 export function Chip({ href, children }: { href: string; children: ReactNode }) {
@@ -39,15 +40,23 @@ export function PartnerChip() {
   )
 }
 
-/** Segment, format, cancelled, "Dates to confirm" and media partner chips (design order). */
-export function EventChips({ event }: { event: Event }) {
+/**
+ * Segment, event type, cancelled, "Dates to confirm" and media partner chips (design
+ * order). `allSegments` (event page) shows every segment, main first; lists show the main one.
+ */
+export function EventChips({ event, allSegments }: { event: Event; allSegments?: boolean }) {
   const t = useTranslations('event')
   return (
     <>
-      <SegmentChip segment={event.segment} />
+      {(allSegments ? event.segments : [event.segment]).map((s) => (
+        <SegmentChip key={s.id} segment={s} />
+      ))}
       {hasContent(event.format) ? <span className="chip">{event.format}</span> : null}
       {event.status === 'cancelled' ? <span className="chip cancel">{t('cancelled')}</span> : null}
-      {event.datesConfirmed ? null : <span className="chip">{t('datesToConfirm')}</span>}
+      {/* Undated events already say "Dates to be announced". */}
+      {event.datesConfirmed || !isDated(event) ? null : (
+        <span className="chip">{t('datesToConfirm')}</span>
+      )}
       {event.partnerType === 'partner' ? <PartnerChip /> : null}
     </>
   )

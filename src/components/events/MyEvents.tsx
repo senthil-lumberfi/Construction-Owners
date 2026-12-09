@@ -16,6 +16,7 @@ import { useState, type ReactNode } from 'react'
 import { EventRow } from '@/components/EventRow'
 import { MonthGroupedList } from '@/components/EventList'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
+import { compareByDate } from '@/lib/dates'
 import { ICS_FILENAME } from '@/lib/ics'
 import { isLocale, type Locale } from '@/lib/locales'
 import type { Event } from '@/lib/types'
@@ -66,9 +67,7 @@ export function MyEvents({
     })
   const ids = ready ? Object.keys(goingBy).filter((id) => rowsFor(id).length > 0) : []
   // Dates are the same on both sites; group by the first row's event.
-  const mine = ids
-    .map((id) => rowsFor(id)[0].event)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name))
+  const mine = ids.map((id) => rowsFor(id)[0].event).sort(compareByDate)
   const bothSites = new Set(ids.flatMap((id) => rowsFor(id).map((r) => r.site))).size > 1
   const masked = (id: string) => used.find((m) => m.id === id)?.masked ?? null
   const first = me?.fullName.trim().split(/\s+/)[0]

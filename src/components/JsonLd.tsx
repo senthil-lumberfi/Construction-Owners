@@ -1,7 +1,8 @@
 /**
  * Structured data (spec §8). `<` is escaped so content can't close the script tag.
  */
-import { fullPlace } from '@/lib/format'
+import { isDated } from '@/lib/dates'
+import { fullPlace, hasPlace, place } from '@/lib/format'
 import type { Event, GuideItem, SiteSettings } from '@/lib/types'
 import { compact, hasContent } from '@/lib/hasContent'
 import { langOf, type Locale } from '@/lib/locales'
@@ -53,8 +54,13 @@ export function siteJsonLd(site: SiteSettings, base: string, locale: Locale) {
   ]
 }
 
-/** Empty properties are left out (see `compact`). */
+/**
+ * Empty properties are left out (see `compact`). Null while the dates are to be
+ * announced: an Event needs its dates.
+ */
 export function eventJsonLd(e: Event, base: string, ogImage: string, locale: Locale) {
+  if (!isDated(e)) return null
+  const known = hasPlace(e)
   return compact({
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -70,17 +76,23 @@ export function eventJsonLd(e: Event, base: string, ogImage: string, locale: Loc
         ? 'https://schema.org/EventCancelled'
         : 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    location: {
-      '@type': 'Place',
-      name: e.venue ?? `${e.city.name}, ${e.region.code}`,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: e.city.name,
-        addressRegion: e.region.code,
-        addressCountry: e.region.country,
-        streetAddress: e.venue ? fullPlace(e) : null,
-      },
-    },
+    // Only what's known: the city or state can still be to be announced.
+    location:
+      known || e.venue
+        ? {
+            '@type': 'Place',
+            name: e.venue ?? place(e),
+            address: known
+              ? {
+                  '@type': 'PostalAddress',
+                  addressLocality: e.city?.name,
+                  addressRegion: e.region?.code,
+                  addressCountry: e.region?.country,
+                  streetAddress: e.venue ? fullPlace(e) : null,
+                }
+              : null,
+          }
+        : null,
     // Without a name, an organizer would only be a bare type.
     organizer: hasContent(e.organizer)
       ? { '@type': 'Organization', name: e.organizer, url: e.websiteUrl }

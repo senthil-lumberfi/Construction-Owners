@@ -1,4 +1,4 @@
-/** Segments, regions (states and provinces) and cities. */
+/** Segments, event types, regions (states and provinces) and cities. */
 import type { CollectionConfig } from 'payload'
 
 import {
@@ -28,6 +28,9 @@ export const SEGMENT_ICONS = [
   'finance',
 ] as const
 
+/** New segments start with this neutral colour and icon (editable in the admin). */
+export const NEUTRAL_SEGMENT = { color: '#6B7280', icon: 'general' } as const
+
 const contentAccess = {
   read: anyone,
   create: staffOnly,
@@ -56,6 +59,7 @@ export const Segments: CollectionConfig = {
           name: 'color',
           type: 'text',
           required: true,
+          defaultValue: NEUTRAL_SEGMENT.color,
           validate: (v: string | null | undefined) =>
             /^#[0-9a-f]{6}$/i.test(v ?? '') || 'Use a 6-digit hex color like #1F6FB2',
         },
@@ -63,7 +67,7 @@ export const Segments: CollectionConfig = {
           name: 'icon',
           type: 'select',
           required: true,
-          defaultValue: 'general',
+          defaultValue: NEUTRAL_SEGMENT.icon,
           options: SEGMENT_ICONS.map((v) => ({ label: v[0].toUpperCase() + v.slice(1), value: v })),
         },
         { name: 'sortOrder', type: 'number', defaultValue: 0 },
@@ -75,6 +79,11 @@ export const Segments: CollectionConfig = {
       defaultValue: false,
     },
     ...availability(),
+    {
+      name: 'showOnHomepage',
+      type: 'checkbox',
+      defaultValue: false,
+    },
   ],
   hooks: {
     afterChange: [revalidateAfterChange, redirectOnSlugChange('segments')],
@@ -82,7 +91,7 @@ export const Segments: CollectionConfig = {
       blockDeleteWhileUsed(
         'This segment',
         [
-          { collection: 'events', field: 'segment', label: 'event' },
+          { collection: 'events', field: 'segments', hasMany: true, label: 'event' },
           { collection: 'guides', field: 'filter.segments', hasMany: true, label: 'guide filter' },
         ],
         'Move them to another segment, or remove it from those guide filters, first.',
@@ -90,6 +99,31 @@ export const Segments: CollectionConfig = {
       rememberSlugsOnDelete,
     ],
     afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('segments')],
+  },
+}
+
+/** What kind of event it is ("Trade show", "Conference"); events link to one. */
+export const EventTypes: CollectionConfig = {
+  slug: 'event-types',
+  labels: { singular: 'Event type', plural: 'Event types' },
+  access: contentAccess,
+  defaultSort: 'name',
+  admin: {
+    group: GROUP.content,
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'slug'],
+  },
+  fields: [localize({ name: 'name', type: 'text', required: true }), slugField('name')],
+  hooks: {
+    afterChange: [revalidateAfterChange],
+    beforeDelete: [
+      blockDeleteWhileUsed(
+        'This event type',
+        [{ collection: 'events', field: 'eventType', label: 'event' }],
+        'Move them to another event type first.',
+      ),
+    ],
+    afterDelete: [revalidateAfterDelete],
   },
 }
 

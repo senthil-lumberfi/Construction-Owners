@@ -83,7 +83,7 @@ export default async function CalendarPage({ params }: PageProps<'/[locale]/cale
                         top,
                         background: segment.color,
                       }}
-                      tip={`${e.name} · ${shortRange(e, lang)} · ${e.city.name}${isPartner(e) ? ` · ${t('tipPartner')}` : ''}`}
+                      tip={`${e.name} · ${shortRange(e, lang)} · ${e.city?.name ?? e.region?.name ?? t('tipLocationTba')}${isPartner(e) ? ` · ${t('tipPartner')}` : ''}`}
                       label={`${e.name}, ${shortRange(e, lang)}`}
                     />
                   ))}

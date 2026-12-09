@@ -52,6 +52,8 @@ export interface Segment {
   color: string
   /** Dark text on the color (e.g. electrical). */
   lightBackground: boolean
+  /** Shown in the homepage segment tiles. */
+  showOnHomepage: boolean
   icon: SegmentIconKey
   sortOrder: number
   /** Available on the current site: gets a page and links. */
@@ -117,17 +119,25 @@ export interface Event {
   id: ID
   name: string
   slug: string
-  /** YYYY-MM-DD (date only; no time zone) */
-  startDate: string
-  endDate: string
+  /** YYYY-MM-DD (date only; no time zone). Both null while the dates are to be announced. */
+  startDate: string | null
+  endDate: string | null
+  /** "Spring 2027": shown with "Dates to be announced", only while there are no dates. */
+  timingNote: string | null
   datesConfirmed: boolean
   status: EventStatus
-  city: City
-  region: Region
+  /** null while the city is to be announced. */
+  city: City | null
+  /** The city's state or province (or the event's own when there's no city); sets the country. */
+  region: Region | null
   /** null hides the venue line (the city still shows). */
   venue: string | null
+  /** Main segment (the first of `segments`): colour, icon, tag, calendar row. */
   segment: Segment
+  /** Every segment, main first; segment pages, filters and guides match any of them. */
+  segments: Segment[]
   tradeFocus: string
+  /** The event type's name ('' when none). */
   format: string
   audience: string
   exhibitFloor: string
@@ -157,6 +167,9 @@ export interface Event {
   seo: SeoFields | null
   updatedAt: string
 }
+
+/** An event whose dates are set (calendar, .ics, month pages, reminders). */
+export type DatedEvent = Event & { startDate: string; endDate: string }
 
 export interface GuidePin {
   event: Event
@@ -400,5 +413,5 @@ export interface FooterData {
 
 export interface CalendarRow {
   segment: Segment
-  events: Event[]
+  events: DatedEvent[]
 }

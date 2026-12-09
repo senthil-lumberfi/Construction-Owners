@@ -23,7 +23,7 @@ import {
   Visitors,
 } from './collections/Leads'
 import { GROUP, isStaff, staffOnly } from './collections/shared'
-import { Cities, Regions, Segments } from './collections/Taxonomy'
+import { Cities, EventTypes, Regions, Segments } from './collections/Taxonomy'
 import { HomeSettings, SiteSettings } from './globals'
 import { docPath, type DocKind } from './lib/locale-paths'
 import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
@@ -127,6 +127,7 @@ export default buildConfig({
     Events,
     Guides,
     Segments,
+    EventTypes,
     Regions,
     Cities,
     Media,

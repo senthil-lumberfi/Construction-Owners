@@ -18,7 +18,7 @@ import { homepageSpot, isScheduled } from './banners'
 import { loadSnapshot } from './cms'
 import { DEFAULT_LOCALE, type Locale } from './locales'
 
-import { monthIndex, todayISO } from './dates'
+import { compareByDate, isDated, monthIndex, todayISO } from './dates'
 import { filterEvents, resolveMonth } from './filters'
 import { resolveGuideItems } from './guides'
 import type {
@@ -57,20 +57,25 @@ export const getEventBySlug = cache(async (locale: Locale, slug: string): Promis
   return (await publishedEvents(locale)).find((e) => e.slug === slug) ?? null
 })
 
-/** Events starting on or after today's date, soonest first (home "Coming up next"). */
+/** Events not yet over, soonest first (home "Coming up next"); undated ones are left out. */
 export async function getUpcomingEvents(
   locale: Locale,
   limit = 6,
   today = todayISO(),
 ): Promise<Event[]> {
-  return (await publishedEvents(locale)).filter((e) => e.endDate >= today).slice(0, limit)
+  return (await publishedEvents(locale))
+    .filter((e) => isDated(e) && e.endDate >= today)
+    .slice(0, limit)
 }
 
 export const getEventsBySegment = cache(
   async (locale: Locale, slug: string): Promise<{ segment: Segment; events: Event[] } | null> => {
     const segment = (await db(locale)).segments.find((s) => s.slug === slug && s.available)
     if (!segment) return null
-    const events = (await publishedEvents(locale)).filter((e) => e.segment.id === segment.id)
+    // Listed on the page of every segment it has, not just the main one.
+    const events = (await publishedEvents(locale)).filter((e) =>
+      e.segments.some((s) => s.id === segment.id),
+    )
     return { segment, events }
   },
 )
@@ -83,11 +88,11 @@ export const getEventsByRegion = cache(
   ): Promise<{ region: Region; events: Event[]; cities: City[] } | null> => {
     const region = (await db(locale)).regions.find((r) => r.slug === slug && r.available)
     if (!region) return null
-    const events = (await publishedEvents(locale)).filter((e) => e.region.id === region.id)
+    const events = (await publishedEvents(locale)).filter((e) => e.region?.id === region.id)
     if (!events.length) return null
-    const cities = [...new Map(events.map((e) => [e.city.id, e.city])).values()].filter(
-      (c) => c.available,
-    )
+    const cities = [
+      ...new Map(events.flatMap((e) => (e.city ? [[e.city.id, e.city] as const] : []))).values(),
+    ].filter((c) => c.available)
     return { region, events, cities }
   },
 )
@@ -97,7 +102,7 @@ export const getEventsByCity = cache(
   async (locale: Locale, slug: string): Promise<{ city: City; events: Event[] } | null> => {
     const city = (await db(locale)).cities.find((c) => c.slug === slug && c.available)
     if (!city) return null
-    const events = (await publishedEvents(locale)).filter((e) => e.city.id === city.id)
+    const events = (await publishedEvents(locale)).filter((e) => e.city?.id === city.id)
     if (!events.length) return null
     return { city, events }
   },
@@ -111,7 +116,10 @@ export const getEventsByMonth = cache(
   ): Promise<{ month: MonthCount; events: Event[] } | null> => {
     const index = resolveMonth(month)
     if (index === null) return null
-    const events = (await publishedEvents(locale)).filter((e) => monthIndex(e.startDate) === index)
+    // Undated events stay off month pages until they have dates.
+    const events = (await publishedEvents(locale)).filter(
+      (e) => isDated(e) && monthIndex(e.startDate) === index,
+    )
     return { month: monthInfo(index, events.length), events }
   },
 )
@@ -124,11 +132,12 @@ export async function getRelatedEvents(locale: Locale, event: Event, limit = 6):
 }
 
 /**
- * Calendar rows: one per segment with published events, in sort order, events by date.
- * Rows group by segment even where the segment itself has no page on this site.
+ * Calendar rows: one per main segment with published events, in sort order, events by
+ * date. Rows group by segment even where the segment itself has no page on this site.
+ * Events with dates to be announced aren't on the calendar.
  */
 export const getCalendarEvents = cache(async (locale: Locale): Promise<CalendarRow[]> => {
-  const events = await publishedEvents(locale)
+  const events = (await publishedEvents(locale)).filter(isDated)
   return [...(await db(locale)).segments]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((segment) => ({
@@ -172,13 +181,13 @@ export const getAllSegments = cache(async (locale: Locale): Promise<Segment[]> =
   return [...(await db(locale)).segments].sort((a, b) => a.sortOrder - b.sortOrder)
 })
 
-/** All segments in sort order with their published event counts (zero included). */
+/** All segments in sort order with their published event counts (any of an event's segments). */
 export const getSegmentsWithCounts = cache(
   async (locale: Locale): Promise<WithCount<Segment>[]> => {
     const events = await publishedEvents(locale)
     return (await getSegments(locale)).map((item) => ({
       item,
-      count: events.filter((e) => e.segment.id === item.id).length,
+      count: events.filter((e) => e.segments.some((s) => s.id === item.id)).length,
     }))
   },
 )
@@ -187,7 +196,7 @@ export const getSegmentsWithCounts = cache(
 export const getRegionsWithCounts = cache(async (locale: Locale): Promise<WithCount<Region>[]> => {
   const counts = new Map<ID, WithCount<Region>>()
   for (const e of await publishedEvents(locale)) {
-    if (!e.region.available) continue
+    if (!e.region?.available) continue
     const c = counts.get(e.region.id)
     if (c) c.count++
     else counts.set(e.region.id, { item: e.region, count: 1 })
@@ -200,7 +209,8 @@ export const getRegionsWithCounts = cache(async (locale: Locale): Promise<WithCo
 /** Cities with a page on this site that have published events, by name. */
 export const getCitiesWithEvents = cache(async (locale: Locale): Promise<City[]> => {
   const cities = new Map<ID, City>()
-  for (const e of await publishedEvents(locale)) if (e.city.available) cities.set(e.city.id, e.city)
+  for (const e of await publishedEvents(locale))
+    if (e.city?.available) cities.set(e.city.id, e.city)
   return [...cities.values()].sort((a, b) => a.name.localeCompare(b.name))
 })
 
@@ -211,7 +221,7 @@ function monthInfo(index: number, count: number): MonthCount {
 /** Months that have at least one event starting in them, in calendar order. */
 export const getMonthCounts = cache(async (locale: Locale): Promise<MonthCount[]> => {
   const counts = new Array<number>(12).fill(0)
-  for (const e of await publishedEvents(locale)) counts[monthIndex(e.startDate)]++
+  for (const e of await publishedEvents(locale)) if (isDated(e)) counts[monthIndex(e.startDate)]++
   return counts.map((n, i) => monthInfo(i, n)).filter((m) => m.count > 0)
 })
 
@@ -242,8 +252,7 @@ export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {
     .filter((e) => e.featured)
     .sort(
       (a, b) =>
-        (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) ||
-        a.startDate.localeCompare(b.startDate),
+        (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) || compareByDate(a, b),
     )
   const picked = home.heroEvent && ids.has(home.heroEvent.id) ? home.heroEvent : null
   // Canada (and later sites): when the hero event isn't on this site, the first
@@ -275,7 +284,7 @@ export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {
 
 /** Cities with guide pages that currently have published events (live `CITY_GUIDES`). */
 export const getFeaturedCities = cache(async (locale: Locale): Promise<City[]> => {
-  const cityIds = new Set((await publishedEvents(locale)).map((e) => e.city.id))
+  const cityIds = new Set((await publishedEvents(locale)).flatMap((e) => e.city?.id ?? []))
   return (await db(locale)).home.featuredCities.filter((c) => cityIds.has(c.id))
 })
 
@@ -288,8 +297,8 @@ export const getFooterData = cache(async (locale: Locale): Promise<FooterData> =
     db(locale),
   ])
   // Home settings order (HTML `FOOT_STATES`), skipping states with no published events.
-  const withEvents = new Set(events.map((e) => e.region.id))
-  const segmentsWithEvents = new Set(events.map((e) => e.segment.id))
+  const withEvents = new Set(events.flatMap((e) => e.region?.id ?? []))
+  const segmentsWithEvents = new Set(events.flatMap((e) => e.segments.map((s) => s.id)))
   return {
     // A guide with no events would open an empty list.
     guides: guides.filter((g) => g.showInFooter && g.items.length > 0),

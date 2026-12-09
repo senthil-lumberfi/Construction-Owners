@@ -15,16 +15,17 @@ type EventLike = {
   _status?: string | null
   name: string
   slug: string
-  startDate: string
-  endDate: string
+  startDate?: string | null
+  endDate?: string | null
   datesConfirmed?: boolean | null
   venue?: string | null
-  city: number | { id: number }
+  city?: number | { id: number } | null
   status: 'scheduled' | 'cancelled'
 }
 
-const day = (v: string) => v.slice(0, 10)
-const relId = (v: number | { id: number }) => (typeof v === 'object' ? v.id : v)
+const day = (v: string | null | undefined) => (v ? v.slice(0, 10) : null)
+const relId = (v: number | { id: number } | null | undefined) =>
+  v == null ? null : typeof v === 'object' ? v.id : v
 
 /** Remember the published version before this save, and the one-save notify toggle. */
 export const captureBeforePublish: CollectionBeforeChangeHook = async ({
@@ -50,13 +51,15 @@ export const captureBeforePublish: CollectionBeforeChangeHook = async ({
 }
 
 export type UpdateKind = 'cancelled' | 'confirmed' | 'dates' | 'location'
+/** Both null while the dates are to be announced. */
 export interface DayRange {
-  startDate: string
-  endDate: string
+  startDate: string | null
+  endDate: string | null
 }
+/** `cityId` is null while the city is to be announced. */
 export interface Place {
   venue: string
-  cityId: number
+  cityId: number | null
 }
 export type NeutralChange =
   | { key: 'status' }

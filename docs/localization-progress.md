@@ -6,15 +6,16 @@ client-facing guide is `docs/localization.md`).
 Spec: `design/prompt-localization-us-ca.md` (kept in the main project folder, untracked).
 Re-read this file and the spec at the start of every phase.
 
-Last updated: 2026-12-08, after merging main's homepage banner (Home settings). **Parked** until you say otherwise.
+Last updated: 2026-12-09, after the localization database was reset from main and the Canada preview was restored on main's event import. **Parked** until you say otherwise.
 
 ## Where things are
 
 - Branch: `localization`, in the worktree `construction-events-localization`. The main
   folder, `main`, Production and the main database are never touched.
 - Preview: https://construction-events-git-localization-nimesh23.vercel.app
-- `main` tip at the last merge: `4148f4f` (homepage banner in Home settings, Home banners
-  removed; merged in `9cd06ca`). Before that: `4152134` (Home banners, `d949a14`) and
+- `main` tip at the last merge: `522ae89` (event import: undated events, several
+  segments, event types, segment "Show on homepage"; merged on 2026-12-09, see below).
+  Before that: `4148f4f` (homepage banner in Home settings, `9cd06ca`), `4152134` (Home banners, `d949a14`) and
   `d4baab0` (start of Phase 7, `59ca482`).
 - Nothing is merged into `main`, no PR is open and nothing is deployed to Production.
   All of that waits for an explicit OK. The steps are in `docs/merge-plan.md`.
@@ -462,6 +463,77 @@ banner:
   (all 16 checked in the database); the temporary admin and its admin preference
   deleted. Canada's other Home settings (hero, featured cities, footer provinces, quick
   links) unchanged; every table's count is the same as before the test.
+
+### Database reset from main, event import merged (main `522ae89`)
+
+You reset the Neon localization branch from main: a plain copy of main's database (358
+events, 117 of them imported in Canadian provinces) without the localization schema.
+
+Code (merge of `origin/main`, 27 files in conflict, resolved on the localization side):
+
+- Undated events, no city or state, several segments, Event types and the segment
+  "Show on homepage" work on both sites. Main's changes were redone in this branch's
+  per-site code: locale date formats, site routes, per-site emails and calendar files,
+  per-site JSON-LD, sitemap via `indexable`.
+- New wording is in `messages/us.json` and `messages/ca.json` (same English for
+  both): "Event type", "Dates to be announced", "Check back soon", "To be announced…",
+  "Location TBA" (calendar tip), and the email texts for undated events and unknown
+  places. Poster "Dates / TBA" and the month-group heading use main's constants.
+- Per country (localized): the events' **Timing note** and **event type names** (and
+  their slugs, like every slug). Shared: dates, city, state, segments, event type,
+  "Show on homepage". `tradeFocus`, `audience`, `organizer` and `about` stay localized and
+  are no longer required, as on main.
+- The All events segment filter lists every segment of the site's events (an event
+  matches any of its segments).
+
+Migrations:
+
+- `payload migrate` runs pending files in file-name order. On this database main's 21
+  had run, so the five of this branch ran after them, as they will on Production:
+  `152824`, `074142`, `082223`, `075545`, and the new
+  `20261209_101500_import_schema_localization` (event type name and slug, and the Timing
+  note, to locale tables; current values become US). Hand-written: `migrate:create` stops
+  on its rename questions without a terminal. Its snapshot was generated from the config
+  and `generateMigration(snapshot, config)` returns no statements.
+- Tested first in one transaction that was rolled back: all five up, then the database
+  schema compared with the snapshot (every table, column, nullability, index and
+  foreign key: no differences), then `101500` down and up again (no differences).
+- Main's `065354` keeps this branch's change (US locale copy when banners are already
+  localized); it only matters on a fresh database, where files run by name.
+- Run here: `payload_migrations` 21 → 26; every existing table kept its row count; the
+  new `*_locales` and `*_available_in` tables have one US row per item (events 358,
+  event types 11, …).
+
+Canada content (`scripts/canada-content.mjs`, rules updated):
+
+- Provinces and territories: Canada only (13). Cities: same as their province (33
+  Canadian cities Canada only).
+- Segments: US and Canada (all 18, "Test Segment" from main's data included).
+- Events in Canada (by province, or by city when the province is empty): the six
+  original Canadian events (BUILDEX Vancouver, Canadian Roofing Expo, Canadian Concrete
+  Expo, CCA Annual Conference, Alberta Equipment Expo, Payroll University) US and
+  Canada; the 117 imported ones Canada only. Other events: US (235, including the 52
+  with no city or state).
+- Home settings, Canada locale: hero BUILDEX Vancouver; featured cities (as many as the
+  US home has, 11, most Canada events first): Toronto, Calgary, Vancouver, Ottawa,
+  Montréal, Edmonton, Mississauga, Winnipeg, Halifax, Niagara Falls, Québec City; footer
+  provinces (10, most events first): Ontario, British Columbia, Alberta, Quebec,
+  Manitoba, Nova Scotia, Saskatchewan, New Brunswick, Newfoundland and Labrador, Prince
+  Edward Island; the 4 Canada quick links.
+- Home settings, US locale: Vancouver and Mississauga removed from the featured cities,
+  Ontario and British Columbia from the footer states (Canada only now; the US site
+  leaves them out either way). US hero and quick links unchanged.
+
+Applied with `--with-home --apply --host=ep-damp-recipe-bcik0l85` (194 changes; the
+script confirmed the US hero and quick links unchanged and the US lists as planned).
+Row changes: one new version per changed event (`_events_v` 415 → 538, 123 events);
+`events_available_in` 358 → 364 (241 US, 123 Canada), `segments_available_in` 18 → 36,
+Home settings Canada row and lists (`home_settings_rels` 20 → 37, quick links 5 → 9).
+Nothing else changed; no emails (availability isn't a notifying change).
+
+Checks: lint, typecheck, 119 tests and the build pass.
+
+PREVIEW_PLACEHOLDER
 
 ## Decisions (yours)
 

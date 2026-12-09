@@ -70,6 +70,7 @@ export interface Config {
     events: Event;
     guides: Guide;
     segments: Segment;
+    'event-types': EventType;
     regions: Region;
     cities: City;
     media: Media;
@@ -98,6 +99,7 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     guides: GuidesSelect<false> | GuidesSelect<true>;
     segments: SegmentsSelect<false> | SegmentsSelect<true>;
+    'event-types': EventTypesSelect<false> | EventTypesSelect<true>;
     regions: RegionsSelect<false> | RegionsSelect<true>;
     cities: CitiesSelect<false> | CitiesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -170,59 +172,63 @@ export interface Event {
    */
   name?: string | null;
   /**
-   * Required. First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   * First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. Leave both dates empty while they’re to be announced: the site then shows “Dates to be announced” and the Timing note, lists the event after the dated ones, and leaves it out of the calendar, month pages, reminder emails, calendar downloads and search-engine event data until dates are set. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
-  startDate: string;
+  startDate?: string | null;
   /**
-   * Required. Last day of the event (the same as the start date for a one-day event). Shows on: the event page, event cards and the calendar. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   * Last day of the event (the same as the start date for a one-day event). Needed whenever there’s a start date. Shows on: the event page, event cards and the calendar. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
-  endDate: string;
+  endDate?: string | null;
   /**
    * Required. Scheduled: listed normally. Cancelled: shows a red “Cancelled” tag on the event page and cards, and stops reminder emails. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
   status: 'scheduled' | 'cancelled';
   /**
+   * Only used while both dates are empty (this field hides once dates are set). A short note on when the event is expected, e.g. “Spring 2027” or “October”. Shows on: under “Dates to be announced” on the event page, and on event cards. Leave empty to show just “Dates to be announced”.
+   */
+  timingNote?: string | null;
+  /**
    * Tick once the organizer has confirmed the dates. Unticked shows a “Dates to confirm” tag and note, and no reminder emails are sent. Shows on: the event page, event cards, the calendar and the planning guide. Ticking it on a published event emails attendees that the dates are confirmed.
    */
   datesConfirmed?: boolean | null;
   /**
-   * Required. The host city, picked from the Cities list (add a new city there first). Shows on: the location line on the event page and cards, and lists the event on that city’s page. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   * The host city, picked from the Cities list (add a new city there first). Shows on: the location line on the event page and cards, and lists the event on that city’s page. Leave empty while it’s to be announced: the location line then shows the state or province, or “Location to be announced”. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
-  city: number | City;
+  city?: (number | null) | City;
   /**
-   * Required. Must match the city’s state or province. Shows on: after the city name, e.g. “Las Vegas, NV”, and lists the event on that state’s page.
+   * Must match the city’s state or province. Shows on: after the city name, e.g. “Las Vegas, NV”, and lists the event on that state’s page. It also sets the event’s country (US or Canada) for guides. Leave empty while it’s to be announced.
    */
-  region: number | Region;
+  region?: (number | null) | Region;
   /**
    * The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to hide this on the site. The city and state still show. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
   venue?: string | null;
   /**
-   * Required. The main trade segment. Shows on: the event’s colour, icon and segment tag, the segment page it’s listed on, and “More … events” on the event page.
+   * Required. The trade segments this event is for, main one first (drag to reorder). The first one is the main segment: it sets the event’s colour, icon and segment tag, its calendar row and “More … events” on the event page. The event is listed on the page of every segment here, and segment filters and guides match any of them.
    */
-  segment: number | Segment;
+  segments: (number | Segment)[];
   /**
-   * Required. Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide.
+   * What kind of event it is, picked from Content → Event types (or add a new one from here). Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it, e.g. “trade show”. Leave empty to hide this on the site.
+   */
+  eventType?: (number | null) | EventType;
+  /**
+   * Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide. Leave empty to hide this on the site.
    */
   tradeFocus?: string | null;
   /**
-   * Required. What kind of event it is. Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it, e.g. “trade show”.
-   */
-  format: string;
-  /**
-   * Required. One sentence on who attends, without a full stop at the end (the site adds it). Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.
+   * One or two sentences on who attends, without a full stop at the end (the site adds it). Leave empty to hide this on the site. Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.
    */
   audience?: string | null;
   /**
-   * Required. Size of the exhibit hall. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.
+   * Size of the exhibit hall. Leave empty to hide this on the site. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.
    */
-  exhibitFloor: string;
+  exhibitFloor?: string | null;
   /**
-   * Required. Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Type “n/a” to hide the row. Guide filters look for the words “union” and “merit”.
+   * Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Leave empty (or type “n/a”) to hide the row. Guide filters look for the words “union” and “merit”.
    */
-  laborModel: string;
+  laborModel?: string | null;
   /**
-   * Required. The company or association running the event. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.
+   * The company or association running the event. Leave empty to hide this on the site. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.
    */
   organizer?: string | null;
   /**
@@ -238,7 +244,7 @@ export interface Event {
    */
   coverageUrl?: string | null;
   /**
-   * Required. Two to four sentences describing the event. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
+   * Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   about?: string | null;
   /**
@@ -648,11 +654,11 @@ export interface Segment {
    */
   description?: string | null;
   /**
-   * Required. A 6-digit hex colour code. Shows on: the posters, tags and share images of events in this segment.
+   * Required. A 6-digit hex colour code. New segments (including ones an event import adds) start with a neutral grey, #6B7280: change it here. Shows on: the posters, tags and share images of events whose main segment this is.
    */
   color: string;
   /**
-   * Required. Shows on: event posters, share images and the Explore tiles.
+   * Required. New segments start with the neutral “General” icon: pick a better one here. Shows on: event posters, share images and the Explore tiles.
    */
   icon: 'general' | 'electrical' | 'mechanical' | 'concrete' | 'roofing' | 'civil' | 'interiors' | 'fire' | 'finance';
   /**
@@ -667,6 +673,10 @@ export interface Segment {
    * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
   availableIn: ('us' | 'ca')[];
+  /**
+   * Tick to show this segment in the homepage “Explore by segment” tiles (only while it has published events). New segments start unticked. Its own page, filters and menus show it either way.
+   */
+  showOnHomepage?: boolean | null;
   /**
    * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Segment name} events in 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the segment description. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
@@ -690,6 +700,25 @@ export interface Segment {
      */
     includeInSitemap?: boolean | null;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Kinds of event, such as “Trade show” or “Conference”. Each event can link to one. Event imports reuse a type when its name matches (ignoring capitals, and “&” versus “and”), so keep one entry per type. Changes go live when you save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-types".
+ */
+export interface EventType {
+  id: number;
+  /**
+   * Required. Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it.
+   */
+  name?: string | null;
+  /**
+   * Filled in from the name when you save. Only used to tell types apart; there is no page for it.
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -738,7 +767,7 @@ export interface Guide {
      */
     labor: 'any' | 'union' | 'merit-shop';
     /**
-     * Only events whose “Format” includes this text. Leave empty for any format.
+     * Only events whose “Event type” includes this text. Leave empty for any event type.
      */
     formatContains?: string | null;
     /**
@@ -1345,6 +1374,10 @@ export interface PayloadLockedDocument {
         value: number | Segment;
       } | null)
     | ({
+        relationTo: 'event-types';
+        value: number | EventType;
+      } | null)
+    | ({
         relationTo: 'regions';
         value: number | Region;
       } | null)
@@ -1451,13 +1484,14 @@ export interface EventsSelect<T extends boolean = true> {
   startDate?: T;
   endDate?: T;
   status?: T;
+  timingNote?: T;
   datesConfirmed?: T;
   city?: T;
   region?: T;
   venue?: T;
-  segment?: T;
+  segments?: T;
+  eventType?: T;
   tradeFocus?: T;
-  format?: T;
   audience?: T;
   exhibitFloor?: T;
   laborModel?: T;
@@ -1616,6 +1650,7 @@ export interface SegmentsSelect<T extends boolean = true> {
   sortOrder?: T;
   lightBackground?: T;
   availableIn?: T;
+  showOnHomepage?: T;
   meta?:
     | T
     | {
@@ -1626,6 +1661,16 @@ export interface SegmentsSelect<T extends boolean = true> {
         noindex?: T;
         includeInSitemap?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-types_select".
+ */
+export interface EventTypesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }

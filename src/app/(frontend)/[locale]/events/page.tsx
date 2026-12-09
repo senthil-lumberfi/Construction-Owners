@@ -41,8 +41,12 @@ function listFields(e: Event): Event {
 }
 
 /** The distinct values of `pick` across `events`, by id. */
-function distinct<T extends { id: string }>(events: Event[], pick: (e: Event) => T): T[] {
-  return [...new Map(events.map((e) => [pick(e).id, pick(e)])).values()]
+function distinct<T extends { id: string }>(
+  events: Event[],
+  pick: (e: Event) => T | T[] | null,
+): T[] {
+  const all = events.flatMap((e) => pick(e) ?? [])
+  return [...new Map(all.map((v) => [v.id, v])).values()]
 }
 
 /**
@@ -62,7 +66,7 @@ export default async function EventsPage({
     getEvents(locale),
     getTranslations({ locale, namespace: 'eventsPage' }),
   ])
-  const segments = distinct<Segment>(events, (e) => e.segment).sort(
+  const segments = distinct<Segment>(events, (e) => e.segments).sort(
     (a, b) => a.sortOrder - b.sortOrder,
   )
   const states = distinct<Region>(events, (e) => e.region)
