@@ -51,3 +51,6 @@ node_modules/
 
 # client import files (spreadsheets and the dry-run review)
 /data/import/
+
+# temporary local check scripts
+.tmp-*/

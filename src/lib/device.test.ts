@@ -37,7 +37,7 @@ test('remembering moves an id to the front and keeps five', () => {
 })
 
 test('emails are masked to the first letter and the domain', () => {
-  assert.equal(maskEmail('nimesh@gmail.com'), 'n***@gmail.com')
+  assert.equal(maskEmail('jane@gmail.com'), 'j***@gmail.com')
   assert.equal(maskEmail('a@b.co'), 'a***@b.co')
   assert.equal(maskEmail('broken'), '***')
 })

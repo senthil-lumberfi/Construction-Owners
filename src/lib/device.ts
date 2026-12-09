@@ -41,7 +41,7 @@ export function rememberId(ids: readonly number[], id: number): number[] {
   return [id, ...ids.filter((x) => x !== id)].slice(0, MAX_DEVICE_EMAILS)
 }
 
-/** "nimesh@gmail.com" → "n***@gmail.com" (My events; never the full list in public). */
+/** "jane@gmail.com" → "j***@gmail.com" (My events; never the full list in public). */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf('@')
   if (at <= 0) return '***'

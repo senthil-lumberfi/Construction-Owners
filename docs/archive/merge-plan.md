@@ -2,7 +2,7 @@
 
 Internal checklist for when the client approves the Canada site. Nothing here runs until
 then. The client guide is `docs/localization.md`; the build history is
-`docs/localization-progress.md`.
+`docs/archive/localization-progress.md`.
 
 ## What the merge does
 
@@ -66,7 +66,7 @@ then. The client guide is `docs/localization.md`; the build history is
    branch named `pre-localization-YYYY-MM-DD` (instant, no downtime). Note the time; it's
    also a point-in-time restore target.
 7. **Record row counts** on Production (read-only; prints only the host, which must be
-   the main database host `ep-rough-field-bc11u8x7`):
+   the main database host `<main DB host>`):
    `node --env-file=<production env file> scripts/db-counts.mjs counts-before.json`
 
 ## The merge
@@ -122,8 +122,8 @@ client approves, run it once after the deploy:
 
 1. Dry run, which prints the database host and every planned change:
    `npx payload run scripts/canada-content.mjs -- --with-home`
-2. Apply, with `--host` set to the start of the Production host (`ep-rough-field-bc11u8x7`):
-   `npx payload run scripts/canada-content.mjs -- --with-home --apply --host=ep-rough-field-bc11u8x7`
+2. Apply, with `--host` set to the start of the Production host (`<main DB host>`):
+   `npx payload run scripts/canada-content.mjs -- --with-home --apply --host=<main DB host>`
    (the `--` is needed, or `payload run` drops the flags and only a dry run happens).
 3. The script runs outside the site, so the pages don't refresh on their own: save Home
    settings once in the admin (no change needed), which refreshes every page.
@@ -156,7 +156,7 @@ locale tables.
 
 ## Not part of the merge
 
-- The localization Neon branch (`ep-damp-recipe-bcik0l85`) and its test history stay
+- The localization Neon branch (`<localization DB host>`) and its test history stay
   separate; nothing is copied from it to Production. Delete it after go-live.
 - If the client says no: delete the `localization` branch, the worktree and the Neon
   branch. `main` and Production are untouched.

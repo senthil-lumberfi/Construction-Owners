@@ -12,13 +12,13 @@ Last updated: 2026-12-09, after the localization database was reset from main an
 
 - Branch: `localization`, in the worktree `construction-events-localization`. The main
   folder, `main`, Production and the main database are never touched.
-- Preview: https://construction-events-git-localization-nimesh23.vercel.app
+- Preview: the localization branch preview on Vercel
 - `main` tip at the last merge: `522ae89` (event import: undated events, several
   segments, event types, segment "Show on homepage"; merged on 2026-12-09, see below).
   Before that: `4148f4f` (homepage banner in Home settings, `9cd06ca`), `4152134` (Home banners, `d949a14`) and
   `d4baab0` (start of Phase 7, `59ca482`).
 - Nothing is merged into `main`, no PR is open and nothing is deployed to Production.
-  All of that waits for an explicit OK. The steps are in `docs/merge-plan.md`.
+  All of that waits for an explicit OK. The steps are in `docs/archive/merge-plan.md`.
 - **Status: parked.** Phases 1 to 7 and the follow-ups below are done and pushed; the
   preview is ready for the client review. No further work until you say so.
 
@@ -29,9 +29,9 @@ separate branches).
 
 - Run: `node --env-file=.env.local scripts/check-db-host.mjs`. It prints only the host
   name, never the connection string or password.
-- Localization host must start with `ep-damp-recipe-bcik0l85` (the pooled host has
+- Localization host must start with `<localization DB host>` (the pooled host has
   `-pooler`).
-- Main database host is `ep-rough-field-bc11u8x7`. If the check shows that, or anything
+- Main database host is `<main DB host>`. If the check shows that, or anything
   other than the localization host, stop: no migrations, no writes.
 - The same script runs first in `vercel-build`, so a localization build fails rather than
   migrate the wrong database.
@@ -275,7 +275,7 @@ Featuring BUILDEX would also have added it to the US home (the flag is shared an
 Canadian events are on both sites), so, as you chose, Canada picks its own hero instead
 and no shared field changed.
 
-Set on the localization DB (`--with-home --apply --host=ep-damp-recipe-bcik0l85`),
+Set on the localization DB (`--with-home --apply --host=<localization DB host>`),
 Home settings, **Canada locale only** (before: all inherited from the US):
 
 - Hero event: BUILDEX Vancouver 2027 (id 10). Hero badge still inherits "Most anticipated".
@@ -302,7 +302,7 @@ Checked on the preview after the deploy:
 
 ### US home lists cleaned up
 
-Applied with `--with-home --apply --host=ep-damp-recipe-bcik0l85` (the Canada values were
+Applied with `--with-home --apply --host=<localization DB host>` (the Canada values were
 set again, unchanged). Home settings, **US locale**:
 
 - Featured cities: removed **Vancouver** and **Mississauga**. Now Las Vegas, Orlando, New
@@ -524,7 +524,7 @@ Canada content (`scripts/canada-content.mjs`, rules updated):
   Ontario and British Columbia from the footer states (Canada only now; the US site
   leaves them out either way). US hero and quick links unchanged.
 
-Applied with `--with-home --apply --host=ep-damp-recipe-bcik0l85` (194 changes; the
+Applied with `--with-home --apply --host=<localization DB host>` (194 changes; the
 script confirmed the US hero and quick links unchanged and the US lists as planned).
 Row changes: one new version per changed event (`_events_v` 415 → 538, 123 events);
 `events_available_in` 358 → 364 (241 US, 123 Canada), `segments_available_in` 18 → 36,
@@ -623,7 +623,7 @@ Checked on the preview (`construction-events-localization-ca.vercel.app`, deploy
 - **Test versions and empty Canada rows** stay as they are (your call, no direct DB edits).
 - `mcaa-mason-convention` was published in the admin at 08:19 UTC on 2026-12-07, not by
   me (`_events_v` 82 → 83). Left alone.
-- **Canada content step on Production** (see `docs/merge-plan.md`): the migration leaves
+- **Canada content step on Production** (see `docs/archive/merge-plan.md`): the migration leaves
   provinces, Canadian cities and Canadian events US-only (the script's rules now: segments
   US + Canada, six original Canadian events on both, imported Canadian events Canada only). Run
   `scripts/canada-content.mjs -- --with-home` (dry run, then `--apply --host=...`) once
@@ -649,5 +649,5 @@ Parked. When you pick it up again:
 
 - Your and the client's review of the preview.
 - Only after the client's OK: merge `main` in again, then the merge in
-  `docs/merge-plan.md` (remove the build guard first; run `canada-content.mjs` after
+  `docs/archive/merge-plan.md` (remove the build guard first; run `canada-content.mjs` after
   the deploy if wanted).

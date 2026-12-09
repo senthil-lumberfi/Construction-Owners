@@ -83,7 +83,7 @@ const seoExtras: Record<string, FieldHelp> = {
     label: 'Canonical URL',
     description:
       'Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).',
-    placeholder: 'https://construction-events.vercel.app/events/world-of-concrete',
+    placeholder: 'https://events.example.com/events/world-of-concrete',
   },
   'meta.noindex': {
     label: 'Hide from search engines (noindex)',
