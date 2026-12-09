@@ -16,7 +16,7 @@
 //   - segments: Available in = US and Canada
 //   - events: the two sites are fully separate. Events in Canada (their province, or
 //     their city's when the province is empty) = Canada only; every other event (a US
-//     state, or no place yet) = US only.
+//     state, or no place yet) = US only, except the Canadian events in CANADA_NO_PLACE.
 // With --with-home, Home settings in the CANADA locale:
 //   - hero event: BUILDEX Vancouver (if it's published and on the Canada site)
 //   - featured cities: Canadian cities with published Canada events (most events first),
@@ -106,7 +106,19 @@ const caEvents = (
     ...all,
   })
 ).docs
-const caIds = new Set(caEvents.map((e) => String(e.id)))
+// Canadian events with no place yet (TBA in the client's Canada file): Canada only too.
+const CANADA_NO_PLACE = [
+  'cawic-national-conference',
+  'maestro-technologies-user-conference-rencontre-utilisateurs',
+  'remtech-remediation-technologies-symposium',
+  'tunnelling-association-of-canada-annual-conference',
+]
+const noPlace = (
+  await payload.find({ collection: 'events', where: { slug: { in: CANADA_NO_PLACE } }, ...all })
+).docs
+for (const slug of CANADA_NO_PLACE)
+  if (!noPlace.some((e) => e.slug === slug)) note(`WARNING: no event with slug ${slug}`)
+const caIds = new Set([...caEvents, ...noPlace].map((e) => String(e.id)))
 const allEvents = (await payload.find({ collection: 'events', ...all })).docs
 // Latest version per event, drafts included: a published event with newer unpublished
 // changes would have them replaced by this save, so those are only reported.
