@@ -76,6 +76,11 @@ export const Segments: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
     },
+    {
+      name: 'showOnHomepage',
+      type: 'checkbox',
+      defaultValue: false,
+    },
   ],
   hooks: {
     afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/segments/${s}`)],

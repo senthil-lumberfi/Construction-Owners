@@ -50,6 +50,8 @@ export interface Segment {
   color: string
   /** Dark text on the color (e.g. electrical). */
   lightBackground: boolean
+  /** Shown in the homepage segment tiles. */
+  showOnHomepage: boolean
   icon: SegmentIconKey
   sortOrder: number
   seo: SeoFields | null

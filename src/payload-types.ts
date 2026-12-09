@@ -575,6 +575,10 @@ export interface Segment {
    */
   lightBackground?: boolean | null;
   /**
+   * Tick to show this segment in the homepage “Explore by segment” tiles (only while it has published events). New segments start unticked. Its own page, filters and menus show it either way.
+   */
+  showOnHomepage?: boolean | null;
+  /**
    * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Segment name} events in 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the segment description. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
    */
   meta?: {
@@ -1456,6 +1460,7 @@ export interface SegmentsSelect<T extends boolean = true> {
   icon?: T;
   sortOrder?: T;
   lightBackground?: T;
+  showOnHomepage?: T;
   meta?:
     | T
     | {

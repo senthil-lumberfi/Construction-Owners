@@ -72,8 +72,8 @@ export function SegmentsSection({
   title: string
   sub: string
 }) {
-  // A segment with no published events yet would lead to an empty page.
-  const shown = segments.filter(({ count }) => count > 0)
+  // Only segments ticked "Show on homepage"; one with no published events yet would lead to an empty page.
+  const shown = segments.filter(({ item, count }) => item.showOnHomepage && count > 0)
   if (!shown.length) return null
   return (
     <Section title={title} sub={sub} link={{ href: routes.events(), label: 'Browse all events' }}>

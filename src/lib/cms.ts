@@ -170,6 +170,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     description: str(s.description),
     color: s.color,
     lightBackground: Boolean(s.lightBackground),
+    showOnHomepage: Boolean(s.showOnHomepage),
     icon: s.icon,
     sortOrder: s.sortOrder ?? 0,
     seo: seo(s),

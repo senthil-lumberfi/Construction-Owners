@@ -474,6 +474,11 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'Tick for light colours such as electrical yellow, so text on posters and tiles is dark navy instead of white.',
       },
+      showOnHomepage: {
+        label: 'Show on homepage',
+        description:
+          'Tick to show this segment in the homepage “Explore by segment” tiles (only while it has published events). New segments start unticked. Its own page, filters and menus show it either way.',
+      },
       meta: seoGroup('{Segment name} events in 2027', 'the segment description'),
       ...seoExtras,
     },

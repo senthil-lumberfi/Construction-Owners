@@ -41,6 +41,7 @@ function buildSegments(): Segment[] {
     description: s.desc,
     color: s.color,
     lightBackground: Boolean(s.light),
+    showOnHomepage: true,
     icon: s.key,
     sortOrder: i,
     seo: null,

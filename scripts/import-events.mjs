@@ -8,20 +8,25 @@
  *   IMPORT_FILES=a.xlsx,b.xlsx …          other files (default: every data/import/*.xlsx
  *                                         except review.xlsx and applied.xlsx)
  *
- * Rules (the same for every future import):
- * - Columns: Event → name, Start/End date → dates, Month / timing → timing note, City →
- *   city (created if new), State / territory (US codes) or Province / territory (full
- *   names) → state or province (it decides the country), Venue, Event source URL →
- *   official website, Organizer, Likely attendee profiles → who you'll meet, Segment →
- *   segments (split on ";", first = main), Event type → event type.
- * - Segments, event types and cities are reused when the name matches, ignoring capitals,
- *   accents, spacing and punctuation, with "&" = "and". Otherwise they're created
- *   (segments with the neutral colour and icon, editable in the admin).
+ * Rules (the same for every future import; the name mappings live in import-mappings.mjs):
+ * - Columns: Event → name, Start/End date → dates, Month / timing → timing note (kept only
+ *   while the event has no dates, cut at the first " — ", ":" or ";"), City → city (created
+ *   if new), State / territory (US codes) or Province / territory (full names) → state or
+ *   province (it decides the country), Venue, Event source URL → official website,
+ *   Organizer, Likely attendee profiles → who you'll meet (the text before "Executive
+ *   presence:"), Segment → segments (split on ";", first = main), Event type → event type.
+ * - Names are compared ignoring capitals, accents, spacing and punctuation, with "&" = "and".
+ * - Segments: mapped with SEGMENT_MAP, then reused by name; otherwise created with the
+ *   neutral colour and icon and not shown on the homepage (both editable in the admin).
+ * - Event types: every variant maps to the short list EVENT_TYPES (bracketed notes such as
+ *   "(6,000+)" ignored). Existing types are folded into that list too: their events move to
+ *   the matching short type and the old type is deleted.
  * - Empty cells and placeholders (TBA, TBC, TBD, "(typical)", "2026 reference…",
  *   "TBC — 2026: …", "See organizer"…) leave that field empty; the event is still imported.
  * - Existing events are matched by name + year (the year in the name, else the start
- *   year, else the file's year). Only fields the file has a value for are updated; an
- *   empty cell never blanks existing data.
+ *   year, else the file's year), or through EVENT_ALIASES. A matched event only gets the
+ *   fields it has empty: existing text, links, dates, places and segments are never
+ *   overwritten (other dates in the file are reported as a warning).
  * - New events are published and not featured.
  * - Saves skip page revalidation and attendee update emails: the site picks the changes up
  *   within the hour (or straight away when any event is saved in the admin).
@@ -34,7 +39,17 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import { NEUTRAL_SEGMENT } from '../src/collections/Taxonomy.ts'
-import { nameKey } from '../src/lib/format.ts'
+import { nameKey, slugify } from '../src/lib/format.ts'
+import {
+  CITY_ALIASES,
+  EVENT_ALIASES,
+  EVENT_TYPES,
+  EXTRA_REGIONS,
+  KEEP_SEPARATE,
+  REGION_PLACEHOLDERS,
+  SEGMENT_MAP,
+  eventTypeFor,
+} from './import-mappings.mjs'
 
 const ROOT = process.cwd()
 const DIR = path.join(ROOT, 'data', 'import')
@@ -177,6 +192,8 @@ function overlap(a, b) {
 }
 /** The name without its year, as a matching key. */
 const baseKey = (name) => nameKey(String(name).replace(/\b20\d\d\b/g, ' '))
+const keyed = (obj) => new Map(Object.entries(obj).map(([k, v]) => [nameKey(k), v]))
+const isEmpty = (v) => v == null || (typeof v === 'string' && !v.trim())
 
 /* ---------------- main ---------------- */
 
@@ -190,28 +207,75 @@ const [segDocs, typeDocs, regDocs, cityDocs, eventDocs] = await Promise.all([
   payload.find({ collection: 'events', ...all }),
 ])
 
-const segByKey = new Map(segDocs.docs.map((s) => [nameKey(s.label), s]))
-const typeByKey = new Map(typeDocs.docs.map((t) => [nameKey(t.name), t]))
-const regById = new Map(regDocs.docs.map((r) => [r.id, r]))
-const cityById = new Map(cityDocs.docs.map((c) => [c.id, c]))
 const idOf = (v) => (v && typeof v === 'object' ? v.id : (v ?? null))
+const segByKey = new Map(segDocs.docs.map((s) => [nameKey(s.label), s]))
+const regById = new Map(regDocs.docs.map((r) => [r.id, r]))
+const eventBySlug = new Map(eventDocs.docs.map((e) => [e.slug, e]))
 
+const segmentMap = keyed(SEGMENT_MAP)
+const eventAliases = keyed(EVENT_ALIASES)
+const keepSeparate = keyed(KEEP_SEPARATE)
+const cityAliases = keyed(CITY_ALIASES)
+const regionPlaceholders = new Set(REGION_PLACEHOLDERS.map(nameKey))
+
+const newRegions = new Map() // code → { name, code, country, uses }
 const newSegments = new Map() // key → { label, uses }
-const newTypes = new Map() // key → { name, uses }
 const newCities = new Map() // key → { name, region, uses }
+const segmentUse = new Map() // file segment key → { from, to, isNew, uses }
+const typeUse = new Map() // variant key → { variant, to, uses, existing }
 const warnings = []
 const plans = []
+
+/* Event types: one row per short type, reusing an existing type where one fits. */
+const shortType = (variant) => eventTypeFor(variant, nameKey)
+const typeEvents = (t) => eventDocs.docs.filter((e) => idOf(e.eventType) === t.id).length
+const typeRows = new Map(
+  EVENT_TYPES.map((name) => [name, { name, doc: null, from: null, merged: [] }]),
+)
+for (const t of [...typeDocs.docs].sort((a, b) => typeEvents(b) - typeEvents(a))) {
+  const to = shortType(t.name)
+  const k = nameKey(t.name)
+  typeUse.set(`existing|${k}`, {
+    variant: t.name,
+    to: to ?? '',
+    uses: typeEvents(t),
+    existing: true,
+  })
+  if (!to) continue // not on the list: left alone (reported)
+  const row = typeRows.get(to)
+  if (nameKey(to) === k) {
+    if (row.doc) row.merged.push(row.doc) // a renamed one gives way to the exact name
+    row.doc = t
+    row.from = null
+  } else if (!row.doc) {
+    row.doc = t
+    row.from = t.name // renamed to the short name
+  } else row.merged.push(t)
+}
+/** Existing type id → the short type row its events move to. */
+const typeRowById = new Map()
+for (const row of typeRows.values()) {
+  if (row.doc) typeRowById.set(row.doc.id, row)
+  for (const t of row.merged) typeRowById.set(t.id, row)
+}
+const typeAction = (row) => (!row.doc ? 'create' : row.from ? `rename “${row.from}”` : 'keep')
 
 const findRegion = (value, country) => {
   const code = value.toUpperCase()
   const pool = (c) => regDocs.docs.filter((r) => !c || r.country === c)
-  if (/^[A-Z]{2}$/.test(code)) {
-    return pool(country).find((r) => r.code === code) ?? pool().find((r) => r.code === code)
-  }
   const k = nameKey(value)
-  return (
-    pool(country).find((r) => nameKey(r.name) === k) ?? pool().find((r) => nameKey(r.name) === k)
-  )
+  const found = /^[A-Z]{2}$/.test(code)
+    ? (pool(country).find((r) => r.code === code) ?? pool().find((r) => r.code === code))
+    : (pool(country).find((r) => nameKey(r.name) === k) ??
+      pool().find((r) => nameKey(r.name) === k))
+  if (found) return found
+  // A state or territory we add on first use (EXTRA_REGIONS).
+  const extra = EXTRA_REGIONS.find((r) => r.code === code || nameKey(r.name) === k)
+  if (!extra) return null
+  const nr = newRegions.get(extra.code) ?? { ...extra, uses: 0 }
+  nr.uses++
+  newRegions.set(extra.code, nr)
+  return nr
 }
 
 const existing = eventDocs.docs.map((e) => ({
@@ -261,8 +325,14 @@ for (const file of files) {
     }
     if (start && end) Object.assign(v, { startDate: start, endDate: end })
 
+    // Timing note: only for an event without dates, and only its first part.
     let timing = clean(r.raw.timing, 'Month / timing', warn)
-    if (timing) {
+    if (timing && !v.startDate) {
+      const short = timing.split(/\s+[—–]\s+|:|;/)[0].trim()
+      if (short && short !== timing) {
+        warn('Month / timing', timing, `Shortened to “${short}”`)
+        timing = short
+      }
       const m = MONTHS.find(
         (mo) => mo.slice(0, 3).toLowerCase() === timing.toLowerCase().replace(/\.$/, ''),
       )
@@ -275,16 +345,20 @@ for (const file of files) {
     // State or province, then the city.
     const regionText = clean(r.raw.region, 'State / province', warn)
     let region = null
-    if (regionText) {
+    if (regionText && regionPlaceholders.has(nameKey(regionText))) {
+      warn('State / province', regionText, 'The whole country: left empty')
+    } else if (regionText) {
       region = findRegion(regionText, r.country)
       if (!region) warn('State / province', regionText, 'Unknown state or province: left empty')
     }
     let cityText = clean(r.raw.city, 'City', warn)
     if (cityText) {
-      const trimmed = cityText
-        .replace(/\s+area$/i, '')
-        .replace(/\s*\([^)]*\)\s*$/, '')
-        .trim()
+      const trimmed =
+        cityAliases.get(nameKey(cityText)) ??
+        cityText
+          .replace(/\s+area$/i, '')
+          .replace(/\s*\([^)]*\)\s*$/, '')
+          .trim()
       if (trimmed !== cityText) {
         warn('City', cityText, `Imported as “${trimmed}”`)
         cityText = trimmed
@@ -294,12 +368,12 @@ for (const file of files) {
     if (cityText) {
       const k = nameKey(cityText)
       if (region) {
-        const found = cityDocs.docs.find(
-          (c) => nameKey(c.name) === k && idOf(c.region) === region.id,
-        )
+        const found = region.id
+          ? cityDocs.docs.find((c) => nameKey(c.name) === k && idOf(c.region) === region.id)
+          : null
         if (found) v.city = { id: found.id, name: found.name }
         else {
-          const ck = `${k}|${region.id}`
+          const ck = `${k}|${region.code}|${region.country}`
           const nc = newCities.get(ck) ?? { name: cityText, region, uses: 0 }
           nc.uses++
           newCities.set(ck, nc)
@@ -320,7 +394,7 @@ for (const file of files) {
         }
       }
     }
-    if (region) v.region = { id: region.id, code: region.code, country: region.country }
+    if (region) v.region = region // an existing region doc, or a new one (id set on apply)
 
     const venue = clean(r.raw.venue, 'Venue', warn)
     if (venue) v.venue = venue
@@ -331,16 +405,28 @@ for (const file of files) {
     }
     const organizer = clean(r.raw.organizer, 'Organizer', warn)
     if (organizer) v.organizer = organizer
+    // Who you'll meet: the profiles, without the "Executive presence: … Functions: …" notes.
     const audience = clean(r.raw.audience, 'Likely attendee profiles', warn)
+      ?.split(/\s*Executive presence:/i)[0]
+      .replace(/[\s.;,]+$/, '')
     if (audience) v.audience = audience
 
     const segs = []
     for (const part of String(r.raw.segments ?? '').split(';')) {
-      const label = clean(part, 'Segment', warn)
-      if (!label) continue
+      const fileLabel = clean(part, 'Segment', warn)
+      if (!fileLabel) continue
+      const label = segmentMap.get(nameKey(fileLabel)) ?? fileLabel
       const k = nameKey(label)
-      if (segs.some((s) => s.key === k)) continue
       const found = segByKey.get(k)
+      const use = segmentUse.get(nameKey(fileLabel)) ?? {
+        from: fileLabel,
+        to: found?.label ?? label,
+        isNew: !found,
+        uses: 0,
+      }
+      use.uses++
+      segmentUse.set(nameKey(fileLabel), use)
+      if (segs.some((s) => s.key === k)) continue
       if (found) segs.push({ key: k, id: found.id, label: found.label })
       else {
         const ns = newSegments.get(k) ?? { label, uses: 0 }
@@ -353,15 +439,12 @@ for (const file of files) {
 
     const typeText = clean(r.raw.type, 'Event type', warn)
     if (typeText) {
-      const k = nameKey(typeText)
-      const found = typeByKey.get(k)
-      if (found) v.eventType = { key: k, id: found.id, name: found.name }
-      else {
-        const nt = newTypes.get(k) ?? { name: typeText, uses: 0 }
-        nt.uses++
-        newTypes.set(k, nt)
-        v.eventType = { key: k, name: nt.name }
-      }
+      const to = shortType(typeText)
+      const use = typeUse.get(nameKey(typeText)) ?? { variant: typeText, to: to ?? '', uses: 0 }
+      use.uses++
+      typeUse.set(nameKey(typeText), use)
+      if (to) v.eventType = typeRows.get(to)
+      else warn('Event type', typeText, 'Not on the event type list: left empty')
     }
 
     // Same event twice in the files: keep the first.
@@ -374,9 +457,10 @@ for (const file of files) {
     }
     seenKeys.set(key, `${r.file} row ${r.row}`)
 
-    const matches = existing.filter(
-      (x) => x.base === baseKey(name) && (x.year == null || x.year === year),
-    )
+    const alias = eventBySlug.get(eventAliases.get(nameKey(name)))
+    const matches = alias
+      ? [{ doc: alias }]
+      : existing.filter((x) => x.base === baseKey(name) && (x.year == null || x.year === year))
     if (matches.length > 1) {
       warn(
         'Event',
@@ -386,18 +470,23 @@ for (const file of files) {
       plans.push({ ...r, action: 'skip', name, values: v, rowWarnings })
       continue
     }
-    if (!v.segments) {
+    const match = matches[0]?.doc
+    if (!match && !v.segments) {
       warn('Segment', '', 'No segment: an event needs at least one, row skipped')
       plans.push({ ...r, action: 'skip', name, values: v, rowWarnings })
       continue
     }
-    const match = matches[0]?.doc
     // Not matched by name, but an existing event starts the same day with a similar name:
     // probably the same event under another name. Flagged for review, not merged.
+    const separate = keepSeparate.get(nameKey(name)) ?? []
     const similar = match
       ? []
       : eventDocs.docs.filter(
-          (e) => start && e.startDate?.slice(0, 10) === start && overlap(e.name, name) >= 0.6,
+          (e) =>
+            start &&
+            e.startDate?.slice(0, 10) === start &&
+            overlap(e.name, name) >= 0.6 &&
+            !separate.includes(e.slug),
         )
     for (const e of similar) {
       warn(
@@ -406,56 +495,136 @@ for (const file of files) {
         `Possible duplicate of existing event #${e.id} “${e.name}” (same start date, similar name): will be created as a new event`,
       )
     }
-    plans.push({
-      ...r,
-      action: match ? 'update' : 'create',
-      name,
-      match,
-      similar,
-      values: v,
-      changes: match ? diff(match, v) : [],
-      rowWarnings,
-    })
+    if (match) {
+      const { data, changes } = fillEmpty(match, v, warn)
+      plans.push({ ...r, action: 'update', name, match, values: v, data, changes, rowWarnings })
+    } else {
+      plans.push({
+        ...r,
+        action: 'create',
+        name,
+        similar,
+        values: v,
+        data: v,
+        changes: [],
+        rowWarnings,
+      })
+    }
   }
 }
 
-/** Field changes for an existing event: only fields the file has a value for. */
-function diff(doc, v) {
-  const out = []
+/** For an existing event: the file's values for the fields it has empty, and its type moved onto the short list. */
+function fillEmpty(doc, v, warn) {
+  const data = {}
+  const changes = []
   const day = (s) => (s ? String(s).slice(0, 10) : '')
-  const add = (field, from, to) => {
-    if (String(from ?? '') !== String(to ?? '')) out.push({ field, from: from ?? '', to: to ?? '' })
+  const set = (field, from, to, value = to) => {
+    data[field] = value
+    changes.push({ field, from: from ?? '', to: to ?? '' })
   }
   if (v.startDate) {
-    add('startDate', day(doc.startDate), v.startDate)
-    add('endDate', day(doc.endDate), v.endDate)
+    if (!doc.startDate) {
+      set('startDate', '', v.startDate)
+      set('endDate', '', v.endDate)
+    } else if (day(doc.startDate) !== v.startDate || day(doc.endDate) !== v.endDate) {
+      warn(
+        'Start date',
+        `${v.startDate} – ${v.endDate}`,
+        `The file has other dates: kept ours (${day(doc.startDate)} – ${day(doc.endDate)})`,
+      )
+    }
   }
-  if (v.timingNote && !v.startDate) add('timingNote', doc.timingNote, v.timingNote)
-  if (v.region) add('region', regById.get(idOf(doc.region))?.code, v.region.code)
-  if (v.city) add('city', cityById.get(idOf(doc.city))?.name, v.city.name)
-  for (const f of ['venue', 'websiteUrl', 'organizer', 'audience']) if (v[f]) add(f, doc[f], v[f])
-  if (v.segments) {
-    const segLabel = (id) => segDocs.docs.find((s) => s.id === id)?.label ?? id
-    add(
-      'segments',
-      (doc.segments ?? []).map((s) => segLabel(idOf(s))).join('; '),
-      v.segments.map((s) => s.label).join('; '),
-    )
+  if (v.timingNote && !doc.startDate && !data.startDate && isEmpty(doc.timingNote))
+    set('timingNote', '', v.timingNote)
+  // The place: only when ours is empty, and never a city outside the state we already have.
+  const ourRegion = regById.get(idOf(doc.region))
+  if (!doc.city && v.city) {
+    if (ourRegion && v.region && ourRegion.id !== v.region.id) {
+      warn(
+        'City',
+        v.city.name,
+        `In ${v.region.code}, but ours is in ${ourRegion.code}: city left empty`,
+      )
+    } else {
+      set('city', '', v.city.name, v.city)
+      if (!ourRegion && v.region) set('region', '', v.region.code, v.region)
+    }
+  } else if (!doc.city && !ourRegion && v.region) set('region', '', v.region.code, v.region)
+  for (const f of ['venue', 'websiteUrl', 'organizer', 'audience'])
+    if (v[f] && isEmpty(doc[f])) set(f, '', v[f])
+  if (v.segments && !doc.segments?.length)
+    set('segments', '', v.segments.map((s) => s.label).join('; '), v.segments)
+  const current = typeDocs.docs.find((t) => t.id === idOf(doc.eventType))
+  if (!current && v.eventType) set('eventType', '', v.eventType.name, v.eventType)
+  const retype = retypeOf(doc)
+  if (retype) set('eventType', current?.name, retype.name, retype)
+  return { data, changes }
+}
+
+/** The short type an existing event moves to, if its type is being renamed away or merged. */
+function retypeOf(doc) {
+  const row = typeRowById.get(idOf(doc.eventType))
+  if (!row) return null
+  const current = typeDocs.docs.find((t) => t.id === idOf(doc.eventType))
+  return row.doc?.id === current.id && !row.from ? null : row
+}
+
+// Existing events not in the files whose type moves onto the short list.
+const inFiles = new Set(plans.filter((p) => p.match).map((p) => p.match.id))
+for (const doc of eventDocs.docs) {
+  if (inFiles.has(doc.id)) continue
+  const row = retypeOf(doc)
+  if (!row) continue
+  const from = typeDocs.docs.find((t) => t.id === idOf(doc.eventType))?.name
+  // A rename keeps the same type record: nothing to save on the event itself.
+  const data = row.doc?.id === idOf(doc.eventType) ? {} : { eventType: row }
+  plans.push({
+    file: '(existing)',
+    row: '',
+    action: 'retype',
+    name: doc.name,
+    match: doc,
+    values: {},
+    data,
+    changes: [{ field: 'eventType', from, to: row.name }],
+    rowWarnings: [],
+  })
+}
+// A renamed type keeps its id: events on it need no save for the type alone.
+for (const p of plans) {
+  if (p.data?.eventType && p.data.eventType.doc?.id === idOf(p.match?.eventType)) {
+    delete p.data.eventType
   }
-  if (v.eventType) {
-    add(
-      'eventType',
-      typeDocs.docs.find((t) => t.id === idOf(doc.eventType))?.name,
-      v.eventType.name,
-    )
-  }
-  return out
 }
 
 /* ---------------- applying ---------------- */
 
 const results = new Map() // plan → result text
+const failures = []
+async function attempt(label, fn) {
+  try {
+    return await fn()
+  } catch (err) {
+    const msg = err?.data?.errors?.map((e) => `${e.path}: ${e.message}`).join('; ') || err.message
+    failures.push(`${label}: ${msg}`)
+    return null
+  }
+}
+const opts = { overrideAccess: true, context: CTX }
+
+// What happens to the types, worked out before applying changes the records.
+const typePlan = new Map([...typeRows.values()].map((row) => [row, typeAction(row)]))
+const typeSummary = `${EVENT_TYPES.length} (${[...typePlan.values()].filter((a) => a === 'create').length} new, ${[...typeRows.values()].filter((r) => r.from).length} renamed, ${[...typeRows.values()].reduce((n, r) => n + r.merged.length, 0)} old ones merged and deleted)`
+
 if (APPLY) {
+  for (const r of newRegions.values()) {
+    const doc = await payload.create({
+      collection: 'regions',
+      data: { name: r.name, code: r.code, country: r.country },
+      ...opts,
+    })
+    r.id = doc.id
+  }
   let sortOrder = Math.max(0, ...segDocs.docs.map((s) => s.sortOrder ?? 0))
   for (const [k, s] of newSegments) {
     const doc = await payload.create({
@@ -465,48 +634,56 @@ if (APPLY) {
         color: NEUTRAL_SEGMENT.color,
         icon: NEUTRAL_SEGMENT.icon,
         sortOrder: ++sortOrder,
+        showOnHomepage: false,
       },
-      overrideAccess: true,
-      context: CTX,
+      ...opts,
     })
     s.id = doc.id
     segByKey.set(k, doc)
   }
-  for (const [k, t] of newTypes) {
-    const doc = await payload.create({
-      collection: 'event-types',
-      data: { name: t.name },
-      overrideAccess: true,
-      context: CTX,
-    })
-    t.id = doc.id
-    typeByKey.set(k, doc)
+  for (const row of typeRows.values()) {
+    if (!row.doc) {
+      row.doc = await payload.create({
+        collection: 'event-types',
+        data: { name: row.name },
+        ...opts,
+      })
+    } else if (row.from) {
+      row.doc = await payload.update({
+        collection: 'event-types',
+        id: row.doc.id,
+        data: { name: row.name, slug: slugify(row.name) },
+        ...opts,
+      })
+    }
   }
   for (const c of newCities.values()) {
     const doc = await payload.create({
       collection: 'cities',
       data: { name: c.name, region: c.region.id },
-      overrideAccess: true,
-      context: CTX,
+      ...opts,
     })
     c.id = doc.id
   }
 
   for (const p of plans) {
-    if (p.action === 'skip' || (p.action === 'update' && !p.changes.length)) continue
-    const v = p.values
+    if (p.action === 'skip' || (p.action !== 'create' && !Object.keys(p.data).length)) {
+      if (p.action === 'retype') results.set(p, 'renamed type')
+      continue
+    }
+    const d = p.data
     const data = {}
-    if (v.startDate)
+    if (d.startDate)
       Object.assign(data, {
-        startDate: `${v.startDate}T00:00:00.000Z`,
-        endDate: `${v.endDate}T00:00:00.000Z`,
+        startDate: `${d.startDate}T00:00:00.000Z`,
+        endDate: `${d.endDate}T00:00:00.000Z`,
       })
-    if (v.timingNote) data.timingNote = v.timingNote
-    if (v.region) data.region = v.region.id
-    if (v.city) data.city = v.city.id ?? newCities.get(v.city.newKey).id
-    for (const f of ['venue', 'websiteUrl', 'organizer', 'audience']) if (v[f]) data[f] = v[f]
-    if (v.segments) data.segments = v.segments.map((s) => s.id ?? segByKey.get(s.key).id)
-    if (v.eventType) data.eventType = v.eventType.id ?? typeByKey.get(v.eventType.key).id
+    if (d.timingNote) data.timingNote = d.timingNote
+    if (d.region) data.region = d.region.id
+    if (d.city) data.city = d.city.id ?? newCities.get(d.city.newKey).id
+    for (const f of ['venue', 'websiteUrl', 'organizer', 'audience']) if (d[f]) data[f] = d[f]
+    if (d.segments) data.segments = d.segments.map((s) => s.id ?? segByKey.get(s.key).id)
+    if (d.eventType) data.eventType = d.eventType.doc.id
     try {
       if (p.action === 'create') {
         const doc = await payload.create({
@@ -519,8 +696,7 @@ if (APPLY) {
             partnerType: 'none',
             status: 'scheduled',
           },
-          overrideAccess: true,
-          context: CTX,
+          ...opts,
         })
         results.set(p, `created #${doc.id}`)
       } else {
@@ -531,15 +707,21 @@ if (APPLY) {
           id: p.match.id,
           data: { ...data, _status: draft ? 'draft' : 'published' },
           draft,
-          overrideAccess: true,
-          context: CTX,
+          ...opts,
         })
         results.set(p, `updated #${p.match.id}`)
       }
     } catch (err) {
-      results.set(
-        p,
-        `FAILED: ${err?.data?.errors?.map((e) => `${e.path}: ${e.message}`).join('; ') || err.message}`,
+      const msg = err?.data?.errors?.map((e) => `${e.path}: ${e.message}`).join('; ') || err.message
+      results.set(p, `FAILED: ${msg}`)
+    }
+  }
+
+  // Old types folded into the short list, now without events.
+  for (const row of typeRows.values()) {
+    for (const t of row.merged) {
+      await attempt(`delete event type “${t.name}”`, () =>
+        payload.delete({ collection: 'event-types', id: t.id, ...opts }),
       )
     }
   }
@@ -560,9 +742,19 @@ const sheet = (name, columns, rows) => {
   return ws
 }
 
-const counts = { create: 0, update: 0, unchanged: 0, skip: 0 }
-const actionOf = (p) => (p.action === 'update' && !p.changes.length ? 'no change' : p.action)
-for (const p of plans) counts[actionOf(p) === 'no change' ? 'unchanged' : p.action]++
+const actionOf = (p) =>
+  p.action === 'update' && !p.changes.length
+    ? 'no change'
+    : p.action === 'retype'
+      ? 'type only'
+      : p.action
+const counts = { create: 0, update: 0, 'no change': 0, skip: 0, 'type only': 0 }
+for (const p of plans) counts[actionOf(p)]++
+const fileRows = plans.filter((p) => p.action !== 'retype')
+const typeCount = (row) => ({
+  fileEvents: fileRows.filter((p) => p.action === 'create' && p.data.eventType === row).length,
+  existingEvents: eventDocs.docs.filter((e) => typeRowById.get(idOf(e.eventType)) === row).length,
+})
 
 const summaryRows = [
   { k: 'Mode', v: APPLY ? 'APPLIED (changes were saved)' : 'Dry run (nothing was saved)' },
@@ -571,28 +763,37 @@ const summaryRows = [
     v: (process.env.DATABASE_URL ?? '').match(/@([^/:]+)/)?.[1]?.split('.')[0] ?? '',
   },
   { k: 'Files', v: files.map((f) => path.basename(f)).join(', ') },
-  { k: 'Rows read', v: plans.length },
+  { k: 'Rows read', v: fileRows.length },
   { k: 'Events to create', v: counts.create },
-  { k: 'Events to update', v: counts.update },
-  { k: 'Matched, nothing to change', v: counts.unchanged },
+  { k: 'Existing events to fill in (empty fields only)', v: counts.update },
+  { k: 'Matched, nothing to fill in', v: counts['no change'] },
   { k: 'Rows skipped', v: counts.skip },
+  { k: 'Other existing events whose type changes', v: counts['type only'] },
   {
     k: 'New events that look like an existing one (see “Possible duplicate of”)',
     v: plans.filter((p) => p.similar?.length).length,
   },
   {
-    k: 'Undated (dates to be announced)',
-    v: plans.filter((p) => p.action !== 'skip' && !p.values.startDate).length,
+    k: 'Undated new events (dates to be announced)',
+    v: plans.filter((p) => p.action === 'create' && !p.values.startDate).length,
   },
-  { k: 'New segments', v: newSegments.size },
-  { k: 'New event types', v: newTypes.size },
+  { k: 'New segments (not on the homepage)', v: newSegments.size },
+  {
+    k: 'Event types after the import',
+    v: typeSummary,
+  },
+  {
+    k: 'New states / provinces',
+    v: [...newRegions.values()].map((r) => `${r.name} (${r.code}, ${r.country})`).join(', ') || 0,
+  },
   { k: 'New cities', v: newCities.size },
   { k: 'Warnings', v: warnings.length },
 ]
+if (failures.length) summaryRows.push({ k: 'Other failures', v: failures.join('\n') })
 sheet(
   'Summary',
   [
-    ['Item', 'k', 34],
+    ['Item', 'k', 44],
     ['Value', 'v', 80],
   ],
   summaryRows,
@@ -637,15 +838,20 @@ sheet(
       changes: (p.changes ?? []).map((c) => `${c.field}: “${c.from}” → “${c.to}”`).join('\n'),
       start: v.startDate ?? '',
       end: v.endDate ?? '',
-      timing: v.startDate ? '' : (v.timingNote ?? ''),
+      timing: v.timingNote ?? '',
       city: tag(v.city?.name, v.city && !v.city.id),
-      region: v.region?.code ?? '',
+      region: tag(
+        v.region?.code,
+        v.region && newRegions.has(v.region.code) && !regById.has(v.region.id),
+      ),
       country: v.region?.country ?? '',
       venue: v.venue ?? '',
       url: v.websiteUrl ?? '',
       organizer: v.organizer ?? '',
-      type: tag(v.eventType?.name, v.eventType && !v.eventType.id),
-      segments: (v.segments ?? []).map((s) => tag(s.label, !s.id)).join('; '),
+      type: v.eventType?.name ?? '',
+      segments: (v.segments ?? [])
+        .map((s) => tag(s.label, !segDocs.docs.some((d) => d.id === s.id)))
+        .join('; '),
       audience: v.audience ?? '',
       warnings: p.rowWarnings
         .map((w) => `${w.field}: ${w.message}${w.value ? ` (“${w.value}”)` : ''}`)
@@ -656,22 +862,59 @@ sheet(
 const byUses = (a, b) =>
   b.uses - a.uses || String(a.label ?? a.name).localeCompare(String(b.label ?? b.name))
 sheet(
+  'Segment mapping',
+  [
+    ['Segment in the file', 'from', 46],
+    ['Imported as', 'to', 30],
+    ['New segment?', 'isNew', 13],
+    ['Rows', 'uses', 8],
+  ],
+  [...segmentUse.values()]
+    .sort((a, b) => a.to.localeCompare(b.to) || b.uses - a.uses)
+    .map((s) => ({ ...s, isNew: s.isNew ? 'new' : '' })),
+)
+sheet(
   'New segments',
   [
     ['Segment', 'label', 46],
     ['Events using it', 'uses', 14],
     ['Colour', 'color', 10],
     ['Icon', 'icon', 10],
+    ['On homepage', 'home', 12],
   ],
-  [...newSegments.values()].sort(byUses).map((s) => ({ ...s, ...NEUTRAL_SEGMENT })),
+  [...newSegments.values()].sort(byUses).map((s) => ({ ...s, ...NEUTRAL_SEGMENT, home: 'no' })),
 )
 sheet(
-  'New event types',
+  'Event types',
   [
-    ['Event type', 'name', 50],
-    ['Events using it', 'uses', 14],
+    ['Event type', 'name', 24],
+    ['Record', 'action', 40],
+    ['Old types merged into it (then deleted)', 'merged', 50],
+    ['New events', 'fileEvents', 11],
+    ['Existing events', 'existingEvents', 15],
   ],
-  [...newTypes.values()].sort(byUses),
+  [...typeRows.values()].map((row) => ({
+    name: row.name,
+    action: typePlan.get(row),
+    merged: row.merged.map((t) => t.name).join('\n'),
+    ...typeCount(row),
+  })),
+)
+sheet(
+  'Event type mapping',
+  [
+    ['Event type in the file / existing type', 'variant', 50],
+    ['Becomes', 'to', 22],
+    ['Where', 'where', 16],
+    ['Events', 'uses', 8],
+  ],
+  [...typeUse.values()]
+    .sort((a, b) => a.to.localeCompare(b.to) || b.uses - a.uses)
+    .map((t) => ({
+      ...t,
+      to: t.to || '(not mapped: left empty)',
+      where: t.existing ? 'existing type' : 'file',
+    })),
 )
 sheet(
   'New cities',
@@ -701,12 +944,15 @@ sheet(
   'Existing segments',
   [
     ['Segment', 'label', 40],
-    ['Events in this import', 'uses', 18],
+    ['On homepage', 'home', 12],
+    ['New events in this import', 'uses', 22],
   ],
   segDocs.docs.map((s) => ({
     label: s.label,
-    uses: plans.filter((p) => p.action !== 'skip' && p.values.segments?.some((x) => x.id === s.id))
-      .length,
+    home: s.showOnHomepage ? 'yes' : 'no',
+    uses: plans.filter(
+      (p) => p.action === 'create' && p.values.segments?.some((x) => x.id === s.id),
+    ).length,
   })),
 )
 
@@ -718,4 +964,4 @@ for (const r of summaryRows.slice(1)) console.log(`  ${r.k}: ${r.v}`)
 const failed = [...results.values()].filter((x) => x.startsWith('FAILED'))
 if (failed.length) console.log(`  Failed saves: ${failed.length} (see the Result column)`)
 console.log(`  Review: ${path.relative(ROOT, out)}\n`)
-process.exit(failed.length ? 1 : 0)
+process.exit(failed.length || failures.length ? 1 : 0)

@@ -16,6 +16,7 @@ const seg = (id: string, slug: string): Segment => ({
   description: '',
   color: '#6B7280',
   lightBackground: false,
+  showOnHomepage: true,
   icon: 'general',
   sortOrder: 0,
   seo: null,
