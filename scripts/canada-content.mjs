@@ -14,9 +14,9 @@
 //   - Canadian provinces and territories: Available in = Canada only
 //   - cities: the same as their province or state
 //   - segments: Available in = US and Canada
-//   - events in Canada (their province, or their city's): the original six Canadian
-//     events (ORIGINAL_CANADIAN) = US and Canada; every other one (the import) = Canada
-//     only. Events elsewhere keep what they have (US after the migration).
+//   - events: the two sites are fully separate. Events in Canada (their province, or
+//     their city's when the province is empty) = Canada only; every other event (a US
+//     state, or no place yet) = US only.
 // With --with-home, Home settings in the CANADA locale:
 //   - hero event: BUILDEX Vancouver (if it's published and on the Canada site)
 //   - featured cities: Canadian cities with published Canada events (most events first),
@@ -53,15 +53,6 @@ if (apply && (!hostArg || hosts.some(([, h]) => !h.startsWith(hostArg)))) {
 }
 
 const HERO_SLUG = 'buildex-vancouver'
-/** The Canadian events of the original data (src/data/events.ts): on both sites. */
-const ORIGINAL_CANADIAN = [
-  'canadian-roofing-expo',
-  'buildex-vancouver',
-  'canadian-concrete-expo',
-  'cca-annual-conference',
-  'alberta-equipment-expo',
-  'payroll-university',
-]
 const QUICK_LINKS = [
   { label: 'All events in Canada', path: '/ca/events' },
   { label: 'Ontario', path: '/ca/provinces/ontario', region: 'ontario' },
@@ -115,15 +106,30 @@ const caEvents = (
     ...all,
   })
 ).docs
-const missing = ORIGINAL_CANADIAN.filter((slug) => !caEvents.some((e) => e.slug === slug))
-if (missing.length) note(`original Canadian events not found: ${missing.join(', ')}`)
-let both = 0
-let canadaOnly = 0
-for (const e of caEvents) {
-  const want = ORIGINAL_CANADIAN.includes(e.slug) ? ['us', 'ca'] : ['ca']
-  if (want.length === 2) both++
-  else canadaOnly++
+const caIds = new Set(caEvents.map((e) => String(e.id)))
+const allEvents = (await payload.find({ collection: 'events', ...all })).docs
+// Latest version per event, drafts included: a published event with newer unpublished
+// changes would have them replaced by this save, so those are only reported.
+const latest = new Map(
+  (await payload.find({ collection: 'events', draft: true, ...all })).docs.map((e) => [
+    String(e.id),
+    e,
+  ]),
+)
+const tally = { ca: 0, us: 0, changed: 0, skipped: 0 }
+for (const e of allEvents) {
+  const want = caIds.has(String(e.id)) ? ['ca'] : ['us']
+  tally[want[0]]++
   if (same(e.availableIn, want)) continue
+  const pending = e._status === 'published' && latest.get(String(e.id))?._status === 'draft'
+  if (pending) {
+    tally.skipped++
+    note(
+      `SKIPPED (unpublished changes; set it in the admin) event ${e.name}: -> ${JSON.stringify(want)}`,
+    )
+    continue
+  }
+  tally.changed++
   note(
     `event ${e.name} [${e._status}]: ${JSON.stringify(e.availableIn)} -> ${JSON.stringify(want)}`,
   )
@@ -132,10 +138,12 @@ for (const e of caEvents) {
       collection: 'events',
       id: e.id,
       data: { availableIn: want },
-      draft: false,
+      draft: e._status !== 'published',
     })
 }
-note(`events in Canada: ${caEvents.length} (US and Canada: ${both}, Canada only: ${canadaOnly})`)
+note(
+  `events: ${allEvents.length} (Canada only: ${tally.ca}, US only: ${tally.us}; to change: ${tally.changed}, skipped: ${tally.skipped})`,
+)
 
 // ---- --with-home: Home settings, Canada locale only ----
 if (withHome) {

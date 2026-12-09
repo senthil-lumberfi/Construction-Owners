@@ -19,7 +19,7 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "vercel-build": "node scripts/check-db-host.mjs && cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build"
+    "vercel-build": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

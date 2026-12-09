@@ -106,10 +106,11 @@ as for an editor's save):
   "by state" grid);
 - cities: the same as their province or state;
 - segments: **US and Canada**;
-- events in Canada (by province, or by city when no province is set): the six original
-  Canadian events **US and Canada**, the imported ones **Canada only**; other events
-  keep US.
-  (On today's data: 123 events in Canada, 6 on both sites, 117 Canada only.)
+- events: the two sites are **fully separate** (decided 2026-12-09). Events in Canada
+  (by province, or by city when no province is set) **Canada only**, the six original
+  Canadian events included; every other event **US only**. A published event with
+  unpublished changes is skipped and reported (the save would replace its draft).
+  (On the localization data: 123 events in Canada, 235 in the US or with no place yet.)
 - with `--with-home`, Home settings in the **Canada locale only**: hero event BUILDEX
   Vancouver, featured cities (as many as the US home has) and footer provinces that
   have published Canada events (most events first), and Canada quick links (All events in Canada, Ontario, British
