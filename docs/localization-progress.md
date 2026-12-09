@@ -533,7 +533,34 @@ Nothing else changed; no emails (availability isn't a notifying change).
 
 Checks: lint, typecheck, 119 tests and the build pass.
 
-PREVIEW_PLACEHOLDER
+Checked on the preview (`construction-events-localization-ca.vercel.app`, deploy of
+`d26f058`), Chrome at 1280 and 390:
+
+- **US home vs Production** (`construction-events.vercel.app`), text and links: same
+  title, hero (World of Concrete), featured events, Top 10, guides, footer cities. The
+  differences all come from the 117 imported Canadian events being Canada only: "241
+  trade shows" (Production 358), lower segment and month counts, "Coming up next" without
+  Landscape Ontario Congress and Calgary Renovation Show (so MCAA Annual Convention and
+  Canadian Roofing Expo move in), no Canadian provinces in the state grid or footer
+  states; plus the US | CA switcher.
+- **`/ca`**: "123 trade shows", hero BUILDEX Vancouver, the 4 quick links, "Coming up
+  next" from Landscape Ontario Congress, province grid (Ontario 45 … PEI 1), footer
+  cities Toronto … Halifax. `/ca/events`, `/ca/provinces/ontario`, `/ca/calendar`, an
+  imported event on `/ca` and its `.ics`: 200. The same imported event on the US site:
+  404; BUILDEX Vancouver: 200 on both; `/states/ontario`: 404.
+- **Admin save**, temporary admin through the REST API with the preview's Origin:
+  created a Canada-only draft `test-admin-save` in the Canada locale (Timing note
+  "test-ca spring"), saved it again ("test-ca summer"), read it back (Canada note stored,
+  US note empty), deleted it. The same cookie from another Origin is not signed in.
+- **Cleanup**: test event deleted; temporary admin deleted (users 2 → 1). The cleanup of
+  orphaned admin preferences also removed **7 preferences that came with main's copy**
+  (list column settings of users that no longer exist on main; `payload_preferences`
+  28 → 21). Not visible anywhere, but a difference from main's counts.
+- **Counts vs main** (the copy at the reset): every content and visitor table is the
+  same (events 358, segments 18, regions 65, cities 105, guides 7, rsvps 4, visitors 2,
+  users 1, …). Differences: `payload_migrations` 21 → 26, `_events_v` 415 → 538 (one
+  version per event changed by the script) with its rels, Home settings lists (Canada
+  row), the 7 preferences above, and the new locale and availability tables.
 
 ## Decisions (yours)
 
@@ -597,7 +624,8 @@ PREVIEW_PLACEHOLDER
 - `mcaa-mason-convention` was published in the admin at 08:19 UTC on 2026-12-07, not by
   me (`_events_v` 82 → 83). Left alone.
 - **Canada content step on Production** (see `docs/merge-plan.md`): the migration leaves
-  provinces, Canadian cities and Canadian events US-only. Run
+  provinces, Canadian cities and Canadian events US-only (the script's rules now: segments
+  US + Canada, six original Canadian events on both, imported Canadian events Canada only). Run
   `scripts/canada-content.mjs -- --with-home` (dry run, then `--apply --host=...`) once
   after the merge, or leave it to editors (then fix the "set to Canada" line in
   `docs/localization.md`).

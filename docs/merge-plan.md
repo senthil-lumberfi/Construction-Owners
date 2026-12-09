@@ -33,10 +33,10 @@ then. The client guide is `docs/localization.md`; the build history is
      (`migrate:create` needs a terminal for its rename questions); its snapshot was
      generated from the config and matches the database after the run, column for
      column.
-  Main's `065354` has one change on this branch: it copies the Lumber banner from the
-  US locale when banners are already localized (only on a fresh database, where
-  migrations run by file name and 1 runs first). On main's schema it does exactly what
-  main's does, and on Production it has already run.
+     Main's `065354` has one change on this branch: it copies the Lumber banner from the
+     US locale when banners are already localized (only on a fresh database, where
+     migrations run by file name and 1 runs first). On main's schema it does exactly what
+     main's does, and on Production it has already run.
 - After it, the US site looks the same as before, apart from the US | CA switcher in the
   header (`docs/differences-from-design.md`, item 24). Canadian events, provinces and
   cities stay US-only (Ontario stays at `/states/ontario`) until the Canada content step
