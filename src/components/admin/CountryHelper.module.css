@@ -1,0 +1,18 @@
+/* Sidebar note under "Available in". Colours come from Payload's admin theme. */
+.wrap {
+  margin: -8px 0 20px;
+  font-size: 13px;
+}
+
+.note {
+  margin: 0;
+  color: var(--theme-elevation-600);
+}
+
+.notHere {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: var(--style-radius-s, 3px);
+  background: var(--theme-error-50, var(--theme-elevation-50));
+  color: var(--theme-error-750, var(--theme-elevation-800));
+}

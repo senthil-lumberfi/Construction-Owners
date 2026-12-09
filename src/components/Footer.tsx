@@ -1,47 +1,60 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 
 import { getFooterData, getSiteSettings } from '@/lib/data'
-import { routes } from '@/lib/routes'
+import type { Locale } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
 import { SocialIcon } from '@/components/SocialIcon'
 import { addressLines, socialLinks } from '@/lib/social'
 
-/** Footer (design `renderFooter`): four link columns, logo and disclaimer. */
-export async function Footer() {
-  const [{ guides, segments, states, cities }, site] = await Promise.all([
-    getFooterData(),
-    getSiteSettings(),
+/**
+ * Footer (design `renderFooter`): four link columns, logo and disclaimer. Each column
+ * can be hidden per country ("Show on" in Site settings).
+ */
+export async function Footer({ locale }: { locale: Locale }) {
+  const [{ guides, segments, states, cities }, site, t] = await Promise.all([
+    getFooterData(locale),
+    getSiteSettings(locale),
+    getTranslations({ locale, namespace: 'footer' }),
   ])
+  const routes = routesFor(locale)
+  const show = site.showOn
 
   const columns = [
     {
-      title: 'Popular guides',
+      title: t('guides'),
+      shown: show.footerGuides,
       links: guides.map((g) => ({ href: routes.guide(g.slug), label: g.linkLabel })),
     },
     {
-      title: 'By segment',
+      title: t('segments'),
+      shown: show.footerSegments,
       links: segments.map((s) => ({
         href: routes.segment(s.slug),
-        label: hasContent(s.label) ? `${s.label} events 2027` : '',
+        label: hasContent(s.label) ? t('segmentLink', { name: s.label }) : '',
       })),
     },
     {
-      title: 'By state and province',
+      title: t('states'),
+      shown: show.footerStates,
       links: states.map((r) => ({
         href: routes.region(r.slug),
-        label: hasContent(r.name) ? `Construction events in ${r.name}` : '',
+        label: hasContent(r.name) ? t('stateLink', { name: r.name }) : '',
       })),
     },
     {
-      title: 'By city',
+      title: t('cities'),
+      shown: show.footerCities,
       links: cities.map((c) => ({
         href: routes.city(c.slug),
-        label: hasContent(c.name) ? `${c.name} construction events` : '',
+        label: hasContent(c.name) ? t('cityLink', { name: c.name }) : '',
       })),
     },
   ]
+    .filter((col) => col.shown)
     .map((col) => ({ ...col, links: col.links.filter((l) => hasContent(l.label)) }))
     .filter((col) => col.links.length)
 
@@ -74,7 +87,7 @@ export async function Footer() {
         </Section>
         <div className="fbot">
           <div className="fbrand">
-            <Link className="logo" href="/" aria-label="Construction Owners, home">
+            <Link className="logo" href={routes.home()} aria-label={t('logoLabel')}>
               <Image
                 src="/brand/logo-full.png"
                 alt="Construction Owners"
@@ -92,7 +105,7 @@ export async function Footer() {
               </address>
             </Section>
             <Section show={social.length}>
-              <ul className="social" aria-label="Construction Owners on social media">
+              <ul className="social" aria-label={t('socialLabel')}>
                 {social.map((l) => (
                   <li key={l.network}>
                     <a href={l.url} target="_blank" rel="noopener me" aria-label={l.label}>

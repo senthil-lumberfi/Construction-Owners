@@ -10,6 +10,7 @@
  * play. Links are parsed by src/lib/video.ts.
  */
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { SceneArt } from '@/components/event/SceneArt'
@@ -92,6 +93,7 @@ function AutoThumb({ sources, fallback }: { sources: string[]; fallback: ReactNo
 }
 
 function Thumb({ v, index, eventKey }: { v: VideoItem; index: number; eventKey: string }) {
+  const t = useTranslations('hub')
   const parsed = parseVideoUrl(v.embedUrl)
   const art = (
     <span className="bg">
@@ -108,7 +110,7 @@ function Thumb({ v, index, eventKey }: { v: VideoItem; index: number; eventKey: 
       ) : (
         art
       )}
-      <span className="lbl">Interview</span>
+      <span className="lbl">{t('interview')}</span>
       <span className="play">
         <UiIcon name="play" />
       </span>
@@ -164,6 +166,7 @@ export function MediaHub({
   /** Site settings: photos shown first, and added per "Load more" click. */
   galleryPaging: { initial: number; batch: number }
 }) {
+  const t = useTranslations('hub')
   const [open, setOpen] = useState<Open>(null)
   // "Load more" batches, each its own mosaic. All photos are laid out up front so the
   // lightbox steps through every photo (in grid order), loaded or not.
@@ -190,7 +193,7 @@ export function MediaHub({
     if (!added) return
     focusNext.current = shownCount
     setShownBatches((b) => b + 1)
-    setAnnounce(`${added} more photo${added === 1 ? '' : 's'} loaded`)
+    setAnnounce(t('moreLoaded', { count: added }))
   }
   const list = open?.kind === 'video' ? videos : photos
   const step = (d: number) =>
@@ -207,15 +210,15 @@ export function MediaHub({
         <SecHead
           id="hub-floor"
           icon="video"
-          title="From the event floor"
-          aside={<small>On-site interviews by Construction Owners</small>}
+          title={t('floor')}
+          aside={<small>{t('floorAside')}</small>}
         >
           <>
             <div className="vid-grid feature">
               <button
                 type="button"
                 className="vid"
-                aria-label={`Play video: ${videos[0].title}`}
+                aria-label={t('play', { title: videos[0].title })}
                 onClick={() => setOpen({ kind: 'video', index: 0 })}
               >
                 <Thumb v={videos[0]} index={0} eventKey={eventKey} />
@@ -228,7 +231,7 @@ export function MediaHub({
                     key={v.id}
                     type="button"
                     className="vid"
-                    aria-label={`Play video: ${v.title}`}
+                    aria-label={t('play', { title: v.title })}
                     onClick={() => setOpen({ kind: 'video', index: k + 1 })}
                   >
                     <Thumb v={v} index={k + 1} eventKey={eventKey} />
@@ -247,7 +250,7 @@ export function MediaHub({
                     key={v.id}
                     type="button"
                     className="vid"
-                    aria-label={`Play video: ${v.title}`}
+                    aria-label={t('play', { title: v.title })}
                     onClick={() => setOpen({ kind: 'video', index: k + 4 })}
                   >
                     <Thumb v={v} index={k + 4} eventKey={eventKey} />
@@ -265,8 +268,8 @@ export function MediaHub({
         <SecHead
           id="hub-gallery"
           icon="photo"
-          title="Media gallery"
-          aside={<small>Select a photo to enlarge</small>}
+          title={t('gallery')}
+          aside={<small>{t('galleryAside')}</small>}
         >
           <>
             <div
@@ -280,8 +283,8 @@ export function MediaHub({
                     key={k}
                     className={`gal${layout.mode === 'blocks' ? '' : ` ${layout.mode}`}`}
                   >
-                    {layout.tiles.map((t, j) => {
-                      const p = t.item
+                    {layout.tiles.map((tile, j) => {
+                      const p = tile.item
                       const i = offset + j
                       return (
                         <button
@@ -290,8 +293,8 @@ export function MediaHub({
                             tileRefs.current[i] = el
                           }}
                           type="button"
-                          style={tileStyle(t)}
-                          aria-label={`Open photo: ${p.caption || p.image?.alt || i + 1}`}
+                          style={tileStyle(tile)}
+                          aria-label={t('openPhoto', { name: p.caption || p.image?.alt || i + 1 })}
                           onClick={() => setOpen({ kind: 'photo', index: i })}
                         >
                           {/* Photos without a file are left out in src/lib/cms.ts. */}
@@ -299,7 +302,7 @@ export function MediaHub({
                             <MediaImage
                               media={p.image}
                               alt={p.image.alt || p.caption}
-                              sizes={tileSizes(t)}
+                              sizes={tileSizes(tile)}
                             />
                           ) : null}
                           {p.caption ? <span className="cap">{p.caption}</span> : null}
@@ -315,10 +318,10 @@ export function MediaHub({
                 <button
                   type="button"
                   className="btn sec"
-                  aria-label={`Load more photos (${left} more)`}
+                  aria-label={t('loadMoreLabel', { count: left })}
                   onClick={loadMore}
                 >
-                  Load more
+                  {t('loadMore')}
                 </button>
               </div>
             ) : null}
@@ -326,7 +329,7 @@ export function MediaHub({
               {announce}
             </p>
             <div className="gal-more">
-              <span>{gallery.length} photos · Photos by Construction Owners</span>
+              <span>{t('galleryCredit', { count: gallery.length })}</span>
             </div>
           </>
         </SecHead>
@@ -342,7 +345,7 @@ export function MediaHub({
           }}
         >
           <div className="media-in">
-            <DialogClose className="x" aria-label="Close">
+            <DialogClose className="x" aria-label={t('close')}>
               ×
             </DialogClose>
             <div className="stage">
@@ -381,15 +384,15 @@ export function MediaHub({
                   </DialogTitle>
                 ) : (
                   // No caption: the dialog still needs a name for screen readers.
-                  <DialogTitle className="sr">{photo?.image?.alt || 'Photo'}</DialogTitle>
+                  <DialogTitle className="sr">{photo?.image?.alt || t('photo')}</DialogTitle>
                 )}
                 <small>
                   {joinParts(
                     video
                       ? [video.who, video.duration, eventName]
                       : [
-                          `Photo ${(open?.index ?? 0) + 1} of ${gallery.length}`,
-                          'Construction Owners',
+                          t('photoOf', { n: (open?.index ?? 0) + 1, total: gallery.length }),
+                          t('credit'),
                           eventName,
                         ],
                     ' · ',
@@ -397,11 +400,11 @@ export function MediaHub({
                 </small>
               </div>
               <div className="nav">
-                <button type="button" onClick={() => step(-1)} aria-label="Previous">
-                  ← Prev
+                <button type="button" onClick={() => step(-1)} aria-label={t('previous')}>
+                  {t('prev')}
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="Next">
-                  Next →
+                <button type="button" onClick={() => step(1)} aria-label={t('nextLabel')}>
+                  {t('next')}
                 </button>
               </div>
             </div>

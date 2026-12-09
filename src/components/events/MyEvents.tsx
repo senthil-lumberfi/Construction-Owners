@@ -6,29 +6,40 @@
  * every RSVP made with any email on this device (cookie + database), filled in
  * after hydration. With more than one email: an email tag on each row (masked,
  * n***@gmail.com) and a filter. "Forget this device" clears the cookie only.
+ * RSVPs from both sites are listed; each links to the site it was made on, with a
+ * "US" / "Canada" tag when the list has both.
  */
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 
 import { EventRow } from '@/components/EventRow'
 import { MonthGroupedList } from '@/components/EventList'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
+import { compareByDate } from '@/lib/dates'
 import { ICS_FILENAME } from '@/lib/ics'
-import { routes } from '@/lib/routes'
+import { isLocale, type Locale } from '@/lib/locales'
 import type { Event } from '@/lib/types'
+import { useCurrentLocale, useRoutes } from '@/lib/use-routes'
 
 export function MyEvents({
   crumbs,
   events,
+  elsewhere = [],
   top10Href,
 }: {
   /** Breadcrumb trail, shown above the title. */
   crumbs?: ReactNode
-  /** All published events, by date. */
+  /** All published events on this site, by date. */
   events: Event[]
+  /** The other sites' events (for RSVPs made there). */
+  elsewhere?: { locale: Locale; events: Event[] }[]
   top10Href: string | null
 }) {
-  const { ready, goingBy, emails, me, forgetDevice } = useVisitor()
+  const t = useTranslations('mine')
+  const routes = useRoutes()
+  const locale = useCurrentLocale()
+  const { ready, goingBy, sites, emails, me, forgetDevice } = useVisitor()
   const toast = useToast()
   const [only, setOnly] = useState('all')
 
@@ -40,13 +51,30 @@ export function MyEvents({
   const filter = several && used.some((m) => m.id === only) ? only : 'all'
   const emailsFor = (eventId: string) =>
     (goingBy[eventId] ?? []).filter((id) => filter === 'all' || id === filter)
-  const mine = ready ? events.filter((e) => emailsFor(e.id).length > 0) : []
+  // Each site's events by id (this site first).
+  const lists = new Map<Locale, Map<string, Event>>([
+    [locale, new Map(events.map((e) => [e.id, e]))],
+    ...elsewhere.map((o) => [o.locale, new Map(o.events.map((e) => [e.id, e]))] as const),
+  ])
+  // One row per email going: the event on the site its RSVP was made on, else on
+  // whichever site still lists it.
+  const rowsFor = (eventId: string) =>
+    emailsFor(eventId).flatMap((visitorId) => {
+      const made = sites[eventId]?.[visitorId]
+      const order = [isLocale(made) ? made : locale, locale, ...lists.keys()]
+      const site = order.find((l) => lists.get(l)?.has(eventId))
+      return site ? [{ visitorId, site, event: lists.get(site)!.get(eventId)! }] : []
+    })
+  const ids = ready ? Object.keys(goingBy).filter((id) => rowsFor(id).length > 0) : []
+  // Dates are the same on both sites; group by the first row's event.
+  const mine = ids.map((id) => rowsFor(id)[0].event).sort(compareByDate)
+  const bothSites = new Set(ids.flatMap((id) => rowsFor(id).map((r) => r.site))).size > 1
   const masked = (id: string) => used.find((m) => m.id === id)?.masked ?? null
   const first = me?.fullName.trim().split(/\s+/)[0]
 
   const forget = (
     <button type="button" className="linkbtn" onClick={() => void forgetDevice()}>
-      Forget this device
+      {t('forget')}
     </button>
   )
 
@@ -55,14 +83,14 @@ export function MyEvents({
       <>
         <div className="page-h">
           {crumbs}
-          <h1 className="display">My 2027 events</h1>
-          <p>You haven’t marked any events yet.</p>
+          <h1 className="display">{t('title')}</h1>
+          <p>{t('emptyLead')}</p>
         </div>
         <div className="empty">
-          Start with the{' '}
-          {top10Href ? <Link href={top10Href}>top 10 must-attend events</Link> : 'top 10'} or{' '}
-          <Link href={routes.events()}>browse them all</Link>, and select “I’m going” on the ones
-          you plan to attend.
+          {t.rich(top10Href ? 'emptyBody' : 'emptyBodyNoTop10', {
+            top10: (chunks) => <Link href={top10Href ?? routes.events()}>{chunks}</Link>,
+            all: (chunks) => <Link href={routes.events()}>{chunks}</Link>,
+          })}
         </div>
         {emails.length ? <p className="mine-forget">{forget}</p> : null}
       </>
@@ -73,28 +101,29 @@ export function MyEvents({
     <>
       <div className="page-h">
         {crumbs}
-        <h1 className="display">My 2027 events</h1>
+        <h1 className="display">{t('title')}</h1>
         {ready ? (
           <>
             <p>
-              {mine.length} event{mine.length === 1 ? '' : 's'} on your list
-              {first ? `, ${first}` : ''}.
+              {first
+                ? t('countNamed', { count: mine.length, name: first })
+                : t('count', { count: mine.length })}
             </p>
             <div className="mine-actions">
               <a
                 className="btn sec"
                 id="ics"
-                href="/api/my-events/ics"
+                href={`/api/my-events/ics?locale=${locale}`}
                 download={ICS_FILENAME}
-                onClick={() => toast('Calendar file downloading')}
+                onClick={() => toast(t('icsToast'))}
               >
-                Add to my calendar (.ics)
+                {t('ics')}
               </a>
               {forget}
             </div>
             {several ? (
-              <div className="mail-filter" role="group" aria-label="Show events for">
-                {[{ id: 'all', masked: 'All emails' }, ...used].map((m) => (
+              <div className="mail-filter" role="group" aria-label={t('filterLabel')}>
+                {[{ id: 'all', masked: t('allEmails') }, ...used].map((m) => (
                   <button
                     key={m.id}
                     type="button"
@@ -114,8 +143,15 @@ export function MyEvents({
         <MonthGroupedList
           events={mine}
           renderRow={(e) =>
-            emailsFor(e.id).map((id) => (
-              <EventRow key={id} event={e} visitorId={id} emailTag={several ? masked(id) : null} />
+            rowsFor(e.id).map((r) => (
+              <EventRow
+                key={r.visitorId}
+                event={r.event}
+                visitorId={r.visitorId}
+                emailTag={several ? masked(r.visitorId) : null}
+                locale={r.site}
+                siteTag={bothSites ? t(`siteTag.${r.site}`) : null}
+              />
             ))
           }
         />

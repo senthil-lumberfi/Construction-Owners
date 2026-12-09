@@ -91,7 +91,8 @@ export function GalleryBulkAdd() {
   const [media, setMedia] = useState<MediaInfo[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const api = `${config.serverURL ?? ''}${config.routes.api}`
+  // Same-origin API path: on a preview, serverURL may name another deployment.
+  const api = config.routes.api
 
   // Only photos still in the gallery (rows can be removed while a fetch is pending).
   const ids = new Set(idList ? idList.split(',').map(Number) : [])

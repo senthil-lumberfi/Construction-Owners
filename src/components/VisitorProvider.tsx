@@ -11,6 +11,7 @@
  * Pages are statically cached, so per-visitor details (going marks, live counts,
  * the Insights link) come from `/api/visitor` after hydration.
  */
+import { useTranslations } from 'next-intl'
 import {
   createContext,
   useCallback,
@@ -36,6 +37,9 @@ import { visitorStore, type ServerVisitorState, type VisitorState } from '@/lib/
 import { shortName } from '@/lib/format'
 import type { DeviceEmail, GoingSummary } from '@/lib/types'
 import type { Cancel, Profile } from '@/lib/validators'
+import { needsExpressConsent } from '@/lib/consent'
+import { useErrorText } from '@/lib/use-error-text'
+import { useCurrentLocale } from '@/lib/use-routes'
 
 import {
   ProfileDialog,
@@ -71,7 +75,13 @@ interface VisitorContextValue extends VisitorState {
   requestRemove: (eventId: string, eventName: string, visitorId?: string) => Promise<boolean>
   /** Clears the device cookie (RSVPs and emails stay). Resolves true when done. */
   forgetDevice: () => Promise<boolean>
-  subscribe: (eventId: string, email: string, website?: string) => Promise<string | null>
+  /** `consent`: the Canada site's CASL box. Resolves to an error message, or null. */
+  subscribe: (
+    eventId: string,
+    email: string,
+    website?: string,
+    consent?: boolean,
+  ) => Promise<string | null>
   unsubscribe: (eventId: string) => Promise<void>
   /** Email the visitor last used to subscribe (prefills the next form). */
   subscriptionFor: (eventId: string) => string | null
@@ -87,7 +97,6 @@ export function useVisitor(): VisitorContextValue {
 }
 
 const noopSubscribe = () => () => {}
-const FAILED = 'Something went wrong. Please try again.'
 
 function VisitorStateProvider({
   children,
@@ -96,6 +105,10 @@ function VisitorStateProvider({
   children: ReactNode
   segments: SegmentOption[]
 }) {
+  const t = useTranslations('visitor')
+  const FAILED = t('failed')
+  const errorText = useErrorText()
+  const locale = useCurrentLocale()
   const state = useSyncExternalStore(
     visitorStore.subscribe,
     visitorStore.getSnapshot,
@@ -134,7 +147,7 @@ function VisitorStateProvider({
   // Load the server-side state once per page load.
   useEffect(() => {
     let cancelled = false
-    fetch('/api/visitor', { cache: 'no-store', credentials: 'same-origin' })
+    fetch(`/api/visitor?locale=${locale}`, { cache: 'no-store', credentials: 'same-origin' })
       .then((r) => (r.ok ? (r.json() as Promise<ServerVisitorState>) : null))
       .then((s) => {
         if (s && !cancelled) visitorStore.sync(s)
@@ -143,7 +156,7 @@ function VisitorStateProvider({
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [locale])
 
   const settle = useCallback((ok: boolean) => {
     pending.current?.(ok)
@@ -156,7 +169,7 @@ function VisitorStateProvider({
       if (s.known) return true
       // A profile saved in this browser but no cookie (cleared or expired): restore it.
       if (s.me) {
-        const res = await saveProfile({ profile: s.me, restore: true })
+        const res = await saveProfile({ profile: s.me, locale, restore: true })
         if (res.ok) {
           visitorStore.setProfile(s.me)
           return true
@@ -171,7 +184,7 @@ function VisitorStateProvider({
         pending.current = resolve
       })
     },
-    [settle],
+    [settle, locale],
   )
 
   const openRsvp = useCallback(
@@ -192,27 +205,30 @@ function VisitorStateProvider({
     async (profile: Profile, website: string): Promise<DialogMessage | void> => {
       const target = rsvpFor.current
       if (target) {
-        const res = await markGoingAction({ eventId: target.eventId, profile, website }).catch(
-          () => null,
-        )
-        if (!res?.ok) return { text: res && !res.ok ? res.error : FAILED, tone: 'error' }
+        const res = await markGoingAction({
+          eventId: target.eventId,
+          profile,
+          website,
+          locale,
+        }).catch(() => null)
+        if (!res?.ok) return { text: res && !res.ok ? errorText(res.error) : FAILED, tone: 'error' }
         visitorStore.setProfile(profile)
         visitorStore.confirmGoing(res, target.eventId, res.summary.total)
         setSummaries((m) => ({ ...m, [target.eventId]: res.summary }))
         // Same email again: no duplicate; say so and let them use another email.
-        if (res.already) return { text: `You’re already going with ${res.already}`, tone: 'info' }
+        if (res.already) return { text: t('alreadyGoing', { email: res.already }), tone: 'info' }
         setDialogOpen(false)
         settle(true)
-        toast(`Added ${shortName({ name: target.name })} to My events`)
+        toast(t('added', { name: shortName({ name: target.name }) }))
         return
       }
-      const res = await saveProfile({ profile, website })
-      if (!res.ok) return { text: res.error, tone: 'error' }
+      const res = await saveProfile({ profile, website, locale })
+      if (!res.ok) return { text: errorText(res.error), tone: 'error' }
       visitorStore.setProfile(profile)
       setDialogOpen(false)
       settle(true)
     },
-    [settle, toast],
+    [settle, toast, t, FAILED, locale, errorText],
   )
 
   const onOpenChange = useCallback(
@@ -240,7 +256,7 @@ function VisitorStateProvider({
       const choices =
         visitorId || going.length < 2
           ? []
-          : going.map((id) => ({ id, masked: masked(id) ?? 'another email' }))
+          : going.map((id) => ({ id, masked: masked(id) ?? t('anotherEmail') }))
       const one = visitorId ?? (going.length === 1 ? going[0] : null)
       setRemoving((r) => ({
         eventId,
@@ -256,22 +272,22 @@ function VisitorStateProvider({
         removeResolve.current = resolve
       })
     },
-    [settleRemove],
+    [settleRemove, t],
   )
 
   const undoRemove = useCallback(
     async (eventId: string, cancellationId: number) => {
-      const res = await restoreGoingAction({ eventId, cancellationId }).catch(() => null)
+      const res = await restoreGoingAction({ eventId, cancellationId, locale }).catch(() => null)
       if (!res?.ok) {
         if (res && !res.ok && res.needProfile) visitorStore.forgetVisitor()
-        toast(res && !res.ok ? res.error : FAILED)
+        toast(res && !res.ok ? errorText(res.error) : FAILED)
         return
       }
       visitorStore.confirmGoing(res, eventId, res.summary.total)
       setSummaries((m) => ({ ...m, [eventId]: res.summary }))
-      toast('Added back to your events.')
+      toast(t('addedBack'))
     },
-    [toast],
+    [toast, t, FAILED, locale, errorText],
   )
 
   const confirmRemove = useCallback(
@@ -280,24 +296,24 @@ function VisitorStateProvider({
       const { eventId } = removing
       const visitorId = removing.visitorId ?? chosen
       const res = await removeGoingAction({ eventId, visitorId, ...cancel }).catch(() => null)
-      if (!res?.ok) return res && !res.ok ? res.error : FAILED
+      if (!res?.ok) return res && !res.ok ? errorText(res.error) : FAILED
       visitorStore.confirmGoing(res, eventId, res.summary.total)
       setSummaries((m) => ({ ...m, [eventId]: res.summary }))
       setRemoveOpen(false)
       settleRemove(true)
       const cancellationId = res.cancellationId
       toast(
-        'Removed from your events',
+        t('removed'),
         cancellationId === null
           ? undefined
           : {
               duration: 6000,
-              action: { label: 'Undo', onClick: () => void undoRemove(eventId, cancellationId) },
+              action: { label: t('undo'), onClick: () => void undoRemove(eventId, cancellationId) },
             },
       )
       return null
     },
-    [removing, settleRemove, toast, undoRemove],
+    [removing, settleRemove, toast, undoRemove, t, FAILED, errorText],
   )
 
   const onRemoveOpenChange = useCallback(
@@ -353,12 +369,14 @@ function VisitorStateProvider({
           return false
         }
         visitorStore.forgetDevice()
-        toast('This device is forgotten. Your RSVPs are kept.')
+        toast(t('forgotten'))
         return true
       },
-      subscribe: async (eventId, email, website) => {
-        const res = await subscribeToEvent({ eventId, email, website }).catch(() => null)
-        if (!res?.ok) return res?.error ?? FAILED
+      subscribe: async (eventId, email, website, consent) => {
+        const res = await subscribeToEvent({ eventId, email, website, locale, consent }).catch(
+          () => null,
+        )
+        if (!res?.ok) return res ? errorText(res.error) : FAILED
         visitorStore.addSubscription({ eventId, email, token: res.token })
         return null
       },
@@ -372,7 +390,20 @@ function VisitorStateProvider({
         visitorStore.addGuide(eventId)
       },
     }
-  }, [state, ready, summaries, loadSummary, requireProfile, openRsvp, requestRemove, toast])
+  }, [
+    state,
+    ready,
+    summaries,
+    loadSummary,
+    requireProfile,
+    openRsvp,
+    requestRemove,
+    toast,
+    t,
+    FAILED,
+    locale,
+    errorText,
+  ])
 
   return (
     <VisitorContext.Provider value={value}>
@@ -381,7 +412,14 @@ function VisitorStateProvider({
         key={dialogKey}
         open={dialogOpen}
         reason={reason}
-        initial={reason === 'going' ? state.me : null}
+        initial={
+          reason !== 'going' || !state.me
+            ? null
+            : // Canada: only the server's copy knows about Canada consent (CASL).
+              needsExpressConsent(locale) && !state.known
+              ? { ...state.me, emailOptIn: false }
+              : state.me
+        }
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
         segments={segments}

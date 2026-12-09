@@ -1,5 +1,12 @@
 /** Guides, sponsors, static-page SEO, media and admin users. */
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type {
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+  TextFieldSingleValidation,
+} from 'payload'
+
+import { hasContent } from '@/lib/hasContent'
+import { DEFAULT_LOCALE } from '@/lib/locales'
 
 import {
   GROUP,
@@ -8,11 +15,13 @@ import {
   cleanRedirectsOnDelete,
   isAdmin,
   redirectOnSlugChange,
+  rememberSlugsOnDelete,
   revalidateAfterChange,
   revalidateAfterDelete,
   slugField,
   staffOnly,
 } from './shared'
+import { availability, localize } from './localize'
 
 const contentAccess = {
   read: anyone,
@@ -48,27 +57,35 @@ export const Guides: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'ranked', 'showInFooter', 'isHomepageTop10', 'sortOrder'],
+    defaultColumns: [
+      'title',
+      'slug',
+      'availableIn',
+      'ranked',
+      'showInFooter',
+      'isHomepageTop10',
+      'sortOrder',
+    ],
     preview: (doc) => (doc?.slug ? `/guides/${doc.slug}` : null),
   },
   fields: [
-    { name: 'title', type: 'text', required: true },
+    localize({ name: 'title', type: 'text', required: true }),
     {
       type: 'row',
       fields: [
-        {
+        localize({
           name: 'linkLabel',
           type: 'text',
           required: true,
-        },
-        {
+        }),
+        localize({
           name: 'tag',
           type: 'text',
           required: true,
-        },
+        }),
       ],
     },
-    { name: 'intro', type: 'textarea', required: true },
+    localize({ name: 'intro', type: 'textarea', required: true }),
     {
       name: 'filter',
       label: 'Which events',
@@ -138,11 +155,11 @@ export const Guides: CollectionConfig = {
           required: true,
           filterOptions: { _status: { equals: 'published' } },
         },
-        {
+        localize({
           name: 'why',
           label: 'Why it made the list',
           type: 'textarea',
-        },
+        }),
       ],
     },
     { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
@@ -155,12 +172,14 @@ export const Guides: CollectionConfig = {
       defaultValue: false,
       admin: { position: 'sidebar' },
     },
+    ...availability(),
     slugField('title'),
   ],
   hooks: {
     beforeChange: [singleTop10],
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/guides/${s}`)],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/guides/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('guides')],
+    beforeDelete: [rememberSlugsOnDelete],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('guides')],
   },
 }
 
@@ -178,7 +197,7 @@ export const Sponsors: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', required: true },
+        localize({ name: 'name', type: 'text', required: true }),
         { name: 'url', type: 'text' },
       ],
     },
@@ -205,7 +224,7 @@ export const Pages: CollectionConfig = {
   admin: {
     group: GROUP.settings,
     useAsTitle: 'title',
-    defaultColumns: ['route', 'title'],
+    defaultColumns: ['route', 'title', 'availableIn'],
   },
   fields: [
     {
@@ -215,19 +234,30 @@ export const Pages: CollectionConfig = {
       unique: true,
       options: ['/', '/events', '/calendar', '/my-events'].map((v) => ({ label: v, value: v })),
     },
-    { name: 'title', type: 'text', required: true },
+    localize({ name: 'title', type: 'text', required: true }),
+    ...availability(),
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }
 
 const WEBP = { format: 'webp', options: { quality: 80 } } as const
 
+/**
+ * Alt text is per locale. The US text is required; another locale may stay empty
+ * (it shows the US text) unless the file is first uploaded in that locale.
+ */
+const mediaAlt: TextFieldSingleValidation = (value, { req, operation }) =>
+  hasContent(value) ||
+  (operation === 'update' && Boolean(req.locale) && req.locale !== DEFAULT_LOCALE)
+    ? true
+    : 'This field is required.'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   access: contentAccess,
   admin: { group: GROUP.content },
   fields: [
-    { name: 'alt', type: 'text', required: true },
+    { name: 'alt', type: 'text', localized: true, validate: mediaAlt },
     // Warns (doesn't block) when an image is under 1200 px wide.
     {
       name: 'sizeWarning',

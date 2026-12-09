@@ -4,8 +4,15 @@ import 'server-only'
  * Loads the public content from Payload (Local API) and maps it to the domain types in
  * ./types. Only src/lib/data.ts and the server actions use this module.
  *
- * Content is small (tens of events), so one cached snapshot per request is loaded with
- * depth 0 and relationships are joined here, which keeps it to a handful of queries.
+ * Content is small (tens of events), so one cached snapshot per request and locale is
+ * loaded with depth 0 and relationships are joined here, which keeps it to a handful
+ * of queries.
+ *
+ * Locales: text comes back in the requested locale (empty Canada fields fall back to
+ * the US text). Events, guides, banners and pages not available in the locale's
+ * country are left out. Segments, states/provinces and cities stay in, flagged
+ * `available`, so an event still shows its segment and place; only available ones
+ * get links and pages.
  */
 import config from '@payload-config'
 import { cache } from 'react'
@@ -27,10 +34,13 @@ import {
   DEFAULT_GALLERY_INITIAL,
   DEFAULT_GALLERY_RATIO,
 } from '@/lib/gallery-layout'
+import { isAvailableIn, showsOn } from './availability'
 import { clampWeight } from './banners'
 import { compareByDate } from './dates'
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
 import { hasContent, text } from './hasContent'
+import { countryOf, type Country, type Locale } from './locales'
+import { EVENT_SECTIONS, HOME_SECTIONS, SITE_SECTIONS } from './sections'
 import type {
   Banner,
   BannerImage,
@@ -90,16 +100,29 @@ type MetaDoc = {
   }
 }
 
+/** "Show on" switches for `country`: { banner: true, related: false, … }. */
+function showOnFor<K extends string>(
+  keys: readonly K[],
+  saved: unknown,
+  country: Country,
+): Record<K, boolean> {
+  const groups = (saved && typeof saved === 'object' ? saved : {}) as Record<string, unknown>
+  return Object.fromEntries(keys.map((k) => [k, showsOn(groups[k], country)])) as Record<K, boolean>
+}
+
 export interface Snapshot extends NormalizedData {
+  locale: Locale
   site: SiteSettings
   pages: PageSeo[]
   /** Active banners that have something to show (dates are checked when used). */
   banners: Banner[]
 }
 
-export const loadSnapshot = cache(async (): Promise<Snapshot> => {
+export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
   const payload = await getPayloadClient()
-  const all = { pagination: false, depth: 0, overrideAccess: false } as const
+  const all = { pagination: false, depth: 0, overrideAccess: false, locale } as const
+  const country = countryOf(locale)
+  const availableHere = (d: { availableIn?: unknown }) => isAvailableIn(d.availableIn, country)
 
   const [
     media,
@@ -128,8 +151,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     payload.find({ collection: 'guides', ...all, sort: 'sortOrder' }),
     payload.find({ collection: 'banners', ...all, where: { active: { equals: true } } }),
     payload.find({ collection: 'pages', ...all }),
-    payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false }),
-    payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false }),
+    payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false, locale }),
+    payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false, locale }),
   ])
 
   const mediaById = new Map(media.docs.map((m) => [String(m.id), m]))
@@ -143,7 +166,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       .map((z) => ({ url: z.url, width: z.width }))
     return {
       url: m.url,
-      alt: m.alt,
+      alt: m.alt ?? '',
       width: m.width,
       height: m.height,
       focalX: m.focalX,
@@ -165,22 +188,24 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
 
   const segments: Segment[] = segDocs.docs.map((s: SegmentDoc) => ({
     id: String(s.id),
-    label: s.label,
-    slug: s.slug,
+    label: s.label ?? '',
+    slug: s.slug ?? '',
     description: str(s.description),
     color: s.color,
     lightBackground: Boolean(s.lightBackground),
     showOnHomepage: Boolean(s.showOnHomepage),
     icon: s.icon,
     sortOrder: s.sortOrder ?? 0,
+    available: availableHere(s),
     seo: seo(s),
   }))
   const regions: Region[] = regDocs.docs.map((r: RegionDoc) => ({
     id: String(r.id),
     code: r.code,
-    name: r.name,
+    name: r.name ?? '',
     country: r.country,
-    slug: r.slug,
+    slug: r.slug ?? '',
+    available: availableHere(r),
     seo: seo(r),
   }))
   const segById = new Map(segments.map((s) => [s.id, s]))
@@ -193,10 +218,11 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     if (!region) continue
     cities.push({
       id: String(c.id),
-      name: c.name,
-      slug: c.slug,
+      name: c.name ?? '',
+      slug: c.slug ?? '',
       region,
       tip: text(c.tip),
+      available: availableHere(c),
       seo: seo(c),
     })
   }
@@ -204,6 +230,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
 
   const events: Event[] = []
   for (const e of eventDocs.docs as EventDoc[]) {
+    if (!availableHere(e)) continue
     // City and state can be "to be announced"; the city's state wins when both are set.
     const city = cityById.get(relId(e.city) ?? '') ?? null
     const region = city?.region ?? regById.get(relId(e.region) ?? '') ?? null
@@ -218,8 +245,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     const isPartner = e.partnerType === 'partner'
     events.push({
       id,
-      name: e.name,
-      slug: e.slug,
+      name: e.name ?? '',
+      slug: e.slug ?? '',
       startDate: dated ? startDate : null,
       endDate: dated ? endDate : null,
       timingNote: dated ? null : text(e.timingNote),
@@ -255,7 +282,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
                     id: n.id ?? `${id}-news-${i}`,
                     date: n.date,
                     tag: str(n.tag),
-                    title: n.title.trim(),
+                    title: (n.title ?? '').trim(),
                     excerpt: str(n.excerpt),
                     url: text(n.url),
                   },
@@ -301,6 +328,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       featured: Boolean(e.featured),
       featuredOrder: typeof e.featuredOrder === 'number' ? e.featuredOrder : null,
       guidePdf: mediaRef(e.guidePdf),
+      showOn: showOnFor(EVENT_SECTIONS, e.showOn, country),
       seo: seo(e),
       updatedAt: e.updatedAt,
     })
@@ -309,7 +337,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   events.sort(compareByDate)
   const eventById = new Map(events.map((e) => [e.id, e]))
 
-  const guides: Guide[] = guideDocs.docs.map((g: GuideDoc) => {
+  const guides: Guide[] = guideDocs.docs.filter(availableHere).map((g: GuideDoc) => {
     const pinned = (g.pinned ?? []).flatMap((p) => {
       const event = eventById.get(relId(p.event) ?? '')
       return event ? [{ event, why: text(p.why) }] : []
@@ -325,10 +353,10 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     }
     return {
       id: String(g.id),
-      title: g.title,
-      slug: g.slug,
-      linkLabel: g.linkLabel,
-      tag: g.tag,
+      title: g.title ?? '',
+      slug: g.slug ?? '',
+      linkLabel: g.linkLabel ?? '',
+      tag: g.tag ?? '',
       intro: str(g.intro),
       pinned,
       filter,
@@ -392,8 +420,9 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     const alt = text(b.alt) ?? mediaRef(wide)?.alt ?? ''
     return { ...base, kind: 'image', wideImage, sidebarImage: bannerImage(narrow), alt }
   }
-  const banners = bannerDocs.docs.flatMap(
-    (b) => toBanner(b, String(b.id), b.wideImage, b.sidebarImage) ?? [],
+  // Only the banners available on this site.
+  const banners = bannerDocs.docs.flatMap((b) =>
+    availableHere(b) ? (toBanner(b, String(b.id), b.wideImage, b.sidebarImage) ?? []) : [],
   )
   const hb = home.homepageBanner
   const homepageBanner: HomepageBanner = {
@@ -405,6 +434,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   const steps = (site.planningGuide?.beforeYouGo ?? []).flatMap((i) => text(i.text) ?? [])
 
   return {
+    locale,
     segments,
     regions,
     cities,
@@ -421,12 +451,13 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       ),
       featuredCities: (home.featuredCities ?? []).flatMap((c) => {
         const city = cityById.get(relId(c) ?? '')
-        return city ? [city] : []
+        return city?.available ? [city] : []
       }),
       footerStates: (home.footerStates ?? []).flatMap((r) => {
         const region = regById.get(relId(r) ?? '')
-        return region ? [region] : []
+        return region?.available ? [region] : []
       }),
+      showOn: showOnFor(HOME_SECTIONS, home.showOn, country),
       copy: {
         hero: withDefaults(HOME_COPY.hero, home.heroCopy, ['title']),
         featured: withDefaults(HOME_COPY.featured, home.featuredCopy, ['title']),
@@ -442,16 +473,16 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     },
     // Fresh database before the seed: fall back to the reference settings.
     site: !site.siteName
-      ? SITE_SETTINGS
+      ? { ...SITE_SETTINGS, showOn: showOnFor(SITE_SECTIONS, null, country) }
       : {
           siteName: site.siteName,
-          titleTemplate: site.titleTemplate,
-          defaultTitle: site.defaultTitle,
-          defaultDescription: site.defaultDescription,
-          organization: site.organization,
-          footerHeading: site.footerHeading,
-          footerSubheading: site.footerSubheading,
-          footerDisclaimer: site.footerDisclaimer,
+          titleTemplate: site.titleTemplate ?? '',
+          defaultTitle: site.defaultTitle ?? '',
+          defaultDescription: site.defaultDescription ?? '',
+          organization: { ...site.organization, name: site.organization.name ?? '' },
+          footerHeading: site.footerHeading ?? '',
+          footerSubheading: site.footerSubheading ?? '',
+          footerDisclaimer: site.footerDisclaimer ?? '',
           // Cleared wording is left out of the guide; defaults apply only before it's saved.
           planningGuide: site.planningGuide
             ? {
@@ -465,7 +496,10 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,
           postalAddress: text(site.postalAddress),
           social: socialUrls(site.social),
+          showOn: showOnFor(SITE_SECTIONS, site.showOn, country),
         },
-    pages: pageDocs.docs.map((p) => ({ route: p.route, title: p.title, seo: seo(p) })),
+    pages: pageDocs.docs
+      .filter(availableHere)
+      .map((p) => ({ route: p.route, title: p.title ?? '', seo: seo(p) })),
   }
 })

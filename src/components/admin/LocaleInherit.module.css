@@ -1,0 +1,51 @@
+/* "Inherited from US" / "Edited for Canada" under a localized field. Admin theme colours. */
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.inherited {
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-700);
+}
+
+.edited {
+  background: var(--theme-success-100, var(--theme-elevation-100));
+  color: var(--theme-success-800, var(--theme-elevation-900));
+}
+
+.reset {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--theme-elevation-800);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font: inherit;
+}
+
+/*
+ * Checkboxes: Payload puts the tag inside the small checkbox box, next to the label.
+ * Lay it on its own line under the checkbox and its label instead.
+ */
+.checkbox {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
+:global(.checkbox-input):has(.checkbox) {
+  padding-bottom: 28px;
+}

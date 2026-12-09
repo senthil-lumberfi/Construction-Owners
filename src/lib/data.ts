@@ -4,8 +4,10 @@ import 'server-only'
  * Data access layer (spec §6). Every page reads through this module and never
  * talks to Payload directly.
  *
- * Backed by Payload's Local API (src/lib/cms.ts loads one snapshot per request).
- * Only published events are returned; guides, counts and pages only see those.
+ * Backed by Payload's Local API (src/lib/cms.ts loads one snapshot per request and
+ * locale). Every function takes the site's locale first and only returns what is
+ * available on that site. Only published events are returned; guides, counts and
+ * pages only see those.
  */
 import { cache } from 'react'
 
@@ -14,6 +16,7 @@ import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
 import { getEventGoingSummary } from './attendance'
 import { homepageSpot, isScheduled } from './banners'
 import { loadSnapshot } from './cms'
+import { DEFAULT_LOCALE, type Locale } from './locales'
 
 import { compareByDate, isDated, monthIndex, todayISO } from './dates'
 import { filterEvents, resolveMonth } from './filters'
@@ -40,30 +43,37 @@ import type {
 
 const db = loadSnapshot
 
-const publishedEvents = cache(async (): Promise<Event[]> => (await db()).events)
+const publishedEvents = cache(async (locale: Locale): Promise<Event[]> => (await db(locale)).events)
 
 /* ---------------- events ---------------- */
 
 /** Published events sorted by start date, optionally filtered (All events page). */
-export const getEvents = cache(async (filters: EventFilters = {}): Promise<Event[]> => {
-  return filterEvents(await publishedEvents(), filters)
-})
+export const getEvents = cache(
+  async (locale: Locale, filters: EventFilters = {}): Promise<Event[]> =>
+    filterEvents(await publishedEvents(locale), filters),
+)
 
-export const getEventBySlug = cache(async (slug: string): Promise<Event | null> => {
-  return (await publishedEvents()).find((e) => e.slug === slug) ?? null
+export const getEventBySlug = cache(async (locale: Locale, slug: string): Promise<Event | null> => {
+  return (await publishedEvents(locale)).find((e) => e.slug === slug) ?? null
 })
 
 /** Events not yet over, soonest first (home "Coming up next"); undated ones are left out. */
-export async function getUpcomingEvents(limit = 6, today = todayISO()): Promise<Event[]> {
-  return (await publishedEvents()).filter((e) => isDated(e) && e.endDate >= today).slice(0, limit)
+export async function getUpcomingEvents(
+  locale: Locale,
+  limit = 6,
+  today = todayISO(),
+): Promise<Event[]> {
+  return (await publishedEvents(locale))
+    .filter((e) => isDated(e) && e.endDate >= today)
+    .slice(0, limit)
 }
 
 export const getEventsBySegment = cache(
-  async (slug: string): Promise<{ segment: Segment; events: Event[] } | null> => {
-    const segment = (await db()).segments.find((s) => s.slug === slug)
+  async (locale: Locale, slug: string): Promise<{ segment: Segment; events: Event[] } | null> => {
+    const segment = (await db(locale)).segments.find((s) => s.slug === slug && s.available)
     if (!segment) return null
     // Listed on the page of every segment it has, not just the main one.
-    const events = (await publishedEvents()).filter((e) =>
+    const events = (await publishedEvents(locale)).filter((e) =>
       e.segments.some((s) => s.id === segment.id),
     )
     return { segment, events }
@@ -72,24 +82,27 @@ export const getEventsBySegment = cache(
 
 /** State/province page. Null when the region is unknown or has no published events. */
 export const getEventsByRegion = cache(
-  async (slug: string): Promise<{ region: Region; events: Event[]; cities: City[] } | null> => {
-    const region = (await db()).regions.find((r) => r.slug === slug)
+  async (
+    locale: Locale,
+    slug: string,
+  ): Promise<{ region: Region; events: Event[]; cities: City[] } | null> => {
+    const region = (await db(locale)).regions.find((r) => r.slug === slug && r.available)
     if (!region) return null
-    const events = (await publishedEvents()).filter((e) => e.region?.id === region.id)
+    const events = (await publishedEvents(locale)).filter((e) => e.region?.id === region.id)
     if (!events.length) return null
     const cities = [
       ...new Map(events.flatMap((e) => (e.city ? [[e.city.id, e.city] as const] : []))).values(),
-    ]
+    ].filter((c) => c.available)
     return { region, events, cities }
   },
 )
 
 /** City page. Null when the city is unknown or has no published events. */
 export const getEventsByCity = cache(
-  async (slug: string): Promise<{ city: City; events: Event[] } | null> => {
-    const city = (await db()).cities.find((c) => c.slug === slug)
+  async (locale: Locale, slug: string): Promise<{ city: City; events: Event[] } | null> => {
+    const city = (await db(locale)).cities.find((c) => c.slug === slug && c.available)
     if (!city) return null
-    const events = (await publishedEvents()).filter((e) => e.city?.id === city.id)
+    const events = (await publishedEvents(locale)).filter((e) => e.city?.id === city.id)
     if (!events.length) return null
     return { city, events }
   },
@@ -97,11 +110,14 @@ export const getEventsByCity = cache(
 
 /** Month page; accepts "january" or a 0-based index. Null for an invalid month. */
 export const getEventsByMonth = cache(
-  async (month: string | number): Promise<{ month: MonthCount; events: Event[] } | null> => {
+  async (
+    locale: Locale,
+    month: string | number,
+  ): Promise<{ month: MonthCount; events: Event[] } | null> => {
     const index = resolveMonth(month)
     if (index === null) return null
     // Undated events stay off month pages until they have dates.
-    const events = (await publishedEvents()).filter(
+    const events = (await publishedEvents(locale)).filter(
       (e) => isDated(e) && monthIndex(e.startDate) === index,
     )
     return { month: monthInfo(index, events.length), events }
@@ -109,19 +125,21 @@ export const getEventsByMonth = cache(
 )
 
 /** Same segment, excluding the event itself (reference: up to 6). */
-export async function getRelatedEvents(event: Event, limit = 6): Promise<Event[]> {
-  return (await publishedEvents())
+export async function getRelatedEvents(locale: Locale, event: Event, limit = 6): Promise<Event[]> {
+  return (await publishedEvents(locale))
     .filter((e) => e.segment.id === event.segment.id && e.id !== event.id)
     .slice(0, limit)
 }
 
 /**
  * Calendar rows: one per main segment with published events, in sort order, events by
- * date. Events with dates to be announced aren't on the calendar.
+ * date. Rows group by segment even where the segment itself has no page on this site.
+ * Events with dates to be announced aren't on the calendar.
  */
-export const getCalendarEvents = cache(async (): Promise<CalendarRow[]> => {
-  const events = (await publishedEvents()).filter(isDated)
-  return (await getSegments())
+export const getCalendarEvents = cache(async (locale: Locale): Promise<CalendarRow[]> => {
+  const events = (await publishedEvents(locale)).filter(isDated)
+  return [...(await db(locale)).segments]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((segment) => ({
       segment,
       events: events.filter((e) => e.segment.id === segment.id),
@@ -132,43 +150,53 @@ export const getCalendarEvents = cache(async (): Promise<CalendarRow[]> => {
 /* ---------------- guides ---------------- */
 
 /** Guides with their numbered lists resolved against published events. */
-export const getGuides = cache(async (): Promise<Guide[]> => {
-  const events = await publishedEvents()
-  return (await db()).guides.map((g) => ({
+export const getGuides = cache(async (locale: Locale): Promise<Guide[]> => {
+  const events = await publishedEvents(locale)
+  return (await db(locale)).guides.map((g) => ({
     ...g,
     items: resolveGuideItems(g.pinned, g.filter, events),
   }))
 })
 
-export const getGuide = cache(async (slug: string): Promise<Guide | null> => {
-  return (await getGuides()).find((g) => g.slug === slug) ?? null
+export const getGuide = cache(async (locale: Locale, slug: string): Promise<Guide | null> => {
+  return (await getGuides(locale)).find((g) => g.slug === slug) ?? null
 })
 
 /** Guides that include the event ("Featured in" chips). */
-export const getGuidesForEvent = cache(async (eventId: ID): Promise<Guide[]> => {
-  return (await getGuides()).filter((g) => g.items.some((it) => it.event.id === eventId))
+export const getGuidesForEvent = cache(async (locale: Locale, eventId: ID): Promise<Guide[]> => {
+  return (await getGuides(locale)).filter((g) => g.items.some((it) => it.event.id === eventId))
 })
 
 /* ---------------- taxonomy ---------------- */
 
-export const getSegments = cache(async (): Promise<Segment[]> => {
-  return [...(await db()).segments].sort((a, b) => a.sortOrder - b.sortOrder)
+/** Segments with a page on this site, in sort order. */
+export const getSegments = cache(async (locale: Locale): Promise<Segment[]> => {
+  return (await db(locale)).segments
+    .filter((s) => s.available)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+})
+
+/** Every segment in sort order, with or without a page here (the profile's "main segment"). */
+export const getAllSegments = cache(async (locale: Locale): Promise<Segment[]> => {
+  return [...(await db(locale)).segments].sort((a, b) => a.sortOrder - b.sortOrder)
 })
 
 /** All segments in sort order with their published event counts (any of an event's segments). */
-export const getSegmentsWithCounts = cache(async (): Promise<WithCount<Segment>[]> => {
-  const events = await publishedEvents()
-  return (await getSegments()).map((item) => ({
-    item,
-    count: events.filter((e) => e.segments.some((s) => s.id === item.id)).length,
-  }))
-})
+export const getSegmentsWithCounts = cache(
+  async (locale: Locale): Promise<WithCount<Segment>[]> => {
+    const events = await publishedEvents(locale)
+    return (await getSegments(locale)).map((item) => ({
+      item,
+      count: events.filter((e) => e.segments.some((s) => s.id === item.id)).length,
+    }))
+  },
+)
 
-/** Regions that have published events, most events first, then by name. */
-export const getRegionsWithCounts = cache(async (): Promise<WithCount<Region>[]> => {
+/** Regions with a page on this site that have published events, most first, then by name. */
+export const getRegionsWithCounts = cache(async (locale: Locale): Promise<WithCount<Region>[]> => {
   const counts = new Map<ID, WithCount<Region>>()
-  for (const e of await publishedEvents()) {
-    if (!e.region) continue
+  for (const e of await publishedEvents(locale)) {
+    if (!e.region?.available) continue
     const c = counts.get(e.region.id)
     if (c) c.count++
     else counts.set(e.region.id, { item: e.region, count: 1 })
@@ -178,10 +206,11 @@ export const getRegionsWithCounts = cache(async (): Promise<WithCount<Region>[]>
   )
 })
 
-/** Cities that have published events, by name. */
-export const getCitiesWithEvents = cache(async (): Promise<City[]> => {
+/** Cities with a page on this site that have published events, by name. */
+export const getCitiesWithEvents = cache(async (locale: Locale): Promise<City[]> => {
   const cities = new Map<ID, City>()
-  for (const e of await publishedEvents()) if (e.city) cities.set(e.city.id, e.city)
+  for (const e of await publishedEvents(locale))
+    if (e.city?.available) cities.set(e.city.id, e.city)
   return [...cities.values()].sort((a, b) => a.name.localeCompare(b.name))
 })
 
@@ -190,9 +219,9 @@ function monthInfo(index: number, count: number): MonthCount {
 }
 
 /** Months that have at least one event starting in them, in calendar order. */
-export const getMonthCounts = cache(async (): Promise<MonthCount[]> => {
+export const getMonthCounts = cache(async (locale: Locale): Promise<MonthCount[]> => {
   const counts = new Array<number>(12).fill(0)
-  for (const e of await publishedEvents()) if (isDated(e)) counts[monthIndex(e.startDate)]++
+  for (const e of await publishedEvents(locale)) if (isDated(e)) counts[monthIndex(e.startDate)]++
   return counts.map((n, i) => monthInfo(i, n)).filter((m) => m.count > 0)
 })
 
@@ -203,61 +232,69 @@ export const getMonthCounts = cache(async (): Promise<MonthCount[]> => {
  * /api/banner-rotation. Dates are checked here, at render time (pages and the endpoint
  * refresh at least hourly), so scheduled banners start and stop without a save.
  */
-export async function getLiveBanners(today = todayISO()): Promise<Banner[]> {
-  return (await db()).banners.filter((b) => isScheduled(b, today))
+export async function getLiveBanners(locale: Locale, today = todayISO()): Promise<Banner[]> {
+  return (await db(locale)).banners.filter((b) => isScheduled(b, today))
 }
 
-/** What the homepage banner spot shows today (Home settings → Homepage banner). */
-export async function getHomepageSpot(today = todayISO()): Promise<HomepageSpot> {
-  return homepageSpot((await db()).home.homepageBanner, today)
+/**
+ * What the homepage banner spot shows today on one site (Home settings → Homepage
+ * banner, in that site's locale: Canada inherits each field from the US).
+ */
+export async function getHomepageSpot(locale: Locale, today = todayISO()): Promise<HomepageSpot> {
+  return homepageSpot((await db(locale)).home.homepageBanner, today)
 }
 
-export const getHomeData = cache(async (): Promise<HomeData> => {
-  const events = await publishedEvents()
-  const { home } = await db()
+export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {
+  const events = await publishedEvents(locale)
+  const { home } = await db(locale)
   const ids = new Set(events.map((e) => e.id))
-  const heroEvent = home.heroEvent && ids.has(home.heroEvent.id) ? home.heroEvent : null
-  const guides = await getGuides()
+  const featured = events
+    .filter((e) => e.featured)
+    .sort(
+      (a, b) =>
+        (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) || compareByDate(a, b),
+    )
+  const picked = home.heroEvent && ids.has(home.heroEvent.id) ? home.heroEvent : null
+  // Canada (and later sites): when the hero event isn't on this site, the first
+  // featured event that is takes its place. The US keeps its rule (no hero).
+  const heroEvent = picked ?? (locale === DEFAULT_LOCALE ? null : (featured[0] ?? null))
+  const guides = await getGuides(locale)
 
   const [segments, regions, months, upcoming] = await Promise.all([
-    getSegmentsWithCounts(),
-    getRegionsWithCounts(),
-    getMonthCounts(),
-    getUpcomingEvents(6),
+    getSegmentsWithCounts(locale),
+    getRegionsWithCounts(locale),
+    getMonthCounts(locale),
+    getUpcomingEvents(locale, 6),
   ])
 
   return {
     eventCount: events.length,
     hero: heroEvent ? { event: heroEvent, badge: home.heroBadge } : null,
     quickLinks: home.quickLinks,
-    featured: events
-      .filter((e) => e.featured)
-      .sort(
-        (a, b) =>
-          (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) || compareByDate(a, b),
-      ),
+    featured,
     copy: home.copy,
     top10: guides.find((g) => g.isHomepageTop10) ?? null,
     segments,
     upcoming,
     regions,
     months,
+    showOn: home.showOn,
   }
 })
 
 /** Cities with guide pages that currently have published events (live `CITY_GUIDES`). */
-export const getFeaturedCities = cache(async (): Promise<City[]> => {
-  const cityIds = new Set((await publishedEvents()).flatMap((e) => e.city?.id ?? []))
-  return (await db()).home.featuredCities.filter((c) => cityIds.has(c.id))
+export const getFeaturedCities = cache(async (locale: Locale): Promise<City[]> => {
+  const cityIds = new Set((await publishedEvents(locale)).flatMap((e) => e.city?.id ?? []))
+  return (await db(locale)).home.featuredCities.filter((c) => cityIds.has(c.id))
 })
 
-export const getFooterData = cache(async (): Promise<FooterData> => {
+export const getFooterData = cache(async (locale: Locale): Promise<FooterData> => {
   const [guides, segments, events, cities, { home }] = await Promise.all([
-    getGuides(),
-    getSegments(),
-    publishedEvents(),
-    getFeaturedCities(),
-    db(),
+    getGuides(locale),
+    getSegments(locale),
+    publishedEvents(locale),
+    getFeaturedCities(locale),
+    db(locale),
   ])
   // Home settings order (HTML `FOOT_STATES`), skipping states with no published events.
   const withEvents = new Set(events.flatMap((e) => e.region?.id ?? []))
@@ -271,10 +308,12 @@ export const getFooterData = cache(async (): Promise<FooterData> => {
   }
 })
 
-export const getSiteSettings = cache(async (): Promise<SiteSettings> => (await db()).site)
+export const getSiteSettings = cache(
+  async (locale: Locale): Promise<SiteSettings> => (await db(locale)).site,
+)
 
-export const getPageSeo = cache(async (route: string): Promise<PageSeo | null> => {
-  return (await db()).pages.find((p) => p.route === route) ?? null
+export const getPageSeo = cache(async (locale: Locale, route: string): Promise<PageSeo | null> => {
+  return (await db(locale)).pages.find((p) => p.route === route) ?? null
 })
 
 /* ---------------- attendance ---------------- */
@@ -287,24 +326,24 @@ export async function getGoingSummary(eventId: ID): Promise<GoingSummary> {
 /** Event ids the visitor said they're going to. */
 /* ---------------- static params (generateStaticParams) ---------------- */
 
-export async function getEventSlugs(): Promise<string[]> {
-  return (await publishedEvents()).map((e) => e.slug)
+export async function getEventSlugs(locale: Locale): Promise<string[]> {
+  return (await publishedEvents(locale)).map((e) => e.slug)
 }
 
-export async function getSegmentSlugs(): Promise<string[]> {
-  return (await getSegments()).map((s) => s.slug)
+export async function getSegmentSlugs(locale: Locale): Promise<string[]> {
+  return (await getSegments(locale)).map((s) => s.slug)
 }
 
-export async function getRegionSlugs(): Promise<string[]> {
-  return (await getRegionsWithCounts()).map((r) => r.item.slug)
+export async function getRegionSlugs(locale: Locale): Promise<string[]> {
+  return (await getRegionsWithCounts(locale)).map((r) => r.item.slug)
 }
 
-export async function getCitySlugs(): Promise<string[]> {
-  return (await getCitiesWithEvents()).map((c) => c.slug)
+export async function getCitySlugs(locale: Locale): Promise<string[]> {
+  return (await getCitiesWithEvents(locale)).map((c) => c.slug)
 }
 
-export async function getGuideSlugs(): Promise<string[]> {
-  return (await getGuides()).map((g) => g.slug)
+export async function getGuideSlugs(locale: Locale): Promise<string[]> {
+  return (await getGuides(locale)).map((g) => g.slug)
 }
 
 export async function getMonthSlugs(): Promise<string[]> {

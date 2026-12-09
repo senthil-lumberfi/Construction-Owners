@@ -10,6 +10,9 @@
  */
 import type { Config, Field, Tab } from 'payload'
 
+import { AVAILABLE_IN_HELP, SHOW_ON_HELP } from './collections/localize'
+import { COUNTRIES } from './lib/locales'
+
 export interface FieldHelp {
   label?: string
   description?: string
@@ -33,9 +36,27 @@ const LEADS_NOTE =
 /** URL slug help, per public path. */
 const slug = (path: string, from: string, example: string): FieldHelp => ({
   label: 'URL slug',
-  description: `The last part of the page address: ${path}<slug>. On a new item it fills in from the ${from} as you type. Select “Edit” to type your own, or “Use name” to fill it from the ${from} again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the ${from} when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.`,
+  description: `The last part of the page address: ${path}<slug>. On a new item it fills in from the ${from} as you type. Select “Edit” to type your own, or “Use name” to fill it from the ${from} again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the ${from} when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.`,
   placeholder: example,
 })
+
+/** "Available in" (which country sites show the item). */
+const availableIn: Record<string, FieldHelp> = {
+  availableIn: { label: 'Available in', description: AVAILABLE_IN_HELP },
+}
+
+/** Per-country "Show on" switches for a template's optional sections. */
+const showOn = (sections: Record<string, string>): Record<string, FieldHelp> => {
+  const out: Record<string, FieldHelp> = {
+    showOn: { label: 'Show sections on', description: SHOW_ON_HELP },
+  }
+  for (const [name, where] of Object.entries(sections)) {
+    out[`showOn.${name}`] = { description: `${where} Untick a country to hide it on that site.` }
+    for (const c of COUNTRIES)
+      out[`showOn.${name}.${c.code}`] = { description: `Show it on the ${c.label} site.` }
+  }
+  return out
+}
 
 const SEO_TAB = {
   label: 'SEO',
@@ -43,17 +64,25 @@ const SEO_TAB = {
     'How this page appears in Google and in link previews on social media. Everything here is optional.',
 }
 
+/**
+ * Canada SEO note for the text that matters most in search. The two sites tell
+ * Google they're the same page for the US and Canada (hreflang), so identical text
+ * is safe, but Canada-specific text ranks better in Canada.
+ */
+const CANADA_SEO_NOTE =
+  'Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).'
+
 /** The SEO group: the plugin's title/description/image inputs don't show field descriptions. */
 const seoGroup = (autoTitle: string, autoDescription: string): FieldHelp => ({
   label: 'Search and sharing',
-  description: `Meta title: aim for about 60 characters. Leave it empty to use the auto title “${autoTitle} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use ${autoDescription}. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.`,
+  description: `Meta title: aim for about 60 characters. Leave it empty to use the auto title “${autoTitle} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use ${autoDescription}. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. ${CANADA_SEO_NOTE}`,
 })
 
 const seoExtras: Record<string, FieldHelp> = {
   'meta.canonicalURL': {
     label: 'Canonical URL',
     description:
-      'Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.',
+      'Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).',
     placeholder: 'https://construction-events.vercel.app/events/world-of-concrete',
   },
   'meta.noindex': {
@@ -80,9 +109,23 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description:
           'News, videos and photos for the event’s media hub. This tab only appears when “Media partner type” is “Media partner”.',
       },
-      2: SEO_TAB,
+      2: {
+        label: 'Sections by country',
+        description:
+          'Which country site shows each optional section of this event’s page. Media hub sections only appear here for media partners.',
+      },
+      3: SEO_TAB,
     },
     fields: {
+      ...availableIn,
+      ...showOn({
+        hubTiles: 'The media hub tiles near the top of a media partner’s event page.',
+        news: 'The “News and updates” section on a media partner’s event page.',
+        videos: 'The “From the floor” videos on a media partner’s event page.',
+        gallery: 'The photo gallery on a media partner’s event page.',
+        banner: 'The sponsored banner on this event’s page.',
+        related: 'The “Related events” cards at the bottom of this event’s page.',
+      }),
       name: {
         label: 'Event name',
         description:
@@ -188,7 +231,8 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       about: {
         label: 'About the event',
         description:
-          'Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty.',
+          'Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. ' +
+          CANADA_SEO_NOTE,
         placeholder:
           'The largest annual gathering for commercial concrete and masonry contractors, with three days of exhibits and education sessions.',
       },
@@ -332,6 +376,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       title: {
         label: 'Guide title',
         description:
@@ -353,7 +398,8 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       intro: {
         label: 'Intro',
         description:
-          'Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty.',
+          'Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty. ' +
+          CANADA_SEO_NOTE,
         placeholder:
           'Our editors’ shortlist: the events where you’ll meet the most construction owners per square foot.',
       },
@@ -439,6 +485,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       label: {
         label: 'Segment name',
         description:
@@ -449,7 +496,8 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       description: {
         label: 'Description',
         description:
-          'One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty.',
+          'One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty. ' +
+          CANADA_SEO_NOTE,
         placeholder:
           'Conventions and trade shows for electrical, low-voltage and solar contractors.',
       },
@@ -511,6 +559,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       name: {
         label: 'Name',
         description: 'Required. The full name. Shows on: the state page heading and the filters.',
@@ -545,6 +594,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       name: {
         label: 'City name',
         description: 'Required. Shows on: event locations, the city page heading and the filters.',
@@ -610,6 +660,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
     description:
       'The ads visitors see. The banner spots are fixed, where the design has its ad: All events, the segment, state, city, month and guide pages, and the event-page sidebar. Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. The homepage spot shows them only when Home settings → Homepage banner is set to “Site-wide banners” (or its custom banner is outside its dates and falls back to them). Untick Active to stop a banner.',
     fields: {
+      ...availableIn,
       name: {
         label: 'Internal name',
         description: 'Required. For the admin only; never shown on the site.',
@@ -709,6 +760,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       1: SEO_TAB,
     },
     fields: {
+      ...availableIn,
       route: {
         label: 'Page',
         description:
@@ -757,7 +809,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
   },
 
   visitors: {
-    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. ${LEADS_NOTE}`,
+    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. ${LEADS_NOTE}`,
     fields: {
       email: {
         label: 'Email',
@@ -793,6 +845,21 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         label: 'Opted in at',
         description: 'When they agreed to emails. Set by the site.',
       },
+      optInConsentAt: {
+        label: 'Canada consent given at',
+        description:
+          'Canada site only (anti-spam law, CASL): when they ticked “Send me updates about the events I pick”, which starts unticked there. Empty if they only signed up on the US site.',
+      },
+      optInConsentCountry: {
+        label: 'Canada consent country',
+        description:
+          'Canada site only: the country their connection came from when they consented (two letters, e.g. CA).',
+      },
+      optInConsentWording: {
+        label: 'Canada consent wording',
+        description:
+          'Canada site only: which version of the opt-in text they agreed to (the text for each version is kept in the site code).',
+      },
       emailStatus: {
         label: 'Email status',
         description:
@@ -822,6 +889,12 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         label: 'Email',
         description:
           'The email this RSVP was made with. Its confirmation, reminders and update emails go here only. Taken from the visitor; read-only.',
+      },
+      locale: {
+        label: 'Site',
+        description:
+          'The site the RSVP was made on. Its emails use that site’s wording and links, and My events links the event there. Set by the site.',
+        options: { us: 'United States', ca: 'Canada' },
       },
     },
   },
@@ -873,6 +946,27 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         label: 'Active',
         description: 'Unticked automatically when they unsubscribe. Inactive alerts get no email.',
       },
+      locale: {
+        label: 'Site',
+        description:
+          'The site the alert was turned on from. Its emails use that site’s wording and links. Set by the site.',
+        options: { us: 'United States', ca: 'Canada' },
+      },
+      consentAt: {
+        label: 'Consent given at',
+        description:
+          'Canada site only (anti-spam law, CASL): when they ticked the consent box. Empty for US sign-ups, which don’t ask.',
+      },
+      consentCountry: {
+        label: 'Consent country',
+        description:
+          'Canada site only: the country their connection came from when they consented (two letters, e.g. CA).',
+      },
+      consentWording: {
+        label: 'Consent wording',
+        description:
+          'Canada site only: which version of the consent text they agreed to (the text for each version is kept in the site code).',
+      },
       unsubscribeToken: {
         label: 'Unsubscribe code',
         description: 'Hidden. The private code in this subscription’s unsubscribe links.',
@@ -885,11 +979,17 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
     fields: {
       visitor: { label: 'Visitor', description: 'Who downloaded the guide.' },
       event: { label: 'Event', description: 'Which event’s guide they downloaded.' },
+      locale: {
+        label: 'Site',
+        description:
+          'The site the guide was downloaded from (that site’s wording). Set by the site.',
+        options: { us: 'United States', ca: 'Canada' },
+      },
     },
   },
 
   'email-log': {
-    description: `Every email the site has sent, used to make sure nobody gets the same email twice. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. ${LEADS_NOTE}`,
+    description: `Every email the site has sent, used to make sure nobody gets the same email twice. Emails deliberately not sent (test mode on previews) are listed too, as “Skipped”. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. ${LEADS_NOTE}`,
     fields: {
       visitor: { label: 'Visitor', description: 'The visitor the email went to, if any.' },
       email: { label: 'Recipient', description: 'The address the email was sent to.' },
@@ -917,10 +1017,18 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       status: {
         label: 'Delivery status',
-        description: 'Updated automatically from Resend’s reports.',
-        options: { sent: 'Sent', bounced: 'Bounced', complained: 'Marked as spam' },
+        description:
+          'Updated automatically from Resend’s reports. “Skipped” means the site chose not to send it (test mode on a preview); a real send later replaces it.',
+        options: {
+          sent: 'Sent',
+          bounced: 'Bounced',
+          complained: 'Marked as spam',
+          skipped_test: 'Skipped (not a test recipient)',
+          skipped_no_test_list: 'Skipped (preview without test recipients)',
+          skipped_no_key: 'Skipped (no Resend key)',
+        },
       },
-      sentAt: { label: 'Sent at', description: 'When the email was sent.' },
+      sentAt: { label: 'Sent at', description: 'When the email was sent (or skipped).' },
     },
   },
 
@@ -962,10 +1070,19 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
     description:
       'The homepage text, hero card, quick links and banner, plus the footer’s state and city links. Changes go live when you save.',
     fields: {
+      ...showOn({
+        featured: 'The “Featured events” section on the homepage.',
+        top10: 'The “Top 10” guide section on the homepage.',
+        segments: 'The “Browse by segment” section on the homepage.',
+        upcoming: 'The “Coming up next” section on the homepage.',
+        banner: 'The sponsored banner on the homepage.',
+        states: 'The “By state and province” section on the homepage.',
+        months: 'The “By month” section on the homepage.',
+      }),
       heroEvent: {
         label: 'Hero event',
         description:
-          'The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site.',
+          'The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site. Canada can pick its own; empty uses the US pick. If the hero event isn’t on the Canada site, the Canada homepage shows the first featured event that is (by featured order) instead, and no hero only if there is none.',
       },
       heroBadge: {
         label: 'Hero badge',
@@ -975,7 +1092,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       quickLinks: {
         label: 'Quick links',
         description:
-          'Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site.',
+          'Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site. A link to a page that isn’t on the site being edited is left out there (a warning shows under it).',
       },
       'quickLinks.label': {
         label: 'Link text',
@@ -1000,7 +1117,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       homepageBanner: {
         label: 'Homepage banner',
         description:
-          'The ad on the homepage, after “Coming up next” (where the design has its ad). Custom banner shows only on the homepage. Site-wide banners are managed in Marketing → Banners.',
+          'The ad on the homepage, after “Coming up next” (where the design has its ad). Custom banner shows only on the homepage. Site-wide banners are managed in Marketing → Banners. Per country: switch the locale at the top to give Canada its own setting or banner. Each field Canada leaves as it is inherits the US one (“Inherited from US”) and follows later US edits; on /ca, Site-wide banners rotates the banners available in Canada.',
       },
       'homepageBanner.mode': {
         label: 'Show on homepage',
@@ -1194,6 +1311,17 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       },
     },
     fields: {
+      ...showOn({
+        segmentIntro: 'The intro text at the top of segment pages.',
+        stateIntro: 'The intro text at the top of state and province pages.',
+        cityIntro: 'The intro text at the top of city pages.',
+        monthIntro: 'The intro text at the top of month pages.',
+        guideIntro: 'The intro text at the top of guide pages.',
+        footerGuides: 'The “Popular guides” column in the footer.',
+        footerSegments: 'The “By segment” column in the footer.',
+        footerStates: 'The “By state and province” column in the footer.',
+        footerCities: 'The “By city” column in the footer.',
+      }),
       siteName: {
         label: 'Site name',
         description:

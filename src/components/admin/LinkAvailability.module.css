@@ -1,0 +1,14 @@
+/* Warning under a picker or quick link. Same colours as the sidebar link warnings. */
+.warnings {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-radius: var(--style-radius-s, 3px);
+  background: var(--theme-warning-50, var(--theme-elevation-50));
+  color: var(--theme-warning-750, var(--theme-elevation-800));
+  font-size: 13px;
+}
+
+.warnings li + li {
+  margin-top: 4px;
+}

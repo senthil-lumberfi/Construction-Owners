@@ -1,0 +1,414 @@
+{
+  "home": {
+    "searchLabel": "Search events",
+    "searchButton": "Search",
+    "top10Link": "See the full list",
+    "segmentsLink": "Browse all events",
+    "segmentCount": "{count} events",
+    "upcomingLink": "See all",
+    "monthsLink": "Open the calendar"
+  },
+  "featured": {
+    "newsTile": "News feed",
+    "floorTile": "From the event floor",
+    "galleryTile": "Media gallery",
+    "stories": "{count, plural, one {# story} other {# stories}}",
+    "interviews": "{count, plural, one {# interview} other {# interviews}}",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "partnerKicker": "Official media partner",
+    "featuredKicker": "Featured event",
+    "openHub": "Open the event hub",
+    "viewEvent": "View event"
+  },
+  "event": {
+    "partnerBadge": "Media partner",
+    "partnerChip": "Construction Owners media partner",
+    "cancelled": "Cancelled",
+    "datesToConfirm": "Dates to confirm"
+  },
+  "list": {
+    "rsvpEmail": "RSVP email:",
+    "noMatch": "No events match. Try clearing a filter.",
+    "siteLabel": "Site:"
+  },
+  "common": {
+    "breadcrumb": "Breadcrumb"
+  },
+  "footer": {
+    "guides": "Popular guides",
+    "segments": "By segment",
+    "states": "By state and province",
+    "cities": "By city",
+    "segmentLink": "{name} events 2027",
+    "stateLink": "Construction events in {name}",
+    "cityLink": "{name} construction events",
+    "logoLabel": "Construction Owners, home",
+    "socialLabel": "Construction Owners on social media"
+  },
+  "going": {
+    "imGoing": "I’m going",
+    "going": "✓ Going",
+    "goingEmails": "✓ Going ({count} emails)",
+    "count": "{count} going"
+  },
+  "who": {
+    "title": "Who’s going",
+    "summary": "{count} going. More owners, finance leaders and others will show here as they sign up.",
+    "summaryYou": "{count} going (you, {role}). More owners, finance leaders and others will show here as they sign up.",
+    "expected": "Expected attendance",
+    "organizerFigure": "(organizer’s figure)"
+  },
+  "rsvpBox": {
+    "title": "Planning to attend?",
+    "body": "Let us know you’re going and get a free planning guide for this event.",
+    "download": "Download event guide",
+    "officialSite": "Official site",
+    "coverage": "Read our coverage"
+  },
+  "hub": {
+    "navLabel": "Event sections",
+    "overview": "Overview",
+    "news": "News feed",
+    "floor": "From the event floor",
+    "gallery": "Media gallery",
+    "bannerTitle": "Construction Owners is the official media partner of {name} 2027",
+    "bannerBody": "News, on-site interviews and photos from the floor, all in one place.",
+    "live": "Live",
+    "stories": "{count, plural, one {# story} other {# stories}}",
+    "moreNews": "More news on ConstructionOwners.com →",
+    "interview": "Interview",
+    "moreLoaded": "{count, plural, one {# more photo loaded} other {# more photos loaded}}",
+    "floorAside": "On-site interviews by Construction Owners",
+    "play": "Play video: {title}",
+    "galleryAside": "Select a photo to enlarge",
+    "openPhoto": "Open photo: {name}",
+    "loadMoreLabel": "Load more photos ({count} more)",
+    "loadMore": "Load more",
+    "galleryCredit": "{count} photos · Photos by Construction Owners",
+    "close": "Close",
+    "photo": "Photo",
+    "photoOf": "Photo {n} of {total}",
+    "credit": "Construction Owners",
+    "previous": "Previous",
+    "prev": "← Prev",
+    "nextLabel": "Next",
+    "next": "Next →"
+  },
+  "alerts": {
+    "title": "Get updates about this event",
+    "body": "We’ll email you if the dates, venue or registration details change. Email only, and you can turn it off anytime.",
+    "bodyPartner": "We’ll email you if the dates, venue or registration details change, plus new stories, interviews and photos from our coverage. Email only, and you can turn it off anytime.",
+    "subscribed": "✓ You’re subscribed to updates for this event.",
+    "subscribedToast": "You’re subscribed. We’ll email you about changes.",
+    "offToast": "Alerts turned off for this event.",
+    "turnOff": "Turn off alerts",
+    "honeypot": "Website",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@company.com",
+    "subscribe": "Subscribe",
+    "invalidEmail": "Enter a valid email, like name@company.com.",
+    "consent": "Yes, email me updates about Canadian construction events. Unsubscribe any time."
+  },
+  "visitor": {
+    "failed": "Something went wrong. Please try again.",
+    "alreadyGoing": "You’re already going with {email}",
+    "added": "Added {name} to My events",
+    "anotherEmail": "another email",
+    "addedBack": "Added back to your events.",
+    "removed": "Removed from your events",
+    "undo": "Undo",
+    "forgotten": "This device is forgotten. Your RSVPs are kept."
+  },
+  "profile": {
+    "honeypot": "Website",
+    "title": "Tell us who you are",
+    "subGoing": "Event emails go to the address you enter here.",
+    "subOnce": "You only need to do this once.",
+    "fullName": "Full name",
+    "email": "Work email",
+    "notYou": "Not you? Use a different email",
+    "company": "Company",
+    "role": "Your role",
+    "chooseOne": "Choose one",
+    "fieldEmployees": "Field employees",
+    "mainSegment": "Main segment",
+    "optIn": "Send me updates about the events I pick",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "roles": {
+      "owner": "Owner or CEO",
+      "cfo": "CFO or controller",
+      "ops": "Operations or field leader",
+      "hr": "Payroll or HR",
+      "pm": "Project manager",
+      "vendor": "Vendor or partner",
+      "other": "Other"
+    },
+    "sizes": {
+      "none": "Prefer not to say",
+      "s1": "1–24",
+      "s2": "25–99",
+      "s3": "100–249",
+      "s4": "250–999",
+      "s5": "1,000+"
+    }
+  },
+  "remove": {
+    "chooseEmail": "Choose which email to remove.",
+    "chooseReason": "Choose a reason.",
+    "title": "Remove “{name}” from My events?",
+    "whichEmail": "Which email?",
+    "why": "Why are you removing it?",
+    "reasons": {
+      "not-attending": "I’m no longer attending",
+      "dates": "The dates don’t work for me",
+      "travel": "Travel cost or distance",
+      "mistake": "I added it by mistake",
+      "prefer-not": "Prefer not to say",
+      "other": "Other"
+    },
+    "other": "Tell us briefly (optional)",
+    "noteEmail": "{email} will stop getting reminders and updates for this event.",
+    "note": "You’ll stop getting reminders and updates for this event.",
+    "keep": "Keep it",
+    "removing": "Removing…",
+    "remove": "Remove"
+  },
+  "downloads": {
+    "downloading": "Your planning guide is downloading.",
+    "failed": "We couldn’t create the guide. Please try again.",
+    "unavailable": "Downloads aren’t available here. Open this page in a browser to save the guide."
+  },
+  "mine": {
+    "forget": "Forget this device",
+    "title": "My 2027 events",
+    "emptyLead": "You haven’t marked any events yet.",
+    "emptyBody": "Start with the <top10>top 10 must-attend events</top10> or <all>browse them all</all>, and select “I’m going” on the ones you plan to attend.",
+    "emptyBodyNoTop10": "Start with the top 10 or <all>browse them all</all>, and select “I’m going” on the ones you plan to attend.",
+    "count": "{count, plural, one {# event on your list.} other {# events on your list.}}",
+    "countNamed": "{count, plural, one {# event on your list, {name}.} other {# events on your list, {name}.}}",
+    "icsToast": "Calendar file downloading",
+    "ics": "Add to my calendar (.ics)",
+    "filterLabel": "Show events for",
+    "allEmails": "All emails",
+    "siteTag": {
+      "us": "US",
+      "ca": "Canada"
+    }
+  },
+  "browser": {
+    "searchPlaceholder": "Search by event, city or organizer",
+    "search": "Search",
+    "segment": "Segment",
+    "allSegments": "All segments",
+    "state": "State or province",
+    "allStates": "All states and provinces",
+    "month": "Month",
+    "anyMonth": "Any month",
+    "onlyMine": "Only my events",
+    "showingAll": "{count, plural, one {Showing all # event} other {Showing all # events}}",
+    "showing": "{count, plural, one {Showing # event} other {Showing # events}}",
+    "clear": "Clear filters"
+  },
+  "banner": {
+    "sponsored": "Sponsored",
+    "banner": "Banner",
+    "learnMore": "Learn more"
+  },
+  "header": {
+    "explore": "Explore",
+    "allEvents": "All events",
+    "calendar": "Calendar",
+    "myEvents": "My events",
+    "menu": "Menu",
+    "mainNav": "Main",
+    "homeLabel": "Construction Owners Events 2027, home",
+    "events2027": "Events 2027"
+  },
+  "switcher": {
+    "label": "Country site",
+    "us": {
+      "short": "US",
+      "title": "United States site",
+      "lang": "en-US"
+    },
+    "ca": {
+      "short": "CA",
+      "title": "Canada site",
+      "lang": "en-CA"
+    }
+  },
+  "geo": {
+    "label": "Country site suggestion",
+    "close": "Close",
+    "us": {
+      "question": "Visiting from the US?",
+      "link": "View the US site"
+    },
+    "ca": {
+      "question": "Visiting from Canada?",
+      "link": "View the Canada site"
+    }
+  },
+  "layout": {
+    "skip": "Skip to content"
+  },
+  "eventsPage": {
+    "title": "All 2027 construction events",
+    "intro": "Every event in the hub, by month. Filter by segment, state or month, or search for an association."
+  },
+  "eventPage": {
+    "to": "to",
+    "status": {
+      "ended": "This event has ended",
+      "now": "Happening now",
+      "tomorrow": "Starts tomorrow",
+      "inDays": "Starts in {days} days"
+    },
+    "organizer": "Organizer",
+    "about": "About the event",
+    "whoYoullMeet": "Who you’ll meet",
+    "atAGlance": "At a glance",
+    "glance": {
+      "eventType": "Event type",
+      "tradeFocus": "Trade focus",
+      "exhibitFloor": "Exhibit floor",
+      "laborModel": "Labor model",
+      "dateStatus": "Date status",
+      "confirmed": "Confirmed by the organizer",
+      "toConfirm": "Dates to confirm. Check with the organizer before booking travel.",
+      "toBeAnnounced": "To be announced. Check with the organizer before booking travel.",
+      "mediaPartner": "Media partner"
+    },
+    "featuredIn": "Featured in",
+    "eventsIn": "Events in {place}",
+    "moreEvents": "More {segment} events",
+    "datesTba": "Dates to be announced",
+    "checkBackSoon": "Check back soon"
+  },
+  "listing": {
+    "segmentTitle": "{segment} events in 2027",
+    "segmentCount": "{count, plural, one {# event} other {# events}} on the calendar.",
+    "stateTitle": "Construction events in {place}, 2027",
+    "stateLead": "{count, plural, one {# event} other {# events}} in {place} this year.",
+    "stateLeadCities": "{count, plural, one {# event} other {# events}} in {place} this year, in {cities}.",
+    "cityTitle": "{city} construction events and trade shows, 2027",
+    "cityLead": "{count, plural, one {# construction event} other {# construction events}} in {city}, {region} in 2027.",
+    "monthTitle": "Construction events in {month} 2027",
+    "monthLead": "{count, plural, one {# construction event starts} other {# construction events start}} in {month} 2027."
+  },
+  "notFound": {
+    "title": "We couldn’t find that page",
+    "lede": "The event or page may have moved, or the link may be mistyped. Try one of these instead.",
+    "explore": "Explore events",
+    "allEvents": "All 2027 events",
+    "calendar": "2027 calendar",
+    "top10": "Top 10 must-attend events",
+    "elsewhere": {
+      "us": "This is listed on our <link>US site</link>.",
+      "ca": "This is listed on our <link>Canada site</link>."
+    },
+    "metaTitle": "Page not found"
+  },
+  "calendar": {
+    "metaTitle": "2027 construction events calendar",
+    "title": "2027 calendar",
+    "intro": "Every event as a bar across the year, by segment. Select a bar to open the event.",
+    "tipPartner": "CO media partner",
+    "tipLocationTba": "Location TBA",
+    "legend": {
+      "confirmed": "Confirmed dates",
+      "toConfirm": "Dates to confirm",
+      "going": "You’re going",
+      "partner": "Construction Owners media partner"
+    }
+  },
+  "unsubscribe": {
+    "metaTitle": "Unsubscribe",
+    "doneTitle": "You’re unsubscribed",
+    "doneAll": "We won’t send you any more event emails. Your saved events stay in My events.",
+    "doneEvent": "We won’t email you about this event anymore.",
+    "confirmTitle": "Unsubscribe from event emails",
+    "confirmAll": "Stop all emails about the events you saved and the alerts you set up. Your saved events stay in My events.",
+    "confirmEvent": "Stop emails about this event.",
+    "button": "Unsubscribe",
+    "invalidTitle": "This link doesn’t work",
+    "invalid": "The unsubscribe link is incomplete or has expired. Use the link in your most recent email, or reply to it and we’ll take you off the list.",
+    "explore": "Explore events",
+    "myEvents": "My events"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "name": "Add your name.",
+    "email": "Add a valid work email, like name@company.com.",
+    "company": "Add your company name.",
+    "role": "Choose your role.",
+    "alertEmail": "Enter a valid email, like name@company.com.",
+    "consent": "Tick the box to agree to these emails.",
+    "reason": "Choose a reason.",
+    "noteTooLong": "Keep it under {max} characters.",
+    "eventGone": "This event is no longer available.",
+    "needProfile": "Tell us who you are first.",
+    "chooseEmail": "Choose which email to remove."
+  },
+  "emails": {
+    "reasonAttendee": "You get this email because you said you’re going to this event.",
+    "reasonSubscriber": "You get this email because you asked for updates about this event.",
+    "confirmation": {
+      "subject": "You’re going to {name}",
+      "thanks": "Thanks. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
+      "thanksNamed": "Thanks, {first}. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
+      "guide": "Download the free planning guide from the event page before you book travel."
+    },
+    "subscribe": {
+      "subject": "Alerts are on for {name}",
+      "body": "We’ll email you if the dates, venue or registration details change, and remind you before it starts. You can turn alerts off anytime."
+    },
+    "reminder": {
+      "subject14": "{name} starts in two weeks",
+      "subject2": "{name} starts in two days",
+      "body14": "Now is a good time to lock in your hotel, pick your sessions and set meetings with the people you want to see.",
+      "body2": "Last check before you travel: confirm your registration, your hotel and the meetings on your list."
+    },
+    "update": {
+      "subject": "{title}: {name}",
+      "titles": {
+        "cancelled": "Cancelled",
+        "confirmed": "Dates confirmed",
+        "dates": "Date change",
+        "location": "Location update"
+      },
+      "labels": {
+        "status": "Status",
+        "dates": "Dates",
+        "confirmed": "Dates confirmed",
+        "location": "Location"
+      },
+      "statusCancelled": "Cancelled",
+      "cancelledBody": "The organizer has cancelled this event. If you booked travel, check the organizer’s site for refund details.",
+      "updatedBody": "The organizer has updated this event. Here’s what changed:",
+      "cityTba": "To be announced"
+    },
+    "layout": {
+      "officialSite": "Official site",
+      "addToCalendar": "Add to calendar",
+      "eventPage": "Event page",
+      "myEvents": "View my events",
+      "unsubscribe": "Unsubscribe",
+      "brand": "Construction Owners Events 2027",
+      "logoAlt": "Construction Owners",
+      "cancelledWas": "Cancelled (was {dates})",
+      "datesToConfirm": "Dates to confirm: check with the organizer before booking travel.",
+      "inCanada": "{place}, Canada",
+      "datesTba": "Dates to be announced",
+      "datesTbaNote": "Dates to be announced ({note})",
+      "locationTba": "Location to be announced"
+    }
+  },
+  "og": {
+    "brandTop": "Construction Owners",
+    "brandBottom": "Events 2027",
+    "canadaTag": "Canada",
+    "inCanada": "{place}, Canada"
+  }
+}

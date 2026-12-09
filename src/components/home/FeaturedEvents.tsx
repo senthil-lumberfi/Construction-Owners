@@ -5,21 +5,23 @@
  * One card is full width; two or more sit in two columns (`.feat-grid.multi`).
  */
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 
 import { GoingButton } from '@/components/GoingButton'
 import { UiIcon } from '@/components/icons'
 import { Poster } from '@/components/Poster'
 import { range, whenText } from '@/lib/dates'
 import { isPartner, place } from '@/lib/format'
-import { routes } from '@/lib/routes'
+import { useLang, useRoutes } from '@/lib/use-routes'
 import type { Event, HomeData } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
 
-const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
-
 function FeaturedCard({ event: e }: { event: Event }) {
+  const t = useTranslations('featured')
+  const routes = useRoutes()
+  const lang = useLang()
   const href = routes.event(e.slug)
   const partner = isPartner(e)
   const blurb = (partner && e.hubBlurb) || e.about
@@ -28,25 +30,25 @@ function FeaturedCard({ event: e }: { event: Event }) {
         {
           id: 'hub-news',
           icon: 'news' as const,
-          label: 'News feed',
+          label: t('newsTile'),
           n: e.news.length,
-          count: n(e.news.length, 'story', 'stories'),
+          count: t('stories', { count: e.news.length }),
         },
         {
           id: 'hub-floor',
           icon: 'video' as const,
-          label: 'From the event floor',
+          label: t('floorTile'),
           n: e.videos.length,
-          count: n(e.videos.length, 'interview'),
+          count: t('interviews', { count: e.videos.length }),
         },
         {
           id: 'hub-gallery',
           icon: 'photo' as const,
-          label: 'Media gallery',
+          label: t('galleryTile'),
           n: e.gallery.length,
-          count: n(e.gallery.length, 'photo'),
+          count: t('photos', { count: e.gallery.length }),
         },
-      ].filter((t) => t.n > 0)
+      ].filter((tile) => tile.n > 0)
     : []
   return (
     <article className="feat-card">
@@ -56,7 +58,7 @@ function FeaturedCard({ event: e }: { event: Event }) {
       <div className="feat-body">
         <span className="kicker">
           <UiIcon name={partner ? 'mic' : 'star'} />
-          {partner ? 'Official media partner' : 'Featured event'}
+          {partner ? t('partnerKicker') : t('featuredKicker')}
         </span>
         <h3 className="display">
           <Link href={href} style={{ textDecoration: 'none' }}>
@@ -66,7 +68,7 @@ function FeaturedCard({ event: e }: { event: Event }) {
         <div className="feat-meta">
           <span>
             <UiIcon name="cal" />
-            {whenText(e, range)}
+            {whenText(e, (d) => range(d, lang))}
           </span>
           <span>
             <UiIcon name="pin" />
@@ -85,14 +87,14 @@ function FeaturedCard({ event: e }: { event: Event }) {
         {/* Only the hub sections that have something in them (as on the event page). */}
         {tiles.length ? (
           <div className="hub-tiles">
-            {tiles.map((t) => (
-              <Link key={t.id} className="hub-tile" href={`${href}#${t.id}`}>
+            {tiles.map((tile) => (
+              <Link key={tile.id} className="hub-tile" href={`${href}#${tile.id}`}>
                 <span className="ic">
-                  <UiIcon name={t.icon} />
+                  <UiIcon name={tile.icon} />
                 </span>
                 <span>
-                  <b>{t.label}</b>
-                  <small>{t.count}</small>
+                  <b>{tile.label}</b>
+                  <small>{tile.count}</small>
                 </span>
               </Link>
             ))}
@@ -100,7 +102,7 @@ function FeaturedCard({ event: e }: { event: Event }) {
         ) : null}
         <div className="feat-actions">
           <Link className="btn pri" href={href}>
-            {partner ? 'Open the event hub' : 'View event'}
+            {partner ? t('openHub') : t('viewEvent')}
           </Link>
           <GoingButton eventId={e.id} eventName={e.name} small={false} secondary />
         </div>

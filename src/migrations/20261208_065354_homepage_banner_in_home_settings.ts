@@ -53,6 +53,19 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     CREATE INDEX "home_settings_homepage_banner_homepage_banner_desktop_im_idx" ON "home_settings" USING btree ("homepage_banner_desktop_image_id");
     CREATE INDEX "home_settings_homepage_banner_homepage_banner_mobile_ima_idx" ON "home_settings" USING btree ("homepage_banner_mobile_image_id");`)
 
+  // Localization branch: when this runs after the US / Canada migrations (the
+  // localization database only), the banner wording is in banners_locales and the US
+  // text is copied from there. On main's schema the copy is exactly as before.
+  const mainSchema = (await db.execute(sql`
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'banners' AND column_name = 'headline'`)) as unknown as {
+    rows: unknown[]
+  }
+  const lumber = mainSchema.rows.length
+    ? sql`(SELECT * FROM "banners" WHERE "name" = 'Lumber' ORDER BY "id" LIMIT 1)`
+    : sql`(SELECT b.*, l."alt", l."wordmark", l."headline", l."body", l."button_label", l."link_url"
+        FROM "banners" b LEFT JOIN "banners_locales" l ON l."_parent_id" = b."id" AND l."_locale" = 'us'
+        WHERE b."name" = 'Lumber' ORDER BY b."id" LIMIT 1)`
   await db.execute(sql`
     UPDATE "home_settings" SET
       "homepage_banner_mode" = 'custom',
@@ -69,7 +82,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
       "homepage_banner_new_tab" = b."new_tab",
       "homepage_banner_show_label" = b."show_label",
       "homepage_banner_fallback_outside_dates" = false
-    FROM (SELECT * FROM "banners" WHERE "name" = 'Lumber' ORDER BY "id" LIMIT 1) AS b;`)
+    FROM ${lumber} AS b;`)
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {

@@ -16,6 +16,7 @@ import type {
 import { MAX_WEIGHT, MIN_WEIGHT } from '@/lib/banners'
 import { hasContent } from '@/lib/hasContent'
 import { GROUP, anyone, revalidateAfterChange, revalidateAfterDelete, staffOnly } from './shared'
+import { availability, localize } from './localize'
 
 type Sib = { kind?: 'image' | 'text' } & Record<string, unknown>
 /** Admin condition: (document data, sibling data). */
@@ -49,11 +50,26 @@ const endAfterStart: DateFieldValidation = (value, { siblingData }) => {
     : 'The end date is before the start date.'
 }
 
+/** The admin list columns of Banners. */
+const BANNER_COLUMNS = [
+  'name',
+  'kind',
+  'availableIn',
+  'active',
+  'weight',
+  'startDate',
+  'endDate',
+  'sponsor',
+]
+
 const dayOnly = { date: { pickerAppearance: 'dayOnly' as const } }
 
 /**
  * The fields of a banner, shared by Banners (site-wide) and the homepage banner in Home
  * settings: same layout, checks and defaults. Only the image fields are named per use.
+ * US / Canada: a Banner has "Available in" and Canada wording (alt text, text-ad text,
+ * link); the homepage banner is per country as a whole (every field, so Canada can
+ * have its own banner), each empty Canada field inheriting the US one.
  */
 export function bannerFields(opts: {
   /** The full-width image (required for image banners). */
@@ -93,22 +109,27 @@ export function bannerFields(opts: {
   const end: DateFieldValidation = (value, args) =>
     skip(args.siblingData) ? true : endAfterStart(value, args)
 
-  const sponsor: Field = {
+  const collection = opts.layout === 'collection'
+  const side = collection ? { position: 'sidebar' as const } : {}
+  // Per locale: the wording always; every other field only in the embedded (homepage)
+  // banner, so a country can have a banner of its own. Banners keep their schema.
+  const text = localize
+  const own = <T extends Field>(f: T): T => (collection ? f : localize(f))
+
+  const sponsor: Field = own({
     name: 'sponsor',
     type: 'relationship',
     relationTo: 'sponsors',
     admin: { condition: used, width: '40%' },
-  }
-  const collection = opts.layout === 'collection'
-  const side = collection ? { position: 'sidebar' as const } : {}
+  })
   const dates: Field[] = [
-    { name: 'startDate', type: 'date', admin: { condition: used, ...side, ...dayOnly } },
-    {
+    own({ name: 'startDate', type: 'date', admin: { condition: used, ...side, ...dayOnly } }),
+    own({
       name: 'endDate',
       type: 'date',
       validate: end,
       admin: { condition: used, ...side, ...dayOnly },
-    },
+    }),
   ]
 
   return [
@@ -121,7 +142,7 @@ export function bannerFields(opts: {
           ],
         }
       : sponsor,
-    {
+    own({
       name: 'kind',
       type: 'radio',
       required: true,
@@ -131,74 +152,80 @@ export function bannerFields(opts: {
         { label: 'Text ad', value: 'text' },
       ],
       admin: { condition: used, layout: 'horizontal' },
-    },
+    }),
     // Image banner
     {
       type: 'row',
       admin: { condition: both(isImage) },
       fields: [
-        {
+        own({
           name: opts.wide,
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
           validate: requiredForImage,
           admin: { condition: both(isImage), width: '50%' },
-        },
-        {
+        }),
+        own({
           name: opts.narrow,
           type: 'upload',
           relationTo: 'media',
           filterOptions: { mimeType: { contains: 'image' } },
           admin: { condition: both(isImage), width: '50%' },
-        },
+        }),
       ],
     },
-    { name: 'alt', type: 'text', validate: altForImage, admin: { condition: both(isImage) } },
+    text({ name: 'alt', type: 'text', validate: altForImage, admin: { condition: both(isImage) } }),
     // Text ad (the design's cream card)
     {
       type: 'row',
       admin: { condition: both(isText) },
       fields: [
-        {
+        text({
           name: 'wordmark',
           type: 'text',
           maxLength: 14,
           admin: { condition: both(isText), width: '35%' },
-        },
-        {
+        }),
+        text({
           name: 'headline',
           type: 'text',
           validate: headlineForText,
           admin: { condition: both(isText), width: '65%' },
-        },
+        }),
       ],
     },
-    { name: 'body', type: 'textarea', admin: { condition: both(isText) } },
-    {
+    text({ name: 'body', type: 'textarea', admin: { condition: both(isText) } }),
+    text({
       name: 'buttonLabel',
       type: 'text',
       maxLength: 24,
       admin: { condition: both(isText) },
-    },
+    }),
     // Link
     {
       type: 'row',
       admin: { condition: used },
       fields: [
-        { name: 'linkUrl', type: 'text', validate: link, admin: { condition: used, width: '70%' } },
-        {
+        text({
+          name: 'linkUrl',
+          type: 'text',
+          validate: link,
+          admin: { condition: used, width: '70%' },
+        }),
+        own({
           name: 'newTab',
           type: 'checkbox',
           defaultValue: false,
           admin: { condition: used, width: '30%', style: { alignSelf: 'center' } },
-        },
+        }),
       ],
     },
-    { name: 'showLabel', type: 'checkbox', defaultValue: true, admin: { condition: used } },
+    own({ name: 'showLabel', type: 'checkbox', defaultValue: true, admin: { condition: used } }),
     ...(collection
       ? ([
-          // Sidebar: on/off, schedule, weight
+          // Sidebar: countries, on/off, schedule, weight
+          ...availability(),
           { name: 'active', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
           ...dates,
           {
@@ -223,7 +250,7 @@ export const Banners: CollectionConfig = {
   admin: {
     group: GROUP.marketing,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate', 'sponsor'],
+    defaultColumns: BANNER_COLUMNS,
   },
   defaultSort: 'name',
   fields: bannerFields({

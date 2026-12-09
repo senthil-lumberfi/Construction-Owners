@@ -4,6 +4,7 @@
  * Shared component.
  */
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { UiIcon } from '@/components/icons'
@@ -30,10 +31,11 @@ export function SegmentChip({ segment }: { segment: Pick<Segment, 'label' | 'col
 
 /** Design `mpChip()`. */
 export function PartnerChip() {
+  const t = useTranslations('event')
   return (
     <span className="chip partner">
       <UiIcon name="mic" />
-      Construction Owners media partner
+      {t('partnerChip')}
     </span>
   )
 }
@@ -43,16 +45,17 @@ export function PartnerChip() {
  * order). `allSegments` (event page) shows every segment, main first; lists show the main one.
  */
 export function EventChips({ event, allSegments }: { event: Event; allSegments?: boolean }) {
+  const t = useTranslations('event')
   return (
     <>
       {(allSegments ? event.segments : [event.segment]).map((s) => (
         <SegmentChip key={s.id} segment={s} />
       ))}
       {hasContent(event.format) ? <span className="chip">{event.format}</span> : null}
-      {event.status === 'cancelled' ? <span className="chip cancel">Cancelled</span> : null}
+      {event.status === 'cancelled' ? <span className="chip cancel">{t('cancelled')}</span> : null}
       {/* Undated events already say "Dates to be announced". */}
       {event.datesConfirmed || !isDated(event) ? null : (
-        <span className="chip">Dates to confirm</span>
+        <span className="chip">{t('datesToConfirm')}</span>
       )}
       {event.partnerType === 'partner' ? <PartnerChip /> : null}
     </>

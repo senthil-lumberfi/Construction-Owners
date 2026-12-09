@@ -7,12 +7,15 @@ import {
   isAdmin,
   publishedOrStaff,
   redirectOnSlugChange,
+  rememberSlugsOnDelete,
   revalidateAfterChange,
   revalidateAfterDelete,
   slugField,
   staffOnly,
 } from './shared'
 import { prepareEventDelete } from './eventDeleteHooks'
+import { duplicateAsCanada } from './eventDuplicateCanada'
+import { availability, localize, showOnGroup, showOnSection } from './localize'
 import { captureBeforePublish, notifyOnChange } from './eventUpdateHooks'
 import { validateVideoUrl } from '@/lib/video'
 
@@ -58,7 +61,16 @@ export const Events: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'startDate', 'city', 'segments', 'partnerType', 'featured', '_status'],
+    defaultColumns: [
+      'name',
+      'startDate',
+      'city',
+      'segments',
+      'availableIn',
+      'partnerType',
+      'featured',
+      '_status',
+    ],
     listSearchableFields: ['name', 'slug', 'organizer'],
     preview: (doc) => (doc?.slug ? `/events/${doc.slug}` : null),
   },
@@ -69,7 +81,7 @@ export const Events: CollectionConfig = {
         {
           label: 'Details',
           fields: [
-            { name: 'name', type: 'text', required: true },
+            localize({ name: 'name', type: 'text', required: true }),
             {
               type: 'row',
               fields: [
@@ -89,7 +101,7 @@ export const Events: CollectionConfig = {
                 },
               ],
             },
-            { name: 'timingNote', type: 'text', admin: { condition: isUndated } },
+            localize({ name: 'timingNote', type: 'text', admin: { condition: isUndated } }),
             {
               name: 'datesConfirmed',
               type: 'checkbox',
@@ -118,10 +130,10 @@ export const Events: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'eventType', type: 'relationship', relationTo: 'event-types' },
-                { name: 'tradeFocus', type: 'text' },
+                localize({ name: 'tradeFocus', type: 'text' }),
               ],
             },
-            { name: 'audience', type: 'textarea' },
+            localize({ name: 'audience', type: 'textarea' }),
             {
               type: 'row',
               fields: [
@@ -132,8 +144,8 @@ export const Events: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'organizer', type: 'text' },
-                { name: 'expectedAttendance', type: 'text' },
+                localize({ name: 'organizer', type: 'text' }),
+                localize({ name: 'expectedAttendance', type: 'text' }),
               ],
             },
             {
@@ -147,7 +159,7 @@ export const Events: CollectionConfig = {
                 },
               ],
             },
-            { name: 'about', type: 'textarea' },
+            localize({ name: 'about', type: 'textarea' }),
             { name: 'image', type: 'upload', relationTo: 'media' },
             {
               // Replaces the auto-generated planning guide PDF when set.
@@ -162,7 +174,7 @@ export const Events: CollectionConfig = {
           label: 'Media hub',
           admin: { condition: isPartner },
           fields: [
-            { name: 'hubBlurb', label: 'Intro', type: 'textarea' },
+            localize({ name: 'hubBlurb', label: 'Intro', type: 'textarea' }),
             {
               name: 'news',
               label: 'News and updates',
@@ -177,11 +189,11 @@ export const Events: CollectionConfig = {
                       type: 'text',
                       required: true,
                     },
-                    { name: 'tag', type: 'text', required: true },
+                    localize({ name: 'tag', type: 'text', required: true }),
                   ],
                 },
-                { name: 'title', type: 'text', required: true },
-                { name: 'excerpt', type: 'textarea', required: true },
+                localize({ name: 'title', type: 'text', required: true }),
+                localize({ name: 'excerpt', type: 'textarea', required: true }),
                 { name: 'url', type: 'text' },
               ],
             },
@@ -191,11 +203,11 @@ export const Events: CollectionConfig = {
               type: 'array',
               admin: { initCollapsed: true },
               fields: [
-                { name: 'title', type: 'text', required: true },
+                localize({ name: 'title', type: 'text', required: true }),
                 {
                   type: 'row',
                   fields: [
-                    { name: 'who', type: 'text', required: true },
+                    localize({ name: 'who', type: 'text', required: true }),
                     { name: 'duration', type: 'text', required: true },
                   ],
                 },
@@ -221,7 +233,7 @@ export const Events: CollectionConfig = {
               type: 'array',
               admin: { initCollapsed: true },
               fields: [
-                { name: 'caption', type: 'text' },
+                localize({ name: 'caption', type: 'text' }),
                 { name: 'image', type: 'upload', relationTo: 'media' },
                 // Puts the photo in a large (2×2) slot; see src/lib/gallery-layout.ts.
                 { name: 'highlight', type: 'checkbox', defaultValue: false },
@@ -229,9 +241,32 @@ export const Events: CollectionConfig = {
             },
           ],
         },
+        {
+          label: 'Sections by country',
+          fields: [
+            showOnGroup([
+              showOnSection('hubTiles', 'Media hub tiles', { condition: isPartner }),
+              showOnSection('news', 'News and updates', { condition: isPartner }),
+              showOnSection('videos', 'From the floor (videos)', { condition: isPartner }),
+              showOnSection('gallery', 'Photo gallery', { condition: isPartner }),
+              showOnSection('banner', 'Sponsored banner'),
+              showOnSection('related', 'Related events'),
+            ]),
+          ],
+        },
       ],
     },
+    ...availability(),
     slugField('name'),
+    // "Duplicate as Canada event" (saved events available in the US).
+    {
+      name: 'duplicateAsCanada',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/DuplicateAsCanada#DuplicateAsCanada' },
+      },
+    },
     {
       name: 'partnerType',
       label: 'Media partner type',
@@ -278,14 +313,11 @@ export const Events: CollectionConfig = {
       },
     },
   ],
+  endpoints: [duplicateAsCanada],
   hooks: {
     beforeChange: [captureBeforePublish],
-    afterChange: [
-      revalidateAfterChange,
-      redirectOnSlugChange((s) => `/events/${s}`),
-      notifyOnChange,
-    ],
-    beforeDelete: [prepareEventDelete],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/events/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('events'), notifyOnChange],
+    beforeDelete: [prepareEventDelete, rememberSlugsOnDelete],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('events')],
   },
 }

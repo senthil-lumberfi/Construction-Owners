@@ -16,6 +16,11 @@ import type {
 } from 'payload'
 
 import { slugify } from '@/lib/format'
+import { isAvailableIn } from '@/lib/availability'
+import { docPath, type DocKind } from '@/lib/locale-paths'
+import { DEFAULT_LOCALE, LOCALE_CODES, countryOf, isLocale, type Locale } from '@/lib/locales'
+
+import { localize } from './localize'
 
 type RoleUser = { role?: string | null } | null | undefined
 
@@ -32,12 +37,18 @@ export const publishedOrStaff: Access = ({ req }) =>
 
 /**
  * Fills an empty slug from another field (e.g. name), normalizes it, and makes it
- * unique in the collection by adding -2, -3… (spec §7f).
+ * unique in the collection by adding -2, -3… (spec §7f). Slugs are per locale and
+ * unique within a locale. In a non-default locale an empty slug stays empty: Canada
+ * inherits the US slug until its own slug is typed (src/lib/locale-inherit.ts).
  */
 const formatSlug =
   (from: string): FieldHook =>
   async ({ value, data, originalDoc, collection, req }) => {
-    const source = data?.[from] ?? originalDoc?.[from]
+    const own = data?.[from]
+    const typed = typeof value === 'string' && value.trim()
+    const defaultLocale = !req.locale || req.locale === DEFAULT_LOCALE || req.locale === 'all'
+    if (!defaultLocale && !typed) return value
+    const source = own ?? originalDoc?.[from]
     const base =
       typeof value === 'string' && value.trim()
         ? slugify(value)
@@ -67,7 +78,7 @@ const formatSlug =
  * on save an empty slug is generated, and duplicates get -2, -3….
  */
 export function slugField(from = 'name'): Field {
-  return {
+  return localize({
     name: 'slug',
     type: 'text',
     required: true,
@@ -80,7 +91,7 @@ export function slugField(from = 'name'): Field {
       },
     },
     hooks: { beforeValidate: [formatSlug(from)] },
-  }
+  })
 }
 
 /** A delete that would break other content: shown to the editor as-is (not "Something went wrong"). */
@@ -170,18 +181,61 @@ export function blockDeleteWhileUsed(
   }
 }
 
+const slugsKey = (collection: string, id: number | string) =>
+  `slugsBeforeDelete:${collection}:${id}`
+
+/**
+ * Before a delete, remember the document's slug in every locale: the delete itself
+ * only sees the slug of the locale it runs in, and a Canada slug of its own would
+ * otherwise keep its redirects (see cleanRedirectsOnDelete).
+ */
+export const rememberSlugsOnDelete: CollectionBeforeDeleteHook = async ({
+  id,
+  req,
+  collection,
+}) => {
+  const doc = await req.payload
+    .findByID({
+      collection: collection.slug as CollectionSlug,
+      id,
+      locale: 'all',
+      depth: 0,
+      req,
+    })
+    .catch(() => null)
+  const slug = (doc as { slug?: unknown } | null)?.slug
+  if (slug && typeof slug === 'object') req.context[slugsKey(collection.slug, id)] = slug
+}
+
+/** The page's path in each locale: its own slug there, or the US slug it falls back to. */
+export function pathsPerLocale(
+  kind: DocKind,
+  slugs: Partial<Record<Locale, string | null | undefined>>,
+): string[] {
+  return LOCALE_CODES.flatMap((l) => {
+    const slug = slugs[l] || slugs[DEFAULT_LOCALE]
+    return slug ? [docPath(kind, slug, l)] : []
+  })
+}
+
 /**
  * After a delete, drop redirects that lead to the deleted page (they would 404),
- * whether they point at its address or at the document itself.
+ * whether they point at its address in any locale or at the document itself.
  */
-export function cleanRedirectsOnDelete(
-  pathFor: (slug: string) => string,
-): CollectionAfterDeleteHook {
-  return async ({ doc, req, collection }) => {
-    if (doc?.slug) {
+export function cleanRedirectsOnDelete(kind: DocKind): CollectionAfterDeleteHook {
+  return async ({ id, doc, req, collection }) => {
+    const remembered = req.context[slugsKey(collection.slug, id)] as
+      Partial<Record<Locale, string | null>> | undefined
+    // Without remembered slugs (the lookup failed): the slug the delete saw, as before.
+    const paths = remembered
+      ? pathsPerLocale(kind, remembered)
+      : doc?.slug
+        ? LOCALE_CODES.map((l) => docPath(kind, doc.slug, l))
+        : []
+    if (paths.length) {
       await req.payload.delete({
         collection: 'redirects',
-        where: { 'to.url': { equals: pathFor(doc.slug) } },
+        where: { 'to.url': { in: paths } },
         req,
       })
     }
@@ -217,8 +271,9 @@ export async function revalidateSite() {
   try {
     const { revalidatePath } = await import('next/cache')
     revalidatePath('/', 'layout')
-    // Route handlers sit outside the layouts: the banner list the spots fetch.
+    // Route handlers sit outside the layouts: the banner lists the spots fetch (per site).
     revalidatePath('/api/banner-rotation')
+    for (const locale of LOCALE_CODES) revalidatePath(`/api/banner-rotation/${locale}`)
   } catch {
     // Not running inside Next.js (seed script / migrations).
   }
@@ -234,40 +289,76 @@ export const revalidateAfterDelete: CollectionAfterDeleteHook = async ({ doc, re
   return doc
 }
 
+/** Adds (or repoints) a 301 from `from` to `to`, avoiding chains and loops. */
+async function upsertRedirect(req: PayloadRequest, from: string, to: string) {
+  const existing = await req.payload.find({
+    collection: 'redirects',
+    where: { from: { equals: from } },
+    limit: 1,
+    depth: 0,
+    req,
+  })
+  const data = { from, to: { type: 'custom' as const, url: to }, type: '301' as const }
+  if (existing.docs[0]) {
+    await req.payload.update({ collection: 'redirects', id: existing.docs[0].id, data, req })
+  } else {
+    await req.payload.create({ collection: 'redirects', data, req })
+  }
+  // Point older redirects that led to the old path at the new one, avoiding chains.
+  await req.payload.update({
+    collection: 'redirects',
+    where: { 'to.url': { equals: from } },
+    data: { to: { type: 'custom', url: to } },
+    req,
+  })
+  // The page lives at the new path again (e.g. a slug changed back): drop any
+  // redirect away from it, which would otherwise loop.
+  await req.payload.delete({ collection: 'redirects', where: { from: { equals: to } }, req })
+}
+
 /**
- * On slug change, add a 301 from the old public path to the new one (spec §7f).
- * `pathFor` maps a slug to the public path, e.g. (s) => `/events/${s}`.
+ * On slug change, add a 301 from the old public path to the new one (spec §7f),
+ * for the locale being edited only (e.g. /ca/events/old → /ca/events/new). When the
+ * default (US) slug changes, locales that show it by fallback (no slug of their own)
+ * get the same move under their own prefix.
  */
-export function redirectOnSlugChange(pathFor: (slug: string) => string): CollectionAfterChangeHook {
-  return async ({ doc, previousDoc, operation, req }) => {
-    if (operation !== 'update' || !previousDoc?.slug || previousDoc.slug === doc.slug) return doc
+export function redirectOnSlugChange(kind: DocKind): CollectionAfterChangeHook {
+  return async ({ doc, previousDoc, operation, req, collection }) => {
+    if (operation !== 'update' || !doc.slug) return doc
     // Draft saves don't change the public URL; the redirect is added on publish.
     if (doc._status === 'draft') return doc
-    const from = pathFor(previousDoc.slug)
-    const to = pathFor(doc.slug)
-    const existing = await req.payload.find({
-      collection: 'redirects',
-      where: { from: { equals: from } },
-      limit: 1,
-      depth: 0,
-      req,
-    })
-    const data = { from, to: { type: 'custom' as const, url: to }, type: '301' as const }
-    if (existing.docs[0]) {
-      await req.payload.update({ collection: 'redirects', id: existing.docs[0].id, data, req })
-    } else {
-      await req.payload.create({ collection: 'redirects', data, req })
+    const locale = isLocale(req.locale) ? req.locale : DEFAULT_LOCALE
+    // A locale without its own slug was served at the US slug (fallback).
+    let previousSlug: string | null | undefined = previousDoc?.slug
+    if (!previousSlug && locale !== DEFAULT_LOCALE) {
+      const us = await req.payload.findByID({
+        collection: collection.slug as CollectionSlug,
+        id: doc.id,
+        locale: DEFAULT_LOCALE,
+        depth: 0,
+        req,
+      })
+      previousSlug = (us as { slug?: string | null }).slug
     }
-    // Point older redirects that led to the old path at the new one, avoiding chains.
-    await req.payload.update({
-      collection: 'redirects',
-      where: { 'to.url': { equals: from } },
-      data: { to: { type: 'custom', url: to } },
-      req,
-    })
-    // The page lives at the new path again (e.g. a slug changed back): drop any
-    // redirect away from it, which would otherwise loop.
-    await req.payload.delete({ collection: 'redirects', where: { from: { equals: to } }, req })
+    if (!previousSlug || previousSlug === doc.slug) return doc
+    const moves: Locale[] = [locale]
+    if (locale === DEFAULT_LOCALE) {
+      for (const other of LOCALE_CODES.filter((l) => l !== DEFAULT_LOCALE)) {
+        if (!isAvailableIn(doc.availableIn, countryOf(other))) continue
+        const own = await req.payload.findByID({
+          collection: collection.slug as CollectionSlug,
+          id: doc.id,
+          locale: other,
+          fallbackLocale: false,
+          depth: 0,
+          req,
+        })
+        if (!(own as { slug?: string | null }).slug) moves.push(other)
+      }
+    }
+    for (const l of moves) {
+      await upsertRedirect(req, docPath(kind, previousSlug, l), docPath(kind, doc.slug, l))
+    }
     return doc
   }
 }

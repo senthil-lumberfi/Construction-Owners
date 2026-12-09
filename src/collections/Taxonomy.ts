@@ -7,11 +7,13 @@ import {
   blockDeleteWhileUsed,
   cleanRedirectsOnDelete,
   redirectOnSlugChange,
+  rememberSlugsOnDelete,
   revalidateAfterChange,
   revalidateAfterDelete,
   slugField,
   staffOnly,
 } from './shared'
+import { availability, localize } from './localize'
 
 /** Keys of the ported segment icons (src/components/icons). */
 export const SEGMENT_ICONS = [
@@ -44,12 +46,12 @@ export const Segments: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'label',
-    defaultColumns: ['label', 'slug', 'color', 'sortOrder'],
+    defaultColumns: ['label', 'slug', 'availableIn', 'color', 'sortOrder'],
   },
   fields: [
-    { name: 'label', type: 'text', required: true },
+    localize({ name: 'label', type: 'text', required: true }),
     slugField('label'),
-    { name: 'description', type: 'textarea' },
+    localize({ name: 'description', type: 'textarea' }),
     {
       type: 'row',
       fields: [
@@ -76,6 +78,7 @@ export const Segments: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
     },
+    ...availability(),
     {
       name: 'showOnHomepage',
       type: 'checkbox',
@@ -83,7 +86,7 @@ export const Segments: CollectionConfig = {
     },
   ],
   hooks: {
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/segments/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('segments')],
     beforeDelete: [
       blockDeleteWhileUsed(
         'This segment',
@@ -93,8 +96,9 @@ export const Segments: CollectionConfig = {
         ],
         'Move them to another segment, or remove it from those guide filters, first.',
       ),
+      rememberSlugsOnDelete,
     ],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/segments/${s}`)],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('segments')],
   },
 }
 
@@ -109,7 +113,7 @@ export const EventTypes: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug'],
   },
-  fields: [{ name: 'name', type: 'text', required: true }, slugField('name')],
+  fields: [localize({ name: 'name', type: 'text', required: true }), slugField('name')],
   hooks: {
     afterChange: [revalidateAfterChange],
     beforeDelete: [
@@ -131,13 +135,13 @@ export const Regions: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'code', 'country', 'slug'],
+    defaultColumns: ['name', 'code', 'country', 'availableIn', 'slug'],
   },
   fields: [
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', required: true },
+        localize({ name: 'name', type: 'text', required: true }),
         { name: 'code', type: 'text', required: true },
         {
           name: 'country',
@@ -152,10 +156,11 @@ export const Regions: CollectionConfig = {
       ],
     },
     slugField('name'),
+    ...availability(),
   ],
   indexes: [{ fields: ['country', 'code'], unique: true }],
   hooks: {
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/states/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('regions')],
     beforeDelete: [
       blockDeleteWhileUsed(
         'This state',
@@ -166,8 +171,9 @@ export const Regions: CollectionConfig = {
         ],
         'Move them to another state, or remove it from those guide filters, first.',
       ),
+      rememberSlugsOnDelete,
     ],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/states/${s}`)],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('regions')],
   },
 }
 
@@ -179,23 +185,25 @@ export const Cities: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'region', 'slug'],
+    defaultColumns: ['name', 'region', 'availableIn', 'slug'],
   },
   fields: [
-    { name: 'name', type: 'text', required: true },
+    localize({ name: 'name', type: 'text', required: true }),
     slugField('name'),
     { name: 'region', type: 'relationship', relationTo: 'regions', required: true },
-    { name: 'tip', type: 'textarea' },
+    localize({ name: 'tip', type: 'textarea' }),
+    ...availability(),
   ],
   hooks: {
-    afterChange: [revalidateAfterChange, redirectOnSlugChange((s) => `/cities/${s}`)],
+    afterChange: [revalidateAfterChange, redirectOnSlugChange('cities')],
     beforeDelete: [
       blockDeleteWhileUsed(
         'This city',
         [{ collection: 'events', field: 'city', label: 'event' }],
         'Move them to another city first.',
       ),
+      rememberSlugsOnDelete,
     ],
-    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete((s) => `/cities/${s}`)],
+    afterDelete: [revalidateAfterDelete, cleanRedirectsOnDelete('cities')],
   },
 }

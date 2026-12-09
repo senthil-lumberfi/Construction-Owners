@@ -2,6 +2,7 @@
 import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 import { bannerFields } from '@/collections/Banners'
+import { localize, showOnGroup, showOnSection } from '@/collections/localize'
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
 import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
 import {
@@ -31,8 +32,8 @@ function copyGroup(name: string, defaults: Record<string, string>, long: string[
     type: 'group',
     fields: Object.entries(defaults).map(([key, value]): Field =>
       long.includes(key)
-        ? { name: key, type: 'textarea', defaultValue: value }
-        : { name: key, type: 'text', defaultValue: value },
+        ? { name: key, type: 'textarea', localized: true, defaultValue: value }
+        : { name: key, type: 'text', localized: true, defaultValue: value },
     ),
   }
 }
@@ -46,17 +47,20 @@ export const HomeSettings: GlobalConfig = {
     {
       type: 'row',
       fields: [
-        {
+        // Per country: Canada can pick its own; empty falls back to the US pick.
+        localize({
           name: 'heroEvent',
           label: 'Hero event',
           type: 'relationship',
           relationTo: 'events',
           filterOptions: { _status: { equals: 'published' } },
-        },
-        { name: 'heroBadge', type: 'text', defaultValue: 'Most anticipated' },
+          // The warning under it mentions the Canada hero fallback (link-availability).
+          custom: { linkWarning: { hero: true } },
+        }),
+        localize({ name: 'heroBadge', type: 'text', defaultValue: 'Most anticipated' }),
       ],
     },
-    {
+    localize({
       name: 'quickLinks',
       type: 'array',
       fields: [
@@ -70,29 +74,42 @@ export const HomeSettings: GlobalConfig = {
               required: true,
               validate: (v: string | null | undefined) =>
                 (v ?? '').startsWith('/') || 'Use an internal path starting with /',
+              // Warns when the page isn't on the site being edited (left out there).
+              admin: {
+                components: {
+                  afterInput: [
+                    {
+                      path: '/components/admin/LinkAvailability#LinkAvailability',
+                      clientProps: { mode: 'path' },
+                    },
+                  ],
+                },
+              },
             },
           ],
         },
       ],
-    },
-    {
+    }),
+    localize({
       name: 'featuredCities',
       type: 'relationship',
       relationTo: 'cities',
       hasMany: true,
-    },
-    {
+    }),
+    localize({
       name: 'footerStates',
       type: 'relationship',
       relationTo: 'regions',
       hasMany: true,
-    },
+    }),
     // The homepage's banner spot (after "Coming up next"): src/components/banners.
+    // Per country, field by field: Canada can choose its own mode and banner; each
+    // field it leaves empty inherits the US one.
     {
       name: 'homepageBanner',
       type: 'group',
       fields: [
-        {
+        localize({
           name: 'mode',
           type: 'radio',
           required: true,
@@ -103,7 +120,7 @@ export const HomeSettings: GlobalConfig = {
             { label: 'Site-wide banners', value: 'site' },
           ],
           admin: { layout: 'horizontal' },
-        },
+        }),
         ...bannerFields({
           wide: 'desktopImage',
           narrow: 'mobileImage',
@@ -111,17 +128,26 @@ export const HomeSettings: GlobalConfig = {
           layout: 'embedded',
           inUse: isCustom,
         }),
-        {
+        localize({
           name: 'fallbackOutsideDates',
           type: 'checkbox',
           defaultValue: false,
           admin: { condition: isCustom },
-        },
+        }),
       ],
     },
     copyGroup('heroCopy', HOME_COPY.hero, ['lede']),
     copyGroup('featuredCopy', HOME_COPY.featured),
     copyGroup('sectionCopy', HOME_COPY.sections),
+    showOnGroup([
+      showOnSection('featured', 'Featured events'),
+      showOnSection('top10', 'Top 10 guide'),
+      showOnSection('segments', 'Browse by segment'),
+      showOnSection('upcoming', 'Coming up next'),
+      showOnSection('banner', 'Sponsored banner'),
+      showOnSection('states', 'By state and province'),
+      showOnSection('months', 'By month'),
+    ]),
   ],
   hooks: { afterChange: [revalidate] },
 }
@@ -132,24 +158,24 @@ export const SiteSettings: GlobalConfig = {
   access,
   admin: { group: GROUP.settings },
   fields: [
-    { name: 'siteName', type: 'text', required: true },
+    localize({ name: 'siteName', type: 'text', required: true }),
     {
       type: 'row',
       fields: [
-        {
+        localize({
           name: 'titleTemplate',
           type: 'text',
           required: true,
-        },
-        { name: 'defaultTitle', type: 'text', required: true },
+        }),
+        localize({ name: 'defaultTitle', type: 'text', required: true }),
       ],
     },
-    {
+    localize({
       name: 'defaultDescription',
       label: 'Default meta description',
       type: 'textarea',
       required: true,
-    },
+    }),
     {
       name: 'organization',
       type: 'group',
@@ -157,19 +183,20 @@ export const SiteSettings: GlobalConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'name', type: 'text', required: true },
+            localize({ name: 'name', type: 'text', required: true }),
             { name: 'url', type: 'text', required: true },
             { name: 'logoPath', type: 'text', required: true },
           ],
         },
       ],
     },
-    { name: 'footerHeading', type: 'text', required: true },
-    { name: 'footerSubheading', type: 'text', required: true },
-    { name: 'footerDisclaimer', type: 'textarea', required: true },
-    {
+    localize({ name: 'footerHeading', type: 'text', required: true }),
+    localize({ name: 'footerSubheading', type: 'text', required: true }),
+    localize({ name: 'footerDisclaimer', type: 'textarea', required: true }),
+    localize({
       // Required on save (anti-spam law: every email carries it). Not a database
       // constraint, so existing settings stay valid until an editor adds it.
+      // Per country (a Canadian address can be added); empty falls back to the US one.
       name: 'postalAddress',
       label: 'Company postal address',
       type: 'textarea',
@@ -180,7 +207,7 @@ export const SiteSettings: GlobalConfig = {
         Boolean(req.context?.seeding) ||
         hasContent(value) ||
         'Required. Emails can’t legally go out without the company’s postal address.',
-    },
+    }),
     {
       name: 'social',
       label: 'Social links',
@@ -202,14 +229,18 @@ export const SiteSettings: GlobalConfig = {
       name: 'planningGuide',
       type: 'group',
       fields: [
-        { name: 'kicker', type: 'text', defaultValue: PLANNING_GUIDE_COPY.kicker },
-        {
+        localize({ name: 'kicker', type: 'text', defaultValue: PLANNING_GUIDE_COPY.kicker }),
+        localize({
           name: 'beforeYouGo',
           type: 'array',
           defaultValue: PLANNING_GUIDE_COPY.beforeYouGo.map((text) => ({ text })),
           fields: [{ name: 'text', type: 'text', required: true }],
-        },
-        { name: 'partnerNote', type: 'textarea', defaultValue: PLANNING_GUIDE_COPY.partnerNote },
+        }),
+        localize({
+          name: 'partnerNote',
+          type: 'textarea',
+          defaultValue: PLANNING_GUIDE_COPY.partnerNote,
+        }),
       ],
     },
     {
@@ -242,6 +273,17 @@ export const SiteSettings: GlobalConfig = {
         },
       ],
     },
+    showOnGroup([
+      showOnSection('segmentIntro', 'Segment page intro'),
+      showOnSection('stateIntro', 'State and province page intro'),
+      showOnSection('cityIntro', 'City page intro'),
+      showOnSection('monthIntro', 'Month page intro'),
+      showOnSection('guideIntro', 'Guide page intro'),
+      showOnSection('footerGuides', 'Footer: Popular guides'),
+      showOnSection('footerSegments', 'Footer: By segment'),
+      showOnSection('footerStates', 'Footer: By state and province'),
+      showOnSection('footerCities', 'Footer: By city'),
+    ]),
   ],
   hooks: { afterChange: [revalidate] },
 }

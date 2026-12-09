@@ -45,7 +45,7 @@ export async function GET(req: Request) {
       },
     })
     for (const doc of docs) {
-      results.push({ slug: doc.slug, days, ...(await sendReminder(doc, days)) })
+      results.push({ slug: doc.slug ?? '', days, ...(await sendReminder(doc, days)) })
     }
   }
   return Response.json({ today, results })

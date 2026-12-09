@@ -3,11 +3,12 @@
  * flag (false → true), venue, city or status (→ cancelled) changes and
  * "Notify attendees" is on, attendees and subscribers get one email naming the
  * change. Content-only edits send nothing. The email log's change key stops repeats.
+ *
+ * The change is described without words (kind, dates, venue, city id); each email
+ * writes it in its recipient's language (src/lib/email).
  */
 import { createHash } from 'crypto'
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, PayloadRequest } from 'payload'
-
-import { DATES_TBA, range } from '@/lib/dates'
+import type { CollectionAfterChangeHook, CollectionBeforeChangeHook } from 'payload'
 
 type EventLike = {
   id: number
@@ -49,18 +50,37 @@ export const captureBeforePublish: CollectionBeforeChangeHook = async ({
   return data
 }
 
-async function placeLabel(req: PayloadRequest, e: EventLike): Promise<string> {
-  const cityId = relId(e.city)
-  const city = cityId
-    ? await req.payload
-        .findByID({ collection: 'cities', id: cityId, depth: 0, req })
-        .catch(() => null)
-    : null
-  const name = city?.name ?? 'To be announced'
-  return e.venue?.trim() ? `${e.venue.trim()}, ${name}` : name
+export type UpdateKind = 'cancelled' | 'confirmed' | 'dates' | 'location'
+/** Both null while the dates are to be announced. */
+export interface DayRange {
+  startDate: string | null
+  endDate: string | null
+}
+/** `cityId` is null while the city is to be announced. */
+export interface Place {
+  venue: string
+  cityId: number | null
+}
+export type NeutralChange =
+  | { key: 'status' }
+  | { key: 'dates'; from: DayRange; to: DayRange }
+  | { key: 'confirmed'; to: DayRange }
+  | { key: 'location'; from: Place; to: Place }
+export interface EventUpdateInfo {
+  kind: UpdateKind
+  changes: NeutralChange[]
+  changeKey: string
 }
 
-export async function describeChanges(req: PayloadRequest, before: EventLike, after: EventLike) {
+/** The titles the change key was first built from; kept so keys never change. */
+const KEY_TITLES: Record<UpdateKind, string> = {
+  cancelled: 'Cancelled',
+  confirmed: 'Dates confirmed',
+  dates: 'Date change',
+  location: 'Location update',
+}
+
+export function describeChanges(before: EventLike, after: EventLike): EventUpdateInfo | null {
   const datesChanged =
     day(before.startDate) !== day(after.startDate) || day(before.endDate) !== day(after.endDate)
   const confirmed = !before.datesConfirmed && Boolean(after.datesConfirmed)
@@ -70,33 +90,28 @@ export async function describeChanges(req: PayloadRequest, before: EventLike, af
   const cancelled = before.status !== 'cancelled' && after.status === 'cancelled'
   if (!datesChanged && !confirmed && !moved && !cancelled) return null
 
-  const dates = (e: EventLike) => {
-    const startDate = day(e.startDate)
-    const endDate = day(e.endDate)
-    return startDate && endDate ? range({ startDate, endDate }) : DATES_TBA
-  }
-  const changes: { label: string; from: string; to: string }[] = []
-  if (cancelled) changes.push({ label: 'Status', from: '', to: 'Cancelled' })
-  if (datesChanged) changes.push({ label: 'Dates', from: dates(before), to: dates(after) })
-  if (confirmed) changes.push({ label: 'Dates confirmed', from: '', to: dates(after) })
-  if (moved)
-    changes.push({
-      label: 'Location',
-      from: await placeLabel(req, before),
-      to: await placeLabel(req, after),
-    })
+  const dates = (e: EventLike): DayRange => ({
+    startDate: day(e.startDate),
+    endDate: day(e.endDate),
+  })
+  const place = (e: EventLike): Place => ({ venue: (e.venue ?? '').trim(), cityId: relId(e.city) })
+  const changes: NeutralChange[] = []
+  if (cancelled) changes.push({ key: 'status' })
+  if (datesChanged) changes.push({ key: 'dates', from: dates(before), to: dates(after) })
+  if (confirmed) changes.push({ key: 'confirmed', to: dates(after) })
+  if (moved) changes.push({ key: 'location', from: place(before), to: place(after) })
 
-  const title = cancelled
-    ? 'Cancelled'
+  const kind: UpdateKind = cancelled
+    ? 'cancelled'
     : confirmed
-      ? 'Dates confirmed'
+      ? 'confirmed'
       : datesChanged
-        ? 'Date change'
-        : 'Location update'
+        ? 'dates'
+        : 'location'
   const changeKey = createHash('sha1')
     .update(
       JSON.stringify([
-        title,
+        KEY_TITLES[kind],
         day(after.startDate),
         day(after.endDate),
         Boolean(after.datesConfirmed),
@@ -107,7 +122,7 @@ export async function describeChanges(req: PayloadRequest, before: EventLike, af
     )
     .digest('hex')
     .slice(0, 16)
-  return { title, changes, changeKey }
+  return { kind, changes, changeKey }
 }
 
 export const notifyOnChange: CollectionAfterChangeHook = async ({ doc, req }) => {
@@ -120,19 +135,16 @@ export const notifyOnChange: CollectionAfterChangeHook = async ({ doc, req }) =>
   ) {
     return doc
   }
-  const update = await describeChanges(req, before, doc as EventLike)
+  const update = describeChanges(before, doc as EventLike)
   if (!update) return doc
   try {
     // Loaded lazily: the email module is server-only and the Payload CLI loads this config.
     const { runAfterResponse, sendEventUpdate } = await import('@/lib/email')
     const id = doc.id as number
     await runAfterResponse(async () => {
-      const { getPayloadClient } = await import('@/lib/cms')
-      const payload = await getPayloadClient()
-      // Re-read after the save commits so the email shows the published values.
-      const fresh = await payload.findByID({ collection: 'events', id, depth: 1, draft: false })
-      const tally = await sendEventUpdate(fresh, update)
-      console.info(`[email] update "${update.title}" for ${fresh.slug}:`, tally)
+      // Runs after the save commits: each locale's email reads the published values.
+      const tally = await sendEventUpdate(id, update)
+      console.info(`[email] update "${update.kind}" for event ${id}:`, tally)
     })
   } catch (err) {
     console.error('[email] could not queue the update email', err)

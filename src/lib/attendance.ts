@@ -5,6 +5,7 @@ import { ROLES, type Role } from '@/data/options'
 
 import { getPayloadClient } from './cms'
 import { maskEmail } from './device'
+import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
 import type { DeviceState, GoingSummary } from './types'
 
 const idOf = (v: unknown): string =>
@@ -54,13 +55,14 @@ export async function getEventGoingSummary(eventId: string | number): Promise<Go
 
 /**
  * Going state for the emails used on one device: which of them is going to which
- * event, the masked emails (My events) and whose RSVP is the newest (prefill).
+ * event (and on which site each RSVP was made), the masked emails (My events) and
+ * whose RSVP is the newest (prefill).
  */
 export async function getDeviceState(
   visitors: { id: number; email: string }[],
 ): Promise<DeviceState & { recentVisitorId: number | null }> {
   const emails = visitors.map((v) => ({ id: String(v.id), masked: maskEmail(v.email) }))
-  if (!visitors.length) return { going: [], goingBy: {}, emails, recentVisitorId: null }
+  if (!visitors.length) return { going: [], goingBy: {}, emails, sites: {}, recentVisitorId: null }
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'rsvps',
@@ -68,18 +70,21 @@ export async function getDeviceState(
     pagination: false,
     depth: 0,
     sort: '-createdAt',
-    select: { event: true, visitor: true },
+    select: { event: true, visitor: true, locale: true },
   })
   const goingBy: Record<string, string[]> = {}
+  const sites: Record<string, Record<string, Locale>> = {}
   for (const r of docs) {
     const list = (goingBy[idOf(r.event)] ??= [])
     const who = idOf(r.visitor)
     if (!list.includes(who)) list.push(who)
+    ;(sites[idOf(r.event)] ??= {})[who] = isLocale(r.locale) ? r.locale : DEFAULT_LOCALE
   }
   return {
     going: Object.keys(goingBy),
     goingBy,
     emails,
+    sites,
     recentVisitorId: docs.length ? Number(idOf(docs[0].visitor)) : visitors[0].id,
   }
 }

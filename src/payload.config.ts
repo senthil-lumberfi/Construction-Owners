@@ -25,20 +25,25 @@ import {
 import { GROUP, isStaff, staffOnly } from './collections/shared'
 import { Cities, EventTypes, Regions, Segments } from './collections/Taxonomy'
 import { HomeSettings, SiteSettings } from './globals'
+import { docPath, type DocKind } from './lib/locale-paths'
+import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
+import { deploymentUrl, siteUrl, trustedOrigins } from './lib/site-url'
+import { linkAvailability } from './plugins/link-availability'
+import { localeInheritance } from './plugins/locale-inheritance'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
+const SITE_URL = siteUrl()
 
-/** Public path of a document, for SEO previews and canonical defaults. */
-const PATHS: Record<string, (slug: string) => string> = {
-  events: (s) => `/events/${s}`,
-  segments: (s) => `/segments/${s}`,
-  regions: (s) => `/states/${s}`,
-  cities: (s) => `/cities/${s}`,
-  guides: (s) => `/guides/${s}`,
-}
+/** Collections with a public page per document (paths per locale: src/lib/locale-paths.ts). */
+const DOC_KINDS: string[] = [
+  'events',
+  'segments',
+  'regions',
+  'cities',
+  'guides',
+] satisfies DocKind[]
 
 type SeoDoc = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -64,35 +69,51 @@ const generateTitle: GenerateTitle<SeoDoc> = ({ doc, collectionSlug, globalSlug 
 const generateDescription = ({ doc }: { doc: SeoDoc }) =>
   str(doc.about) || str(doc.intro) || str(doc.description) || str(doc.defaultDescription)
 
-const generateURL: GenerateURL<SeoDoc> = ({ doc, collectionSlug }) => {
-  if (collectionSlug === 'pages') return SITE_URL + str(doc.route)
-  const toPath = collectionSlug ? PATHS[collectionSlug] : undefined
-  return toPath && doc.slug ? SITE_URL + toPath(str(doc.slug)) : SITE_URL
+const generateURL: GenerateURL<SeoDoc> = ({ doc, collectionSlug, locale }) => {
+  const loc = isLocale(locale) ? locale : DEFAULT_LOCALE
+  if (collectionSlug === 'pages') {
+    const route = str(doc.route)
+    return SITE_URL + (prefixOf(loc) ? `${prefixOf(loc)}${route === '/' ? '' : route}` : route)
+  }
+  if (collectionSlug && DOC_KINDS.includes(collectionSlug) && doc.slug) {
+    return SITE_URL + docPath(collectionSlug as DocKind, str(doc.slug), loc)
+  }
+  return SITE_URL + prefixOf(loc)
 }
 
+// Per locale, like the plugin's own title, description and image.
 const seoExtraFields: Field[] = [
   {
     name: 'canonicalURL',
     label: 'Canonical URL',
     type: 'text',
+    localized: true,
   },
   {
     name: 'noindex',
     label: 'Hide from search engines (noindex)',
     type: 'checkbox',
     defaultValue: false,
+    localized: true,
   },
-  { name: 'includeInSitemap', type: 'checkbox', defaultValue: true },
+  { name: 'includeInSitemap', type: 'checkbox', defaultValue: true, localized: true },
 ]
 
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+  // This deployment's own address (a preview's branch URL on previews), and the
+  // origins allowed to make signed-in requests: without its own origin here, a
+  // preview's admin can view but every save is refused (see src/lib/site-url.ts).
+  serverURL: deploymentUrl() ?? undefined,
+  csrf: trustedOrigins(),
+  cors: trustedOrigins(),
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' | Construction Owners Events admin' },
     importMap: { baseDir: path.resolve(dirname) },
     components: {
       afterNavLinks: ['/components/admin/InsightsNavLink'],
+      // "How Canada works" (full guide for editors: docs/localization.md).
+      beforeDashboard: ['/components/admin/HowCanadaWorks#HowCanadaWorks'],
       views: {
         insights: {
           Component: '/components/admin/Insights',
@@ -122,6 +143,13 @@ export default buildConfig({
     Users,
   ],
   globals: [HomeSettings, SiteSettings],
+  // US and Canada content (src/lib/locales.ts). An empty Canada field shows the US value
+  // and is shown as "Inherited from US" in the admin (src/plugins/locale-inheritance.ts).
+  localization: {
+    locales: LOCALES.map((l) => ({ code: l.code, label: l.label })),
+    defaultLocale: DEFAULT_LOCALE,
+    fallback: true,
+  },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
@@ -169,7 +197,12 @@ export default buildConfig({
       clientUploads: { access: ({ req }) => isStaff(req.user) },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
-    // Last, so it also labels the fields and tabs the plugins above add.
+    // After the plugins above, so it also labels the fields and tabs they add.
     adminHelp(),
+    // Last: Canada inherits every localized field from the US until edited,
+    // including the SEO plugin's fields.
+    localeInheritance(),
+    // After it, so the warning sits under the "Inherited from US" tag.
+    linkAvailability(),
   ],
 })

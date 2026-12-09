@@ -4,19 +4,33 @@
  * Visitor server actions (spec §7a, §7b, §7c). Every input is re-validated with the
  * same Zod schemas as the forms. A filled honeypot (`website`) silently "succeeds".
  * Confirmation emails go out after the response (§7d).
+ *
+ * Each action gets the site (`locale`) it was used on: RSVPs and alert sign-ups keep
+ * it, so their emails use that site's wording and links. Errors are message keys
+ * (messages `errors`), shown in the site's wording by the browser.
  */
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
 import { MONTH_SLUGS } from '@/data/options'
 import { getDeviceState, getEventGoingSummary } from '@/lib/attendance'
 import { getPayloadClient } from '@/lib/cms'
 import { runAfterResponse, sendConfirmation, sendSubscribeConfirmation } from '@/lib/email'
-import { monthIndex } from '@/lib/dates'
-import { optInFields } from '@/lib/opt-in'
-import { routes } from '@/lib/routes'
-import type { DeviceState, GoingSummary } from '@/lib/types'
+import { isAvailableIn } from '@/lib/availability'
+import {
+  ALERT_CONSENT_VERSION,
+  OPT_IN_CONSENT_VERSION,
+  countryCode,
+  needsExpressConsent,
+} from '@/lib/consent'
 import { isUniqueError } from '@/lib/unique-error'
+import { monthIndex } from '@/lib/dates'
+import { DEFAULT_LOCALE, LOCALE_CODES, countryOf, isLocale, type Locale } from '@/lib/locales'
+import { idsForSlug } from '@/lib/locale-pages'
+import { optInFields } from '@/lib/opt-in'
+import { routesFor } from '@/lib/routes'
+import type { DeviceState, GoingSummary } from '@/lib/types'
 import { cancelSchema, profileSchema, subscribeSchema } from '@/lib/validators'
 import {
   getDeviceVisitors,
@@ -30,16 +44,21 @@ import type { Event as EventDoc } from '@/payload-types'
 export type ActionResult<T = object> =
   ({ ok: true } & T) | { ok: false; error: string; needProfile?: boolean }
 
-const GENERIC = 'Something went wrong. Please try again.'
-const EMPTY_DEVICE: DeviceState = { going: [], goingBy: {}, emails: [] }
+/** Error keys (messages `errors`). */
+const GENERIC = 'generic'
+const EVENT_GONE = 'eventGone'
+
+/** The site an action came from; anything unexpected counts as the US site. */
+const siteOf = (v: unknown): Locale => (isLocale(v) ? v : DEFAULT_LOCALE)
+const EMPTY_DEVICE: DeviceState = { going: [], goingBy: {}, emails: [], sites: {} }
 
 const idOf = (v: unknown): number =>
   Number(v && typeof v === 'object' && 'id' in v ? (v as { id: unknown }).id : v)
 
 /** Going state for the emails on this device (after the cookie was updated: pass `ids`). */
 async function deviceState(ids?: number[]): Promise<DeviceState> {
-  const { going, goingBy, emails } = await getDeviceState(await getDeviceVisitors(ids))
-  return { going, goingBy, emails }
+  const { going, goingBy, emails, sites } = await getDeviceState(await getDeviceVisitors(ids))
+  return { going, goingBy, emails, sites }
 }
 
 /** Published event by id, with its place and segment slugs for revalidation. */
@@ -57,53 +76,68 @@ async function publishedEvent(eventId: unknown): Promise<EventDoc | null> {
   return found.docs[0] ?? null
 }
 
-/** Pages that show going state or counts for this event (spec §7a step 2). */
-function revalidateEventPages(e: EventDoc) {
+/**
+ * Pages that show going state or counts for this event (spec §7a step 2), on each
+ * site that lists it, with that locale's slugs. Paths are the route files'
+ * (/us/events/x, /ca/states/x): the proxy rewrites the public URLs onto them.
+ */
+async function revalidateEventPages(e: EventDoc) {
   const slugOf = (v: unknown) => (v && typeof v === 'object' && 'slug' in v ? String(v.slug) : null)
-  const paths = [
-    routes.event(e.slug),
-    routes.calendar(),
-    routes.myEvents(),
-    routes.events(),
-    routes.home(),
-  ]
-  if (e.startDate) paths.push(routes.month(MONTH_SLUGS[monthIndex(e.startDate.slice(0, 10))]))
-  const reg = slugOf(e.region)
-  const city = slugOf(e.city)
-  for (const s of e.segments ?? []) {
-    const seg = slugOf(s)
-    if (seg) paths.push(routes.segment(seg))
+  const routes = routesFor(DEFAULT_LOCALE)
+  const payload = await getPayloadClient()
+  for (const locale of LOCALE_CODES) {
+    if (!isAvailableIn(e.availableIn, countryOf(locale))) continue
+    const doc =
+      locale === DEFAULT_LOCALE
+        ? e
+        : await payload
+            .findByID({ collection: 'events', id: e.id, locale, depth: 1, draft: false })
+            .catch(() => null)
+    if (!doc) continue
+    const paths = [
+      routes.event(doc.slug ?? ''),
+      routes.calendar(),
+      routes.myEvents(),
+      routes.events(),
+      routes.home(),
+    ]
+    if (doc.startDate) paths.push(routes.month(MONTH_SLUGS[monthIndex(doc.startDate.slice(0, 10))]))
+    const reg = slugOf(doc.region)
+    const city = slugOf(doc.city)
+    for (const s of doc.segments ?? []) {
+      const seg = slugOf(s)
+      if (seg) paths.push(routes.segment(seg))
+    }
+    if (reg) paths.push(routes.region(reg))
+    if (city) paths.push(routes.city(city))
+    for (const p of paths) revalidatePath(`/${locale}${p === '/' ? '' : p}`)
   }
-  if (reg) paths.push(routes.region(reg))
-  if (city) paths.push(routes.city(city))
-  for (const p of paths) revalidatePath(p)
 }
 
 /**
  * Creates or updates the visitor by (lowercase) email, one record per email, and adds
  * it to this device's `visitor_id` cookie list.
  *
- * `restore` re-sends a profile saved in this browser (no form shown): it never
- * changes the stored email opt-in, so a stale copy can't undo an unsubscribe.
+ * Email opt-in: a profile typed in the popup sets it. On the Canada site the box
+ * starts unticked and ticking it is CASL consent (time, IP country, wording stored).
+ * `restore` re-sends a profile saved in this browser (no form shown), so it never
+ * changes the stored opt-in: a stale copy can't undo an unsubscribe or count as
+ * Canada consent.
  */
 async function upsertVisitor(
   raw: unknown,
-  { restore = false }: { restore?: boolean } = {},
+  { locale, restore = false }: { locale: Locale; restore?: boolean },
 ): Promise<ActionResult<{ visitorId: number; email: string; deviceIds: number[] }>> {
   const parsed = profileSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
   const p = parsed.data
   const payload = await getPayloadClient()
 
+  // The dialog sends the segment's slug on the site it was filled in on (any locale).
   let mainSegment: number | null = null
   if (p.mainSegment) {
-    const seg = await payload.find({
-      collection: 'segments',
-      where: { slug: { equals: p.mainSegment } },
-      limit: 1,
-      depth: 0,
-    })
-    mainSegment = seg.docs[0]?.id ?? null
+    const [id] = await idsForSlug('segments', p.mainSegment)
+    mainSegment = id ? Number(id) : null
   }
 
   const existing = (
@@ -114,6 +148,12 @@ async function upsertVisitor(
       depth: 0,
     })
   ).docs[0]
+  const express = needsExpressConsent(locale)
+  const now = new Date().toISOString()
+  // A restored copy keeps the stored choice; with nothing stored, Canada stays opted out.
+  const submitted = restore && !existing && express ? false : p.emailOptIn
+  const optInData = optInFields(submitted, existing, { restore, now })
+  const optIn = optInData.emailOptIn
   const data: RequiredDataFromCollectionSlug<'visitors'> = {
     email: p.email,
     fullName: p.fullName,
@@ -121,8 +161,17 @@ async function upsertVisitor(
     role: p.role,
     fieldEmployees: p.fieldEmployees,
     mainSegment,
-    ...optInFields(p.emailOptIn, existing, { restore }),
+    ...optInData,
     unsubscribeToken: existing?.unsubscribeToken || newToken(),
+    // Ticked on the Canada site: CASL consent. A new consent replaces the old one;
+    // US saves keep whatever was stored.
+    ...(express && optIn && !restore
+      ? {
+          optInConsentAt: now,
+          optInConsentCountry: countryCode((await headers()).get('x-vercel-ip-country')),
+          optInConsentWording: OPT_IN_CONSENT_VERSION,
+        }
+      : {}),
   }
   const visitor = existing
     ? await payload.update({ collection: 'visitors', id: existing.id, data, depth: 0 })
@@ -144,12 +193,16 @@ async function upsertVisitor(
 export async function saveProfile(input: {
   profile: unknown
   website?: string
+  locale?: string
   /** Re-sending a profile saved in this browser (no form was shown). */
   restore?: boolean
 }): Promise<ActionResult> {
   if (input.website) return { ok: true }
   try {
-    const res = await upsertVisitor(input.profile, { restore: input.restore === true })
+    const res = await upsertVisitor(input.profile, {
+      locale: siteOf(input.locale),
+      restore: input.restore === true,
+    })
     return res.ok ? { ok: true } : res
   } catch (err) {
     console.error('saveProfile failed', err)
@@ -168,14 +221,15 @@ export async function markGoing(input: {
   eventId: string
   profile?: unknown
   website?: string
+  locale?: string
 }): Promise<GoingResult> {
   if (input.website) return { ok: true, ...EMPTY_DEVICE, summary: emptySummary() }
   try {
     const event = await publishedEvent(input.eventId)
-    if (!event) return { ok: false, error: 'This event is no longer available.' }
-    if (!input.profile) return { ok: false, error: 'Tell us who you are first.', needProfile: true }
+    if (!event) return { ok: false, error: EVENT_GONE }
+    if (!input.profile) return { ok: false, error: 'needProfile', needProfile: true }
 
-    const res = await upsertVisitor(input.profile)
+    const res = await upsertVisitor(input.profile, { locale: siteOf(input.locale) })
     if (!res.ok) return res
     const { visitorId, email, deviceIds } = res
 
@@ -189,16 +243,19 @@ export async function markGoing(input: {
     let already = existing.docs.length > 0
     if (!already) {
       try {
-        await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
+        await payload.create({
+          collection: 'rsvps',
+          data: { visitor: visitorId, event: event.id, locale: siteOf(input.locale) },
+        })
         // New RSVP: confirmation email to this email only (skipped unless it opted in).
-        await runAfterResponse(() => sendConfirmation(visitorId, event.id))
+        await runAfterResponse(() => sendConfirmation(visitorId, event.id, siteOf(input.locale)))
       } catch (err) {
         // A double click can race the unique (visitor, event) index: already saved.
         if (!isUniqueError(err)) throw err
         already = true
       }
     }
-    if (!already) revalidateEventPages(event)
+    if (!already) await revalidateEventPages(event)
     return {
       ok: true,
       ...(await deviceState(deviceIds)),
@@ -243,7 +300,7 @@ export async function removeGoing(input: {
         depth: 0,
         select: { visitor: true },
       })
-      if (mine.docs.length > 1) return { ok: false, error: 'Choose which email to remove.' }
+      if (mine.docs.length > 1) return { ok: false, error: 'chooseEmail' }
       target = mine.docs.length ? idOf(mine.docs[0].visitor) : NaN
     }
 
@@ -270,7 +327,7 @@ export async function removeGoing(input: {
           depth: 0,
         })
       : null
-    if (event && removed.docs.length) revalidateEventPages(event)
+    if (event && removed.docs.length) await revalidateEventPages(event)
     return {
       ok: true,
       ...(await deviceState(ids)),
@@ -290,12 +347,13 @@ export async function removeGoing(input: {
 export async function restoreGoing(input: {
   eventId: string
   cancellationId: number
+  locale?: string
 }): Promise<GoingResult> {
   try {
     const ids = await getVisitorIds()
     if (!ids.length) return { ok: false, error: GENERIC, needProfile: true }
     const event = await publishedEvent(input.eventId)
-    if (!event) return { ok: false, error: 'This event is no longer available.' }
+    if (!event) return { ok: false, error: EVENT_GONE }
     const payload = await getPayloadClient()
     // Only this device's own cancellation for this event.
     const removed = await payload.delete({
@@ -312,11 +370,14 @@ export async function restoreGoing(input: {
     const visitorId = removed.docs.length ? idOf(removed.docs[0].visitor) : null
     if (visitorId === null) return { ok: false, error: GENERIC }
     try {
-      await payload.create({ collection: 'rsvps', data: { visitor: visitorId, event: event.id } })
+      await payload.create({
+        collection: 'rsvps',
+        data: { visitor: visitorId, event: event.id, locale: siteOf(input.locale) },
+      })
     } catch (err) {
       if (!isUniqueError(err)) throw err
     }
-    revalidateEventPages(event)
+    await revalidateEventPages(event)
     return {
       ok: true,
       ...(await deviceState(ids)),
@@ -342,18 +403,27 @@ export async function forgetDevice(): Promise<ActionResult> {
   }
 }
 
-/** "Get updates about this event" (§7c). Returns a token that turns the alert off. */
+/**
+ * "Get updates about this event" (§7c). Returns a token that turns the alert off.
+ * On the Canada site the CASL consent box must be ticked; the consent (time, IP
+ * country, wording version) is stored with the subscription.
+ */
 export async function subscribeToEvent(input: {
   eventId: string
   email: string
   website?: string
+  locale?: string
+  consent?: boolean
 }): Promise<ActionResult<{ token: string }>> {
   if (input.website) return { ok: true, token: '' }
-  const parsed = subscribeSchema.safeParse({ email: input.email })
+  const locale = siteOf(input.locale)
+  const parsed = subscribeSchema.safeParse({ email: input.email, consent: input.consent === true })
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? GENERIC }
+  const consentNeeded = needsExpressConsent(locale)
+  if (consentNeeded && !parsed.data.consent) return { ok: false, error: 'consent' }
   try {
     const event = await publishedEvent(input.eventId)
-    if (!event) return { ok: false, error: 'This event is no longer available.' }
+    if (!event) return { ok: false, error: EVENT_GONE }
     const email = parsed.data.email
     const payload = await getPayloadClient()
     const visitor = (
@@ -379,6 +449,15 @@ export async function subscribeToEvent(input: {
       visitor: visitor?.id ?? null,
       active: true,
       unsubscribeToken: token,
+      locale,
+      // A new consent replaces the old one; US sign-ups keep whatever was stored.
+      ...(consentNeeded
+        ? {
+            consentAt: new Date().toISOString(),
+            consentCountry: countryCode((await headers()).get('x-vercel-ip-country')),
+            consentWording: ALERT_CONSENT_VERSION,
+          }
+        : {}),
     }
     const saved = existing
       ? await payload.update({ collection: 'event-subscriptions', id: existing.id, data, depth: 0 })

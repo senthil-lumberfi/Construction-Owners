@@ -20,6 +20,7 @@ const seg = (id: string, slug: string): Segment => ({
   icon: 'general',
   sortOrder: 0,
   seo: null,
+  available: true,
 })
 const ON: Region = {
   id: 'on',
@@ -28,6 +29,7 @@ const ON: Region = {
   country: 'CA',
   slug: 'ontario',
   seo: null,
+  available: true,
 }
 const NV: Region = {
   id: 'nv',
@@ -36,6 +38,7 @@ const NV: Region = {
   country: 'US',
   slug: 'nevada',
   seo: null,
+  available: true,
 }
 const vegas: City = {
   id: 'lv',
@@ -44,6 +47,7 @@ const vegas: City = {
   region: NV,
   tip: null,
   seo: null,
+  available: true,
 }
 const roofing = seg('1', 'roofing')
 const general = seg('2', 'general')

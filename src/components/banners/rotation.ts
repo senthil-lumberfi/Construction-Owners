@@ -1,8 +1,9 @@
 /**
  * Browser side of the banner rotation. Every banner spot on the page registers here;
- * the live banners are fetched once (cached endpoint) and each waiting spot gets a
- * weighted random pick, in page order, never repeating a banner on the page
- * (src/lib/banners.ts). On phones every spot is narrow.
+ * the live banners are fetched once per site (cached endpoints: banners available in
+ * that country, in its locale's wording) and each waiting spot gets a weighted random
+ * pick, in page order, never repeating a banner on the page (src/lib/banners.ts). On
+ * phones every spot is narrow.
  *
  * A spot can instead carry a fixed banner (the homepage's custom banner): it shows that
  * one while it is inside its dates, checked here against today in US Eastern time so it
@@ -11,35 +12,42 @@
  */
 import { assignBanners, fitsSpot, isScheduled } from '@/lib/banners'
 import { todayISO } from '@/lib/dates'
+import type { Locale } from '@/lib/locales'
 import type { Banner, FixedBanner, SpotShape } from '@/lib/types'
 
-export const BANNERS_ENDPOINT = '/api/banner-rotation'
+export const bannersEndpoint = (locale: Locale) => `/api/banner-rotation/${locale}`
 const PHONE = '(max-width: 760px)'
 /** Long-lived tabs fetch the list again after this long. */
 const REFRESH_MS = 10 * 60_000
 
-/** What a spot shows: the banner, and the shape it was picked for. */
 export interface SpotPick {
   banner: Banner
+  /** The shape it was picked for (narrow on phones). */
   shape: SpotShape
 }
 
-const spots = new Map<string, { el: HTMLElement; shape: SpotShape; fixed?: FixedBanner }>()
+interface Spot {
+  el: HTMLElement
+  shape: SpotShape
+  locale: Locale
+  fixed?: FixedBanner
+}
+
+const spots = new Map<string, Spot>()
 /** Spot id → its pick (null: nothing left for it). No entry yet: still waiting. */
 const picks = new Map<string, SpotPick | null>()
 const listeners = new Set<() => void>()
-let list: Promise<Banner[]> | null = null
-let loadedAt = 0
+const lists = new Map<Locale, { at: number; list: Promise<Banner[]> }>()
 let queued = false
 
-function load(): Promise<Banner[]> {
-  if (!list || Date.now() - loadedAt > REFRESH_MS) {
-    loadedAt = Date.now()
-    list = fetch(BANNERS_ENDPOINT)
-      .then((r) => (r.ok ? (r.json() as Promise<{ banners?: Banner[] }>) : {}))
-      .then((j) => ('banners' in j && Array.isArray(j.banners) ? j.banners : []))
-      .catch(() => [])
-  }
+function load(locale: Locale): Promise<Banner[]> {
+  const cached = lists.get(locale)
+  if (cached && Date.now() - cached.at <= REFRESH_MS) return cached.list
+  const list = fetch(bannersEndpoint(locale))
+    .then((r) => (r.ok ? (r.json() as Promise<{ banners?: Banner[] }>) : {}))
+    .then((j) => ('banners' in j && Array.isArray(j.banners) ? j.banners : []))
+    .catch((): Banner[] => [])
+  lists.set(locale, { at: Date.now(), list })
   return list
 }
 
@@ -60,33 +68,39 @@ function settleFixed(id: string, shape: SpotShape, fixed: FixedBanner): boolean 
   return true
 }
 
-function assign(banners: Banner[]) {
-  const waiting = [...spots].filter(([id]) => !picks.has(id))
+function assign(all: Map<Locale, Banner[]>) {
+  const waiting = [...spots].filter(([id, s]) => !picks.has(id) && all.has(s.locale))
   if (!waiting.length) return
   waiting.sort(([, a], [, b]) => pageOrder(a.el, b.el))
   const rotating = waiting.filter(([id, s]) => !s.fixed || !settleFixed(id, s.shape, s.fixed))
   const shown = new Set([...picks.values()].flatMap((p) => (p ? [p.banner.id] : [])))
   const phone = window.matchMedia(PHONE).matches
-  const shapes = rotating.map(([, s]): SpotShape => (phone ? 'narrow' : s.shape))
-  const chosen = assignBanners(
-    shapes,
-    banners.filter((b) => !shown.has(b.id)),
-  )
-  rotating.forEach(([id], i) => {
-    const banner = chosen[i]
-    picks.set(id, banner ? { banner, shape: shapes[i] } : null)
-  })
+  for (const [locale, banners] of all) {
+    const group = rotating.filter(([, s]) => s.locale === locale)
+    if (!group.length) continue
+    const shapes = group.map(([, s]): SpotShape => (phone ? 'narrow' : s.shape))
+    const chosen = assignBanners(
+      shapes,
+      banners.filter((b) => !shown.has(b.id)),
+    )
+    group.forEach(([id], i) => {
+      const banner = chosen[i]
+      if (banner) shown.add(banner.id)
+      picks.set(id, banner ? { banner, shape: shapes[i] } : null)
+    })
+  }
   listeners.forEach((l) => l())
 }
 
-/** Adds a spot; it gets its pick once the list is in. Returns the clean-up. */
+/** Adds a spot; it gets its pick once its site's list is in. Returns the clean-up. */
 export function registerSpot(
   id: string,
   el: HTMLElement,
   shape: SpotShape,
+  locale: Locale,
   fixed?: FixedBanner,
 ): () => void {
-  spots.set(id, { el, shape, fixed })
+  spots.set(id, { el, shape, locale, fixed })
   const cleanup = () => {
     spots.delete(id)
     picks.delete(id)
@@ -97,10 +111,15 @@ export function registerSpot(
     return cleanup
   }
   if (!queued) {
+    // Spots that register in the same task share one pass.
     queued = true
-    void load().then((banners) => {
+    queueMicrotask(() => {
       queued = false
-      assign(banners)
+      const waiting = [...spots].filter(([i]) => !picks.has(i))
+      const locales = [...new Set(waiting.map(([, s]) => s.locale))]
+      void Promise.all(locales.map(async (l) => [l, await load(l)] as const)).then((loaded) =>
+        assign(new Map(loaded)),
+      )
     })
   }
   return cleanup

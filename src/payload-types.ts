@@ -122,7 +122,7 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('us' | 'ca') | ('us' | 'ca')[];
   globals: {
     'home-settings': HomeSetting;
     'site-settings': SiteSetting;
@@ -131,7 +131,7 @@ export interface Config {
     'home-settings': HomeSettingsSelect<false> | HomeSettingsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
-  locale: null;
+  locale: 'us' | 'ca';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -170,7 +170,7 @@ export interface Event {
   /**
    * Required. The event’s official name, with the year if the organizer uses it. Shows on: the event page heading, event cards, the calendar, emails and the planning guide PDF.
    */
-  name: string;
+  name?: string | null;
   /**
    * First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. Leave both dates empty while they’re to be announced: the site then shows “Dates to be announced” and the Timing note, lists the event after the dated ones, and leaves it out of the calendar, month pages, reminder emails, calendar downloads and search-engine event data until dates are set. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
@@ -244,7 +244,7 @@ export interface Event {
    */
   coverageUrl?: string | null;
   /**
-   * Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty.
+   * Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   about?: string | null;
   /**
@@ -271,15 +271,15 @@ export interface Event {
         /**
          * Required. A short label above the headline. Shows on: the post.
          */
-        tag: string;
+        tag?: string | null;
         /**
          * Required. Shows on: the post, in bold.
          */
-        title: string;
+        title?: string | null;
         /**
          * Required. One or two sentences. Shows on: under the headline.
          */
-        excerpt: string;
+        excerpt?: string | null;
         /**
          * Optional link to the full article; opens in a new tab. Leave empty and the post isn’t clickable.
          */
@@ -295,11 +295,11 @@ export interface Event {
         /**
          * Required. Shows on: under the video.
          */
-        title: string;
+        title?: string | null;
         /**
          * Required. Who is speaking. Shows on: under the video title.
          */
-        who: string;
+        who?: string | null;
         /**
          * Required. Running time. Shows on: the corner of the video thumbnail.
          */
@@ -336,7 +336,90 @@ export interface Event {
       }[]
     | null;
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Event name} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the start of “About the event”. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Choose which country site shows this section. Edit its wording per country with the locale switcher.
+   */
+  showOn?: {
+    /**
+     * The media hub tiles near the top of a media partner’s event page. Untick a country to hide it on that site.
+     */
+    hubTiles?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “News and updates” section on a media partner’s event page. Untick a country to hide it on that site.
+     */
+    news?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “From the floor” videos on a media partner’s event page. Untick a country to hide it on that site.
+     */
+    videos?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The photo gallery on a media partner’s event page. Untick a country to hide it on that site.
+     */
+    gallery?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The sponsored banner on this event’s page. Untick a country to hide it on that site.
+     */
+    banner?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “Related events” cards at the bottom of this event’s page. Untick a country to hide it on that site.
+     */
+    related?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+  };
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Event name} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the start of “About the event”. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -346,7 +429,7 @@ export interface Event {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -359,9 +442,13 @@ export interface Event {
     includeInSitemap?: boolean | null;
   };
   /**
-   * The last part of the page address: /events/<slug>. On a new item it fills in from the event name as you type. Select “Edit” to type your own, or “Use name” to fill it from the event name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the event name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
-  slug: string;
+  availableIn: ('us' | 'ca')[];
+  /**
+   * The last part of the page address: /events/<slug>. On a new item it fills in from the event name as you type. Select “Edit” to type your own, or “Use name” to fill it from the event name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the event name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
+   */
+  slug?: string | null;
   /**
    * Required. None: a normal listing. Media partner: shows the “Construction Owners media partner” tag, the media hub (news, videos, photos), a “Media partner” row in “At a glance” and a ring on the calendar. Coverage: the event page button becomes “Read our coverage” and links to “Our coverage URL”.
    */
@@ -397,11 +484,11 @@ export interface City {
   /**
    * Required. Shows on: event locations, the city page heading and the filters.
    */
-  name: string;
+  name?: string | null;
   /**
-   * The last part of the page address: /cities/<slug>. On a new item it fills in from the city name as you type. Select “Edit” to type your own, or “Use name” to fill it from the city name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the city name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /cities/<slug>. On a new item it fills in from the city name as you type. Select “Edit” to type your own, or “Use name” to fill it from the city name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the city name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
-  slug: string;
+  slug?: string | null;
   /**
    * Required. Shows on: after the city name, e.g. “Las Vegas, NV”.
    */
@@ -411,7 +498,11 @@ export interface City {
    */
   tip?: string | null;
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{City name} construction events and trade shows, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   */
+  availableIn: ('us' | 'ca')[];
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{City name} construction events and trade shows, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -421,7 +512,7 @@ export interface City {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -447,7 +538,7 @@ export interface Region {
   /**
    * Required. The full name. Shows on: the state page heading and the filters.
    */
-  name: string;
+  name?: string | null;
   /**
    * Required. The 2-letter postal code. Shows on: after city names across the site, e.g. “Las Vegas, NV”.
    */
@@ -457,11 +548,15 @@ export interface Region {
    */
   country: 'US' | 'CA';
   /**
-   * The last part of the page address: /states/<slug>. On a new item it fills in from the name as you type. Select “Edit” to type your own, or “Use name” to fill it from the name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /states/<slug>. On a new item it fills in from the name as you type. Select “Edit” to type your own, or “Use name” to fill it from the name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
-  slug: string;
+  slug?: string | null;
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “Construction events in {Name}, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   */
+  availableIn: ('us' | 'ca')[];
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “Construction events in {Name}, 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use an automatic sentence with the number of events. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -471,7 +566,7 @@ export interface Region {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -497,7 +592,7 @@ export interface Media {
   /**
    * Required. Describes the image for people using screen readers and for search engines. Shows on: wherever the image is used, e.g. gallery photos and link previews.
    */
-  alt: string;
+  alt?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -549,13 +644,13 @@ export interface Segment {
   /**
    * Required. Shows on: segment tags on events, the Explore menu and tiles, filters and the segment page heading.
    */
-  label: string;
+  label?: string | null;
   /**
-   * The last part of the page address: /segments/<slug>. On a new item it fills in from the segment name as you type. Select “Edit” to type your own, or “Use name” to fill it from the segment name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the segment name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * The last part of the page address: /segments/<slug>. On a new item it fills in from the segment name as you type. Select “Edit” to type your own, or “Use name” to fill it from the segment name again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the segment name when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
    */
-  slug: string;
+  slug?: string | null;
   /**
-   * One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty.
+   * One sentence on who these events are for. Shows on: the segment page intro. Also its search description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   description?: string | null;
   /**
@@ -575,11 +670,15 @@ export interface Segment {
    */
   lightBackground?: boolean | null;
   /**
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   */
+  availableIn: ('us' | 'ca')[];
+  /**
    * Tick to show this segment in the homepage “Explore by segment” tiles (only while it has published events). New segments start unticked. Its own page, filters and menus show it either way.
    */
   showOnHomepage?: boolean | null;
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Segment name} events in 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the segment description. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Segment name} events in 2027 | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the segment description. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -589,7 +688,7 @@ export interface Segment {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -615,11 +714,11 @@ export interface EventType {
   /**
    * Required. Shows on: the tag under the event name, event cards and the “At a glance” table. Guides can filter on words in it.
    */
-  name: string;
+  name?: string | null;
   /**
    * Filled in from the name when you save. Only used to tell types apart; there is no page for it.
    */
-  slug: string;
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -634,19 +733,19 @@ export interface Guide {
   /**
    * Required. Shows on: the guide page heading and the homepage Top 10 (if ticked). Also the automatic SEO title.
    */
-  title: string;
+  title?: string | null;
   /**
    * Required. A short name for links. Shows on: the footer “Popular guides” list.
    */
-  linkLabel: string;
+  linkLabel?: string | null;
   /**
    * Required. Short chip text. Shows on: the “Featured in” section of each event page in this guide.
    */
-  tag: string;
+  tag?: string | null;
   /**
-   * Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty.
+   * Required. One to three sentences introducing the list. Shows on: under the guide page heading. Also the search description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
-  intro: string;
+  intro?: string | null;
   /**
    * The guide lists every published event that matches all of these rules, in date order. Leave everything empty to include all events. Pinned events (below) replace these rules.
    */
@@ -709,11 +808,15 @@ export interface Guide {
    */
   isHomepageTop10?: boolean | null;
   /**
-   * The last part of the page address: /guides/<slug>. On a new item it fills in from the guide title as you type. Select “Edit” to type your own, or “Use name” to fill it from the guide title again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the guide title when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
    */
-  slug: string;
+  availableIn: ('us' | 'ca')[];
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Guide title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the intro. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * The last part of the page address: /guides/<slug>. On a new item it fills in from the guide title as you type. Select “Edit” to type your own, or “Use name” to fill it from the guide title again. Lowercase letters, numbers and hyphens only: accents are removed and “&” becomes “and”. Left empty, it’s created from the guide title when you save. If another item already uses it, -2, -3 and so on is added. Changing it on a published page adds a 301 redirect from the old address, so old links keep working. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
+   */
+  slug?: string | null;
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Guide title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the intro. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -723,7 +826,7 @@ export interface Guide {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -799,6 +902,10 @@ export interface Banner {
    */
   showLabel?: boolean | null;
   /**
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   */
+  availableIn: ('us' | 'ca')[];
+  /**
    * Untick to stop showing this banner everywhere, whatever its dates.
    */
   active?: boolean | null;
@@ -828,7 +935,7 @@ export interface Sponsor {
   /**
    * Required. The company name. Shows on: the admin only (sponsor lists and banners).
    */
-  name: string;
+  name?: string | null;
   /**
    * Optional. The company’s main website, for reference. Banners use their own Link URL.
    */
@@ -845,7 +952,7 @@ export interface Sponsor {
   createdAt: string;
 }
 /**
- * People who signed up on the site to RSVP, download a planning guide or turn on alerts. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * People who signed up on the site to RSVP, download a planning guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "visitors".
@@ -896,6 +1003,18 @@ export interface Visitor {
    */
   emailStatus: 'ok' | 'bounced' | 'unsubscribed';
   /**
+   * Canada site only (anti-spam law, CASL): when they ticked “Send me updates about the events I pick”, which starts unticked there. Empty if they only signed up on the US site.
+   */
+  optInConsentAt?: string | null;
+  /**
+   * Canada site only: the country their connection came from when they consented (two letters, e.g. CA).
+   */
+  optInConsentCountry?: string | null;
+  /**
+   * Canada site only: which version of the opt-in text they agreed to (the text for each version is kept in the site code).
+   */
+  optInConsentWording?: string | null;
+  /**
    * Hidden. The private code in this visitor’s unsubscribe links.
    */
   unsubscribeToken?: string | null;
@@ -918,6 +1037,10 @@ export interface Rsvp {
    * The event they’re going to.
    */
   event: number | Event;
+  /**
+   * The site the RSVP was made on. Its emails use that site’s wording and links, and My events links the event there. Set by the site.
+   */
+  locale: 'us' | 'ca';
   /**
    * The email this RSVP was made with. Its confirmation, reminders and update emails go here only. Taken from the visitor; read-only.
    */
@@ -985,6 +1108,22 @@ export interface EventSubscription {
    */
   active?: boolean | null;
   /**
+   * The site the alert was turned on from. Its emails use that site’s wording and links. Set by the site.
+   */
+  locale: 'us' | 'ca';
+  /**
+   * Canada site only (anti-spam law, CASL): when they ticked the consent box. Empty for US sign-ups, which don’t ask.
+   */
+  consentAt?: string | null;
+  /**
+   * Canada site only: the country their connection came from when they consented (two letters, e.g. CA).
+   */
+  consentCountry?: string | null;
+  /**
+   * Canada site only: which version of the consent text they agreed to (the text for each version is kept in the site code).
+   */
+  consentWording?: string | null;
+  /**
    * Hidden. The private code in this subscription’s unsubscribe links.
    */
   unsubscribeToken?: string | null;
@@ -1007,11 +1146,15 @@ export interface GuideDownload {
    * Which event’s guide they downloaded.
    */
   event: number | Event;
+  /**
+   * The site the guide was downloaded from (that site’s wording). Set by the site.
+   */
+  locale: 'us' | 'ca';
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Every email the site has sent, used to make sure nobody gets the same email twice. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * Every email the site has sent, used to make sure nobody gets the same email twice. Emails deliberately not sent (test mode on previews) are listed too, as “Skipped”. Bounce and spam reports from Resend update the status here. Editors can view it; only admins can change it. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "email-log".
@@ -1043,11 +1186,11 @@ export interface EmailLog {
    */
   resendId?: string | null;
   /**
-   * Updated automatically from Resend’s reports.
+   * Updated automatically from Resend’s reports. “Skipped” means the site chose not to send it (test mode on a preview); a real send later replaces it.
    */
-  status: 'sent' | 'bounced' | 'complained';
+  status: 'sent' | 'bounced' | 'complained' | 'skipped_test' | 'skipped_no_test_list' | 'skipped_no_key';
   /**
-   * When the email was sent.
+   * When the email was sent (or skipped).
    */
   sentAt?: string | null;
   updatedAt: string;
@@ -1068,9 +1211,13 @@ export interface Page {
   /**
    * Required. Shows on: the browser tab and search results, followed by “ | Construction Owners Events” (the homepage title is used exactly as typed). Aim for about 60 characters in total.
    */
-  title: string;
+  title?: string | null;
   /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Page title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the default meta description from “SEO defaults”. Image: the picture shown in link previews (1200×630 works best). “Auto-generate” fills in the automatic text so you can edit it.
+   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
+   */
+  availableIn: ('us' | 'ca')[];
+  /**
+   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Page title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the default meta description from “SEO defaults”. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   meta?: {
     title?: string | null;
@@ -1080,7 +1227,7 @@ export interface Page {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -1384,6 +1531,46 @@ export interface EventsSelect<T extends boolean = true> {
         highlight?: T;
         id?: T;
       };
+  showOn?:
+    | T
+    | {
+        hubTiles?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        news?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        videos?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        gallery?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        banner?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        related?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+      };
   meta?:
     | T
     | {
@@ -1394,6 +1581,7 @@ export interface EventsSelect<T extends boolean = true> {
         noindex?: T;
         includeInSitemap?: T;
       };
+  availableIn?: T;
   slug?: T;
   partnerType?: T;
   featured?: T;
@@ -1434,6 +1622,7 @@ export interface GuidesSelect<T extends boolean = true> {
   showInFooter?: T;
   ranked?: T;
   isHomepageTop10?: T;
+  availableIn?: T;
   slug?: T;
   meta?:
     | T
@@ -1460,6 +1649,7 @@ export interface SegmentsSelect<T extends boolean = true> {
   icon?: T;
   sortOrder?: T;
   lightBackground?: T;
+  availableIn?: T;
   showOnHomepage?: T;
   meta?:
     | T
@@ -1493,6 +1683,7 @@ export interface RegionsSelect<T extends boolean = true> {
   code?: T;
   country?: T;
   slug?: T;
+  availableIn?: T;
   meta?:
     | T
     | {
@@ -1515,6 +1706,7 @@ export interface CitiesSelect<T extends boolean = true> {
   slug?: T;
   region?: T;
   tip?: T;
+  availableIn?: T;
   meta?:
     | T
     | {
@@ -1600,6 +1792,7 @@ export interface BannersSelect<T extends boolean = true> {
   linkUrl?: T;
   newTab?: T;
   showLabel?: T;
+  availableIn?: T;
   active?: T;
   startDate?: T;
   endDate?: T;
@@ -1632,6 +1825,9 @@ export interface VisitorsSelect<T extends boolean = true> {
   emailOptIn?: T;
   optInAt?: T;
   emailStatus?: T;
+  optInConsentAt?: T;
+  optInConsentCountry?: T;
+  optInConsentWording?: T;
   unsubscribeToken?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1643,6 +1839,7 @@ export interface VisitorsSelect<T extends boolean = true> {
 export interface RsvpsSelect<T extends boolean = true> {
   visitor?: T;
   event?: T;
+  locale?: T;
   email?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1670,6 +1867,10 @@ export interface EventSubscriptionsSelect<T extends boolean = true> {
   event?: T;
   visitor?: T;
   active?: T;
+  locale?: T;
+  consentAt?: T;
+  consentCountry?: T;
+  consentWording?: T;
   unsubscribeToken?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1681,6 +1882,7 @@ export interface EventSubscriptionsSelect<T extends boolean = true> {
 export interface GuideDownloadsSelect<T extends boolean = true> {
   visitor?: T;
   event?: T;
+  locale?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1707,6 +1909,7 @@ export interface EmailLogSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   route?: T;
   title?: T;
+  availableIn?: T;
   meta?:
     | T
     | {
@@ -1811,7 +2014,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface HomeSetting {
   id: number;
   /**
-   * The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site.
+   * The big card at the top of the homepage. Pick a published event. Leave empty to hide this on the site. Canada can pick its own; empty uses the US pick. If the hero event isn’t on the Canada site, the Canada homepage shows the first featured event that is (by featured order) instead, and no hero only if there is none.
    */
   heroEvent?: (number | null) | Event;
   /**
@@ -1819,7 +2022,7 @@ export interface HomeSetting {
    */
   heroBadge?: string | null;
   /**
-   * Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site.
+   * Shows on: the chips under the homepage search, in this order. Leave empty to hide this on the site. A link to a page that isn’t on the site being edited is left out there (a warning shows under it).
    */
   quickLinks?:
     | {
@@ -1843,13 +2046,13 @@ export interface HomeSetting {
    */
   footerStates?: (number | Region)[] | null;
   /**
-   * The ad on the homepage, after “Coming up next” (where the design has its ad). Custom banner shows only on the homepage. Site-wide banners are managed in Marketing → Banners.
+   * The ad on the homepage, after “Coming up next” (where the design has its ad). Custom banner shows only on the homepage. Site-wide banners are managed in Marketing → Banners. Per country: switch the locale at the top to give Canada its own setting or banner. Each field Canada leaves as it is inherits the US one (“Inherited from US”) and follows later US edits; on /ca, Site-wide banners rotates the banners available in Canada.
    */
-  homepageBanner: {
+  homepageBanner?: {
     /**
      * Hidden: no ad on the homepage. Custom banner: the banner set up below, only on the homepage. Site-wide banners: the same random rotation as the rest of the site (Marketing → Banners).
      */
-    mode: 'hidden' | 'custom' | 'site';
+    mode?: ('hidden' | 'custom' | 'site') | null;
     /**
      * Optional. The company this banner is for (Marketing → Sponsors). Admin only.
      */
@@ -1990,6 +2193,102 @@ export interface HomeSetting {
      */
     monthsTitle?: string | null;
   };
+  /**
+   * Choose which country site shows this section. Edit its wording per country with the locale switcher.
+   */
+  showOn?: {
+    /**
+     * The “Featured events” section on the homepage. Untick a country to hide it on that site.
+     */
+    featured?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “Top 10” guide section on the homepage. Untick a country to hide it on that site.
+     */
+    top10?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “Browse by segment” section on the homepage. Untick a country to hide it on that site.
+     */
+    segments?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “Coming up next” section on the homepage. Untick a country to hide it on that site.
+     */
+    upcoming?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The sponsored banner on the homepage. Untick a country to hide it on that site.
+     */
+    banner?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “By state and province” section on the homepage. Untick a country to hide it on that site.
+     */
+    states?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “By month” section on the homepage. Untick a country to hide it on that site.
+     */
+    months?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2004,19 +2303,19 @@ export interface SiteSetting {
   /**
    * Required. Shows on: link previews on social media, and as the app name when saved to a phone home screen.
    */
-  siteName: string;
+  siteName?: string | null;
   /**
    * Required. Added to every page title; %s is replaced by the page’s own title. Shows on: browser tabs and search results.
    */
-  titleTemplate: string;
+  titleTemplate?: string | null;
   /**
    * Required. The homepage title when there’s no “Page SEO” entry for it. Aim for about 60 characters. Shows on: the browser tab and search results.
    */
-  defaultTitle: string;
+  defaultTitle?: string | null;
   /**
    * Required. Aim for about 155 characters. Shows on: search results for any page without its own description.
    */
-  defaultDescription: string;
+  defaultDescription?: string | null;
   /**
    * Who publishes the site, for search engines (structured data). Not shown on the page.
    */
@@ -2024,7 +2323,7 @@ export interface SiteSetting {
     /**
      * Required.
      */
-    name: string;
+    name?: string | null;
     /**
      * Required. Full address with https://.
      */
@@ -2037,15 +2336,15 @@ export interface SiteSetting {
   /**
    * Required. Shows on: the large heading at the top of the footer.
    */
-  footerHeading: string;
+  footerHeading?: string | null;
   /**
    * Required. Shows on: the line under the footer heading.
    */
-  footerSubheading: string;
+  footerSubheading?: string | null;
   /**
    * Required. Shows on: the small print at the bottom of the footer.
    */
-  footerDisclaimer: string;
+  footerDisclaimer?: string | null;
   /**
    * Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.
    */
@@ -2113,6 +2412,128 @@ export interface SiteSetting {
    */
   galleryBatchSize: number;
   /**
+   * Choose which country site shows this section. Edit its wording per country with the locale switcher.
+   */
+  showOn?: {
+    /**
+     * The intro text at the top of segment pages. Untick a country to hide it on that site.
+     */
+    segmentIntro?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The intro text at the top of state and province pages. Untick a country to hide it on that site.
+     */
+    stateIntro?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The intro text at the top of city pages. Untick a country to hide it on that site.
+     */
+    cityIntro?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The intro text at the top of month pages. Untick a country to hide it on that site.
+     */
+    monthIntro?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The intro text at the top of guide pages. Untick a country to hide it on that site.
+     */
+    guideIntro?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “Popular guides” column in the footer. Untick a country to hide it on that site.
+     */
+    footerGuides?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “By segment” column in the footer. Untick a country to hide it on that site.
+     */
+    footerSegments?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “By state and province” column in the footer. Untick a country to hide it on that site.
+     */
+    footerStates?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * The “By city” column in the footer. Untick a country to hide it on that site.
+     */
+    footerCities?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+  };
+  /**
    * Not used by the site; see “Default title” and “Default meta description”.
    */
   meta?: {
@@ -2123,7 +2544,7 @@ export interface SiteSetting {
      */
     image?: (number | null) | Media;
     /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page.
+     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
      */
     canonicalURL?: string | null;
     /**
@@ -2202,6 +2623,52 @@ export interface HomeSettingsSelect<T extends boolean = true> {
         statesSubtitle?: T;
         monthsTitle?: T;
       };
+  showOn?:
+    | T
+    | {
+        featured?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        top10?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        segments?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        upcoming?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        banner?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        states?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        months?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2250,6 +2717,64 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   galleryAspectRatio?: T;
   galleryInitialCount?: T;
   galleryBatchSize?: T;
+  showOn?:
+    | T
+    | {
+        segmentIntro?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        stateIntro?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        cityIntro?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        monthIntro?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        guideIntro?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        footerGuides?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        footerSegments?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        footerStates?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        footerCities?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+      };
   meta?:
     | T
     | {

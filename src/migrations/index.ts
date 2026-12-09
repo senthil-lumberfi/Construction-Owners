@@ -1,24 +1,29 @@
-import * as migration_20261202_150619_initial from './20261202_150619_initial';
-import * as migration_20261203_052104_blob_object_key from './20261203_052104_blob_object_key';
-import * as migration_20261203_052204_blob_prefix from './20261203_052204_blob_prefix';
-import * as migration_20261203_072613_expected_attendance from './20261203_072613_expected_attendance';
-import * as migration_20261203_083218_rsvp_cancellations from './20261203_083218_rsvp_cancellations';
-import * as migration_20261203_094702_safe_deletes from './20261203_094702_safe_deletes';
-import * as migration_20261203_103743_featured_home_copy_guide_pdf from './20261203_103743_featured_home_copy_guide_pdf';
-import * as migration_20261203_115820_clear_seeded_guide_why from './20261203_115820_clear_seeded_guide_why';
-import * as migration_20261204_042612_gallery_highlight_media_sizes from './20261204_042612_gallery_highlight_media_sizes';
-import * as migration_20261204_042640_drop_gallery_size from './20261204_042640_drop_gallery_size';
-import * as migration_20261204_050609_gallery_aspect_ratio from './20261204_050609_gallery_aspect_ratio';
-import * as migration_20261204_052740_gallery_load_more from './20261204_052740_gallery_load_more';
-import * as migration_20261204_064013_company_address_social from './20261204_064013_company_address_social';
-import * as migration_20261204_072858_banners from './20261204_072858_banners';
-import * as migration_20261204_074211_drop_sponsor_ad_fields from './20261204_074211_drop_sponsor_ad_fields';
-import * as migration_20261204_101814_banner_weight from './20261204_101814_banner_weight';
-import * as migration_20261204_101815_drop_banner_targeting from './20261204_101815_drop_banner_targeting';
-import * as migration_20261208_045255_home_banners from './20261208_045255_home_banners';
-import * as migration_20261208_065354_homepage_banner_in_home_settings from './20261208_065354_homepage_banner_in_home_settings';
-import * as migration_20261209_081058_event_import_schema from './20261209_081058_event_import_schema';
-import * as migration_20261209_090320_segment_show_on_homepage from './20261209_090320_segment_show_on_homepage';
+import * as migration_20261202_150619_initial from './20261202_150619_initial'
+import * as migration_20261203_052104_blob_object_key from './20261203_052104_blob_object_key'
+import * as migration_20261203_052204_blob_prefix from './20261203_052204_blob_prefix'
+import * as migration_20261203_072613_expected_attendance from './20261203_072613_expected_attendance'
+import * as migration_20261203_083218_rsvp_cancellations from './20261203_083218_rsvp_cancellations'
+import * as migration_20261203_094702_safe_deletes from './20261203_094702_safe_deletes'
+import * as migration_20261203_103743_featured_home_copy_guide_pdf from './20261203_103743_featured_home_copy_guide_pdf'
+import * as migration_20261203_115820_clear_seeded_guide_why from './20261203_115820_clear_seeded_guide_why'
+import * as migration_20261204_042612_gallery_highlight_media_sizes from './20261204_042612_gallery_highlight_media_sizes'
+import * as migration_20261204_042640_drop_gallery_size from './20261204_042640_drop_gallery_size'
+import * as migration_20261204_050609_gallery_aspect_ratio from './20261204_050609_gallery_aspect_ratio'
+import * as migration_20261204_052740_gallery_load_more from './20261204_052740_gallery_load_more'
+import * as migration_20261204_064013_company_address_social from './20261204_064013_company_address_social'
+import * as migration_20261204_072858_banners from './20261204_072858_banners'
+import * as migration_20261204_074211_drop_sponsor_ad_fields from './20261204_074211_drop_sponsor_ad_fields'
+import * as migration_20261204_101814_banner_weight from './20261204_101814_banner_weight'
+import * as migration_20261204_101815_drop_banner_targeting from './20261204_101815_drop_banner_targeting'
+import * as migration_20261206_152824_localization from './20261206_152824_localization'
+import * as migration_20261207_074142_phase3_lead_locales from './20261207_074142_phase3_lead_locales'
+import * as migration_20261207_082223_phase3_optin_consent_skipped_emails from './20261207_082223_phase3_optin_consent_skipped_emails'
+import * as migration_20261208_045255_home_banners from './20261208_045255_home_banners'
+import * as migration_20261208_065354_homepage_banner_in_home_settings from './20261208_065354_homepage_banner_in_home_settings'
+import * as migration_20261208_075545_homepage_banner_localization from './20261208_075545_homepage_banner_localization'
+import * as migration_20261209_081058_event_import_schema from './20261209_081058_event_import_schema'
+import * as migration_20261209_090320_segment_show_on_homepage from './20261209_090320_segment_show_on_homepage'
+import * as migration_20261209_101500_import_schema_localization from './20261209_101500_import_schema_localization'
 
 export const migrations = [
   {
@@ -107,6 +112,21 @@ export const migrations = [
     name: '20261204_101815_drop_banner_targeting',
   },
   {
+    up: migration_20261206_152824_localization.up,
+    down: migration_20261206_152824_localization.down,
+    name: '20261206_152824_localization',
+  },
+  {
+    up: migration_20261207_074142_phase3_lead_locales.up,
+    down: migration_20261207_074142_phase3_lead_locales.down,
+    name: '20261207_074142_phase3_lead_locales',
+  },
+  {
+    up: migration_20261207_082223_phase3_optin_consent_skipped_emails.up,
+    down: migration_20261207_082223_phase3_optin_consent_skipped_emails.down,
+    name: '20261207_082223_phase3_optin_consent_skipped_emails',
+  },
+  {
     up: migration_20261208_045255_home_banners.up,
     down: migration_20261208_045255_home_banners.down,
     name: '20261208_045255_home_banners',
@@ -117,6 +137,11 @@ export const migrations = [
     name: '20261208_065354_homepage_banner_in_home_settings',
   },
   {
+    up: migration_20261208_075545_homepage_banner_localization.up,
+    down: migration_20261208_075545_homepage_banner_localization.down,
+    name: '20261208_075545_homepage_banner_localization',
+  },
+  {
     up: migration_20261209_081058_event_import_schema.up,
     down: migration_20261209_081058_event_import_schema.down,
     name: '20261209_081058_event_import_schema',
@@ -124,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261209_090320_segment_show_on_homepage.up,
     down: migration_20261209_090320_segment_show_on_homepage.down,
-    name: '20261209_090320_segment_show_on_homepage'
+    name: '20261209_090320_segment_show_on_homepage',
   },
-];
+  {
+    up: migration_20261209_101500_import_schema_localization.up,
+    down: migration_20261209_101500_import_schema_localization.down,
+    name: '20261209_101500_import_schema_localization',
+  },
+]

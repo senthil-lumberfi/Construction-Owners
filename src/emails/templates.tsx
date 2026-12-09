@@ -1,4 +1,7 @@
-/** The four transactional emails (spec §7d). */
+/**
+ * The four transactional emails (spec §7d). Text comes from messages/<locale>.json
+ * `emails`, in the recipient's site locale (`links.t`).
+ */
 import { Heading, Text } from '@react-email/components'
 
 import {
@@ -9,12 +12,11 @@ import {
   type EmailEvent,
   type EmailLinks,
 } from './Layout'
-
-const ATTENDEE_REASON = 'You get this email because you said you’re going to this event.'
-const SUBSCRIBER_REASON = 'You get this email because you asked for updates about this event.'
+import type { EmailText } from './text'
 
 type Audience = 'attendee' | 'subscriber'
-const reasonFor = (a: Audience) => (a === 'attendee' ? ATTENDEE_REASON : SUBSCRIBER_REASON)
+const reasonFor = (t: EmailText, a: Audience) =>
+  a === 'attendee' ? t('reasonAttendee') : t('reasonSubscriber')
 
 export function Confirmation({
   event,
@@ -25,44 +27,41 @@ export function Confirmation({
   links: EmailLinks
   name: string
 }) {
+  const { t } = links
+  const title = t('confirmation.subject', { name: event.name })
+  const first = name.trim().split(' ')[0]
   return (
-    <EmailLayout preview={`You’re going to ${event.name}`} links={links} reason={ATTENDEE_REASON}>
+    <EmailLayout preview={title} links={links} reason={t('reasonAttendee')}>
       <Heading as="h1" style={s.h1}>
-        You’re going to {event.name}
+        {title}
       </Heading>
       <Text style={s.p}>
-        Thanks{name ? `, ${name.split(' ')[0]}` : ''}. It’s on your list in My events. We’ll email
-        you if the dates, venue or status change, and remind you two weeks and two days before it
-        starts.
+        {first ? t('confirmation.thanksNamed', { first }) : t('confirmation.thanks')}
       </Text>
-      <EventCard event={event} />
-      <Text style={s.p}>
-        Download the free planning guide from the event page before you book travel.
-      </Text>
+      <EventCard event={event} t={t} />
+      <Text style={s.p}>{t('confirmation.guide')}</Text>
       <EventActions event={event} links={links} />
     </EmailLayout>
   )
 }
 
 export function SubscribeConfirmation({ event, links }: { event: EmailEvent; links: EmailLinks }) {
+  const { t } = links
+  const title = t('subscribe.subject', { name: event.name })
   return (
-    <EmailLayout
-      preview={`Alerts are on for ${event.name}`}
-      links={links}
-      reason={SUBSCRIBER_REASON}
-    >
+    <EmailLayout preview={title} links={links} reason={t('reasonSubscriber')}>
       <Heading as="h1" style={s.h1}>
-        Alerts are on for {event.name}
+        {title}
       </Heading>
-      <Text style={s.p}>
-        We’ll email you if the dates, venue or registration details change, and remind you before it
-        starts. You can turn alerts off anytime.
-      </Text>
-      <EventCard event={event} />
+      <Text style={s.p}>{t('subscribe.body')}</Text>
+      <EventCard event={event} t={t} />
       <EventActions event={event} links={links} />
     </EmailLayout>
   )
 }
+
+export const reminderSubject = (t: EmailText, days: 14 | 2, name: string) =>
+  days === 14 ? t('reminder.subject14', { name }) : t('reminder.subject2', { name })
 
 export function Reminder({
   event,
@@ -75,27 +74,21 @@ export function Reminder({
   days: 14 | 2
   audience: Audience
 }) {
-  const when = days === 14 ? 'in two weeks' : 'in two days'
+  const { t } = links
+  const title = reminderSubject(t, days, event.name)
   return (
-    <EmailLayout
-      preview={`${event.name} starts ${when}`}
-      links={links}
-      reason={reasonFor(audience)}
-    >
+    <EmailLayout preview={title} links={links} reason={reasonFor(t, audience)}>
       <Heading as="h1" style={s.h1}>
-        {event.name} starts {when}
+        {title}
       </Heading>
-      <Text style={s.p}>
-        {days === 14
-          ? 'Now is a good time to lock in your hotel, pick your sessions and set meetings with the people you want to see.'
-          : 'Last check before you travel: confirm your registration, your hotel and the meetings on your list.'}
-      </Text>
-      <EventCard event={event} />
+      <Text style={s.p}>{days === 14 ? t('reminder.body14') : t('reminder.body2')}</Text>
+      <EventCard event={event} t={t} />
       <EventActions event={event} links={links} />
     </EmailLayout>
   )
 }
 
+/** One changed detail, already in the recipient's language. */
 export interface EventChange {
   label: string
   from: string
@@ -111,20 +104,20 @@ export function EventUpdate({
 }: {
   event: EmailEvent
   links: EmailLinks
-  /** "Dates confirmed", "Date change", "Location update", "Cancelled" */
+  /** "Dates confirmed", "Date change", "Location update", "Cancelled" (translated) */
   title: string
   changes: EventChange[]
   audience: Audience
 }) {
+  const { t } = links
+  const heading = t('update.subject', { title, name: event.name })
   return (
-    <EmailLayout preview={`${title}: ${event.name}`} links={links} reason={reasonFor(audience)}>
+    <EmailLayout preview={heading} links={links} reason={reasonFor(t, audience)}>
       <Heading as="h1" style={s.h1}>
-        {title}: {event.name}
+        {heading}
       </Heading>
       <Text style={s.p}>
-        {event.cancelled
-          ? 'The organizer has cancelled this event. If you booked travel, check the organizer’s site for refund details.'
-          : 'The organizer has updated this event. Here’s what changed:'}
+        {event.cancelled ? t('update.cancelledBody') : t('update.updatedBody')}
       </Text>
       {changes.map((c) => (
         <Text key={c.label} style={{ ...s.p, margin: '0 0 8px' }}>
@@ -134,7 +127,7 @@ export function EventUpdate({
           {c.to}
         </Text>
       ))}
-      <EventCard event={event} />
+      <EventCard event={event} t={t} />
       <EventActions event={event} links={links} />
     </EmailLayout>
   )

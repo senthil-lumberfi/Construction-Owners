@@ -3,12 +3,17 @@
 /**
  * "Get updates about this event" (design `.notify`). Email only, no profile needed.
  * Saved as an event subscription on the server (§7c); the browser remembers it to
- * show the subscribed state, with a link to turn alerts off again.
+ * show the subscribed state, with a link to turn alerts off again. On the Canada
+ * site a consent box (CASL, unticked by default) must be ticked first.
  */
+import { useTranslations } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 
 import { UiIcon } from '@/components/icons'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
+import { needsExpressConsent } from '@/lib/consent'
+import { useCurrentLocale } from '@/lib/use-routes'
+import { useErrorText } from '@/lib/use-error-text'
 import { subscribeSchema } from '@/lib/validators'
 
 export function AlertBox({
@@ -19,8 +24,12 @@ export function AlertBox({
   /** Media partner events also send new stories, interviews and photos. */
   partner?: boolean
 }) {
+  const t = useTranslations('alerts')
   const { subs, me, subscriptionFor, subscribe, unsubscribe } = useVisitor()
   const toast = useToast()
+  const errorText = useErrorText()
+  const askConsent = needsExpressConsent(useCurrentLocale())
+  const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const email = subscriptionFor(eventId)
@@ -30,20 +39,30 @@ export function AlertBox({
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
-    const parsed = subscribeSchema.safeParse({ email: String(form.get('email') ?? '') })
+    const parsed = subscribeSchema.safeParse({ email: String(form.get('email') ?? ''), consent })
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? 'Enter a valid email, like name@company.com.')
+      const code = parsed.error.issues[0]?.message
+      setError(code ? errorText(code) : t('invalidEmail'))
+      return
+    }
+    if (askConsent && !consent) {
+      setError(errorText('consent'))
       return
     }
     setError('')
     setBusy(true)
-    const failed = await subscribe(eventId, parsed.data.email, String(form.get('website') ?? ''))
+    const failed = await subscribe(
+      eventId,
+      parsed.data.email,
+      String(form.get('website') ?? ''),
+      askConsent ? consent : undefined,
+    )
     setBusy(false)
     if (failed) {
       setError(failed)
       return
     }
-    toast('You’re subscribed. We’ll email you about changes.')
+    toast(t('subscribedToast'))
   }
 
   return (
@@ -53,26 +72,20 @@ export function AlertBox({
         <UiIcon name="bell" />
       </span>
       <div style={{ flex: 1 }}>
-        <b>Get updates about this event</b>
-        <p>
-          We’ll email you if the dates, venue or registration details change
-          {partner ? ', plus new stories, interviews and photos from our coverage' : ''}. Email
-          only, and you can turn it off anytime.
-        </p>
+        <b>{t('title')}</b>
+        <p>{partner ? t('bodyPartner') : t('body')}</p>
         {email ? (
           <>
-            <p style={{ margin: 0, color: 'var(--ink)', fontWeight: 700 }}>
-              ✓ You’re subscribed to updates for this event.
-            </p>
+            <p style={{ margin: 0, color: 'var(--ink)', fontWeight: 700 }}>{t('subscribed')}</p>
             <button
               type="button"
               className="off"
               onClick={() => {
                 void unsubscribe(eventId)
-                toast('Alerts turned off for this event.')
+                toast(t('offToast'))
               }}
             >
-              Turn off alerts
+              {t('turnOff')}
             </button>
           </>
         ) : (
@@ -80,11 +93,11 @@ export function AlertBox({
             <form noValidate onSubmit={onSubmit}>
               {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
               <div className="hp" aria-hidden="true">
-                <label htmlFor="alWebsite">Website</label>
+                <label htmlFor="alWebsite">{t('honeypot')}</label>
                 <input id="alWebsite" name="website" type="text" tabIndex={-1} autoComplete="off" />
               </div>
               <label className="sr" htmlFor="subE">
-                Email address
+                {t('emailLabel')}
               </label>
               <input
                 // Remount when the prefill arrives from localStorage after hydration.
@@ -93,14 +106,25 @@ export function AlertBox({
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@company.com"
+                placeholder={t('emailPlaceholder')}
                 defaultValue={prefill}
                 required
               />
               <button className="btn pri sm" type="submit" disabled={busy}>
-                Subscribe
+                {t('subscribe')}
               </button>
             </form>
+            {askConsent ? (
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  name="consent"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                />
+                <span>{t('consent')}</span>
+              </label>
+            ) : null}
             <div className="err" role="alert">
               {error}
             </div>

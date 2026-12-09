@@ -9,17 +9,23 @@ import { BannerSpot } from '@/components/banners/BannerSpot'
 import type { Crumb } from '@/lib/breadcrumbs'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
+import type { Locale } from '@/lib/locales'
 
 export async function ListingPage({
+  locale,
   crumbs,
   title,
   intro,
+  showIntro = true,
   children,
 }: {
+  locale: Locale
   /** From getBreadcrumbs() (src/lib/breadcrumbs.ts). */
   crumbs: Crumb[]
   title: string
   intro: string
+  /** The intro's "Show on" switch for this site (Site settings). */
+  showIntro?: boolean
   children: ReactNode
 }) {
   return (
@@ -27,12 +33,12 @@ export async function ListingPage({
       <div className="page-h">
         <Breadcrumbs crumbs={crumbs} />
         <h1 className="display">{title}</h1>
-        <Section show={hasContent(intro)}>
+        <Section show={showIntro && hasContent(intro)}>
           <p>{intro}</p>
         </Section>
       </div>
       {children}
-      <BannerSpot />
+      <BannerSpot locale={locale} />
     </div>
   )
 }
