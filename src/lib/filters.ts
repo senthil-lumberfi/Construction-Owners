@@ -3,9 +3,9 @@
  * src/lib/data.ts on the server and by the All events page in the browser, so
  * filter results are identical in both places.
  */
-import { MONTH_SLUGS } from '@/data/options'
+import { MONTH_SLUGS } from '../data/options.ts'
 
-import { monthIndex } from './dates'
+import { isDated, monthIndex } from './dates.ts'
 import type { Event, EventFilters } from './types'
 
 /** Month filter value ("january" or 0–11, also as a string) → 0-based index, or null. */
@@ -22,13 +22,14 @@ export function resolveMonth(month: EventFilters['month']): number | null {
 function haystack(e: Event): string {
   return [
     e.name,
-    e.city.name,
+    e.city?.name ?? '',
     e.organizer,
     e.venue ?? '',
-    e.region.name,
-    e.region.code,
-    e.segment.label,
+    e.region?.name ?? '',
+    e.region?.code ?? '',
+    ...e.segments.map((s) => s.label),
     e.tradeFocus,
+    e.format,
   ]
     .join(' ')
     .toLowerCase()
@@ -37,10 +38,11 @@ function haystack(e: Event): string {
 export function matchesFilters(e: Event, f: EventFilters): boolean {
   const q = f.q?.trim().toLowerCase()
   if (q && !haystack(e).includes(q)) return false
-  if (f.segment && e.segment.slug !== f.segment) return false
-  if (f.region && e.region.slug !== f.region) return false
+  if (f.segment && !e.segments.some((s) => s.slug === f.segment)) return false
+  if (f.region && e.region?.slug !== f.region) return false
   const m = resolveMonth(f.month)
-  if (m !== null && monthIndex(e.startDate) !== m) return false
+  // Undated events belong to no month.
+  if (m !== null && !(isDated(e) && monthIndex(e.startDate) === m)) return false
   if (f.ids && !f.ids.includes(e.id)) return false
   return true
 }
@@ -53,16 +55,26 @@ export function hasActiveFilters(f: EventFilters): boolean {
   return Boolean(f.q?.trim() || f.segment || f.region || resolveMonth(f.month) !== null || f.ids)
 }
 
-/** Group events by start month, months in calendar order (reference `monthGrouped`). */
-export function groupByMonth(events: Event[]): { month: number; events: Event[] }[] {
+/**
+ * Group events by start month, months in calendar order (reference `monthGrouped`).
+ * Events with dates to be announced come last, in a group with `month: null`.
+ */
+export function groupByMonth(events: Event[]): { month: number | null; events: Event[] }[] {
   const by = new Map<number, Event[]>()
+  const undated: Event[] = []
   for (const e of events) {
+    if (!isDated(e)) {
+      undated.push(e)
+      continue
+    }
     const m = monthIndex(e.startDate)
     const list = by.get(m)
     if (list) list.push(e)
     else by.set(m, [e])
   }
-  return [...by.entries()]
+  const groups: { month: number | null; events: Event[] }[] = [...by.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([month, evs]) => ({ month, events: evs }))
+  if (undated.length) groups.push({ month: null, events: undated })
+  return groups
 }

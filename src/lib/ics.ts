@@ -2,8 +2,8 @@
  * One .ics file with all-day entries for the visitor's events (reference `#ics`
  * handler). Client-safe. Phase 2 serves the same content from a route (§7e).
  */
-import { addDays } from './dates'
-import { fullPlace } from './format'
+import { addDays, isDated } from './dates.ts'
+import { fullPlace } from './format.ts'
 import type { Event } from './types'
 
 const day = (s: string) => s.replace(/-/g, '')
@@ -15,6 +15,7 @@ const text = (s: string) =>
 
 export const ICS_FILENAME = 'my-2027-construction-events.ics'
 
+/** Events with dates to be announced are left out until they have dates. */
 export function buildIcs(events: Event[], origin = ''): string {
   const stamp = new Date()
     .toISOString()
@@ -25,7 +26,7 @@ export function buildIcs(events: Event[], origin = ''): string {
     'VERSION:2.0',
     'PRODID:-//Construction Owners//Events 2027//EN',
     'CALSCALE:GREGORIAN',
-    ...events.flatMap((e) => [
+    ...events.filter(isDated).flatMap((e) => [
       'BEGIN:VEVENT',
       `UID:${e.slug}@co-events-2027`,
       `DTSTAMP:${stamp}`,

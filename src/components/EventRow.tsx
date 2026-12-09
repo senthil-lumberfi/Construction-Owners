@@ -9,7 +9,7 @@ import Link from 'next/link'
 import { EventChips } from '@/components/Chip'
 import { GoingButton, GoingLabel } from '@/components/GoingButton'
 import { Poster } from '@/components/Poster'
-import { shortRange } from '@/lib/dates'
+import { whenText } from '@/lib/dates'
 import { fullPlace } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event } from '@/lib/types'
@@ -45,7 +45,7 @@ export function EventRow({
           <Link href={href}>{event.name}</Link>
         </h3>
         <p>
-          {joinParts([shortRange(event), fullPlace(event)])}
+          {joinParts([whenText(event), fullPlace(event)])}
           {rank && blurb ? `. ${blurb}` : ''}
         </p>
         <div className="tags">

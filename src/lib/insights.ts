@@ -30,6 +30,7 @@ export interface InsightsRow {
   id: number
   name: string
   slug: string
+  /** '' while the dates are to be announced. */
   startDate: string
   segment: string
   going: number
@@ -83,7 +84,7 @@ export async function getInsights(
       draft: false,
       sort: 'startDate',
       where: { _status: { equals: 'published' } },
-      select: { name: true, slug: true, startDate: true, segment: true },
+      select: { name: true, slug: true, startDate: true, segments: true },
     }),
     payload.find({
       collection: 'rsvps',
@@ -109,10 +110,12 @@ export async function getInsights(
   const segById = new Map(segments.docs.map((s) => [s.id, s]))
   const rows = new Map<number, InsightsRow>()
   for (const e of events.docs) {
-    const seg = segById.get(idOf(e.segment))
-    const start = e.startDate.slice(0, 10)
-    if (filters.segment && seg?.slug !== filters.segment) continue
-    if (filters.month && Number(start.slice(5, 7)) !== filters.month) continue
+    // The main segment (the first) labels the row; the filter matches any of them.
+    const segs = (e.segments ?? []).flatMap((s) => segById.get(idOf(s)) ?? [])
+    const seg = segs[0]
+    const start = e.startDate?.slice(0, 10) ?? ''
+    if (filters.segment && !segs.some((s) => s.slug === filters.segment)) continue
+    if (filters.month && (!start || Number(start.slice(5, 7)) !== filters.month)) continue
     rows.set(e.id, {
       id: e.id,
       name: e.name,

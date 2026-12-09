@@ -7,23 +7,24 @@
 import { createHash } from 'crypto'
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, PayloadRequest } from 'payload'
 
-import { range } from '@/lib/dates'
+import { DATES_TBA, range } from '@/lib/dates'
 
 type EventLike = {
   id: number
   _status?: string | null
   name: string
   slug: string
-  startDate: string
-  endDate: string
+  startDate?: string | null
+  endDate?: string | null
   datesConfirmed?: boolean | null
   venue?: string | null
-  city: number | { id: number }
+  city?: number | { id: number } | null
   status: 'scheduled' | 'cancelled'
 }
 
-const day = (v: string) => v.slice(0, 10)
-const relId = (v: number | { id: number }) => (typeof v === 'object' ? v.id : v)
+const day = (v: string | null | undefined) => (v ? v.slice(0, 10) : null)
+const relId = (v: number | { id: number } | null | undefined) =>
+  v == null ? null : typeof v === 'object' ? v.id : v
 
 /** Remember the published version before this save, and the one-save notify toggle. */
 export const captureBeforePublish: CollectionBeforeChangeHook = async ({
@@ -49,10 +50,13 @@ export const captureBeforePublish: CollectionBeforeChangeHook = async ({
 }
 
 async function placeLabel(req: PayloadRequest, e: EventLike): Promise<string> {
-  const city = await req.payload
-    .findByID({ collection: 'cities', id: relId(e.city), depth: 0, req })
-    .catch(() => null)
-  const name = city?.name ?? ''
+  const cityId = relId(e.city)
+  const city = cityId
+    ? await req.payload
+        .findByID({ collection: 'cities', id: cityId, depth: 0, req })
+        .catch(() => null)
+    : null
+  const name = city?.name ?? 'To be announced'
   return e.venue?.trim() ? `${e.venue.trim()}, ${name}` : name
 }
 
@@ -66,7 +70,11 @@ export async function describeChanges(req: PayloadRequest, before: EventLike, af
   const cancelled = before.status !== 'cancelled' && after.status === 'cancelled'
   if (!datesChanged && !confirmed && !moved && !cancelled) return null
 
-  const dates = (e: EventLike) => range({ startDate: day(e.startDate), endDate: day(e.endDate) })
+  const dates = (e: EventLike) => {
+    const startDate = day(e.startDate)
+    const endDate = day(e.endDate)
+    return startDate && endDate ? range({ startDate, endDate }) : DATES_TBA
+  }
   const changes: { label: string; from: string; to: string }[] = []
   if (cancelled) changes.push({ label: 'Status', from: '', to: 'Cancelled' })
   if (datesChanged) changes.push({ label: 'Dates', from: dates(before), to: dates(after) })

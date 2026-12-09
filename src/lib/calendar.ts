@@ -4,16 +4,16 @@
  * ended at least two days before it starts, otherwise in a new lane.
  */
 import { dayOfYear } from './dates'
-import type { Event } from './types'
+import type { DatedEvent } from './types'
 
 export interface CalendarBarLayout {
-  event: Event
+  event: DatedEvent
   leftPct: number
   widthPct: number
   top: number
 }
 
-export function layoutRow(events: Event[]): { bars: CalendarBarLayout[]; height: number } {
+export function layoutRow(events: DatedEvent[]): { bars: CalendarBarLayout[]; height: number } {
   const lanes: number[] = []
   const bars = events.map((event) => {
     const a = dayOfYear(event.startDate)

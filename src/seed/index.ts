@@ -117,6 +117,12 @@ async function main() {
     )
   }
 
+  // Event types: one per distinct name (the reference "format" values).
+  const typeIds = new Map<string, Id>()
+  for (const name of new Set(data.events.map((e) => e.format).filter(Boolean))) {
+    typeIds.set(name, await upsert('event-types', { name: { equals: name } }, { name }))
+  }
+
   const eventIds = new Map<string, Id>()
   for (const e of data.events) {
     const doc = {
@@ -126,12 +132,13 @@ async function main() {
       endDate: e.endDate,
       datesConfirmed: e.datesConfirmed,
       status: e.status,
-      city: cityIds.get(e.city.id),
-      region: regionIds.get(e.region.id),
+      timingNote: e.timingNote,
+      city: e.city ? cityIds.get(e.city.id) : null,
+      region: e.region ? regionIds.get(e.region.id) : null,
       venue: e.venue,
-      segment: segmentIds.get(e.segment.id),
+      segments: e.segments.map((s) => segmentIds.get(s.id)),
       tradeFocus: e.tradeFocus,
-      format: e.format,
+      eventType: typeIds.get(e.format) ?? null,
       audience: e.audience,
       exhibitFloor: e.exhibitFloor,
       laborModel: e.laborModel,

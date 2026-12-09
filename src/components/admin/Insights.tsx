@@ -7,7 +7,7 @@ import { DefaultTemplate } from '@payloadcms/next/templates'
 import type { AdminViewServerProps } from 'payload'
 
 import { CANCEL_REASON_KEYS, CANCEL_REASONS, ROLE_PLURALS, ROLES, SIZES } from '@/data/options'
-import { range } from '@/lib/dates'
+import { DATES_TBA, range } from '@/lib/dates'
 import { MONTH_OPTIONS, getInsights, parseInsightsFilters } from '@/lib/insights'
 
 const th: React.CSSProperties = {
@@ -211,7 +211,10 @@ export default async function InsightsView(props: AdminViewServerProps) {
                       <td style={td}>
                         <a href={`/admin/collections/events/${r.id}`}>{r.name}</a>
                         <div style={{ color: 'var(--theme-elevation-500)' }}>
-                          {range({ startDate: r.startDate, endDate: r.startDate })} · {r.segment}
+                          {r.startDate
+                            ? range({ startDate: r.startDate, endDate: r.startDate })
+                            : DATES_TBA}{' '}
+                          · {r.segment}
                         </div>
                       </td>
                       <td style={{ ...num, fontWeight: 600 }}>{r.going}</td>

@@ -23,7 +23,15 @@ import {
   getSiteSettings,
 } from '@/lib/data'
 import { MON } from '@/data/options'
-import { daysUntil, isHappeningNow, longRange, monthIndex, shortRange } from '@/lib/dates'
+import {
+  DATES_TBA,
+  daysUntil,
+  isDated,
+  isHappeningNow,
+  longRange,
+  monthIndex,
+  whenText,
+} from '@/lib/dates'
 import { isPartner, place, shortName } from '@/lib/format'
 import { hasContent, joinParts } from '@/lib/hasContent'
 import { routes } from '@/lib/routes'
@@ -70,20 +78,22 @@ export default async function EventPage({ params }: Props) {
     getGoingSummary(event.id),
     getSiteSettings(),
   ])
-  const startDay = Number(event.startDate.slice(8, 10))
+  const dated = isDated(event) ? event : null
   const partner = isPartner(event)
   // "At a glance" rows with a value; "Date status" always has one.
   const glance = (
     [
-      ['Format', event.format],
+      ['Event type', event.format],
       ['Trade focus', event.tradeFocus],
       ['Exhibit floor', event.exhibitFloor],
       ['Labor model', event.laborModel],
       [
         'Date status',
-        event.datesConfirmed
-          ? 'Confirmed by the organizer'
-          : 'Dates to confirm. Check with the organizer before booking travel.',
+        !dated
+          ? 'To be announced. Check with the organizer before booking travel.'
+          : event.datesConfirmed
+            ? 'Confirmed by the organizer'
+            : 'Dates to confirm. Check with the organizer before booking travel.',
       ],
       ['Media partner', partner ? 'Construction Owners' : ''],
     ] as const
@@ -91,9 +101,11 @@ export default async function EventPage({ params }: Props) {
 
   const base = siteUrl()
   const videoLd = videosJsonLd(event, base)
+  // No Event data for search engines until the dates are announced.
+  const eventLd = eventJsonLd(event, base, `${base}/events/${event.slug}/opengraph-image`)
   return (
     <div className="wrap">
-      <JsonLd data={eventJsonLd(event, base, `${base}/events/${event.slug}/opengraph-image`)} />
+      {eventLd ? <JsonLd data={eventLd} /> : null}
       {videoLd ? <JsonLd data={videoLd} /> : null}
       <div className="ev-grid">
         <aside className="ev-side">
@@ -104,22 +116,35 @@ export default async function EventPage({ params }: Props) {
         <article className="ev-main" id="ev-top">
           <Breadcrumbs crumbs={getBreadcrumbs('event', event)} />
           <div className="ev-tags">
-            <EventChips event={event} />
+            <EventChips event={event} allSegments />
           </div>
           <h1 className="display">{event.name}</h1>
           <div className="facts">
-            <div className="fact">
-              <span className="ic">
-                <span>
-                  <small>{MON[monthIndex(event.startDate)]}</small>
-                  <b>{startDay}</b>
+            {dated ? (
+              <div className="fact">
+                <span className="ic">
+                  <span>
+                    <small>{MON[monthIndex(dated.startDate)]}</small>
+                    <b>{Number(dated.startDate.slice(8, 10))}</b>
+                  </span>
                 </span>
-              </span>
-              <div>
-                <b>{longRange(event)}</b>
-                <span>{daysUntil(event)}</span>
+                <div>
+                  <b>{longRange(dated)}</b>
+                  <span>{daysUntil(dated)}</span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="fact">
+                <span className="ic">
+                  <UiIcon name="cal" />
+                </span>
+                <div>
+                  <b>{DATES_TBA}</b>
+                  {/* The timing note, e.g. "Spring 2027", only while there are no dates. */}
+                  <span>{event.timingNote ?? 'Check back soon'}</span>
+                </div>
+              </div>
+            )}
             <div className="fact">
               <span className="ic">
                 <UiIcon name="pin" />
@@ -169,7 +194,7 @@ export default async function EventPage({ params }: Props) {
           </Section>
           {partner ? (
             <>
-              <NewsFeed news={event.news} live={isHappeningNow(event)} />
+              <NewsFeed news={event.news} live={dated ? isHappeningNow(dated) : false} />
               <MediaHub
                 eventKey={event.slug}
                 eventName={event.name}
@@ -207,7 +232,9 @@ export default async function EventPage({ params }: Props) {
                   {g.tag}
                 </Chip>
               ))}
-              <Chip href={routes.region(event.region.slug)}>Events in {event.region.name}</Chip>
+              {event.region ? (
+                <Chip href={routes.region(event.region.slug)}>Events in {event.region.name}</Chip>
+              ) : null}
             </div>
           </div>
           {related.length ? (
@@ -218,7 +245,7 @@ export default async function EventPage({ params }: Props) {
                   <Link key={r.id} href={routes.event(r.slug)}>
                     <Poster event={r} variant="tile" badge={isPartner(r) ? 'mp' : null} />
                     <b>{r.name}</b>
-                    <small>{joinParts([shortRange(r), r.city.name])}</small>
+                    <small>{joinParts([whenText(r), r.city?.name ?? r.region?.name])}</small>
                   </Link>
                 ))}
               </div>

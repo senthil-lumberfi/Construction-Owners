@@ -5,9 +5,9 @@
 import { ImageResponse } from 'next/og'
 
 import { SegmentIcon } from '@/components/icons'
-import { shortName } from '@/lib/format'
+import { place, shortName } from '@/lib/format'
 import { getEventBySlug } from '@/lib/data'
-import { posterDays, posterMonth } from '@/lib/dates'
+import { isDated, posterDays, posterMonth } from '@/lib/dates'
 
 export const alt = 'Construction Owners Events 2027'
 export const size = { width: 1200, height: 630 }
@@ -129,15 +129,17 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: 1 }}>{posterMonth(e)}</div>
+        <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: 1 }}>
+          {isDated(e) ? posterMonth(e) : 'Dates'}
+        </div>
         <div style={{ fontSize: 168, fontWeight: 800, lineHeight: 0.9, letterSpacing: -4 }}>
-          {posterDays(e)}
+          {isDated(e) ? posterDays(e) : 'TBA'}
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 900 }}>
         <div style={{ fontSize: 56, fontWeight: 750, lineHeight: 1.08 }}>{shortName(e)}</div>
         <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, opacity: 0.92 }}>
-          {`${e.city.name}, ${e.region.code}${e.region.country === 'CA' ? ', Canada' : ''}`}
+          {place(e)}
         </div>
       </div>
     </div>,

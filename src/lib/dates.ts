@@ -4,9 +4,42 @@
  * Event dates are calendar dates (YYYY-MM-DD) with no time zone, so all math runs
  * in UTC to stay identical on the server and in every browser. Client-safe.
  */
-import { MON } from '@/data/options'
+import { MON } from '../data/options.ts'
 
 type Dated = { startDate: string; endDate: string }
+/** An event's dates: both null while they're to be announced. */
+export type MaybeDated = { startDate: string | null; endDate: string | null }
+
+/** Shown instead of the dates while an event has none. */
+export const DATES_TBA = 'Dates to be announced'
+
+/** Events with both dates set (undated ones stay off the calendar, month pages, .ics…). */
+export function isDated<T extends MaybeDated>(e: T): e is T & Dated {
+  return Boolean(e.startDate && e.endDate)
+}
+
+/** "Dates to be announced", plus the timing note in brackets when there is one. */
+export function datesTba(e: { timingNote?: string | null }): string {
+  const note = e.timingNote?.trim()
+  return note ? `${DATES_TBA} (${note})` : DATES_TBA
+}
+
+/** The event's dates in the given format (default "Jan 19–21"), or `datesTba`. */
+export function whenText(
+  e: MaybeDated & { timingNote?: string | null },
+  format: (d: Dated) => string = shortRange,
+): string {
+  return isDated(e) ? format(e) : datesTba(e)
+}
+
+/** Listing order: dated events by start date, then undated ones; ties by name. */
+export function compareByDate<T extends MaybeDated & { name: string }>(a: T, b: T): number {
+  if (a.startDate && b.startDate) {
+    return a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name)
+  }
+  if (a.startDate || b.startDate) return a.startDate ? -1 : 1
+  return a.name.localeCompare(b.name)
+}
 
 const DAY = 864e5
 

@@ -15,6 +15,7 @@ import type {
   Segment,
   VideoItem,
 } from '@/lib/types'
+import { compareByDate } from '@/lib/dates'
 import { slugify } from '@/lib/format'
 import { resolveGuideItems } from '@/lib/guides'
 
@@ -124,6 +125,7 @@ function mapEvent(
     slug: e.id,
     startDate: e.s,
     endDate: e.e,
+    timingNote: null,
     datesConfirmed: e.st === 'c',
     status: 'scheduled',
     city,
@@ -131,6 +133,7 @@ function mapEvent(
     // Leave empty when it is just "City, ST".
     venue: e.venue && e.venue !== `${e.city}, ${e.reg}` ? e.venue : null,
     segment,
+    segments: [segment],
     tradeFocus: e.seg,
     format: e.fmt,
     audience: e.aud,
@@ -173,7 +176,7 @@ export function normalize(): NormalizedData {
 
   // Live site order: start date, then name.
   const events = EVENTS.map((e) => mapEvent(e, segmentsByKey, regionsByKey, citiesBySlug)).sort(
-    (a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name),
+    compareByDate,
   )
   const eventsById = new Map(events.map((e) => [e.id, e]))
 

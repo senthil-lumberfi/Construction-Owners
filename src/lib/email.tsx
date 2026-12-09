@@ -25,7 +25,7 @@ import {
 import type { City, Event as EventDoc, Region, Visitor } from '@/payload-types'
 
 import { getPayloadClient } from './cms'
-import { range } from './dates'
+import { datesTba, range } from './dates'
 import { siteUrl } from './site-url'
 import { isUniqueError } from './unique-error'
 import { oneClickUrl, unsubscribeUrl, type UnsubscribeKind } from './unsubscribe'
@@ -71,25 +71,40 @@ export async function runAfterResponse(task: () => Promise<unknown>) {
 /* ---------------- event details for templates ---------------- */
 
 export async function emailEventFromDoc(payload: Payload, doc: EventDoc): Promise<EmailEvent> {
+  // City and state can be to be announced.
   const city =
-    typeof doc.city === 'object'
-      ? (doc.city as City)
-      : await payload.findByID({ collection: 'cities', id: doc.city, depth: 0 })
+    doc.city == null
+      ? null
+      : typeof doc.city === 'object'
+        ? (doc.city as City)
+        : await payload.findByID({ collection: 'cities', id: doc.city, depth: 0 })
   const region =
-    typeof doc.region === 'object'
-      ? (doc.region as Region)
-      : await payload.findByID({ collection: 'regions', id: doc.region, depth: 0 })
-  const place = `${city.name}, ${region.code}${region.country === 'CA' ? ', Canada' : ''}`
+    doc.region == null
+      ? null
+      : typeof doc.region === 'object'
+        ? (doc.region as Region)
+        : await payload.findByID({ collection: 'regions', id: doc.region, depth: 0 })
+  const canada = region?.country === 'CA' ? ', Canada' : ''
+  const place = city
+    ? `${city.name}${region ? `, ${region.code}` : ''}${canada}`
+    : region
+      ? `${region.name}${canada}`
+      : 'Location to be announced'
+  const start = doc.startDate?.slice(0, 10)
+  const end = doc.endDate?.slice(0, 10)
   const site = siteUrl()
   return {
     name: doc.name,
-    dates: range({ startDate: doc.startDate.slice(0, 10), endDate: doc.endDate.slice(0, 10) }),
+    dates:
+      start && end
+        ? range({ startDate: start, endDate: end })
+        : datesTba({ timingNote: doc.timingNote }),
     where: doc.venue?.trim() ? `${doc.venue.trim()}, ${place}` : place,
     datesConfirmed: Boolean(doc.datesConfirmed),
     cancelled: doc.status === 'cancelled',
     eventUrl: `${site}/events/${doc.slug}`,
     websiteUrl: doc.websiteUrl?.trim() || null,
-    icsUrl: `${site}/api/events/${doc.slug}/ics`,
+    icsUrl: start && end ? `${site}/api/events/${doc.slug}/ics` : null,
   }
 }
 

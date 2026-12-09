@@ -14,9 +14,10 @@ export const EMPTY_GUIDE_FILTER: GuideFilter = {
 }
 
 export function matchesGuideFilter(e: Event, f: GuideFilter): boolean {
-  if (f.segments.length && !f.segments.includes(e.segment.id)) return false
-  if (f.countries.length && !f.countries.includes(e.region.country)) return false
-  if (f.regions.length && !f.regions.includes(e.region.id)) return false
+  if (f.segments.length && !e.segments.some((s) => f.segments.includes(s.id))) return false
+  // The country comes from the state or province; an event without one matches no country.
+  if (f.countries.length && !(e.region && f.countries.includes(e.region.country))) return false
+  if (f.regions.length && !(e.region && f.regions.includes(e.region.id))) return false
   if (f.labor === 'union' && !(/union/i.test(e.laborModel) && !/merit/i.test(e.laborModel)))
     return false
   if (f.labor === 'merit-shop' && !/merit/i.test(e.laborModel)) return false

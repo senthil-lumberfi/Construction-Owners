@@ -8,12 +8,15 @@
 import type { CSSProperties } from 'react'
 
 import { SegmentIcon } from '@/components/icons'
-import { posterDays, posterMonth } from '@/lib/dates'
+import { isDated, posterDays, posterMonth } from '@/lib/dates'
 import { shortName } from '@/lib/format'
 import type { Event } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-export type PosterEvent = Pick<Event, 'name' | 'startDate' | 'endDate' | 'segment' | 'city'>
+export type PosterEvent = Pick<
+  Event,
+  'name' | 'startDate' | 'endDate' | 'segment' | 'city' | 'region'
+>
 
 export function Poster({
   event,
@@ -37,8 +40,9 @@ export function Poster({
         </span>
       ) : null}
       <span className="when">
-        <span className="m">{posterMonth(event)}</span>
-        <span className="d">{posterDays(event)}</span>
+        {/* Dates to be announced: "Dates / TBA". */}
+        <span className="m">{isDated(event) ? posterMonth(event) : 'Dates'}</span>
+        <span className="d">{isDated(event) ? posterDays(event) : 'TBA'}</span>
       </span>
       <span className="art">
         <SegmentIcon name={event.segment.icon} />
@@ -46,7 +50,7 @@ export function Poster({
       {variant ? null : (
         <span className="nm">
           <b>{shortName(event)}</b>
-          <small>{event.city.name}</small>
+          <small>{event.city?.name ?? event.region?.name ?? 'Location TBA'}</small>
         </span>
       )}
     </span>

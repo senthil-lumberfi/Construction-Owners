@@ -66,12 +66,14 @@ function revalidateEventPages(e: EventDoc) {
     routes.myEvents(),
     routes.events(),
     routes.home(),
-    routes.month(MONTH_SLUGS[monthIndex(e.startDate.slice(0, 10))]),
   ]
-  const seg = slugOf(e.segment)
+  if (e.startDate) paths.push(routes.month(MONTH_SLUGS[monthIndex(e.startDate.slice(0, 10))]))
   const reg = slugOf(e.region)
   const city = slugOf(e.city)
-  if (seg) paths.push(routes.segment(seg))
+  for (const s of e.segments ?? []) {
+    const seg = slugOf(s)
+    if (seg) paths.push(routes.segment(seg))
+  }
   if (reg) paths.push(routes.region(reg))
   if (city) paths.push(routes.city(city))
   for (const p of paths) revalidatePath(p)

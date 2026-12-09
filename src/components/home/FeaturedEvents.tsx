@@ -9,7 +9,7 @@ import Link from 'next/link'
 import { GoingButton } from '@/components/GoingButton'
 import { UiIcon } from '@/components/icons'
 import { Poster } from '@/components/Poster'
-import { shortRange } from '@/lib/dates'
+import { range, whenText } from '@/lib/dates'
 import { isPartner, place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event, HomeData } from '@/lib/types'
@@ -66,7 +66,7 @@ function FeaturedCard({ event: e }: { event: Event }) {
         <div className="feat-meta">
           <span>
             <UiIcon name="cal" />
-            {shortRange(e)}, {e.startDate.slice(0, 4)}
+            {whenText(e, range)}
           </span>
           <span>
             <UiIcon name="pin" />

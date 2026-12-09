@@ -64,7 +64,7 @@ export default async function CalendarPage() {
                         top,
                         background: segment.color,
                       }}
-                      tip={`${e.name} · ${shortRange(e)} · ${e.city.name}${isPartner(e) ? ' · CO media partner' : ''}`}
+                      tip={`${e.name} · ${shortRange(e)} · ${e.city?.name ?? e.region?.name ?? 'Location TBA'}${isPartner(e) ? ' · CO media partner' : ''}`}
                       label={`${e.name}, ${shortRange(e)}`}
                     />
                   ))}

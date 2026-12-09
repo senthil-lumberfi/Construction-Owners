@@ -28,6 +28,7 @@ import {
   DEFAULT_GALLERY_RATIO,
 } from '@/lib/gallery-layout'
 import { clampWeight } from './banners'
+import { compareByDate } from './dates'
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
 import { hasContent, text } from './hasContent'
 import type {
@@ -103,6 +104,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   const [
     media,
     segDocs,
+    typeDocs,
     regDocs,
     cityDocs,
     eventDocs,
@@ -114,6 +116,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
   ] = await Promise.all([
     payload.find({ collection: 'media', ...all }),
     payload.find({ collection: 'segments', ...all, sort: 'sortOrder' }),
+    payload.find({ collection: 'event-types', ...all }),
     payload.find({ collection: 'regions', ...all }),
     payload.find({ collection: 'cities', ...all }),
     payload.find({
@@ -180,6 +183,7 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
     seo: seo(r),
   }))
   const segById = new Map(segments.map((s) => [s.id, s]))
+  const typeById = new Map(typeDocs.docs.map((t) => [String(t.id), t.name]))
   const regById = new Map(regions.map((r) => [r.id, r]))
 
   const cities: City[] = []
@@ -199,18 +203,25 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
 
   const events: Event[] = []
   for (const e of eventDocs.docs as EventDoc[]) {
-    const city = cityById.get(relId(e.city) ?? '')
-    const region = regById.get(relId(e.region) ?? '')
-    const segment = segById.get(relId(e.segment) ?? '')
-    if (!city || !region || !segment) continue
+    // City and state can be "to be announced"; the city's state wins when both are set.
+    const city = cityById.get(relId(e.city) ?? '') ?? null
+    const region = city?.region ?? regById.get(relId(e.region) ?? '') ?? null
+    const eventSegments = (e.segments ?? []).flatMap((s) => segById.get(relId(s) ?? '') ?? [])
+    const segment = eventSegments[0]
+    if (!segment) continue
     const id = String(e.id)
+    const startDate = day(e.startDate)
+    const endDate = day(e.endDate)
+    // Dates come as a pair; half a pair counts as "to be announced".
+    const dated = Boolean(startDate && endDate)
     const isPartner = e.partnerType === 'partner'
     events.push({
       id,
       name: e.name,
       slug: e.slug,
-      startDate: day(e.startDate)!,
-      endDate: day(e.endDate)!,
+      startDate: dated ? startDate : null,
+      endDate: dated ? endDate : null,
+      timingNote: dated ? null : text(e.timingNote),
       datesConfirmed: Boolean(e.datesConfirmed),
       status: e.status,
       city,
@@ -218,8 +229,9 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       // Empty optional values become null (or '') here, so pages can hide them.
       venue: text(e.venue),
       segment,
+      segments: eventSegments,
       tradeFocus: str(e.tradeFocus),
-      format: str(e.format),
+      format: typeById.get(relId(e.eventType) ?? '') ?? '',
       audience: str(e.audience),
       exhibitFloor: str(e.exhibitFloor),
       laborModel: str(e.laborModel),
@@ -292,8 +304,8 @@ export const loadSnapshot = cache(async (): Promise<Snapshot> => {
       updatedAt: e.updatedAt,
     })
   }
-  // Live site order: start date, then name.
-  events.sort((a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name))
+  // Live site order: start date, then name; events with dates to be announced last.
+  events.sort(compareByDate)
   const eventById = new Map(events.map((e) => [e.id, e]))
 
   const guides: Guide[] = guideDocs.docs.map((g: GuideDoc) => {

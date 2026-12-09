@@ -1,11 +1,13 @@
 /** One event as an .ics file (spec §7e). */
 import { getEventBySlug } from '@/lib/data'
+import { isDated } from '@/lib/dates'
 import { buildIcs } from '@/lib/ics'
 
 export async function GET(req: Request, ctx: RouteContext<'/api/events/[slug]/ics'>) {
   const { slug } = await ctx.params
   const event = await getEventBySlug(slug)
-  if (!event) return new Response('Not found', { status: 404 })
+  // No calendar file until the dates are announced.
+  if (!event || !isDated(event)) return new Response('Not found', { status: 404 })
   return new Response(buildIcs([event], new URL(req.url).origin), {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',

@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { PartnerChip } from '@/components/Chip'
 import { SegmentIcon } from '@/components/icons'
 import { Poster } from '@/components/Poster'
-import { shortRange } from '@/lib/dates'
+import { whenText } from '@/lib/dates'
 import { isPartner, place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { Event, Guide, MonthCount, Region, Segment, WithCount } from '@/lib/types'
@@ -55,7 +55,7 @@ export function Top10({ guide, title, sub }: { guide: Guide | null; title: strin
             <div className="rank">{i + 1}</div>
             <Poster event={e} variant="tile" badge={isPartner(e) ? 'mp' : null} />
             <h3>{e.name}</h3>
-            <p>{joinParts([shortRange(e), e.city.name])}</p>
+            <p>{joinParts([whenText(e), e.city?.name ?? e.region?.name])}</p>
           </Link>
         ))}
       </div>
@@ -115,7 +115,7 @@ export function UpcomingSection({
             <Poster event={e} variant="mini" />
             <span>
               <b>{e.name}</b>
-              <small>{joinParts([shortRange(e), place(e)])}</small>
+              <small>{joinParts([whenText(e), place(e)])}</small>
               {isPartner(e) ? (
                 <div style={{ marginTop: 6 }}>
                   <PartnerChip />

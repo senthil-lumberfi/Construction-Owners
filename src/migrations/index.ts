@@ -17,6 +17,7 @@ import * as migration_20261204_101814_banner_weight from './20261204_101814_bann
 import * as migration_20261204_101815_drop_banner_targeting from './20261204_101815_drop_banner_targeting';
 import * as migration_20261208_045255_home_banners from './20261208_045255_home_banners';
 import * as migration_20261208_065354_homepage_banner_in_home_settings from './20261208_065354_homepage_banner_in_home_settings';
+import * as migration_20261209_081058_event_import_schema from './20261209_081058_event_import_schema';
 
 export const migrations = [
   {
@@ -112,6 +113,11 @@ export const migrations = [
   {
     up: migration_20261208_065354_homepage_banner_in_home_settings.up,
     down: migration_20261208_065354_homepage_banner_in_home_settings.down,
-    name: '20261208_065354_homepage_banner_in_home_settings'
+    name: '20261208_065354_homepage_banner_in_home_settings',
+  },
+  {
+    up: migration_20261209_081058_event_import_schema.up,
+    down: migration_20261209_081058_event_import_schema.down,
+    name: '20261209_081058_event_import_schema'
   },
 ];

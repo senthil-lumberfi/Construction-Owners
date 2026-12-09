@@ -2,7 +2,7 @@ import Form from 'next/form'
 import Link from 'next/link'
 
 import { Poster } from '@/components/Poster'
-import { shortRange } from '@/lib/dates'
+import { range, whenText } from '@/lib/dates'
 import { place } from '@/lib/format'
 import { routes } from '@/lib/routes'
 import type { HomeData } from '@/lib/types'
@@ -53,13 +53,7 @@ export function Hero({
           <Link className="hero-card" href={routes.event(hero.event.slug)}>
             <Poster event={hero.event} badge={hero.badge} />
             <h3>{hero.event.name}</h3>
-            <p>
-              {joinParts([
-                shortRange(hero.event),
-                hero.event.startDate.slice(0, 4),
-                place(hero.event),
-              ])}
-            </p>
+            <p>{joinParts([whenText(hero.event, range), place(hero.event)])}</p>
           </Link>
         ) : null}
       </div>

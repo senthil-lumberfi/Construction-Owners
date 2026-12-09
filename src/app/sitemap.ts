@@ -59,16 +59,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const { item, count } of segments) {
     if (!count || !inSitemap(item.seo)) continue
     out.push(
-      entry(routes.segment(item.slug), latest(events.filter((e) => e.segment.id === item.id))),
+      entry(
+        routes.segment(item.slug),
+        latest(events.filter((e) => e.segments.some((s) => s.id === item.id))),
+      ),
     )
   }
   for (const { item } of regions) {
     if (!inSitemap(item.seo)) continue
-    out.push(entry(routes.region(item.slug), latest(events.filter((e) => e.region.id === item.id))))
+    out.push(
+      entry(routes.region(item.slug), latest(events.filter((e) => e.region?.id === item.id))),
+    )
   }
   for (const c of cities) {
     if (!inSitemap(c.seo)) continue
-    out.push(entry(routes.city(c.slug), latest(events.filter((e) => e.city.id === c.id))))
+    out.push(entry(routes.city(c.slug), latest(events.filter((e) => e.city?.id === c.id))))
   }
   for (const m of months) out.push(entry(routes.month(m.slug), all, 0.5))
   for (const g of guides) {
