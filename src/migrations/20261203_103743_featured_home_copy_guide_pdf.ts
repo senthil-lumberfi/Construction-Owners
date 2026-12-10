@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto'
+
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 import {
@@ -66,7 +68,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "home_settings_rels_regions_id_idx" ON "home_settings_rels" USING btree ("regions_id");`)
 
   /* ---- content to match design/reference-ui.html ---- */
-  const context = { skipRevalidate: true }
 
   // Featured on the homepage: SRC Convention 2027 (published row and its latest version).
   for (const slug of FEATURED_EVENTS) {
@@ -93,41 +94,69 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   }
   await db.execute(sql`UPDATE "sponsors" SET "url" = ${LUMBER_URL} WHERE "url" = ${OLD_LUMBER_URL}`)
 
-  const regions = await payload.find({
-    collection: 'regions',
-    where: { code: { in: FOOTER_STATE_CODES } },
-    pagination: false,
-    depth: 0,
-    req,
-  })
-  const footerStates = FOOTER_STATE_CODES.flatMap((code) => {
-    const r = regions.docs.find((d) => d.code === code)
-    return r ? [r.id] : []
-  })
-  const home = await payload.findGlobal({ slug: 'home-settings', depth: 0, req })
-  if (!home.footerStates?.length) {
-    await payload.updateGlobal({ slug: 'home-settings', data: { footerStates }, req, context })
+  // Raw SQL against the columns that exist at this point (not the Payload API, which would
+  // read today's schema, e.g. regions_locales, and fail on an empty database). Same effect as
+  // before on a database that has data; nothing to do on an empty one.
+
+  // Footer states: only when Home settings exists and has none yet.
+  const [home] = (await db.execute(sql`SELECT "id" FROM "home_settings" LIMIT 1`)).rows as {
+    id: number
+  }[]
+  if (home) {
+    const has = await db.execute(
+      sql`SELECT 1 FROM "home_settings_rels" WHERE "parent_id" = ${home.id} AND "path" = 'footerStates' LIMIT 1`,
+    )
+    if (!has.rows.length) {
+      const regions = (
+        await db.execute(
+          sql`SELECT "id", "code" FROM "regions" WHERE "code" IN (${sql.join(
+            FOOTER_STATE_CODES.map((c) => sql`${c}`),
+            sql`, `,
+          )})`,
+        )
+      ).rows as { id: number; code: string }[]
+      const footerStates = FOOTER_STATE_CODES.flatMap((code) => {
+        const r = regions.find((d) => d.code === code)
+        return r ? [r.id] : []
+      })
+      for (const [i, regionId] of footerStates.entries()) {
+        await db.execute(sql`
+          INSERT INTO "home_settings_rels" ("order", "parent_id", "path", "regions_id")
+          VALUES (${i + 1}, ${home.id}, 'footerStates', ${regionId})`)
+      }
+    }
   }
 
-  const site = await payload.findGlobal({ slug: 'site-settings', depth: 0, req })
-  if (site.siteName) {
-    await payload.updateGlobal({
-      slug: 'site-settings',
-      data: {
-        ...(site.defaultDescription === OLD_DESCRIPTION
-          ? { defaultDescription: HOME_META_DESCRIPTION }
-          : {}),
-        planningGuide: {
-          kicker: site.planningGuide?.kicker || PLANNING_GUIDE_COPY.kicker,
-          partnerNote: site.planningGuide?.partnerNote || PLANNING_GUIDE_COPY.partnerNote,
-          beforeYouGo: site.planningGuide?.beforeYouGo?.length
-            ? site.planningGuide.beforeYouGo
-            : PLANNING_GUIDE_COPY.beforeYouGo.map((text) => ({ text })),
-        },
-      },
-      req,
-      context,
-    })
+  // Site settings: design wording for the description and the planning guide, only where unset.
+  const [site] = (
+    await db.execute(
+      sql`SELECT "id", "site_name", "default_description", "planning_guide_kicker", "planning_guide_partner_note" FROM "site_settings" LIMIT 1`,
+    )
+  ).rows as {
+    id: number
+    site_name: string | null
+    default_description: string | null
+    planning_guide_kicker: string | null
+    planning_guide_partner_note: string | null
+  }[]
+  if (site?.site_name) {
+    await db.execute(sql`
+      UPDATE "site_settings" SET
+        "default_description" = ${site.default_description === OLD_DESCRIPTION ? HOME_META_DESCRIPTION : site.default_description},
+        "planning_guide_kicker" = ${site.planning_guide_kicker || PLANNING_GUIDE_COPY.kicker},
+        "planning_guide_partner_note" = ${site.planning_guide_partner_note || PLANNING_GUIDE_COPY.partnerNote},
+        "updated_at" = now()
+      WHERE "id" = ${site.id}`)
+    const tips = await db.execute(
+      sql`SELECT 1 FROM "site_settings_planning_guide_before_you_go" WHERE "_parent_id" = ${site.id} LIMIT 1`,
+    )
+    if (!tips.rows.length) {
+      for (const [i, text] of PLANNING_GUIDE_COPY.beforeYouGo.entries()) {
+        await db.execute(sql`
+          INSERT INTO "site_settings_planning_guide_before_you_go" ("_order", "_parent_id", "id", "text")
+          VALUES (${i + 1}, ${site.id}, ${randomBytes(12).toString('hex')}, ${text})`)
+      }
+    }
   }
 }
 
