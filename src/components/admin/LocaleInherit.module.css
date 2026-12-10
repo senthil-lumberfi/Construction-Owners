@@ -49,3 +49,12 @@
 :global(.checkbox-input):has(.checkbox) {
   padding-bottom: 28px;
 }
+
+/* The US value an empty (inherited) Canada field shows on the site. */
+.usValue {
+  color: var(--theme-elevation-600);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}

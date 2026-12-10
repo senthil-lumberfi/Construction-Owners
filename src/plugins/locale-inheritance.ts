@@ -7,8 +7,11 @@
  *   checked), empty Canada fields get the US value, so the editor sees real,
  *   editable US text. The site reads with fallback and is unaffected.
  * - beforeChange (field hook): saving in Canada stores a value identical to the US
- *   one as empty, so it keeps inheriting later US edits. Changed values are kept.
- *   Canada-only items keep their Canada text as is (nothing to inherit on the site).
+ *   one, or an empty one, as null (never ""), so it keeps inheriting later US edits.
+ *   Changed values are kept. Canada-only items keep their Canada text as is.
+ * - afterChange: the saved document the admin form reloads from is read without
+ *   fallback (and without beforeRead), so its inherited fields are filled with the US
+ *   values here too; otherwise they'd show empty and "Edited for Canada" after a save.
  * - The admin tag under the input ("Inherited from US" / "Edited for Canada", with
  *   "Reset to US"): src/components/admin/LocaleInherit.
  *
@@ -18,11 +21,13 @@
 import { randomBytes } from 'node:crypto'
 
 import type {
+  CollectionAfterChangeHook,
   CollectionBeforeReadHook,
   CustomComponent,
   Config,
   Field,
   FieldHook,
+  GlobalAfterChangeHook,
   GlobalBeforeReadHook,
   Tab,
 } from 'payload'
@@ -87,6 +92,8 @@ function ownRowIds(type: string, value: unknown, us: unknown): unknown {
 function inheritOnSave(type: string, defaultValue: unknown): FieldHook {
   return ({ value, req, field, data, originalDoc, siblingDocWithLocales }) => {
     if (value === undefined || !isOtherLocale(req.locale)) return value
+    // Empty ("" or an empty editor) is stored as null, so Payload's fallback applies.
+    if (inheritsValue(type, value)) return null
     const name = (field as AnyField).name
     const stored = name ? (siblingDocWithLocales as Doc | undefined)?.[name] : undefined
     // Nothing saved yet (a new document): nothing to inherit from.
@@ -187,6 +194,94 @@ function fillFromDefault(fields: Field[], doc: unknown, locale: string) {
 }
 
 /**
+ * Fills empty localized values of a single-locale document (as returned by a save)
+ * from the US document, at any depth: groups, tabs, rows and non-localized arrays.
+ */
+function fillFromUs(fields: Field[], doc: unknown, us: unknown) {
+  if (!doc || typeof doc !== 'object' || !us || typeof us !== 'object') return
+  const d = doc as Doc
+  const u = us as Doc
+  for (const f of fields as AnyField[]) {
+    if (f.type === 'tabs' && Array.isArray(f.tabs)) {
+      for (const tab of f.tabs) {
+        const named = 'name' in tab && tab.name
+        if (named) fillFromUs(tab.fields, d[tab.name as string], u[tab.name as string])
+        else fillFromUs(tab.fields, d, u)
+      }
+      continue
+    }
+    if (!f.name) {
+      if (Array.isArray(f.fields)) fillFromUs(f.fields, d, u)
+      continue
+    }
+    if (f.localized) {
+      if (inheritsValue(f.type, d[f.name]) && !inheritsValue(f.type, u[f.name])) {
+        d[f.name] = structuredClone(u[f.name])
+      }
+      continue
+    }
+    if (f.type === 'group' && Array.isArray(f.fields)) {
+      fillFromUs(f.fields, d[f.name], u[f.name])
+    } else if (f.type === 'array' && Array.isArray(f.fields) && Array.isArray(d[f.name])) {
+      const rows = d[f.name] as Doc[]
+      const usRows = Array.isArray(u[f.name]) ? (u[f.name] as Doc[]) : []
+      rows.forEach((row, i) => fillFromUs(f.fields as Field[], row, usRows[i]))
+    } else if (f.type === 'blocks' && Array.isArray(d[f.name])) {
+      const rows = d[f.name] as Doc[]
+      const usRows = Array.isArray(u[f.name]) ? (u[f.name] as Doc[]) : []
+      rows.forEach((row, i) => {
+        const block = f.blocks?.find((b) => b.slug === row?.blockType)
+        if (block && usRows[i]?.blockType === row.blockType)
+          fillFromUs(block.fields, row, usRows[i])
+      })
+    }
+  }
+}
+
+/**
+ * After a save in Canada through the admin or API (not scripts), the returned document
+ * gets the US values in its inherited fields, as the document view shows them on load.
+ * Only the response changes; what's stored stays empty (inheriting).
+ */
+function fillAfterSave(
+  fields: Field[],
+  target: { collection: string } | { global: string },
+): CollectionAfterChangeHook & GlobalAfterChangeHook {
+  return (async (
+    args: Parameters<CollectionAfterChangeHook>[0] | Parameters<GlobalAfterChangeHook>[0],
+  ) => {
+    const { doc, req, overrideAccess } = args
+    if (
+      ('operation' in args && args.operation === 'create') ||
+      overrideAccess === true ||
+      req.payloadAPI === 'local'
+    )
+      return doc
+    if (!isOtherLocale(req.locale) || !doc) return doc
+    const read = {
+      locale: DEFAULT_LOCALE,
+      fallbackLocale: false,
+      depth: 0,
+      draft: true,
+      req,
+    } as const
+    const us =
+      'global' in target
+        ? await req.payload.findGlobal({ slug: target.global as never, ...read })
+        : await req.payload.findByID({
+            collection: target.collection as never,
+            id: (doc as Doc).id as string | number,
+            disableErrors: true,
+            ...read,
+          })
+    if (!us) return doc
+    const filled = structuredClone(doc)
+    fillFromUs(fields, filled, us)
+    return filled
+  }) as CollectionAfterChangeHook & GlobalAfterChangeHook
+}
+
+/**
  * Only the admin's document view reads without fallback and with access checks
  * (internal reads use overrideAccess), so that's when inherited values are shown.
  */
@@ -203,14 +298,20 @@ function fillOnRead(fields: Field[]): CollectionBeforeReadHook & GlobalBeforeRea
 export const localeInheritance =
   () =>
   (config: Config): Config => {
-    for (const entity of [...(config.collections ?? []), ...(config.globals ?? [])]) {
+    const entities = [
+      ...(config.collections ?? []).map((c) => ({ entity: c, target: { collection: c.slug } })),
+      ...(config.globals ?? []).map((g) => ({ entity: g, target: { global: g.slug } })),
+    ]
+    for (const { entity, target } of entities) {
       const { fields, localized } = withInheritance(entity.fields)
       if (!localized) continue
       entity.fields = fields
-      const hooks = (entity.hooks ?? {}) as { beforeRead?: unknown[] }
+      const hooks = (entity.hooks ?? {}) as { beforeRead?: unknown[]; afterChange?: unknown[] }
       entity.hooks = {
         ...entity.hooks,
         beforeRead: [...(hooks.beforeRead ?? []), fillOnRead(fields)],
+        // Last, so the other afterChange hooks see the document as stored.
+        afterChange: [...(hooks.afterChange ?? []), fillAfterSave(fields, target)],
       } as never
     }
     return config

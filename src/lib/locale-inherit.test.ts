@@ -79,3 +79,15 @@ test('array rows rebuilt from flat form state, and back', () => {
     'link.url': { initialValue: '/e', valid: true, value: '/e' },
   })
 })
+
+test('rich text: an empty editor inherits; any text is its own value', () => {
+  const empty = { root: { type: 'root', children: [{ type: 'paragraph', children: [] }] } }
+  const filled = {
+    root: { type: 'root', children: [{ type: 'paragraph', children: [{ text: 'Hi' }] }] },
+  }
+  assert.equal(inheritsValue('richText', empty), true)
+  assert.equal(inheritsValue('richText', null), true)
+  assert.equal(inheritsValue('richText', filled), false)
+  // An empty string only counts as empty in text fields.
+  assert.equal(inheritsValue('select', ''), false)
+})

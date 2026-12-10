@@ -11,13 +11,20 @@
  * The rules here are shared by the save hook and the admin tag. Pure, client-safe.
  */
 
+import { hasRichText } from './hasContent.ts'
+
 /** Field types whose empty string counts as "no value" (the site falls back for ''). */
 const TEXTUAL = new Set(['text', 'textarea', 'email', 'code'])
 
-/** Is `value` empty in the sense of Payload's fallback (the site shows the US value)? */
+/**
+ * Is `value` empty, so the locale inherits the US value? null / undefined, an empty
+ * string in a text field, or rich text with nothing in it (an empty editor).
+ */
 export function inheritsValue(type: string, value: unknown): boolean {
   if (value === null || value === undefined) return true
-  return TEXTUAL.has(type) && value === ''
+  if (TEXTUAL.has(type)) return value === ''
+  if (type === 'richText') return !hasRichText(value)
+  return false
 }
 
 /** Plain-data form of a value for comparing: no row ids, ids as strings, stable key order. */

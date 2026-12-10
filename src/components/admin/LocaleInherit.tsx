@@ -106,9 +106,26 @@ export function LocaleInherit({
   if (isEmpty(kind, us) && isEmpty(kind, value)) return null
 
   // Payload renders a checkbox's afterInput inside its small box: see the CSS.
-  const wrap = kind === 'checkbox' ? `${styles.wrap} ${styles.checkbox}` : styles.wrap
+  const wrapClass = kind === 'checkbox' ? `${styles.wrap} ${styles.checkbox}` : styles.wrap
+  const fromShort = shortOf(countryOf(DEFAULT_LOCALE))
+
+  // Empty in Canada: the site shows the US value, so it's inherited, whatever the input shows.
+  if (isEmpty(kind, value) && !Array.isArray(value)) {
+    return (
+      <div className={wrapClass}>
+        <span className={`${styles.tag} ${styles.inherited}`}>Inherited from {fromShort}</span>
+        {typeof us === 'string' && (
+          <span className={styles.usValue}>
+            {fromShort}: “{us.length > 120 ? `${us.slice(0, 117)}…` : us}”
+          </span>
+        )}
+      </div>
+    )
+  }
+
+  const wrap = wrapClass
   const here = shortOf(countryOf(locale.code))
-  const from = shortOf(countryOf(DEFAULT_LOCALE))
+  const from = fromShort
 
   if (sameLocaleValue(kind, value, us, defaultValue)) {
     return (
