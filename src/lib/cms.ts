@@ -228,6 +228,9 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
   }
   const cityById = new Map(cities.map((c) => [c.id, c]))
 
+  // Events with dates to be announced are left out of both sites unless Site settings
+  // shows them; they appear by themselves once an editor adds dates.
+  const showUndated = Boolean(site?.showUndatedEvents)
   const events: Event[] = []
   for (const e of eventDocs.docs as EventDoc[]) {
     if (!availableHere(e)) continue
@@ -242,6 +245,7 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     const endDate = day(e.endDate)
     // Dates come as a pair; half a pair counts as "to be announced".
     const dated = Boolean(startDate && endDate)
+    if (!dated && !showUndated) continue
     const isPartner = e.partnerType === 'partner'
     events.push({
       id,

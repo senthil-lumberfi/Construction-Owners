@@ -72,6 +72,9 @@ export const Events: CollectionConfig = {
       '_status',
     ],
     listSearchableFields: ['name', 'slug', 'organizer'],
+    components: {
+      beforeListTable: ['/components/admin/EventsDateFilter#EventsDateFilter'],
+    },
     preview: (doc) => (doc?.slug ? `/events/${doc.slug}` : null),
   },
   fields: [

@@ -158,6 +158,12 @@ export const SiteSettings: GlobalConfig = {
   access,
   admin: { group: GROUP.settings },
   fields: [
+    {
+      // One setting for both sites (not per country).
+      name: 'showUndatedEvents',
+      type: 'checkbox',
+      defaultValue: false,
+    },
     localize({ name: 'siteName', type: 'text', required: true }),
     {
       type: 'row',

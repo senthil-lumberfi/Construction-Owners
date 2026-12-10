@@ -1,0 +1,26 @@
+/* Quick date filters above the Events list. Payload's theme colours. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.link {
+  padding: 5px 12px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 999px;
+  color: var(--theme-elevation-800);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.link:hover {
+  border-color: var(--theme-elevation-400);
+}
+
+.on {
+  background: var(--theme-elevation-800);
+  border-color: var(--theme-elevation-800);
+  color: var(--theme-elevation-0);
+}

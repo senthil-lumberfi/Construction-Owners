@@ -1322,6 +1322,11 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         footerStates: 'The “By state and province” column in the footer.',
         footerCities: 'The “By city” column in the footer.',
       }),
+      showUndatedEvents: {
+        label: 'Show events with dates to be announced',
+        description:
+          'When off, events without dates are hidden from the site until dates are added. They stay in the admin.',
+      },
       siteName: {
         label: 'Site name',
         description:

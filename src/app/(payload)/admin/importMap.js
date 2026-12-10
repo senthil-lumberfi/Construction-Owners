@@ -9,6 +9,7 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { CountryHelper as CountryHelper_767754ea9e6024988e20b96389e83f06 } from '../../../components/admin/CountryHelper'
 import { SlugField as SlugField_d66ddfc75b0270bf9636e30c2125444d } from '../../../components/admin/SlugField'
 import { DuplicateAsCanada as DuplicateAsCanada_8eab1192e2eec80ee642eb6d8f46e975 } from '../../../components/admin/DuplicateAsCanada'
+import { EventsDateFilter as EventsDateFilter_91e3a7850cf492ed6151c7463c6091d2 } from '../../../components/admin/EventsDateFilter'
 import { ImageSizeWarning as ImageSizeWarning_f578d6333ac8e65c2807dd56f455e1d2 } from '../../../components/admin/ImageSizeWarning'
 import { default as default_64b314b059dc827a4e2bc4167e8a4340 } from '../../../components/admin/InsightsNavLink'
 import { HowCanadaWorks as HowCanadaWorks_4a9238aec95209ac3e928777f23c6838 } from '../../../components/admin/HowCanadaWorks'
@@ -29,6 +30,7 @@ export const importMap = {
   "/components/admin/CountryHelper#CountryHelper": CountryHelper_767754ea9e6024988e20b96389e83f06,
   "/components/admin/SlugField#SlugField": SlugField_d66ddfc75b0270bf9636e30c2125444d,
   "/components/admin/DuplicateAsCanada#DuplicateAsCanada": DuplicateAsCanada_8eab1192e2eec80ee642eb6d8f46e975,
+  "/components/admin/EventsDateFilter#EventsDateFilter": EventsDateFilter_91e3a7850cf492ed6151c7463c6091d2,
   "/components/admin/ImageSizeWarning#ImageSizeWarning": ImageSizeWarning_f578d6333ac8e65c2807dd56f455e1d2,
   "/components/admin/InsightsNavLink#default": default_64b314b059dc827a4e2bc4167e8a4340,
   "/components/admin/HowCanadaWorks#HowCanadaWorks": HowCanadaWorks_4a9238aec95209ac3e928777f23c6838,

@@ -2301,6 +2301,10 @@ export interface HomeSetting {
 export interface SiteSetting {
   id: number;
   /**
+   * When off, events without dates are hidden from the site until dates are added. They stay in the admin.
+   */
+  showUndatedEvents?: boolean | null;
+  /**
    * Required. Shows on: link previews on social media, and as the app name when saved to a phone home screen.
    */
   siteName?: string | null;
@@ -2678,6 +2682,7 @@ export interface HomeSettingsSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  showUndatedEvents?: T;
   siteName?: T;
   titleTemplate?: T;
   defaultTitle?: T;
