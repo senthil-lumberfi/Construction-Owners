@@ -71,11 +71,14 @@
   .menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:14px}
   .top-r{display:flex;align-items:center;gap:12px}
   .site-switch{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px;font-weight:700;letter-spacing:.02em}
-  .site-switch>*{padding:7px 9px;line-height:1;text-decoration:none;color:var(--muted)}
+  .site-switch>*{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;line-height:1;text-decoration:none;color:var(--muted)}
+  .site-switch .flag{flex:none;width:16px;height:12px;border-radius:2px;box-shadow:0 0 0 1px rgba(19,35,58,.12)}
   .site-switch>*+*{border-left:1px solid var(--line)}
   .site-switch a:hover{color:var(--ink);background:var(--bg2)}
   .site-switch .on{background:var(--chip);color:var(--ink)}
   .site-switch.in-menu{display:none}
+  /* Just above the phone layout the full nav and the flags don't fit on one line: text only there. */
+  @media (min-width:761px) and (max-width:800px){.top-r>.site-switch .flag{display:none}}
   .geo-bar{background:var(--navy);color:var(--onnavy);font-size:14px}
   .geo-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .geo-bar p{margin:0;padding:9px 0}
