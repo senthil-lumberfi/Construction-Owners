@@ -37,6 +37,8 @@
     --c-general:#13233A;--c-concrete:#5F6E80;--c-roofing:#A9442A;--c-mechanical:#1C6C75;--c-electrical:#F2B544;
     --c-civil:#7E6240;--c-interiors:#62498A;--c-fire:#C2382B;--c-finance:#2D6A4F;
     --chip:#EEF1F5;--hdr:rgba(255,255,255,.92);
+    /* text-ad banner (.ad), also the homepage "Run an event" cards */
+    --ad-bg:#FFF8E8;--ad-line:#F1E2BC;--ad-btn:#F2B544;--ad-arc:rgba(242,181,68,.3);
     --font:var(--font-archivo),"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
     --shadow:0 1px 2px rgba(19,35,58,.06),0 6px 20px rgba(19,35,58,.07);
     color-scheme:light;
@@ -219,12 +221,12 @@
   @media (max-width:760px){.up-grid{grid-template-columns:1fr}}
 
   /* ad */
-  .ad{position:relative;overflow:hidden;display:flex;align-items:center;gap:24px;background:#FFF8E8;color:var(--ink);border-radius:16px;padding:22px 24px;margin-top:56px;border:1px solid #F1E2BC}
-  .ad::after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;border:26px solid rgba(242,181,68,.3)}
+  .ad{position:relative;overflow:hidden;display:flex;align-items:center;gap:24px;background:var(--ad-bg);color:var(--ink);border-radius:16px;padding:22px 24px;margin-top:56px;border:1px solid var(--ad-line)}
+  .ad::after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;border:26px solid var(--ad-arc)}
   .ad .lw{font-size:30px;font-weight:900;font-stretch:120%;color:#13233A;flex:none}
   .ad b{display:block;font-size:19px}
   .ad p{margin:4px 0 0;color:var(--muted);max-width:560px}
-  .ad .btn{background:#F2B544;color:#13233A;margin-left:auto;position:relative;z-index:1;flex:none}
+  .ad .btn{background:var(--ad-btn);color:#13233A;margin-left:auto;position:relative;z-index:1;flex:none}
   .ad .spon{position:absolute;right:14px;top:10px;font-size:11px;color:var(--muted);z-index:1}
   .ad.side{flex-direction:column;align-items:flex-start;margin-top:0}
   .ad.side .btn{margin-left:0;width:100%}
@@ -319,10 +321,11 @@
   .box p{margin:0;font-size:14px;color:var(--muted)}
   /* home "Run an event" block (above the footer): two .box cards side by side, stacked on phones */
   .run-ev-cards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px}
-  .run-ev-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px}
-  .run-ev-card h3{font-size:20px;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-  .run-ev-card p{font-size:15px;flex:1}
-  .run-ev-card .btn{margin-top:6px}
+  .run-ev-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;background:var(--ad-bg);color:var(--ink);border:1px solid var(--ad-line);border-radius:16px}
+  .run-ev-card::after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;border:26px solid var(--ad-arc);pointer-events:none}
+  .run-ev-card h3{position:relative;z-index:1;font-size:20px;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .run-ev-card p{position:relative;z-index:1;margin:0;font-size:15px;color:var(--muted);flex:1}
+  .run-ev-card .btn{position:relative;z-index:1;margin-top:6px;background:var(--ad-btn);color:#13233A}
   .run-ev-badge{background:var(--brand-tint);color:var(--brand);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;line-height:1.2}
   @media (max-width:760px){.run-ev-cards{grid-auto-flow:row}}
   .ev-main h1{font-size:clamp(32px,4.6vw,50px);margin:12px 0 20px}
@@ -478,6 +481,10 @@
   .dlg-content{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:91;max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:16px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
   .dlg-overlay{position:fixed;inset:0;z-index:90;background:rgba(8,15,26,.6)}
   .dlg{padding:24px}
+  .dlg-x{position:absolute;right:12px;top:12px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+  .dlg-x:hover{background:var(--line)}
+  .hs-dlg .dlg h2{padding-right:40px}
+  .hs-form{min-height:120px}
   .dlg h2{font-size:24px}
   .dlg .sub{color:var(--muted);margin:4px 0 18px}
   .dlg label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}

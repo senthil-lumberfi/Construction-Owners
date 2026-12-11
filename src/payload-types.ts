@@ -2191,7 +2191,7 @@ export interface HomeSetting {
    */
   runEvent?: {
     /**
-     * Tick a country to show the block on that site’s homepage. Fill in the links first: a card without a link has no button.
+     * Tick a country to show the block on that site’s homepage. Set up the buttons first: a card without a complete action (a link, or a HubSpot form) has no button.
      */
     show?: {
       /**
@@ -2224,13 +2224,29 @@ export interface HomeSetting {
        */
       text?: string | null;
       /**
-       * The text of the button. The button shows only when the link below is set.
+       * The text of the button. The button shows only when its action below is complete (a link, or a HubSpot Portal ID and Form ID).
        */
       buttonLabel?: string | null;
       /**
-       * Where the button goes, for example the submission form: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.
+       * What the button does. Link: opens a web address (other websites in a new tab). HubSpot form (popup): opens a HubSpot form in a popup on this page; HubSpot’s script loads only when a visitor clicks.
+       */
+      action?: ('link' | 'hubspot') | null;
+      /**
+       * Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.
        */
       url?: string | null;
+      /**
+       * The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to hide the button.
+       */
+      hubspotPortalId?: string | null;
+      /**
+       * The “formId” in the same embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Needed together with the Portal ID.
+       */
+      hubspotFormId?: string | null;
+      /**
+       * The “region” in the embed code. na1 for most US accounts (the default); eu1 for accounts hosted in the EU.
+       */
+      hubspotRegion?: ('na1' | 'na2' | 'na3' | 'eu1' | 'ap1') | null;
     };
     /**
      * The second card. Leave its title and text empty to hide the card on the site.
@@ -2245,13 +2261,29 @@ export interface HomeSetting {
        */
       text?: string | null;
       /**
-       * Optional. The text of the button. The button shows only when it and the link below are set.
+       * Optional. The text of the button. The button shows only when its action below is complete (a link, or a HubSpot Portal ID and Form ID).
        */
       buttonLabel?: string | null;
+      /**
+       * What the button does. Link: opens a web address (other websites in a new tab). HubSpot form (popup): opens a HubSpot form in a popup on this page; HubSpot’s script loads only when a visitor clicks.
+       */
+      action?: ('link' | 'hubspot') | null;
       /**
        * Optional. Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.
        */
       url?: string | null;
+      /**
+       * The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to hide the button.
+       */
+      hubspotPortalId?: string | null;
+      /**
+       * The “formId” in the same embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Needed together with the Portal ID.
+       */
+      hubspotFormId?: string | null;
+      /**
+       * The “region” in the embed code. na1 for most US accounts (the default); eu1 for accounts hosted in the EU.
+       */
+      hubspotRegion?: ('na1' | 'na2' | 'na3' | 'eu1' | 'ap1') | null;
     };
   };
   /**
@@ -2864,7 +2896,11 @@ export interface HomeSettingsSelect<T extends boolean = true> {
               badge?: T;
               text?: T;
               buttonLabel?: T;
+              action?: T;
               url?: T;
+              hubspotPortalId?: T;
+              hubspotFormId?: T;
+              hubspotRegion?: T;
             };
         partner?:
           | T
@@ -2872,7 +2908,11 @@ export interface HomeSettingsSelect<T extends boolean = true> {
               title?: T;
               text?: T;
               buttonLabel?: T;
+              action?: T;
               url?: T;
+              hubspotPortalId?: T;
+              hubspotFormId?: T;
+              hubspotRegion?: T;
             };
       };
   showOn?:

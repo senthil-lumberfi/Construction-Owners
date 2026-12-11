@@ -138,6 +138,51 @@ function autoColumnHelp(
   }
 }
 
+/** Help for a "Run an event" card's button: label, action, link or HubSpot form. */
+function runEventButtonHelp(
+  card: 'list' | 'partner',
+  example: string,
+  optional: boolean,
+): Record<string, FieldHelp> {
+  const p = `runEvent.${card}`
+  const opt = optional ? 'Optional. ' : ''
+  return {
+    [`${p}.buttonLabel`]: {
+      label: 'Button label',
+      description: `${opt}The text of the button. The button shows only when its action below is complete (a link, or a HubSpot Portal ID and Form ID).`,
+      placeholder: example,
+    },
+    [`${p}.action`]: {
+      label: 'Action',
+      description:
+        'What the button does. Link: opens a web address (other websites in a new tab). HubSpot form (popup): opens a HubSpot form in a popup on this page; HubSpot’s script loads only when a visitor clicks.',
+      options: { link: 'Link', hubspot: 'HubSpot form (popup)' },
+    },
+    [`${p}.url`]: {
+      label: 'Button link',
+      description: `${opt}Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.`,
+      placeholder: 'https://',
+    },
+    [`${p}.hubspotPortalId`]: {
+      label: 'HubSpot Portal ID',
+      description:
+        'The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to hide the button.',
+      placeholder: '1234567',
+    },
+    [`${p}.hubspotFormId`]: {
+      label: 'HubSpot Form ID',
+      description:
+        'The “formId” in the same embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Needed together with the Portal ID.',
+      placeholder: '1a2b3c4d-1234-5678-9abc-1234567890ab',
+    },
+    [`${p}.hubspotRegion`]: {
+      label: 'HubSpot region',
+      description:
+        'The “region” in the embed code. na1 for most US accounts (the default); eu1 for accounts hosted in the EU.',
+    },
+  }
+}
+
 export const COLLECTION_HELP: Record<string, EntityHelp> = {
   events: {
     description: `Every event listed on the site: its page, cards, calendar entry and emails. ${DRAFT_NOTE} Publishing a change to the dates, “Dates confirmed”, venue, city or status emails attendees (see “Notify attendees” in the sidebar).`,
@@ -1149,7 +1194,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       'runEvent.show': {
         label: 'Show block',
         description:
-          'Tick a country to show the block on that site’s homepage. Fill in the links first: a card without a link has no button.',
+          'Tick a country to show the block on that site’s homepage. Set up the buttons first: a card without a complete action (a link, or a HubSpot form) has no button.',
       },
       'runEvent.show.us': { description: 'Show it on the United States site.' },
       'runEvent.show.ca': { description: 'Show it on the Canada site.' },
@@ -1178,17 +1223,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         label: 'Text',
         description: 'A sentence or two under the title. Leave empty to hide this on the site.',
       },
-      'runEvent.list.buttonLabel': {
-        label: 'Button label',
-        description: 'The text of the button. The button shows only when the link below is set.',
-        placeholder: 'Submit your event',
-      },
-      'runEvent.list.url': {
-        label: 'Button link',
-        description:
-          'Where the button goes, for example the submission form: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.',
-        placeholder: 'https://',
-      },
+      ...runEventButtonHelp('list', 'Submit your event', false),
       'runEvent.partner': {
         label: '“Media partner” card',
         description:
@@ -1204,18 +1239,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         description:
           'What a media partnership includes (news coverage, a photo gallery and an event hub). Leave empty to hide this on the site.',
       },
-      'runEvent.partner.buttonLabel': {
-        label: 'Button label',
-        description:
-          'Optional. The text of the button. The button shows only when it and the link below are set.',
-        placeholder: 'Become a media partner',
-      },
-      'runEvent.partner.url': {
-        label: 'Button link',
-        description:
-          'Optional. Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.',
-        placeholder: 'https://',
-      },
+      ...runEventButtonHelp('partner', 'Become a media partner', true),
       featuredCities: {
         label: 'Featured cities',
         description:

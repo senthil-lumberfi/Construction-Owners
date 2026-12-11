@@ -16,7 +16,14 @@ import {
 } from '@/lib/gallery-layout'
 import { hasContent } from '@/lib/hasContent'
 import { COUNTRIES } from '@/lib/locales'
-import { validateOptionalLinkUrl } from '@/lib/run-event'
+import {
+  DEFAULT_HUBSPOT_REGION,
+  HUBSPOT_REGIONS,
+  RUN_EVENT_ACTIONS,
+  validateHubSpotFormId,
+  validateHubSpotPortalId,
+  validateOptionalLinkUrl,
+} from '@/lib/run-event'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -43,6 +50,10 @@ function copyGroup(name: string, defaults: Record<string, string>, long: string[
 }
 
 /** One card of the "Run an event" block; every field per country (Canada inherits). */
+type Sibling = Record<string, unknown> | undefined
+const isHubSpotAction = (_: unknown, sib: Sibling) => sib?.action === 'hubspot'
+const isLinkAction = (_: unknown, sib: Sibling) => !isHubSpotAction(_, sib)
+
 function runEventCard(name: 'list' | 'partner', withBadge: boolean): Field {
   const copy = RUN_EVENT_COPY[name]
   return {
@@ -78,14 +89,47 @@ function runEventCard(name: 'list' | 'partner', withBadge: boolean): Field {
             name: 'buttonLabel',
             type: 'text',
             defaultValue: copy.buttonLabel,
-            admin: { width: '40%' },
+            admin: { width: '50%' },
           }),
-          // No default: the button shows only once a link is set.
+          // "Link" by default, so settings saved before the choice keep working.
           localize({
-            name: 'url',
+            name: 'action',
+            type: 'select',
+            defaultValue: 'link',
+            options: RUN_EVENT_ACTIONS.map((a) => ({ label: a.label, value: a.value })),
+            admin: { width: '50%', isClearable: false },
+          }),
+        ],
+      },
+      // No default links or IDs: the button shows only once its action is complete.
+      localize({
+        name: 'url',
+        type: 'text',
+        validate: validateOptionalLinkUrl,
+        admin: { condition: isLinkAction },
+      }),
+      {
+        type: 'row',
+        admin: { condition: isHubSpotAction },
+        fields: [
+          localize({
+            name: 'hubspotPortalId',
             type: 'text',
-            validate: validateOptionalLinkUrl,
-            admin: { width: '60%' },
+            validate: validateHubSpotPortalId,
+            admin: { width: '30%', condition: isHubSpotAction },
+          }),
+          localize({
+            name: 'hubspotFormId',
+            type: 'text',
+            validate: validateHubSpotFormId,
+            admin: { width: '45%', condition: isHubSpotAction },
+          }),
+          localize({
+            name: 'hubspotRegion',
+            type: 'select',
+            defaultValue: DEFAULT_HUBSPOT_REGION,
+            options: HUBSPOT_REGIONS.map((r) => ({ label: r, value: r })),
+            admin: { width: '25%', isClearable: false, condition: isHubSpotAction },
           }),
         ],
       },

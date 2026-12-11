@@ -3,13 +3,32 @@
  * one site, following the hide-empty rules. Client-safe, no Payload.
  *
  * - Off unless "Show block" is ticked for the site's country (it starts off).
- * - A card with no title and no text is left out; a card without a link (or without a
- *   button label) has no button. No cards: no block.
- * - Links to pages on this site get the site's prefix (/ca on the Canada site).
+ * - A card with no title and no text is left out. No cards: no block.
+ * - Each card's button does one "Action":
+ *   - Link: opens the link (pages on this site in the same tab, with the site's prefix,
+ *     /ca on the Canada site; other sites in a new tab).
+ *   - HubSpot form: opens the HubSpot form in a popup (script loaded on click only).
+ *   A button needs its label and a complete action (a link, or a Portal ID and a Form
+ *   ID); otherwise the card has no button.
  */
 import { hasContent } from './hasContent.ts'
 import type { Country, Locale } from './locales.ts'
 import { resolveHref, validateLinkUrl } from './nav.ts'
+
+export const RUN_EVENT_ACTIONS = [
+  { value: 'link', label: 'Link' },
+  { value: 'hubspot', label: 'HubSpot form (popup)' },
+] as const
+export type RunEventAction = (typeof RUN_EVENT_ACTIONS)[number]['value']
+
+/** HubSpot data regions (the "region" in a form's embed code). */
+export const HUBSPOT_REGIONS = ['na1', 'na2', 'na3', 'eu1', 'ap1'] as const
+export type HubSpotRegion = (typeof HUBSPOT_REGIONS)[number]
+export const DEFAULT_HUBSPOT_REGION: HubSpotRegion = 'na1'
+
+export type RunEventButton =
+  | { kind: 'link'; label: string; href: string; external: boolean }
+  | { kind: 'hubspot'; label: string; portalId: string; formId: string; region: HubSpotRegion }
 
 export interface RunEventCard {
   key: 'list' | 'partner'
@@ -17,7 +36,7 @@ export interface RunEventCard {
   /** Small pill next to the title ("Free"); null hides it. */
   badge: string | null
   text: string
-  button: { label: string; href: string; external: boolean } | null
+  button: RunEventButton | null
 }
 
 export interface RunEventBlock {
@@ -31,7 +50,11 @@ type RawCard = {
   badge?: string | null
   text?: string | null
   buttonLabel?: string | null
+  action?: string | null
   url?: string | null
+  hubspotPortalId?: string | null
+  hubspotFormId?: string | null
+  hubspotRegion?: string | null
 } | null
 
 export type RawRunEvent = {
@@ -43,20 +66,75 @@ export type RawRunEvent = {
 
 const clean = (v: string | null | undefined) => (hasContent(v) ? v!.trim() : '')
 
-/** Payload validator for the link fields: empty (no button), or a valid link. */
-export function validateOptionalLinkUrl(value: string | null | undefined): true | string {
+const PORTAL_ID = /^\d{3,12}$/
+const FORM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+const actionOf = (sib: unknown): RunEventAction =>
+  (sib as { action?: unknown } | undefined)?.action === 'hubspot' ? 'hubspot' : 'link'
+
+type Opts = { siblingData?: unknown }
+
+/** Payload validator for the link field: only with "Link"; empty means no button. */
+export function validateOptionalLinkUrl(
+  value: string | null | undefined,
+  opts?: Opts,
+): true | string {
+  if (opts && actionOf(opts.siblingData) !== 'link') return true
   return hasContent(value) ? validateLinkUrl(value) : true
+}
+
+/**
+ * Payload validators for the HubSpot fields (only with "HubSpot form"): both empty
+ * means no button; one without the other, or a wrong format, is refused.
+ */
+export function validateHubSpotPortalId(value: string | null | undefined, opts?: Opts) {
+  const sib = (opts?.siblingData ?? {}) as { hubspotFormId?: string | null }
+  if (actionOf(opts?.siblingData) !== 'hubspot') return true
+  if (!hasContent(value)) {
+    return hasContent(sib.hubspotFormId)
+      ? 'Add the Portal ID too (HubSpot: Settings → Account details, or the “portalId” in the form’s embed code), or clear the Form ID.'
+      : true
+  }
+  return (
+    PORTAL_ID.test(value!.trim()) ||
+    'The Portal ID is a number, for example 1234567 (the “portalId” in the form’s embed code).'
+  )
+}
+
+export function validateHubSpotFormId(value: string | null | undefined, opts?: Opts) {
+  const sib = (opts?.siblingData ?? {}) as { hubspotPortalId?: string | null }
+  if (actionOf(opts?.siblingData) !== 'hubspot') return true
+  if (!hasContent(value)) {
+    return hasContent(sib.hubspotPortalId)
+      ? 'Add the Form ID too (the “formId” in the form’s embed code), or clear the Portal ID.'
+      : true
+  }
+  return (
+    FORM_ID.test(value!.trim()) ||
+    'The Form ID looks like 1a2b3c4d-1234-5678-9abc-1234567890ab (the “formId” in the form’s embed code).'
+  )
+}
+
+function button(raw: RawCard, locale: Locale): RunEventButton | null {
+  const label = clean(raw?.buttonLabel)
+  if (!label) return null
+  if (actionOf(raw) === 'hubspot') {
+    const portalId = clean(raw?.hubspotPortalId)
+    const formId = clean(raw?.hubspotFormId)
+    if (!PORTAL_ID.test(portalId) || !FORM_ID.test(formId)) return null
+    const region = HUBSPOT_REGIONS.find((r) => r === raw?.hubspotRegion) ?? DEFAULT_HUBSPOT_REGION
+    return { kind: 'hubspot', label, portalId, formId, region }
+  }
+  const url = clean(raw?.url)
+  if (!url || validateLinkUrl(url) !== true) return null
+  return { kind: 'link', label, ...resolveHref(url, locale) }
 }
 
 function card(key: RunEventCard['key'], raw: RawCard, locale: Locale): RunEventCard | null {
   const title = clean(raw?.title)
   const text = clean(raw?.text)
   if (!title && !text) return null
-  const label = clean(raw?.buttonLabel)
-  const url = clean(raw?.url)
-  const button =
-    label && url && validateLinkUrl(url) === true ? { label, ...resolveHref(url, locale) } : null
-  return { key, title, badge: clean(raw?.badge) || null, text, button }
+  return { key, title, badge: clean(raw?.badge) || null, text, button: button(raw, locale) }
 }
 
 export function runEventBlock(
@@ -70,4 +148,11 @@ export function runEventBlock(
     card('partner', raw.partner ?? null, locale),
   ].filter((c): c is RunEventCard => c !== null)
   return cards.length ? { heading: clean(raw.heading), cards } : null
+}
+
+/** The HubSpot forms embed script for a region (EU portals use their own host). */
+export function hubSpotScriptUrl(region: HubSpotRegion): string {
+  return region === 'eu1'
+    ? 'https://js-eu1.hsforms.net/forms/embed/v2.js'
+    : 'https://js.hsforms.net/forms/embed/v2.js'
 }
