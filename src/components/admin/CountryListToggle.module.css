@@ -1,0 +1,18 @@
+/* "Show all countries" above country-filtered lists. Payload's theme colours. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--theme-elevation-650);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-elevation-800);
+  cursor: pointer;
+}

@@ -16,6 +16,16 @@ Every item has **Available in** in the right-hand sidebar of the editor. Tick **
 - If someone opens its address on the other site, they see a "Page not found" page that says _"This is listed on our US site"_ (or _Canada site_), with a link.
 - An item available in one country only opens in that country's text when you open it in the admin.
 
+## Admin lists
+
+The lists of Events, Segments, Guides, States and provinces, Cities, Banners and Pages follow the **Locale** switch at the top of the admin:
+
+- **United States** lists only the items available in the US; **Canada** only the items available in Canada. Above each list, **Show all countries** lists everything; it is remembered on that browser, per list, until it's unticked.
+- In Canada, a name (or slug or other text column) that Canada leaves empty shows the US text with a small "(US text)" after it, instead of "<No Event name>".
+- Search matches the name as shown: in Canada, the Canada name, or the US name where Canada uses the US one.
+
+This only changes the admin lists; the sites and what's saved are unchanged (src/plugins/admin-locale-lists.ts).
+
 ## Editing the Canada text
 
 1. Open the item.

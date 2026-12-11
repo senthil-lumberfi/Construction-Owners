@@ -208,7 +208,8 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false, locale }),
     payload.findGlobal({ slug: 'navigation', depth: 0, overrideAccess: false, locale }),
     // Only for alt text: an image banner without alt text uses its sponsor's name.
-    payload.find({ collection: 'sponsors', ...all, select: { name: true } }),
+    // No `select`: Payload skips the US fallback for selected fields (Canada names).
+    payload.find({ collection: 'sponsors', ...all }),
   ])
 
   const mediaById = new Map(media.docs.map((m) => [String(m.id), m]))

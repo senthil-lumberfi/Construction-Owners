@@ -31,6 +31,7 @@ import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
 import { deploymentUrl, siteUrl, trustedOrigins } from './lib/site-url'
 import { linkAvailability } from './plugins/link-availability'
 import { localeInheritance } from './plugins/locale-inheritance'
+import { adminLocaleLists } from './plugins/admin-locale-lists'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -205,5 +206,7 @@ export default buildConfig({
     localeInheritance(),
     // After it, so the warning sits under the "Inherited from US" tag.
     linkAvailability(),
+    // Admin lists follow the Locale: country filter, inherited titles, search.
+    adminLocaleLists(),
   ],
 })
