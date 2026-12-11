@@ -43,7 +43,8 @@
     "stateLink": "Construction events in {name}",
     "cityLink": "{name} construction events",
     "logoLabel": "Construction Owners, home",
-    "socialLabel": "Construction Owners on social media"
+    "socialLabel": "Construction Owners on social media",
+    "legalLabel": "Legal"
   },
   "going": {
     "imGoing": "I’m going",

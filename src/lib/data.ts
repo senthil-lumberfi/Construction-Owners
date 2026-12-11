@@ -16,6 +16,7 @@ import { MON, MONTHS, MONTH_SLUGS } from '@/data/options'
 import { getEventGoingSummary } from './attendance'
 import { homepageSpot, isScheduled } from './banners'
 import { loadSnapshot } from './cms'
+import { columnItems, type AutoColumnKey } from './nav'
 import { DEFAULT_LOCALE, type Locale } from './locales'
 
 import { compareByDate, isDated, monthIndex, todayISO } from './dates'
@@ -282,31 +283,85 @@ export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {
   }
 })
 
-/** Cities with guide pages that currently have published events (live `CITY_GUIDES`). */
-export const getFeaturedCities = cache(async (locale: Locale): Promise<City[]> => {
-  const cityIds = new Set((await publishedEvents(locale)).flatMap((e) => e.city?.id ?? []))
-  return (await db(locale)).home.featuredCities.filter((c) => cityIds.has(c.id))
-})
+/** Published events per id, from each event's ids (`idsOf`). */
+function countBy(events: Event[], idsOf: (e: Event) => ID[]): Map<ID, number> {
+  const counts = new Map<ID, number>()
+  for (const e of events)
+    for (const id of new Set(idsOf(e))) counts.set(id, (counts.get(id) ?? 0) + 1)
+  return counts
+}
 
+const byName =
+  <T>(name: (x: T) => string) =>
+  (a: T, b: T) =>
+    name(a).localeCompare(name(b), 'en')
+
+/**
+ * The footer's automatic columns as set up in "Navigation & footer": only items on this
+ * site that lead somewhere (published events; a guide with events), then hidden,
+ * pinned, sorted and cut there (src/lib/nav.ts `columnItems`). "Site order": guides and
+ * segments by their sort order, states A–Z, cities with the homepage's featured cities
+ * first, then A–Z.
+ */
 export const getFooterData = cache(async (locale: Locale): Promise<FooterData> => {
-  const [guides, segments, events, cities, { home }] = await Promise.all([
+  const [guides, segments, events, snap] = await Promise.all([
     getGuides(locale),
     getSegments(locale),
     publishedEvents(locale),
-    getFeaturedCities(locale),
     db(locale),
   ])
-  // Home settings order (HTML `FOOT_STATES`), skipping states with no published events.
-  const withEvents = new Set(events.flatMap((e) => e.region?.id ?? []))
-  const segmentsWithEvents = new Set(events.flatMap((e) => e.segments.map((s) => s.id)))
+  const { nav, home } = snap
+  const perSegment = countBy(events, (e) => e.segments.map((s) => s.id))
+  const perRegion = countBy(events, (e) => (e.region ? [e.region.id] : []))
+  const perCity = countBy(events, (e) => (e.city ? [e.city.id] : []))
+  const column = <T extends { id: ID }>(
+    key: AutoColumnKey,
+    items: T[],
+    name: (x: T) => string,
+    count: (x: T) => number,
+  ): T[] => {
+    const listed = items
+      .map((item) => ({ id: String(item.id), name: name(item), events: count(item), item }))
+      .filter((i) => i.events > 0)
+    return columnItems(listed, nav.autoColumns[key]).map((i) => i.item)
+  }
+  const featured = new Map(home.featuredCities.map((c, i) => [c.id, i]))
+  const cities = snap.cities
+    .filter((c) => c.available)
+    .sort(byName((c) => c.name))
+    .sort((a, b) => (featured.get(a.id) ?? featured.size) - (featured.get(b.id) ?? featured.size))
   return {
     // A guide with no events would open an empty list.
-    guides: guides.filter((g) => g.showInFooter && g.items.length > 0),
-    segments: segments.filter((s) => segmentsWithEvents.has(s.id)),
-    states: home.footerStates.filter((r) => withEvents.has(r.id)),
-    cities: cities.slice(0, 9),
+    guides: column(
+      'guides',
+      guides,
+      (g) => g.linkLabel,
+      (g) => g.items.length,
+    ),
+    segments: column(
+      'segments',
+      segments,
+      (s) => s.label,
+      (s) => perSegment.get(s.id) ?? 0,
+    ),
+    states: column(
+      'states',
+      snap.regions.filter((r) => r.available).sort(byName((r) => r.name)),
+      (r) => r.name,
+      (r) => perRegion.get(r.id) ?? 0,
+    ),
+    cities: column(
+      'cities',
+      cities,
+      (c) => c.name,
+      (c) => perCity.get(c.id) ?? 0,
+    ),
+    nav,
   }
 })
+
+/** Header links ("Navigation & footer"). */
+export const getNavigation = cache(async (locale: Locale) => (await db(locale)).nav)
 
 export const getSiteSettings = cache(
   async (locale: Locale): Promise<SiteSettings> => (await db(locale)).site,

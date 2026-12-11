@@ -25,10 +25,6 @@ export const SITE_SECTIONS = [
   'cityIntro',
   'monthIntro',
   'guideIntro',
-  'footerGuides',
-  'footerSegments',
-  'footerStates',
-  'footerCities',
 ] as const
 
 export type EventSection = (typeof EVENT_SECTIONS)[number]

@@ -24,6 +24,7 @@ import type {
   Guide as GuideDoc,
   Media as MediaDoc,
   Region as RegionDoc,
+  Navigation,
   Segment as SegmentDoc,
 } from '@/payload-types'
 import type { NormalizedData } from '@/data/normalize'
@@ -53,8 +54,17 @@ import type {
   Region,
   Segment,
   SeoFields,
+  NavSettings,
   SiteSettings,
 } from './types'
+import {
+  AUTO_COLUMNS,
+  COLUMN_SORTS,
+  DEFAULT_AUTO_COLUMN,
+  toNavLinks,
+  type AutoColumnKey,
+  type AutoColumnSettings,
+} from './nav'
 import { socialUrls } from './social'
 import { parseVideoUrl } from './video'
 
@@ -116,6 +126,46 @@ export interface Snapshot extends NormalizedData {
   pages: PageSeo[]
   /** Active banners that have something to show (dates are checked when used). */
   banners: Banner[]
+  /** Header and footer links ("Navigation & footer"). */
+  nav: NavSettings
+}
+
+type NavDoc = Navigation
+type ColumnDoc = NonNullable<NonNullable<NavDoc['autoColumns']>[AutoColumnKey]>
+
+/** One automatic footer column's settings; ids of items as strings. */
+function autoColumnSettings(c: ColumnDoc | null | undefined): AutoColumnSettings {
+  const ids = (list: unknown) =>
+    (Array.isArray(list) ? list : []).flatMap((v) => relId(v as Rel<{ id: number }>) ?? [])
+  const sort = COLUMN_SORTS.find((s) => s.value === c?.sort)?.value
+  const max = typeof c?.maxItems === 'number' && c.maxItems > 0 ? Math.floor(c.maxItems) : null
+  return {
+    show: c?.show !== false,
+    heading: text(c?.heading),
+    maxItems: max,
+    sort: sort ?? DEFAULT_AUTO_COLUMN.sort,
+    hide: ids(c?.hide),
+    pin: ids(c?.pin),
+  }
+}
+
+/** The "Navigation & footer" global for one site (already in that site's locale). */
+function navSettings(doc: NavDoc, locale: Locale): NavSettings {
+  return {
+    headerLinks: toNavLinks(doc.headerLinks, locale),
+    footerColumns: (doc.footerColumns ?? []).flatMap((col) => {
+      const heading = text(col.heading)
+      const links = toNavLinks(col.links, locale)
+      // A column needs a heading and at least one link.
+      return heading && links.length ? [{ heading, links }] : []
+    }),
+    bottomLinks: toNavLinks(doc.bottomLinks, locale),
+    social: socialUrls(doc.social),
+    copyright: str(doc.copyright),
+    autoColumns: Object.fromEntries(
+      AUTO_COLUMNS.map((k) => [k, autoColumnSettings(doc.autoColumns?.[k])]),
+    ) as Record<AutoColumnKey, AutoColumnSettings>,
+  }
 }
 
 export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
@@ -136,6 +186,7 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     pageDocs,
     home,
     site,
+    navDoc,
   ] = await Promise.all([
     payload.find({ collection: 'media', ...all }),
     payload.find({ collection: 'segments', ...all, sort: 'sortOrder' }),
@@ -153,6 +204,7 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     payload.find({ collection: 'pages', ...all }),
     payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false, locale }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false, locale }),
+    payload.findGlobal({ slug: 'navigation', depth: 0, overrideAccess: false, locale }),
   ])
 
   const mediaById = new Map(media.docs.map((m) => [String(m.id), m]))
@@ -365,7 +417,6 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
       pinned,
       filter,
       items: resolveGuideItems(pinned, filter, events),
-      showInFooter: g.showInFooter !== false,
       isHomepageTop10: Boolean(g.isHomepageTop10),
       ranked: Boolean(g.ranked),
       seo: seo(g),
@@ -457,10 +508,6 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
         const city = cityById.get(relId(c) ?? '')
         return city?.available ? [city] : []
       }),
-      footerStates: (home.footerStates ?? []).flatMap((r) => {
-        const region = regById.get(relId(r) ?? '')
-        return region?.available ? [region] : []
-      }),
       showOn: showOnFor(HOME_SECTIONS, home.showOn, country),
       copy: {
         hero: withDefaults(HOME_COPY.hero, home.heroCopy, ['title']),
@@ -499,11 +546,11 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
           galleryInitialCount: site.galleryInitialCount ?? DEFAULT_GALLERY_INITIAL,
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,
           postalAddress: text(site.postalAddress),
-          social: socialUrls(site.social),
           showOn: showOnFor(SITE_SECTIONS, site.showOn, country),
         },
     pages: pageDocs.docs
       .filter(availableHere)
       .map((p) => ({ route: p.route, title: p.title ?? '', seo: seo(p) })),
+    nav: navSettings(navDoc, locale),
   }
 })

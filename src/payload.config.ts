@@ -25,6 +25,7 @@ import {
 import { GROUP, isStaff, staffOnly } from './collections/shared'
 import { Cities, EventTypes, Regions, Segments } from './collections/Taxonomy'
 import { HomeSettings, SiteSettings } from './globals'
+import { Navigation } from './globals/Navigation'
 import { docPath, type DocKind } from './lib/locale-paths'
 import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
 import { deploymentUrl, siteUrl, trustedOrigins } from './lib/site-url'
@@ -142,7 +143,7 @@ export default buildConfig({
     Pages,
     Users,
   ],
-  globals: [HomeSettings, SiteSettings],
+  globals: [HomeSettings, SiteSettings, Navigation],
   // US and Canada content (src/lib/locales.ts). An empty Canada field shows the US value
   // and is shown as "Inherited from US" in the admin (src/plugins/locale-inheritance.ts).
   localization: {

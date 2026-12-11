@@ -1,4 +1,7 @@
-/** Globals: home settings (with the homepage banner) and site settings (spec §5). */
+/**
+ * Globals: home settings (with the homepage banner) and site settings (spec §5).
+ * Header and footer links: ./Navigation.
+ */
 import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 
 import { bannerFields } from '@/collections/Banners'
@@ -12,7 +15,6 @@ import {
   GALLERY_RATIOS,
 } from '@/lib/gallery-layout'
 import { hasContent } from '@/lib/hasContent'
-import { SOCIAL_NETWORKS, validateSocialUrl } from '@/lib/social'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -94,12 +96,6 @@ export const HomeSettings: GlobalConfig = {
       name: 'featuredCities',
       type: 'relationship',
       relationTo: 'cities',
-      hasMany: true,
-    }),
-    localize({
-      name: 'footerStates',
-      type: 'relationship',
-      relationTo: 'regions',
       hasMany: true,
     }),
     // The homepage's banner spot (after "Coming up next"): src/components/banners.
@@ -215,23 +211,6 @@ export const SiteSettings: GlobalConfig = {
         'Required. Emails can’t legally go out without the company’s postal address.',
     }),
     {
-      name: 'social',
-      label: 'Social links',
-      type: 'group',
-      fields: [
-        {
-          type: 'row',
-          fields: SOCIAL_NETWORKS.map(({ key, label }): Field => ({
-            name: key,
-            label,
-            type: 'text',
-            validate: validateSocialUrl,
-            admin: { width: '33%' },
-          })),
-        },
-      ],
-    },
-    {
       name: 'planningGuide',
       type: 'group',
       fields: [
@@ -285,10 +264,6 @@ export const SiteSettings: GlobalConfig = {
       showOnSection('cityIntro', 'City page intro'),
       showOnSection('monthIntro', 'Month page intro'),
       showOnSection('guideIntro', 'Guide page intro'),
-      showOnSection('footerGuides', 'Footer: Popular guides'),
-      showOnSection('footerSegments', 'Footer: By segment'),
-      showOnSection('footerStates', 'Footer: By state and province'),
-      showOnSection('footerCities', 'Footer: By city'),
     ]),
   ],
   hooks: { afterChange: [revalidate] },

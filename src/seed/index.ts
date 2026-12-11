@@ -12,6 +12,7 @@
 import config from '@payload-config'
 import { getPayload, type CollectionSlug, type Where } from 'payload'
 
+import { FOOTER_STATE_CODES } from '@/data/copy'
 import { normalize } from '@/data/normalize'
 import { PAGES, SITE_SETTINGS } from '@/data/site'
 import { BANNERS, SPONSORS } from '@/data/sponsors'
@@ -180,7 +181,6 @@ async function main() {
         },
         pinned: g.pinned.map((p) => ({ event: eventIds.get(p.event.id), why: p.why })),
         sortOrder: i,
-        showInFooter: g.showInFooter,
         isHomepageTop10: g.isHomepageTop10,
         ranked: g.ranked,
       },
@@ -215,7 +215,6 @@ async function main() {
         heroBadge: data.home.heroBadge,
         quickLinks: data.home.quickLinks,
         featuredCities: data.home.featuredCities.map((c) => cityIds.get(c.id) as number),
-        footerStates: data.home.footerStates.map((r) => regionIds.get(r.id) as number),
         heroCopy: data.home.copy.hero,
         featuredCopy: data.home.copy.featured,
         sectionCopy: data.home.copy.sections,
@@ -234,6 +233,31 @@ async function main() {
         planningGuide: {
           ...planningGuide,
           beforeYouGo: planningGuide.beforeYouGo.map((text) => ({ text })),
+        },
+      },
+    })
+  }
+  // Footer columns (the header links and headings come with the migration): the design's
+  // states, then the featured cities, as many as the footer showed.
+  const nav = await payload.findGlobal({ slug: 'navigation', depth: 0 })
+  const cols = nav.autoColumns
+  if (overwrite || (!cols?.states?.pin?.length && !cols?.cities?.pin?.length)) {
+    const states = FOOTER_STATE_CODES.flatMap((code) => {
+      const r = data.regions.find((x) => x.code === code)
+      return r && regionIds.has(r.id) ? [regionIds.get(r.id) as number] : []
+    })
+    await payload.updateGlobal({
+      slug: 'navigation',
+      context,
+      data: {
+        autoColumns: {
+          ...cols,
+          states: { ...cols?.states, pin: states, maxItems: states.length || null },
+          cities: {
+            ...cols?.cities,
+            pin: data.home.featuredCities.map((c) => cityIds.get(c.id) as number),
+            maxItems: 9,
+          },
         },
       },
     })

@@ -6,39 +6,30 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 import { splitSitePath } from '@/lib/locale-paths'
+import type { NavLink } from '@/lib/nav'
 import { usePublicPathname } from '@/lib/use-public-pathname'
 import { useRoutes } from '@/lib/use-routes'
 import { cn } from '@/lib/utils'
 
 import { SiteSwitcher } from './SiteSwitcher'
 
-type NavKey = 'home' | 'events' | 'calendar' | 'mine'
-
-/** Only the four top-level pages light up their link; every other page (events, guides, …) lights none. */
-function navKey(pathname: string): NavKey | null {
-  const { path } = splitSitePath(pathname)
-  if (path === '/') return 'home'
-  if (path === '/events') return 'events'
-  if (path === '/calendar') return 'calendar'
-  if (path === '/my-events') return 'mine'
-  return null
+/** A link lights up on its own page only (not on the pages under it), ignoring the query. */
+function isCurrent(link: NavLink, pathname: string): boolean {
+  if (link.external) return false
+  return splitSitePath(link.href.split(/[?#]/)[0]).path === splitSitePath(pathname).path
 }
 
-/** Sticky header (design `header.top`): Construction Owners logo + "Events 2027", main nav, US | CA. */
-export function Header() {
+/**
+ * Sticky header (design `header.top`): Construction Owners logo + "Events 2027", the
+ * main nav (links from "Navigation & footer"; also the mobile menu), US | CA.
+ */
+export function Header({ links }: { links: NavLink[] }) {
   const t = useTranslations('header')
   const routes = useRoutes()
   const pathname = usePublicPathname()
   // The menu is open for the path it was opened on, so navigating closes it.
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === pathname
-  const active = navKey(pathname)
-  const nav: { key: NavKey; href: string; label: string }[] = [
-    { key: 'home', href: routes.home(), label: t('explore') },
-    { key: 'events', href: routes.events(), label: t('allEvents') },
-    { key: 'calendar', href: routes.calendar(), label: t('calendar') },
-    { key: 'mine', href: routes.myEvents(), label: t('myEvents') },
-  ]
 
   return (
     <header className="top">
@@ -56,16 +47,23 @@ export function Header() {
         </Link>
         <div className="top-r">
           <nav className={cn('main', open && 'open')} id="nav" aria-label={t('mainNav')}>
-            {nav.map((n) => (
-              <Link
-                key={n.key}
-                href={n.href}
-                className={cn(active === n.key && 'on')}
-                aria-current={active === n.key ? 'page' : undefined}
-              >
-                {n.label}
-              </Link>
-            ))}
+            {links.map((n, i) => {
+              const on = isCurrent(n, pathname)
+              const props = {
+                className: cn(on && 'on'),
+                'aria-current': on ? ('page' as const) : undefined,
+                ...(n.newTab ? { target: '_blank', rel: 'noopener' } : {}),
+              }
+              return n.external ? (
+                <a key={i} href={n.href} {...props}>
+                  {n.label}
+                </a>
+              ) : (
+                <Link key={i} href={n.href} {...props}>
+                  {n.label}
+                </Link>
+              )
+            })}
             <SiteSwitcher inMenu />
           </nav>
           <SiteSwitcher />

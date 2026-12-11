@@ -11,7 +11,6 @@ import {
 } from '@/lib/gallery-layout'
 
 import { HOME_META_DESCRIPTION, PLANNING_GUIDE_COPY } from './copy'
-import { EMPTY_SOCIAL } from '@/lib/social'
 
 /** The "Show on" switches come from the database (all on until saved). */
 export const SITE_SETTINGS: Omit<SiteSettings, 'showOn'> = {
@@ -34,7 +33,6 @@ export const SITE_SETTINGS: Omit<SiteSettings, 'showOn'> = {
   galleryBatchSize: DEFAULT_GALLERY_BATCH,
   // Entered by the editors in Site settings.
   postalAddress: null,
-  social: EMPTY_SOCIAL,
 }
 
 export const PAGES: PageSeo[] = [

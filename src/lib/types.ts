@@ -10,6 +10,7 @@ import type { Role } from '@/data/options'
 import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
 import type { Locale } from '@/lib/locales'
+import type { AutoColumnKey, AutoColumnSettings, NavLink } from '@/lib/nav'
 import type { SocialUrls } from '@/lib/social'
 import type { EventSection, HomeSection, SiteSection } from '@/lib/sections'
 
@@ -207,7 +208,6 @@ export interface Guide {
   filter: GuideFilter
   /** Resolved, numbered list (published events only). */
   items: GuideItem[]
-  showInFooter: boolean
   isHomepageTop10: boolean
   /** Numbered list with rank numbers; otherwise by date, grouped by month. */
   ranked: boolean
@@ -311,10 +311,8 @@ export interface HomeSettings {
   heroEvent: Event | null
   heroBadge: string
   quickLinks: { label: string; path: string }[]
-  /** Cities with guide pages (live `CITY_GUIDES`): footer shows the first 9, landings link them. */
+  /** Cities with guide pages (live `CITY_GUIDES`); the footer "By city" column lists them first. */
   featuredCities: City[]
-  /** Footer "By state and province" links, in this order (HTML `FOOT_STATES`). */
-  footerStates: Region[]
   /** Homepage wording (defaults from the design). */
   copy: HomeCopy
   /** Optional homepage sections shown on the current site. */
@@ -342,9 +340,7 @@ export interface SiteSettings {
   galleryBatchSize: number
   /** Company postal address (one line per line); every email footer and the site footer. */
   postalAddress: string | null
-  /** Social profile links; empty ones are hidden. */
-  social: SocialUrls
-  /** Page intros and footer columns shown on the current site. */
+  /** Page intros shown on the current site. */
   showOn: Record<SiteSection, boolean>
 }
 
@@ -404,11 +400,26 @@ export interface HomeData {
   showOn: Record<HomeSection, boolean>
 }
 
+/** The "Navigation & footer" global for one site (src/globals/Navigation.ts). */
+export interface NavSettings {
+  headerLinks: NavLink[]
+  /** Editor-made footer columns, after the automatic ones. */
+  footerColumns: { heading: string; links: NavLink[] }[]
+  bottomLinks: NavLink[]
+  /** Social profile links; empty ones are hidden. */
+  social: SocialUrls
+  /** Copyright line as typed ({year} not yet replaced); '' hides it. */
+  copyright: string
+  autoColumns: Record<AutoColumnKey, AutoColumnSettings>
+}
+
+/** The footer's automatic columns (ordered and cut as set up) and its other settings. */
 export interface FooterData {
   guides: Guide[]
   segments: Segment[]
   states: Region[]
   cities: City[]
+  nav: NavSettings
 }
 
 export interface CalendarRow {

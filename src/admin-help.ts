@@ -97,6 +97,47 @@ const seoExtras: Record<string, FieldHelp> = {
   },
 }
 
+/** Help for one automatic footer column of "Navigation & footer". */
+function autoColumnHelp(
+  key: string,
+  heading: string,
+  items: string,
+  sortNote: string,
+): Record<string, FieldHelp> {
+  const p = `autoColumns.${key}`
+  return {
+    [p]: {
+      label: `“${heading}” column`,
+      description: `The footer column listing ${items}, filled automatically.`,
+    },
+    [`${p}.show`]: {
+      label: 'Show column',
+      description: 'Untick to hide the whole column on this site.',
+    },
+    [`${p}.heading`]: {
+      label: 'Heading',
+      description: `Shows on: the bold line at the top of the column. Leave empty to use “${heading}”.`,
+      placeholder: heading,
+    },
+    [`${p}.maxItems`]: {
+      label: 'Max items',
+      description: 'The most links the column shows. Leave empty to show them all.',
+    },
+    [`${p}.sort`]: {
+      label: 'Sort',
+      description: `The order after any “Always show first” items. ${sortNote} A–Z: by name.`,
+    },
+    [`${p}.pin`]: {
+      label: 'Always show first',
+      description: `Optional. These ${items} come first, in this order (drag to reorder); the rest follow in the order above. One without published events is skipped.`,
+    },
+    [`${p}.hide`]: {
+      label: 'Hide from footer',
+      description: `Optional. These ${items} are never listed in the column. Everything else, including new ones, is listed automatically.`,
+    },
+  }
+}
+
 export const COLLECTION_HELP: Record<string, EntityHelp> = {
   events: {
     description: `Every event listed on the site: its page, cards, calendar entry and emails. ${DRAFT_NOTE} Publishing a change to the dates, “Dates confirmed”, venue, city or status emails attendees (see “Notify attendees” in the sidebar).`,
@@ -458,10 +499,6 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       sortOrder: {
         label: 'Sort order',
         description: 'Lower numbers come first. Shows on: the order of guides in the footer.',
-      },
-      showInFooter: {
-        label: 'Show in footer',
-        description: 'Tick to list this guide in the footer “Popular guides” column.',
       },
       ranked: {
         label: 'Numbered list',
@@ -1107,12 +1144,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       featuredCities: {
         label: 'Featured cities',
         description:
-          'Shows on: the footer “By city” links (first 9, cities with published events only). Leave empty to hide this on the site.',
-      },
-      footerStates: {
-        label: 'Footer states and provinces',
-        description:
-          'Shows on: the footer “By state and province” links, in this order. States with no published events are skipped. Leave empty to hide this on the site.',
+          'Shows on: the city guides on the site, and first in the footer “By city” column when it’s set to “Site order” (Site settings → Navigation & footer).',
       },
       homepageBanner: {
         label: 'Homepage banner',
@@ -1317,10 +1349,6 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         cityIntro: 'The intro text at the top of city pages.',
         monthIntro: 'The intro text at the top of month pages.',
         guideIntro: 'The intro text at the top of guide pages.',
-        footerGuides: 'The “Popular guides” column in the footer.',
-        footerSegments: 'The “By segment” column in the footer.',
-        footerStates: 'The “By state and province” column in the footer.',
-        footerCities: 'The “By city” column in the footer.',
       }),
       showUndatedEvents: {
         label: 'Show events with dates to be announced',
@@ -1388,37 +1416,6 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
           'Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.',
         placeholder: '123 Main Street, Suite 400\nAustin, TX 78701\nUnited States',
       },
-      social: {
-        label: 'Social links',
-        description:
-          'Links to the company’s social profiles, each starting with https://. Shows on: icons in the site footer and links in the footer of every email. Leave empty to hide this on the site.',
-      },
-      'social.linkedin': {
-        label: 'LinkedIn',
-        description: 'The full link to the LinkedIn profile. Leave empty to hide this on the site.',
-        placeholder: 'https://www.linkedin.com/company/construction-owners',
-      },
-      'social.x': {
-        label: 'X',
-        description: 'The full link to the X profile. Leave empty to hide this on the site.',
-        placeholder: 'https://x.com/constructionowners',
-      },
-      'social.facebook': {
-        label: 'Facebook',
-        description: 'The full link to the Facebook profile. Leave empty to hide this on the site.',
-        placeholder: 'https://www.facebook.com/constructionowners',
-      },
-      'social.instagram': {
-        label: 'Instagram',
-        description:
-          'The full link to the Instagram profile. Leave empty to hide this on the site.',
-        placeholder: 'https://www.instagram.com/constructionowners',
-      },
-      'social.youtube': {
-        label: 'YouTube',
-        description: 'The full link to the YouTube profile. Leave empty to hide this on the site.',
-        placeholder: 'https://www.youtube.com/@constructionowners',
-      },
       galleryAspectRatio: {
         label: 'Gallery aspect ratio',
         description:
@@ -1468,6 +1465,169 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         description: 'Not used by the site; see “Default title” and “Default meta description”.',
       },
       ...seoExtras,
+    },
+  },
+  navigation: {
+    description:
+      'The links in the site header and footer, per country: switch the locale at the top to edit the Canada site. Every Canada field shows the US value (“Inherited from US”) and follows later US edits until you change it there. Links to pages on this site get /ca added on the Canada site automatically. Changes go live when you save.',
+    tabs: {
+      0: {
+        label: 'Header',
+        description:
+          'The main menu at the top of every page (on phones, under the “Menu” button). The logo and the US | Canada switch always show.',
+      },
+      1: {
+        label: 'Footer columns',
+        description:
+          'The link columns in the footer: four automatic ones (filled from the site’s guides, segments, states and provinces, and cities) and any columns of your own, shown after them.',
+      },
+      2: {
+        label: 'Footer bottom',
+        description:
+          'Social links under the logo, then a copyright line and small links (Privacy, Terms…) at the very bottom. Each is hidden while empty.',
+      },
+    },
+    fields: {
+      headerLinks: {
+        label: 'Header links',
+        description:
+          'Shows on: the main menu, in this order (drag to reorder). Each link needs a label and a page or URL. A link lights up on its own page.',
+      },
+      'headerLinks.label': {
+        label: 'Label',
+        description: 'Required. The text of the link.',
+        placeholder: 'All events',
+      },
+      'headerLinks.linkType': {
+        label: 'Links to',
+        description:
+          'Page on this site: pick it from the list (the right address for each country site). Custom URL: type any address.',
+      },
+      'headerLinks.page': {
+        label: 'Page',
+        description: 'Required. The page the link opens.',
+      },
+      'headerLinks.url': {
+        label: 'URL',
+        description:
+          'Required. A page on this site starting with / (for example /segments/roofing-and-exteriors; /ca is added on the Canada site), or a full link starting with https://.',
+        placeholder: '/events',
+      },
+      'headerLinks.newTab': {
+        label: 'Open in new tab',
+        description: 'Tick for links to other websites, so visitors keep this site open.',
+      },
+      autoColumns: {
+        label: 'Automatic columns',
+        description:
+          'Filled from the site’s content: new guides, segments, states and provinces and cities appear on their own unless hidden here. Only items on this country’s site with published events are listed (a guide needs at least one event).',
+      },
+      ...autoColumnHelp(
+        'guides',
+        'Popular guides',
+        'guides',
+        'Site order: the guides’ “Sort order”. Most events: guides with the most events first.',
+      ),
+      ...autoColumnHelp(
+        'segments',
+        'By segment',
+        'segments',
+        'Site order: the segments’ “Sort order”. Most events: segments with the most published events first.',
+      ),
+      ...autoColumnHelp(
+        'states',
+        'By state and province',
+        'states and provinces',
+        'Site order: A–Z. Most events: the states and provinces with the most published events first.',
+      ),
+      ...autoColumnHelp(
+        'cities',
+        'By city',
+        'cities',
+        'Site order: the homepage’s featured cities first (Home settings), then A–Z. Most events: the cities with the most published events first.',
+      ),
+      footerColumns: {
+        label: 'Custom columns',
+        description:
+          'Columns of your own, after the automatic ones, in this order (drag to reorder). A column needs a heading and at least one link. Leave empty to hide this on the site.',
+      },
+      'footerColumns.heading': {
+        label: 'Heading',
+        description: 'Required. Shows on: the bold line at the top of the column.',
+        placeholder: 'About us',
+      },
+      'footerColumns.links': {
+        label: 'Links',
+        description: 'The links in the column, in this order (drag to reorder).',
+      },
+      'footerColumns.links.label': {
+        label: 'Label',
+        description: 'Required. The text of the link.',
+        placeholder: 'Contact',
+      },
+      'footerColumns.links.url': {
+        label: 'URL',
+        description:
+          'Required. A page on this site starting with / (/ca is added on the Canada site), or a full link starting with https://. mailto: and tel: links work too.',
+        placeholder: 'https://www.constructionowners.com/contact',
+      },
+      'footerColumns.links.newTab': {
+        label: 'Open in new tab',
+        description: 'Tick for links to other websites, so visitors keep this site open.',
+      },
+      social: {
+        label: 'Social links',
+        description:
+          'Links to the company’s social profiles, each starting with https://. Shows on: icons under the logo in the site footer and links in the footer of every email. Each one is hidden while empty.',
+      },
+      'social.linkedin': {
+        label: 'LinkedIn',
+        description: 'The full link to the LinkedIn profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.linkedin.com/company/construction-owners',
+      },
+      'social.x': {
+        label: 'X',
+        description: 'The full link to the X profile. Leave empty to hide this on the site.',
+        placeholder: 'https://x.com/constructionowners',
+      },
+      'social.facebook': {
+        label: 'Facebook',
+        description: 'The full link to the Facebook profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.facebook.com/constructionowners',
+      },
+      'social.instagram': {
+        label: 'Instagram',
+        description:
+          'The full link to the Instagram profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.instagram.com/constructionowners',
+      },
+      'social.youtube': {
+        label: 'YouTube',
+        description: 'The full link to the YouTube profile. Leave empty to hide this on the site.',
+        placeholder: 'https://www.youtube.com/@constructionowners',
+      },
+      copyright: {
+        label: 'Copyright line',
+        description:
+          'Shows on: the bottom line of the footer. {year} is replaced by the current year. Leave empty to hide this on the site.',
+        placeholder: '© {year} Construction Owners. All rights reserved.',
+      },
+      bottomLinks: {
+        label: 'Bottom links',
+        description:
+          'Small links at the very bottom of the footer (Privacy, Terms…), in this order (drag to reorder). Leave empty to hide this on the site.',
+      },
+      'bottomLinks.label': {
+        label: 'Label',
+        description: 'Required. The text of the link.',
+        placeholder: 'Privacy policy',
+      },
+      'bottomLinks.url': {
+        label: 'URL',
+        description:
+          'Required. A page on this site starting with / (/ca is added on the Canada site), or a full link starting with https://.',
+        placeholder: 'https://www.constructionowners.com/privacy',
+      },
     },
   },
 }

@@ -62,7 +62,6 @@ export const Guides: CollectionConfig = {
       'slug',
       'availableIn',
       'ranked',
-      'showInFooter',
       'isHomepageTop10',
       'sortOrder',
     ],
@@ -163,7 +162,6 @@ export const Guides: CollectionConfig = {
       ],
     },
     { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
-    { name: 'showInFooter', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
     { name: 'ranked', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
     {
       name: 'isHomepageTop10',

@@ -21,7 +21,8 @@
 //   - hero event: BUILDEX Vancouver (if it's published and on the Canada site)
 //   - featured cities: Canadian cities with published Canada events (most events first),
 //     as many as the US home has
-//   - footer states: provinces with published Canada events (most events first)
+//   - footer states (Navigation & footer, “By state and province” pinned first, as many
+//     as there are): provinces with published Canada events (most events first)
 //   - quick links: All events in Canada, Ontario, British Columbia, Canadian Roofing Expo
 //     (each only if its page exists on the Canada site)
 // and in the US locale only this: cities and states that aren't on the US site are
@@ -200,7 +201,6 @@ if (withHome) {
   const data = {
     ...(hero ? { heroEvent: hero.id } : {}),
     featuredCities: cities.map((c) => c.id),
-    footerStates: provinces.map((r) => r.id),
     quickLinks,
   }
   note(
@@ -209,6 +209,11 @@ if (withHome) {
   note(
     `home (Canada) featured cities: ${cities.map((c) => `${c.name} (${cityCounts.get(String(c.id))})`).join(', ')}`,
   )
+  const navData = {
+    autoColumns: {
+      states: { pin: provinces.map((r) => r.id), maxItems: provinces.length || null },
+    },
+  }
   note(
     `home (Canada) footer states: ${provinces.map((r) => `${r.name} (${regionCounts.get(String(r.id))})`).join(', ')}`,
   )
@@ -218,10 +223,11 @@ if (withHome) {
   // step above) from the US featured cities and footer states. The US site leaves them
   // out already, so its output doesn't change; the admin stops warning about them.
   const usBefore = await payload.findGlobal({ slug: 'home-settings', locale: 'us', depth: 0 })
+  const navUsBefore = await payload.findGlobal({ slug: 'navigation', locale: 'us', depth: 0 })
   const idOf = (v) => String(v && typeof v === 'object' ? v.id : v)
   const onUs = (avail) => (avail ?? []).includes('us')
   const usCities = (usBefore.featuredCities ?? []).map(idOf)
-  const usStates = (usBefore.footerStates ?? []).map(idOf)
+  const usStates = (navUsBefore.autoColumns?.states?.pin ?? []).map(idOf)
   const keepCities = usCities.filter((id) => onUs(plannedCity.get(id)?.availableIn))
   const keepStates = usStates.filter((id) => onUs(regionAvail.get(id)))
   const nameOf = (list, id) => list.find((d) => String(d.id) === id)?.name ?? id
@@ -229,8 +235,14 @@ if (withHome) {
   const droppedStates = usStates.filter((id) => !keepStates.includes(id))
   const usData = {
     ...(droppedCities.length ? { featuredCities: keepCities.map(Number) } : {}),
-    ...(droppedStates.length ? { footerStates: keepStates.map(Number) } : {}),
   }
+  const usNav = droppedStates.length
+    ? {
+        autoColumns: {
+          states: { pin: keepStates.map(Number), maxItems: keepStates.length || null },
+        },
+      }
+    : null
   const cityList = [...plannedCity.values()]
   note(
     `home (US) featured cities: remove ${droppedCities.map((id) => nameOf(cityList, id)).join(', ') || 'nothing'}`,
@@ -241,17 +253,24 @@ if (withHome) {
 
   if (apply) {
     await payload.updateGlobal({ slug: 'home-settings', locale: 'ca', data, depth: 0 })
+    await payload.updateGlobal({ slug: 'navigation', locale: 'ca', data: navData, depth: 0 })
     if (Object.keys(usData).length)
       await payload.updateGlobal({ slug: 'home-settings', locale: 'us', data: usData, depth: 0 })
+    if (usNav)
+      await payload.updateGlobal({ slug: 'navigation', locale: 'us', data: usNav, depth: 0 })
     const usAfter = await payload.findGlobal({ slug: 'home-settings', locale: 'us', depth: 0 })
+    const navUsAfter = await payload.findGlobal({ slug: 'navigation', locale: 'us', depth: 0 })
     const rest = (h) =>
       JSON.stringify([idOf(h.heroEvent), h.quickLinks?.map((q) => [q.label, q.path])])
-    const lists = (h) =>
-      JSON.stringify([(h.featuredCities ?? []).map(idOf), (h.footerStates ?? []).map(idOf)])
+    const lists = (h, n) =>
+      JSON.stringify([
+        (h.featuredCities ?? []).map(idOf),
+        (n.autoColumns?.states?.pin ?? []).map(idOf),
+      ])
     console.log('US hero and quick links unchanged:', rest(usBefore) === rest(usAfter))
     console.log(
       'US lists are the planned ones:',
-      lists(usAfter) === JSON.stringify([keepCities, keepStates]),
+      lists(usAfter, navUsAfter) === JSON.stringify([keepCities, keepStates]),
     )
   }
 }

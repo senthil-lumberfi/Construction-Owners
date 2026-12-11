@@ -8,7 +8,7 @@ import { GeoBar } from '@/components/GeoBar'
 import { Header } from '@/components/Header'
 import { JsonLd, siteJsonLd } from '@/components/JsonLd'
 import { VisitorProvider } from '@/components/VisitorProvider'
-import { getAllSegments, getSiteSettings } from '@/lib/data'
+import { getAllSegments, getNavigation, getSiteSettings } from '@/lib/data'
 import { LOCALE_CODES, langOf } from '@/lib/locales'
 import { siteLocale } from '@/lib/site-locale'
 import { siteUrl } from '@/lib/site-url'
@@ -50,9 +50,10 @@ export const viewport: Viewport = {
 
 export default async function FrontendLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = await siteLocale(params)
-  const [segmentList, site, t] = await Promise.all([
+  const [segmentList, site, nav, t] = await Promise.all([
     getAllSegments(locale),
     getSiteSettings(locale),
+    getNavigation(locale),
     getTranslations({ locale, namespace: 'layout' }),
   ])
   const segments = segmentList.map((s) => ({ slug: s.slug, label: s.label }))
@@ -67,7 +68,7 @@ export default async function FrontendLayout({ children, params }: LayoutProps<'
         <NextIntlClientProvider>
           <VisitorProvider segments={segments}>
             <GeoBar />
-            <Header />
+            <Header links={nav.headerLinks} />
             <main id="app">{children}</main>
             <Footer locale={locale} />
           </VisitorProvider>

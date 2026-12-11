@@ -76,9 +76,13 @@ Optional sections can be hidden on one site, with a United States and a Canada s
 
 - **Events**, "Sections by country" tab: media hub tiles, news, videos, photo gallery, sponsored banner, related events.
 - **Home settings**, "Show sections on": featured events, Top 10 guide, browse by segment, coming up next, sponsored banner, by state and province, by month.
-- **SEO defaults**, "Show sections on": the intros on segment, state and province, city, month and guide pages, and the footer columns.
+- **SEO defaults**, "Show sections on": the intros on segment, state and province, city, month and guide pages.
 
 A hidden section isn't shown at all, and its tab or homepage tile is left out. Its wording is still edited per country with the locale switcher.
+
+## Header and footer
+
+**Site settings → Navigation & footer** holds the header links, the footer columns, social links, copyright line and bottom links. Every field is per country: in the Canada locale it shows the US value ("Inherited from US") and follows later US edits until it's changed there. Each automatic footer column has a "Show column" switch per country, and only lists items available on that site. Links to pages on the site (starting with /) get `/ca` (and "provinces" for states) on the Canada site automatically.
 
 ## Banners
 

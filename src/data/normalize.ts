@@ -23,7 +23,7 @@ import { EVENT_SECTIONS, HOME_SECTIONS, allShown } from '@/lib/sections'
 import { EVENTS } from './events'
 import { FEATURED } from './featured'
 import { GUIDES, HOMEPAGE_TOP10_GUIDE } from './guides'
-import { CITY_TIPS, FEATURED_EVENTS, FOOTER_STATE_CODES, HOME_COPY, RANKED_GUIDES } from './copy'
+import { CITY_TIPS, FEATURED_EVENTS, HOME_COPY, RANKED_GUIDES } from './copy'
 import { CITY_GUIDES, HERO_BADGE, HERO_EVENT, QUICK_LINKS } from './home'
 import { REGIONS } from './regions'
 import { SEGMENTS } from './segments'
@@ -215,7 +215,6 @@ export function normalize(): NormalizedData {
       pinned,
       filter,
       items: resolveGuideItems(pinned, filter, events),
-      showInFooter: true,
       isHomepageTop10: g.key === HOMEPAGE_TOP10_GUIDE,
       ranked: RANKED_GUIDES.includes(g.key),
       seo: null,
@@ -229,9 +228,6 @@ export function normalize(): NormalizedData {
     quickLinks: QUICK_LINKS,
     featuredCities: CITY_GUIDES.map((c) => citiesBySlug.get(slugify(c))).filter(
       (c): c is City => !!c,
-    ),
-    footerStates: FOOTER_STATE_CODES.map((code) => regions.find((r) => r.code === code)).filter(
-      (r): r is Region => !!r,
     ),
     copy: HOME_COPY,
     showOn: allShown(HOME_SECTIONS),

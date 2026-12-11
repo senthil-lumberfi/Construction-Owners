@@ -7,59 +7,86 @@ import type { Locale } from '@/lib/locales'
 import { routesFor } from '@/lib/routes'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
+import { copyrightLine, type NavLink } from '@/lib/nav'
 import { SocialIcon } from '@/components/SocialIcon'
 import { addressLines, socialLinks } from '@/lib/social'
 
+/** A footer link: internal ones through Next.js, others (and new-tab ones) as plain links. */
+function FooterLink({ link, className }: { link: NavLink; className?: string }) {
+  const tab = link.newTab ? { target: '_blank', rel: 'noopener' } : {}
+  return link.external ? (
+    <a className={className} href={link.href} {...tab}>
+      {link.label}
+    </a>
+  ) : (
+    <Link className={className} href={link.href} {...tab}>
+      {link.label}
+    </Link>
+  )
+}
+
 /**
- * Footer (design `renderFooter`): four link columns, logo and disclaimer. Each column
- * can be hidden per country ("Show on" in Site settings).
+ * Footer (design `renderFooter`): the automatic link columns and any custom ones, logo,
+ * social links, disclaimer, then copyright and bottom links. All set up per country in
+ * "Navigation & footer"; each part is left out when it's empty.
  */
 export async function Footer({ locale }: { locale: Locale }) {
-  const [{ guides, segments, states, cities }, site, t] = await Promise.all([
+  const [{ guides, segments, states, cities, nav }, site, t] = await Promise.all([
     getFooterData(locale),
     getSiteSettings(locale),
     getTranslations({ locale, namespace: 'footer' }),
   ])
   const routes = routesFor(locale)
-  const show = site.showOn
+  const auto = nav.autoColumns
+  const internal = (href: string, label: string): NavLink => ({
+    href,
+    label,
+    newTab: false,
+    external: false,
+  })
 
   const columns = [
     {
-      title: t('guides'),
-      shown: show.footerGuides,
-      links: guides.map((g) => ({ href: routes.guide(g.slug), label: g.linkLabel })),
+      key: 'guides',
+      title: auto.guides.heading ?? t('guides'),
+      links: guides.map((g) => internal(routes.guide(g.slug), g.linkLabel)),
     },
     {
-      title: t('segments'),
-      shown: show.footerSegments,
-      links: segments.map((s) => ({
-        href: routes.segment(s.slug),
-        label: hasContent(s.label) ? t('segmentLink', { name: s.label }) : '',
-      })),
+      key: 'segments',
+      title: auto.segments.heading ?? t('segments'),
+      links: segments.map((s) =>
+        internal(
+          routes.segment(s.slug),
+          hasContent(s.label) ? t('segmentLink', { name: s.label }) : '',
+        ),
+      ),
     },
     {
-      title: t('states'),
-      shown: show.footerStates,
-      links: states.map((r) => ({
-        href: routes.region(r.slug),
-        label: hasContent(r.name) ? t('stateLink', { name: r.name }) : '',
-      })),
+      key: 'states',
+      title: auto.states.heading ?? t('states'),
+      links: states.map((r) =>
+        internal(routes.region(r.slug), hasContent(r.name) ? t('stateLink', { name: r.name }) : ''),
+      ),
     },
     {
-      title: t('cities'),
-      shown: show.footerCities,
-      links: cities.map((c) => ({
-        href: routes.city(c.slug),
-        label: hasContent(c.name) ? t('cityLink', { name: c.name }) : '',
-      })),
+      key: 'cities',
+      title: auto.cities.heading ?? t('cities'),
+      links: cities.map((c) =>
+        internal(routes.city(c.slug), hasContent(c.name) ? t('cityLink', { name: c.name }) : ''),
+      ),
     },
+    ...nav.footerColumns.map((col, i) => ({
+      key: `custom-${i}`,
+      title: col.heading,
+      links: col.links,
+    })),
   ]
-    .filter((col) => col.shown)
     .map((col) => ({ ...col, links: col.links.filter((l) => hasContent(l.label)) }))
     .filter((col) => col.links.length)
 
   const address = addressLines(site.postalAddress)
-  const social = socialLinks(site.social)
+  const social = socialLinks(nav.social)
+  const copyright = copyrightLine(nav.copyright, new Date().getFullYear())
 
   return (
     <footer>
@@ -74,12 +101,10 @@ export async function Footer({ locale }: { locale: Locale }) {
         <Section show={columns.length}>
           <div className="fcols">
             {columns.map((col) => (
-              <div key={col.title}>
+              <div key={col.key}>
                 <h3>{col.title}</h3>
-                {col.links.map((l) => (
-                  <Link key={l.href} href={l.href}>
-                    {l.label}
-                  </Link>
+                {col.links.map((l, i) => (
+                  <FooterLink key={`${l.href}-${i}`} link={l} />
                 ))}
               </div>
             ))}
@@ -96,7 +121,7 @@ export async function Footer({ locale }: { locale: Locale }) {
                 unoptimized
               />
             </Link>
-            {/* Site settings: each line of the address, and only the social links that are set. */}
+            {/* Site settings: each line of the address. Navigation & footer: the social links that are set. */}
             <Section show={address.length}>
               <address>
                 {address.map((line, i) => (
@@ -120,6 +145,20 @@ export async function Footer({ locale }: { locale: Locale }) {
             <p>{site.footerDisclaimer}</p>
           </Section>
         </div>
+        <Section show={hasContent(copyright) || nav.bottomLinks.length}>
+          <div className="flegal">
+            <Section show={hasContent(copyright)}>
+              <p>{copyright}</p>
+            </Section>
+            <Section show={nav.bottomLinks.length}>
+              <nav aria-label={t('legalLabel')}>
+                {nav.bottomLinks.map((l, i) => (
+                  <FooterLink key={`${l.href}-${i}`} link={l} />
+                ))}
+              </nav>
+            </Section>
+          </div>
+        </Section>
       </div>
     </footer>
   )

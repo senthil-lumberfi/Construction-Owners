@@ -126,10 +126,12 @@ export interface Config {
   globals: {
     'home-settings': HomeSetting;
     'site-settings': SiteSetting;
+    navigation: Navigation;
   };
   globalsSelect: {
     'home-settings': HomeSettingsSelect<false> | HomeSettingsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
   };
   locale: 'us' | 'ca';
   widgets: {
@@ -795,10 +797,6 @@ export interface Guide {
    * Lower numbers come first. Shows on: the order of guides in the footer.
    */
   sortOrder?: number | null;
-  /**
-   * Tick to list this guide in the footer “Popular guides” column.
-   */
-  showInFooter?: boolean | null;
   /**
    * Tick to show big rank numbers (1, 2, 3…) and each event’s “why it made the list” text (or who you’ll meet). Unticked, the guide lists its events by date, grouped by month.
    */
@@ -1619,7 +1617,6 @@ export interface GuidesSelect<T extends boolean = true> {
         id?: T;
       };
   sortOrder?: T;
-  showInFooter?: T;
   ranked?: T;
   isHomepageTop10?: T;
   availableIn?: T;
@@ -2038,13 +2035,9 @@ export interface HomeSetting {
       }[]
     | null;
   /**
-   * Shows on: the footer “By city” links (first 9, cities with published events only). Leave empty to hide this on the site.
+   * Shows on: the city guides on the site, and first in the footer “By city” column when it’s set to “Site order” (Site settings → Navigation & footer).
    */
   featuredCities?: (number | City)[] | null;
-  /**
-   * Shows on: the footer “By state and province” links, in this order. States with no published events are skipped. Leave empty to hide this on the site.
-   */
-  footerStates?: (number | Region)[] | null;
   /**
    * The ad on the homepage, after “Coming up next” (where the design has its ad). Custom banner shows only on the homepage. Site-wide banners are managed in Marketing → Banners. Per country: switch the locale at the top to give Canada its own setting or banner. Each field Canada leaves as it is inherits the US one (“Inherited from US”) and follows later US edits; on /ca, Site-wide banners rotates the banners available in Canada.
    */
@@ -2354,31 +2347,6 @@ export interface SiteSetting {
    */
   postalAddress?: string | null;
   /**
-   * Links to the company’s social profiles, each starting with https://. Shows on: icons in the site footer and links in the footer of every email. Leave empty to hide this on the site.
-   */
-  social?: {
-    /**
-     * The full link to the LinkedIn profile. Leave empty to hide this on the site.
-     */
-    linkedin?: string | null;
-    /**
-     * The full link to the X profile. Leave empty to hide this on the site.
-     */
-    x?: string | null;
-    /**
-     * The full link to the Facebook profile. Leave empty to hide this on the site.
-     */
-    facebook?: string | null;
-    /**
-     * The full link to the Instagram profile. Leave empty to hide this on the site.
-     */
-    instagram?: string | null;
-    /**
-     * The full link to the YouTube profile. Leave empty to hide this on the site.
-     */
-    youtube?: string | null;
-  };
-  /**
    * Wording of the automatic planning guide PDF (“Download event guide”). Events with their own uploaded PDF use that file instead.
    */
   planningGuide?: {
@@ -2484,58 +2452,6 @@ export interface SiteSetting {
        */
       ca?: boolean | null;
     };
-    /**
-     * The “Popular guides” column in the footer. Untick a country to hide it on that site.
-     */
-    footerGuides?: {
-      /**
-       * Show it on the United States site.
-       */
-      us?: boolean | null;
-      /**
-       * Show it on the Canada site.
-       */
-      ca?: boolean | null;
-    };
-    /**
-     * The “By segment” column in the footer. Untick a country to hide it on that site.
-     */
-    footerSegments?: {
-      /**
-       * Show it on the United States site.
-       */
-      us?: boolean | null;
-      /**
-       * Show it on the Canada site.
-       */
-      ca?: boolean | null;
-    };
-    /**
-     * The “By state and province” column in the footer. Untick a country to hide it on that site.
-     */
-    footerStates?: {
-      /**
-       * Show it on the United States site.
-       */
-      us?: boolean | null;
-      /**
-       * Show it on the Canada site.
-       */
-      ca?: boolean | null;
-    };
-    /**
-     * The “By city” column in the footer. Untick a country to hide it on that site.
-     */
-    footerCities?: {
-      /**
-       * Show it on the United States site.
-       */
-      us?: boolean | null;
-      /**
-       * Show it on the Canada site.
-       */
-      ca?: boolean | null;
-    };
   };
   /**
    * Not used by the site; see “Default title” and “Default meta description”.
@@ -2564,6 +2480,243 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * The links in the site header and footer, per country: switch the locale at the top to edit the Canada site. Every Canada field shows the US value (“Inherited from US”) and follows later US edits until you change it there. Links to pages on this site get /ca added on the Canada site automatically. Changes go live when you save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  /**
+   * Shows on: the main menu, in this order (drag to reorder). Each link needs a label and a page or URL. A link lights up on its own page.
+   */
+  headerLinks?:
+    | {
+        /**
+         * Required. The text of the link.
+         */
+        label: string;
+        /**
+         * Page on this site: pick it from the list (the right address for each country site). Custom URL: type any address.
+         */
+        linkType?: ('page' | 'custom') | null;
+        /**
+         * Required. The page the link opens.
+         */
+        page?: ('home' | 'events' | 'calendar' | 'my-events') | null;
+        /**
+         * Required. A page on this site starting with / (for example /segments/roofing-and-exteriors; /ca is added on the Canada site), or a full link starting with https://.
+         */
+        url?: string | null;
+        /**
+         * Tick for links to other websites, so visitors keep this site open.
+         */
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Filled from the site’s content: new guides, segments, states and provinces and cities appear on their own unless hidden here. Only items on this country’s site with published events are listed (a guide needs at least one event).
+   */
+  autoColumns?: {
+    /**
+     * The footer column listing guides, filled automatically.
+     */
+    guides?: {
+      /**
+       * Untick to hide the whole column on this site.
+       */
+      show?: boolean | null;
+      /**
+       * Shows on: the bold line at the top of the column. Leave empty to use “Popular guides”.
+       */
+      heading?: string | null;
+      /**
+       * The most links the column shows. Leave empty to show them all.
+       */
+      maxItems?: number | null;
+      /**
+       * The order after any “Always show first” items. Site order: the guides’ “Sort order”. Most events: guides with the most events first. A–Z: by name.
+       */
+      sort?: ('current' | 'az' | 'events') | null;
+      /**
+       * Optional. These guides come first, in this order (drag to reorder); the rest follow in the order above. One without published events is skipped.
+       */
+      pin?: (number | Guide)[] | null;
+      /**
+       * Optional. These guides are never listed in the column. Everything else, including new ones, is listed automatically.
+       */
+      hide?: (number | Guide)[] | null;
+    };
+    /**
+     * The footer column listing segments, filled automatically.
+     */
+    segments?: {
+      /**
+       * Untick to hide the whole column on this site.
+       */
+      show?: boolean | null;
+      /**
+       * Shows on: the bold line at the top of the column. Leave empty to use “By segment”.
+       */
+      heading?: string | null;
+      /**
+       * The most links the column shows. Leave empty to show them all.
+       */
+      maxItems?: number | null;
+      /**
+       * The order after any “Always show first” items. Site order: the segments’ “Sort order”. Most events: segments with the most published events first. A–Z: by name.
+       */
+      sort?: ('current' | 'az' | 'events') | null;
+      /**
+       * Optional. These segments come first, in this order (drag to reorder); the rest follow in the order above. One without published events is skipped.
+       */
+      pin?: (number | Segment)[] | null;
+      /**
+       * Optional. These segments are never listed in the column. Everything else, including new ones, is listed automatically.
+       */
+      hide?: (number | Segment)[] | null;
+    };
+    /**
+     * The footer column listing states and provinces, filled automatically.
+     */
+    states?: {
+      /**
+       * Untick to hide the whole column on this site.
+       */
+      show?: boolean | null;
+      /**
+       * Shows on: the bold line at the top of the column. Leave empty to use “By state and province”.
+       */
+      heading?: string | null;
+      /**
+       * The most links the column shows. Leave empty to show them all.
+       */
+      maxItems?: number | null;
+      /**
+       * The order after any “Always show first” items. Site order: A–Z. Most events: the states and provinces with the most published events first. A–Z: by name.
+       */
+      sort?: ('current' | 'az' | 'events') | null;
+      /**
+       * Optional. These states and provinces come first, in this order (drag to reorder); the rest follow in the order above. One without published events is skipped.
+       */
+      pin?: (number | Region)[] | null;
+      /**
+       * Optional. These states and provinces are never listed in the column. Everything else, including new ones, is listed automatically.
+       */
+      hide?: (number | Region)[] | null;
+    };
+    /**
+     * The footer column listing cities, filled automatically.
+     */
+    cities?: {
+      /**
+       * Untick to hide the whole column on this site.
+       */
+      show?: boolean | null;
+      /**
+       * Shows on: the bold line at the top of the column. Leave empty to use “By city”.
+       */
+      heading?: string | null;
+      /**
+       * The most links the column shows. Leave empty to show them all.
+       */
+      maxItems?: number | null;
+      /**
+       * The order after any “Always show first” items. Site order: the homepage’s featured cities first (Home settings), then A–Z. Most events: the cities with the most published events first. A–Z: by name.
+       */
+      sort?: ('current' | 'az' | 'events') | null;
+      /**
+       * Optional. These cities come first, in this order (drag to reorder); the rest follow in the order above. One without published events is skipped.
+       */
+      pin?: (number | City)[] | null;
+      /**
+       * Optional. These cities are never listed in the column. Everything else, including new ones, is listed automatically.
+       */
+      hide?: (number | City)[] | null;
+    };
+  };
+  /**
+   * Columns of your own, after the automatic ones, in this order (drag to reorder). A column needs a heading and at least one link. Leave empty to hide this on the site.
+   */
+  footerColumns?:
+    | {
+        /**
+         * Required. Shows on: the bold line at the top of the column.
+         */
+        heading: string;
+        /**
+         * The links in the column, in this order (drag to reorder).
+         */
+        links?:
+          | {
+              /**
+               * Required. The text of the link.
+               */
+              label: string;
+              /**
+               * Required. A page on this site starting with / (/ca is added on the Canada site), or a full link starting with https://. mailto: and tel: links work too.
+               */
+              url?: string | null;
+              /**
+               * Tick for links to other websites, so visitors keep this site open.
+               */
+              newTab?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Links to the company’s social profiles, each starting with https://. Shows on: icons under the logo in the site footer and links in the footer of every email. Each one is hidden while empty.
+   */
+  social?: {
+    /**
+     * The full link to the LinkedIn profile. Leave empty to hide this on the site.
+     */
+    linkedin?: string | null;
+    /**
+     * The full link to the X profile. Leave empty to hide this on the site.
+     */
+    x?: string | null;
+    /**
+     * The full link to the Facebook profile. Leave empty to hide this on the site.
+     */
+    facebook?: string | null;
+    /**
+     * The full link to the Instagram profile. Leave empty to hide this on the site.
+     */
+    instagram?: string | null;
+    /**
+     * The full link to the YouTube profile. Leave empty to hide this on the site.
+     */
+    youtube?: string | null;
+  };
+  /**
+   * Shows on: the bottom line of the footer. {year} is replaced by the current year. Leave empty to hide this on the site.
+   */
+  copyright?: string | null;
+  /**
+   * Small links at the very bottom of the footer (Privacy, Terms…), in this order (drag to reorder). Leave empty to hide this on the site.
+   */
+  bottomLinks?:
+    | {
+        /**
+         * Required. The text of the link.
+         */
+        label: string;
+        /**
+         * Required. A page on this site starting with / (/ca is added on the Canada site), or a full link starting with https://.
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-settings_select".
  */
@@ -2578,7 +2731,6 @@ export interface HomeSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   featuredCities?: T;
-  footerStates?: T;
   homepageBanner?:
     | T
     | {
@@ -2698,15 +2850,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   footerSubheading?: T;
   footerDisclaimer?: T;
   postalAddress?: T;
-  social?:
-    | T
-    | {
-        linkedin?: T;
-        x?: T;
-        facebook?: T;
-        instagram?: T;
-        youtube?: T;
-      };
   planningGuide?:
     | T
     | {
@@ -2755,30 +2898,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
               us?: T;
               ca?: T;
             };
-        footerGuides?:
-          | T
-          | {
-              us?: T;
-              ca?: T;
-            };
-        footerSegments?:
-          | T
-          | {
-              us?: T;
-              ca?: T;
-            };
-        footerStates?:
-          | T
-          | {
-              us?: T;
-              ca?: T;
-            };
-        footerCities?:
-          | T
-          | {
-              us?: T;
-              ca?: T;
-            };
       };
   meta?:
     | T
@@ -2789,6 +2908,100 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         canonicalURL?: T;
         noindex?: T;
         includeInSitemap?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  headerLinks?:
+    | T
+    | {
+        label?: T;
+        linkType?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+        id?: T;
+      };
+  autoColumns?:
+    | T
+    | {
+        guides?:
+          | T
+          | {
+              show?: T;
+              heading?: T;
+              maxItems?: T;
+              sort?: T;
+              pin?: T;
+              hide?: T;
+            };
+        segments?:
+          | T
+          | {
+              show?: T;
+              heading?: T;
+              maxItems?: T;
+              sort?: T;
+              pin?: T;
+              hide?: T;
+            };
+        states?:
+          | T
+          | {
+              show?: T;
+              heading?: T;
+              maxItems?: T;
+              sort?: T;
+              pin?: T;
+              hide?: T;
+            };
+        cities?:
+          | T
+          | {
+              show?: T;
+              heading?: T;
+              maxItems?: T;
+              sort?: T;
+              pin?: T;
+              hide?: T;
+            };
+      };
+  footerColumns?:
+    | T
+    | {
+        heading?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              newTab?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  social?:
+    | T
+    | {
+        linkedin?: T;
+        x?: T;
+        facebook?: T;
+        instagram?: T;
+        youtube?: T;
+      };
+  copyright?: T;
+  bottomLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

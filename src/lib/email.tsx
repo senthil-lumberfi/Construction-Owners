@@ -196,19 +196,22 @@ interface SendArgs {
   attendee?: boolean
 }
 
-/** Postal address and social links for the email footer (Site settings, per site). */
+/** Postal address (Site settings) and social links (Navigation & footer) for the email footer, per site. */
 async function companyDetails(
   locale: Locale,
 ): Promise<Pick<EmailLinks, 'postalAddress' | 'social'>> {
   const payload = await getPayloadClient()
-  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0, locale })
+  const [settings, nav] = await Promise.all([
+    payload.findGlobal({ slug: 'site-settings', depth: 0, locale }),
+    payload.findGlobal({ slug: 'navigation', depth: 0, locale }),
+  ])
   const postalAddress = addressLines(settings.postalAddress)
   if (!postalAddress.length) {
     console.warn(
       '[email] Site settings has no postal address; add it, every email footer needs one',
     )
   }
-  return { postalAddress, social: socialLinks(socialUrls(settings.social)) }
+  return { postalAddress, social: socialLinks(socialUrls(nav.social)) }
 }
 
 type LogStatus = NonNullable<EmailLog['status']>
