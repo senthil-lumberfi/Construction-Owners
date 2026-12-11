@@ -280,6 +280,7 @@ export const getHomeData = cache(async (locale: Locale): Promise<HomeData> => {
     regions,
     months,
     showOn: home.showOn,
+    runEvent: home.runEvent,
   }
 })
 

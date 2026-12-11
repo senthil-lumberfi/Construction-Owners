@@ -65,6 +65,7 @@ import {
   type AutoColumnKey,
   type AutoColumnSettings,
 } from './nav'
+import { runEventBlock } from './run-event'
 import { socialUrls } from './social'
 import { parseVideoUrl } from './video'
 
@@ -521,6 +522,7 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
         ]),
       },
       homepageBanner,
+      runEvent: runEventBlock(home.runEvent, country, locale),
     },
     // Fresh database before the seed: fall back to the reference settings.
     site: !site.siteName

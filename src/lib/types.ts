@@ -11,6 +11,7 @@ import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
 import type { Locale } from '@/lib/locales'
 import type { AutoColumnKey, AutoColumnSettings, NavLink } from '@/lib/nav'
+import type { RunEventBlock } from '@/lib/run-event'
 import type { SocialUrls } from '@/lib/social'
 import type { EventSection, HomeSection, SiteSection } from '@/lib/sections'
 
@@ -319,6 +320,8 @@ export interface HomeSettings {
   showOn: Record<HomeSection, boolean>
   /** The current site's homepage banner (Canada inherits each field from the US). */
   homepageBanner: HomepageBanner
+  /** "Run an event" block above the footer; null when off or empty on this site. */
+  runEvent: RunEventBlock | null
 }
 
 export interface SiteSettings {
@@ -398,6 +401,7 @@ export interface HomeData {
   regions: WithCount<Region>[]
   months: MonthCount[]
   showOn: Record<HomeSection, boolean>
+  runEvent: RunEventBlock | null
 }
 
 /** The "Navigation & footer" global for one site (src/globals/Navigation.ts). */

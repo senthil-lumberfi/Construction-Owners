@@ -34,6 +34,26 @@ export const HOME_COPY = {
 
 export type HomeCopy = typeof HOME_COPY
 
+/**
+ * "Run an event" block on the homepage (Home settings → Run an event block). Not in the
+ * design; wording as briefed. No default links: a card shows its button only once a
+ * link is set, and the block stays off until it's switched on.
+ */
+export const RUN_EVENT_COPY = {
+  heading: 'Running a construction event?',
+  list: {
+    title: 'List your event',
+    badge: 'Free',
+    text: 'Add your trade show, convention or association meeting to the 2027 calendar, so the people who run construction companies can find it.',
+    buttonLabel: 'Submit your event',
+  },
+  partner: {
+    title: 'Make Construction Owners your media partner',
+    text: 'We cover your event with news before, during and after the show, a photo gallery from the floor and an event hub on this site.',
+    buttonLabel: 'Become a media partner',
+  },
+}
+
 /** HTML `downloadGuide`. */
 export const PLANNING_GUIDE_COPY = {
   kicker: 'Construction Owners · 2027 event planning guide',

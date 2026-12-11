@@ -1141,6 +1141,81 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         description: 'Required. A page on this site, starting with /.',
         placeholder: '/cities/las-vegas',
       },
+      runEvent: {
+        label: 'Run an event block',
+        description:
+          'Shows on: the homepage only, last, just above the footer. Two cards for event organizers: list an event, and media partnership. Per country: switch the locale at the top to give Canada its own text and links; each field Canada leaves as it is inherits the US one (“Inherited from US”). Off on both sites until “Show block” is ticked.',
+      },
+      'runEvent.show': {
+        label: 'Show block',
+        description:
+          'Tick a country to show the block on that site’s homepage. Fill in the links first: a card without a link has no button.',
+      },
+      'runEvent.show.us': { description: 'Show it on the United States site.' },
+      'runEvent.show.ca': { description: 'Show it on the Canada site.' },
+      'runEvent.heading': {
+        label: 'Heading',
+        description:
+          'Shows on: the large heading above the two cards. Leave empty to hide this on the site.',
+        placeholder: 'Running a construction event?',
+      },
+      'runEvent.list': {
+        label: '“List your event” card',
+        description: 'The first card. Leave its title and text empty to hide the card on the site.',
+      },
+      'runEvent.list.title': {
+        label: 'Title',
+        description: 'Shows on: the bold line at the top of the card.',
+        placeholder: 'List your event',
+      },
+      'runEvent.list.badge': {
+        label: 'Badge',
+        description:
+          'The small orange label next to the title. Leave empty to hide this on the site.',
+        placeholder: 'Free',
+      },
+      'runEvent.list.text': {
+        label: 'Text',
+        description: 'A sentence or two under the title. Leave empty to hide this on the site.',
+      },
+      'runEvent.list.buttonLabel': {
+        label: 'Button label',
+        description: 'The text of the button. The button shows only when the link below is set.',
+        placeholder: 'Submit your event',
+      },
+      'runEvent.list.url': {
+        label: 'Button link',
+        description:
+          'Where the button goes, for example the submission form: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.',
+        placeholder: 'https://',
+      },
+      'runEvent.partner': {
+        label: '“Media partner” card',
+        description:
+          'The second card. Leave its title and text empty to hide the card on the site.',
+      },
+      'runEvent.partner.title': {
+        label: 'Title',
+        description: 'Shows on: the bold line at the top of the card.',
+        placeholder: 'Make Construction Owners your media partner',
+      },
+      'runEvent.partner.text': {
+        label: 'Text',
+        description:
+          'What a media partnership includes (news coverage, a photo gallery and an event hub). Leave empty to hide this on the site.',
+      },
+      'runEvent.partner.buttonLabel': {
+        label: 'Button label',
+        description:
+          'Optional. The text of the button. The button shows only when it and the link below are set.',
+        placeholder: 'Become a media partner',
+      },
+      'runEvent.partner.url': {
+        label: 'Button link',
+        description:
+          'Optional. Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.',
+        placeholder: 'https://',
+      },
       featuredCities: {
         label: 'Featured cities',
         description:

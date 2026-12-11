@@ -2187,6 +2187,74 @@ export interface HomeSetting {
     monthsTitle?: string | null;
   };
   /**
+   * Shows on: the homepage only, last, just above the footer. Two cards for event organizers: list an event, and media partnership. Per country: switch the locale at the top to give Canada its own text and links; each field Canada leaves as it is inherits the US one (“Inherited from US”). Off on both sites until “Show block” is ticked.
+   */
+  runEvent?: {
+    /**
+     * Tick a country to show the block on that site’s homepage. Fill in the links first: a card without a link has no button.
+     */
+    show?: {
+      /**
+       * Show it on the United States site.
+       */
+      us?: boolean | null;
+      /**
+       * Show it on the Canada site.
+       */
+      ca?: boolean | null;
+    };
+    /**
+     * Shows on: the large heading above the two cards. Leave empty to hide this on the site.
+     */
+    heading?: string | null;
+    /**
+     * The first card. Leave its title and text empty to hide the card on the site.
+     */
+    list?: {
+      /**
+       * Shows on: the bold line at the top of the card.
+       */
+      title?: string | null;
+      /**
+       * The small orange label next to the title. Leave empty to hide this on the site.
+       */
+      badge?: string | null;
+      /**
+       * A sentence or two under the title. Leave empty to hide this on the site.
+       */
+      text?: string | null;
+      /**
+       * The text of the button. The button shows only when the link below is set.
+       */
+      buttonLabel?: string | null;
+      /**
+       * Where the button goes, for example the submission form: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.
+       */
+      url?: string | null;
+    };
+    /**
+     * The second card. Leave its title and text empty to hide the card on the site.
+     */
+    partner?: {
+      /**
+       * Shows on: the bold line at the top of the card.
+       */
+      title?: string | null;
+      /**
+       * What a media partnership includes (news coverage, a photo gallery and an event hub). Leave empty to hide this on the site.
+       */
+      text?: string | null;
+      /**
+       * Optional. The text of the button. The button shows only when it and the link below are set.
+       */
+      buttonLabel?: string | null;
+      /**
+       * Optional. Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.
+       */
+      url?: string | null;
+    };
+  };
+  /**
    * Choose which country site shows this section. Edit its wording per country with the locale switcher.
    */
   showOn?: {
@@ -2778,6 +2846,34 @@ export interface HomeSettingsSelect<T extends boolean = true> {
         statesTitle?: T;
         statesSubtitle?: T;
         monthsTitle?: T;
+      };
+  runEvent?:
+    | T
+    | {
+        show?:
+          | T
+          | {
+              us?: T;
+              ca?: T;
+            };
+        heading?: T;
+        list?:
+          | T
+          | {
+              title?: T;
+              badge?: T;
+              text?: T;
+              buttonLabel?: T;
+              url?: T;
+            };
+        partner?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              buttonLabel?: T;
+              url?: T;
+            };
       };
   showOn?:
     | T

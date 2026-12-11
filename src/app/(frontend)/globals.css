@@ -317,6 +317,14 @@
   .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
   .box h3{font-size:16px;margin-bottom:6px}
   .box p{margin:0;font-size:14px;color:var(--muted)}
+  /* home "Run an event" block (above the footer): two .box cards side by side, stacked on phones */
+  .run-ev-cards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px}
+  .run-ev-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px}
+  .run-ev-card h3{font-size:20px;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .run-ev-card p{font-size:15px;flex:1}
+  .run-ev-card .btn{margin-top:6px}
+  .run-ev-badge{background:var(--brand-tint);color:var(--brand);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;line-height:1.2}
+  @media (max-width:760px){.run-ev-cards{grid-auto-flow:row}}
   .ev-main h1{font-size:clamp(32px,4.6vw,50px);margin:12px 0 20px}
   .ev-tags{display:flex;flex-wrap:wrap;gap:6px}
   .facts{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}

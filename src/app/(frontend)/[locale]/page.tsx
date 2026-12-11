@@ -8,6 +8,7 @@ import {
   UpcomingSection,
 } from '@/components/home/HomeSections'
 import { HomepageBannerSpot } from '@/components/banners/HomepageBannerSpot'
+import { RunEventBlock } from '@/components/home/RunEventBlock'
 import { getHomeData, getPageSeo, getSiteSettings } from '@/lib/data'
 import type { Metadata } from 'next'
 import { routesFor } from '@/lib/routes'
@@ -82,6 +83,8 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
         )}
         {show.months && <MonthsSection months={home.months} title={c.monthsTitle} />}
+        {/* Last on the page, just above the footer; off until switched on per country. */}
+        <RunEventBlock block={home.runEvent} />
       </div>
     </>
   )

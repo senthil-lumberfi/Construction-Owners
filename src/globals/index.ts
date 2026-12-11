@@ -7,7 +7,7 @@ import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { bannerFields } from '@/collections/Banners'
 import { localize, showOnGroup, showOnSection } from '@/collections/localize'
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
-import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
+import { HOME_COPY, PLANNING_GUIDE_COPY, RUN_EVENT_COPY } from '@/data/copy'
 import {
   DEFAULT_GALLERY_BATCH,
   DEFAULT_GALLERY_INITIAL,
@@ -15,6 +15,8 @@ import {
   GALLERY_RATIOS,
 } from '@/lib/gallery-layout'
 import { hasContent } from '@/lib/hasContent'
+import { COUNTRIES } from '@/lib/locales'
+import { validateOptionalLinkUrl } from '@/lib/run-event'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -38,6 +40,89 @@ function copyGroup(name: string, defaults: Record<string, string>, long: string[
         : { name: key, type: 'text', localized: true, defaultValue: value },
     ),
   }
+}
+
+/** One card of the "Run an event" block; every field per country (Canada inherits). */
+function runEventCard(name: 'list' | 'partner', withBadge: boolean): Field {
+  const copy = RUN_EVENT_COPY[name]
+  return {
+    name,
+    type: 'group',
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          localize({
+            name: 'title',
+            type: 'text',
+            defaultValue: copy.title,
+            admin: { width: withBadge ? '70%' : '100%' },
+          }),
+          ...(withBadge
+            ? [
+                localize({
+                  name: 'badge',
+                  type: 'text',
+                  defaultValue: RUN_EVENT_COPY.list.badge,
+                  admin: { width: '30%' },
+                }),
+              ]
+            : []),
+        ],
+      },
+      localize({ name: 'text', type: 'textarea', defaultValue: copy.text }),
+      {
+        type: 'row',
+        fields: [
+          localize({
+            name: 'buttonLabel',
+            type: 'text',
+            defaultValue: copy.buttonLabel,
+            admin: { width: '40%' },
+          }),
+          // No default: the button shows only once a link is set.
+          localize({
+            name: 'url',
+            type: 'text',
+            validate: validateOptionalLinkUrl,
+            admin: { width: '60%' },
+          }),
+        ],
+      },
+    ],
+  }
+}
+
+/**
+ * "Run an event" block, last on the homepage (above the footer): src/lib/run-event.ts.
+ * Off on both sites until "Show block" is ticked.
+ */
+const runEventGroup: Field = {
+  name: 'runEvent',
+  label: 'Run an event block',
+  type: 'group',
+  fields: [
+    {
+      name: 'show',
+      type: 'group',
+      admin: { hideGutter: true },
+      fields: [
+        {
+          type: 'row',
+          fields: COUNTRIES.map((c): Field => ({
+            name: c.code,
+            label: c.short,
+            type: 'checkbox',
+            defaultValue: false,
+            admin: { width: 'auto' },
+          })),
+        },
+      ],
+    },
+    localize({ name: 'heading', type: 'text', defaultValue: RUN_EVENT_COPY.heading }),
+    runEventCard('list', true),
+    runEventCard('partner', false),
+  ],
 }
 
 export const HomeSettings: GlobalConfig = {
@@ -135,6 +220,7 @@ export const HomeSettings: GlobalConfig = {
     copyGroup('heroCopy', HOME_COPY.hero, ['lede']),
     copyGroup('featuredCopy', HOME_COPY.featured),
     copyGroup('sectionCopy', HOME_COPY.sections),
+    runEventGroup,
     showOnGroup([
       showOnSection('featured', 'Featured events'),
       showOnSection('top10', 'Top 10 guide'),

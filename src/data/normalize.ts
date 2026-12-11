@@ -233,6 +233,8 @@ export function normalize(): NormalizedData {
     showOn: allShown(HOME_SECTIONS),
     // The seed fills the custom banner with the Lumber ad (src/data/sponsors.ts).
     homepageBanner: { mode: 'custom', banner: null, fallbackOutsideDates: false },
+    // Off until switched on in Home settings.
+    runEvent: null,
   }
 
   return { segments, regions, cities, events, guides, home }
