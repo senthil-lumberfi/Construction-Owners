@@ -320,7 +320,7 @@ export interface HomeSettings {
   showOn: Record<HomeSection, boolean>
   /** The current site's homepage banner (Canada inherits each field from the US). */
   homepageBanner: HomepageBanner
-  /** "Run an event" block above the footer; null when off or empty on this site. */
+  /** "Run an event" block below Featured events; null when off or empty on this site. */
   runEvent: RunEventBlock | null
 }
 

@@ -63,6 +63,8 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       />
       {show.featured && <FeaturedEvents events={home.featured} copy={home.copy.featured} />}
       <div className="wrap">
+        {/* Right after Featured events (or where it would be); off until switched on per country. */}
+        <RunEventBlock block={home.runEvent} />
         {show.top10 && <Top10 guide={home.top10} title={c.top10Title} sub={c.top10Subtitle} />}
         {show.segments && (
           <SegmentsSection
@@ -83,8 +85,6 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           <StatesSection regions={home.regions} title={c.statesTitle} sub={c.statesSubtitle} />
         )}
         {show.months && <MonthsSection months={home.months} title={c.monthsTitle} />}
-        {/* Last on the page, just above the footer; off until switched on per country. */}
-        <RunEventBlock block={home.runEvent} />
       </div>
     </>
   )

@@ -96,10 +96,6 @@ export function bannerFields(opts: {
 
   const requiredForImage: UploadFieldSingleValidation = (value, { siblingData }) =>
     skip(siblingData) || kindOf(siblingData) === 'text' || value ? true : opts.requiredMessage
-  const altForImage: TextFieldSingleValidation = (value, { siblingData }) =>
-    skip(siblingData) || kindOf(siblingData) === 'text' || hasContent(value)
-      ? true
-      : 'Describe the image for screen readers, e.g. “Lumber: payroll built for construction”.'
   const headlineForText: TextFieldSingleValidation = (value, { siblingData }) =>
     skip(siblingData) || kindOf(siblingData) !== 'text' || hasContent(value)
       ? true
@@ -175,7 +171,8 @@ export function bannerFields(opts: {
         }),
       ],
     },
-    text({ name: 'alt', type: 'text', validate: altForImage, admin: { condition: both(isImage) } }),
+    // Optional: without it the site uses the image's own alt text, else the sponsor's name.
+    text({ name: 'alt', type: 'text', admin: { condition: both(isImage) } }),
     // Text ad (the design's cream card)
     {
       type: 'row',

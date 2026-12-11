@@ -3,7 +3,7 @@
  * event; media partnership), in the cream look of the text-ad banner. Content and
  * the hide-empty rules: src/lib/run-event.ts. Each button is a link, or opens a
  * HubSpot form in a popup (./HubSpotFormButton). Reusable, but rendered on the
- * homepage only (last, above the footer). Shared component: no hooks.
+ * homepage only (right below Featured events). Shared component: no hooks.
  */
 import Link from 'next/link'
 

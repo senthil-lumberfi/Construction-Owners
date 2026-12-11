@@ -73,7 +73,8 @@ export async function resolveSeo(
           url: image.url,
           width: image.width ?? undefined,
           height: image.height ?? undefined,
-          alt: image.alt,
+          // Alt text is optional: the page title stands in.
+          alt: image.alt?.trim() || title,
         },
       ]
     : auto.fileImage

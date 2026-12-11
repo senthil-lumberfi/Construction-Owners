@@ -188,6 +188,7 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     home,
     site,
     navDoc,
+    sponsorDocs,
   ] = await Promise.all([
     payload.find({ collection: 'media', ...all }),
     payload.find({ collection: 'segments', ...all, sort: 'sortOrder' }),
@@ -206,6 +207,8 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false, locale }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false, locale }),
     payload.findGlobal({ slug: 'navigation', depth: 0, overrideAccess: false, locale }),
+    // Only for alt text: an image banner without alt text uses its sponsor's name.
+    payload.find({ collection: 'sponsors', ...all, select: { name: true } }),
   ])
 
   const mediaById = new Map(media.docs.map((m) => [String(m.id), m]))
@@ -374,7 +377,11 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
                   {
                     id: g.id ?? `${id}-photo-${i}`,
                     caption,
-                    image: { ...image, alt: text(image.alt) ?? caption },
+                    // Alt text is optional: else "Photo from {event}" (the caption shows beside it).
+                    image: {
+                      ...image,
+                      alt: text(image.alt) ?? `Photo from ${e.name?.trim() || 'the event'}`,
+                    },
                     highlight: Boolean(g.highlight),
                   },
                 ]
@@ -445,12 +452,17 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     | 'showLabel'
     | 'startDate'
     | 'endDate'
+    | 'sponsor'
   > & { kind?: BannerDoc['kind'] | null; weight?: number | null }
+  const sponsorById = new Map(
+    sponsorDocs.docs.flatMap((d) => (text(d.name) ? [[String(d.id), text(d.name)!]] : [])),
+  )
   const toBanner = (
     b: BannerFields,
     id: string,
     wide: Rel<MediaDoc>,
     narrow: Rel<MediaDoc>,
+    name?: string | null,
   ): Banner | null => {
     const base = {
       id,
@@ -473,12 +485,15 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     }
     const wideImage = bannerImage(wide)
     if (!wideImage) return null
-    const alt = text(b.alt) ?? mediaRef(wide)?.alt ?? ''
+    // Alt text is optional: the image's own, else the sponsor's name, else the
+    // banner's (internal) name.
+    const sponsorName = sponsorById.get(relId(b.sponsor) ?? '')
+    const alt = text(b.alt) ?? text(mediaRef(wide)?.alt) ?? sponsorName ?? text(name) ?? ''
     return { ...base, kind: 'image', wideImage, sidebarImage: bannerImage(narrow), alt }
   }
   // Only the banners available on this site.
   const banners = bannerDocs.docs.flatMap((b) =>
-    availableHere(b) ? (toBanner(b, String(b.id), b.wideImage, b.sidebarImage) ?? []) : [],
+    availableHere(b) ? (toBanner(b, String(b.id), b.wideImage, b.sidebarImage, b.name) ?? []) : [],
   )
   const hb = home.homepageBanner
   const homepageBanner: HomepageBanner = {

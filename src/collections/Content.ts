@@ -1,12 +1,5 @@
 /** Guides, sponsors, static-page SEO, media and admin users. */
-import type {
-  CollectionBeforeChangeHook,
-  CollectionConfig,
-  TextFieldSingleValidation,
-} from 'payload'
-
-import { hasContent } from '@/lib/hasContent'
-import { DEFAULT_LOCALE } from '@/lib/locales'
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
 import {
   GROUP,
@@ -57,14 +50,7 @@ export const Guides: CollectionConfig = {
   admin: {
     group: GROUP.content,
     useAsTitle: 'title',
-    defaultColumns: [
-      'title',
-      'slug',
-      'availableIn',
-      'ranked',
-      'isHomepageTop10',
-      'sortOrder',
-    ],
+    defaultColumns: ['title', 'slug', 'availableIn', 'ranked', 'isHomepageTop10', 'sortOrder'],
     preview: (doc) => (doc?.slug ? `/guides/${doc.slug}` : null),
   },
   fields: [
@@ -240,22 +226,14 @@ export const Pages: CollectionConfig = {
 
 const WEBP = { format: 'webp', options: { quality: 80 } } as const
 
-/**
- * Alt text is per locale. The US text is required; another locale may stay empty
- * (it shows the US text) unless the file is first uploaded in that locale.
- */
-const mediaAlt: TextFieldSingleValidation = (value, { req, operation }) =>
-  hasContent(value) ||
-  (operation === 'update' && Boolean(req.locale) && req.locale !== DEFAULT_LOCALE)
-    ? true
-    : 'This field is required.'
-
 export const Media: CollectionConfig = {
   slug: 'media',
   access: contentAccess,
   admin: { group: GROUP.content },
   fields: [
-    { name: 'alt', type: 'text', localized: true, validate: mediaAlt },
+    // Optional in every locale (an empty Canada alt shows the US one); the site falls
+    // back to the event, page or sponsor name (src/lib/cms.ts, src/lib/seo.ts).
+    { name: 'alt', type: 'text', localized: true },
     // Warns (doesn't block) when an image is under 1200 px wide.
     {
       name: 'sizeWarning',

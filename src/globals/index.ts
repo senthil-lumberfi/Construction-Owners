@@ -138,7 +138,7 @@ function runEventCard(name: 'list' | 'partner', withBadge: boolean): Field {
 }
 
 /**
- * "Run an event" block, last on the homepage (above the footer): src/lib/run-event.ts.
+ * "Run an event" block on the homepage, right below Featured events: src/lib/run-event.ts.
  * Off on both sites until "Show block" is ticked.
  */
 const runEventGroup: Field = {

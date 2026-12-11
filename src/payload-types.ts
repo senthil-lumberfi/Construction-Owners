@@ -584,7 +584,7 @@ export interface Region {
   createdAt: string;
 }
 /**
- * Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: the gallery aspect ratio (SEO defaults; 3:2 recommended), at least 1800×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text required. Files are stored in Vercel Blob and anyone with the link can view them.
+ * Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: the gallery aspect ratio (SEO defaults; 3:2 recommended), at least 1800×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text is optional. Files are stored in Vercel Blob and anyone with the link can view them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -592,7 +592,7 @@ export interface Region {
 export interface Media {
   id: number;
   /**
-   * Required. Describes the image for people using screen readers and for search engines. Shows on: wherever the image is used, e.g. gallery photos and link previews.
+   * Optional. Describes the image for screen readers and search engines. If empty, the site uses the event or page name. Gallery photos without it are described as “Photo from {event name}”. Canada can leave it empty to use the US text.
    */
   alt?: string | null;
   prefix?: string | null;
@@ -868,7 +868,7 @@ export interface Banner {
    */
   sidebarImage?: (number | null) | Media;
   /**
-   * Required for image banners. What the banner says, for screen readers and search engines, e.g. “Lumber: payroll built for construction. See how it works.”
+   * Optional. Describes the image for screen readers and search engines. If empty, the site uses the event or page name. For a banner: what it says, e.g. “Lumber: payroll built for construction”; if empty, the image’s own alt text or the sponsor’s name is used.
    */
   alt?: string | null;
   /**
@@ -2063,7 +2063,7 @@ export interface HomeSetting {
      */
     mobileImage?: (number | null) | Media;
     /**
-     * Required for image banners. What the banner says, for screen readers and search engines, e.g. “Lumber: payroll built for construction. See how it works.”
+     * Optional. Describes the image for screen readers and search engines. If empty, the site uses the event or page name. For a banner: what it says, e.g. “Lumber: payroll built for construction”; if empty, the image’s own alt text or the sponsor’s name is used.
      */
     alt?: string | null;
     /**
@@ -2187,7 +2187,7 @@ export interface HomeSetting {
     monthsTitle?: string | null;
   };
   /**
-   * Shows on: the homepage only, last, just above the footer. Two cards for event organizers: list an event, and media partnership. Per country: switch the locale at the top to give Canada its own text and links; each field Canada leaves as it is inherits the US one (“Inherited from US”). Off on both sites until “Show block” is ticked.
+   * Shows on: the homepage only, right below Featured events (first after the hero when there are none). Two cards for event organizers: list an event, and media partnership. Per country: switch the locale at the top to give Canada its own text and links; each field Canada leaves as it is inherits the US one (“Inherited from US”). Off on both sites until “Show block” is ticked.
    */
   runEvent?: {
     /**
