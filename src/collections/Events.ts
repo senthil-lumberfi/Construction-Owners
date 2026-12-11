@@ -283,6 +283,16 @@ export const Events: CollectionConfig = {
       ],
       admin: { position: 'sidebar' },
     },
+    // Under it, until it's "Media partner": where the hidden Media hub tab comes from.
+    {
+      name: 'partnerHubNote',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => data?.partnerType !== 'partner',
+        components: { Field: '/components/admin/PartnerHubNote#PartnerHubNote' },
+      },
+    },
     {
       name: 'featured',
       type: 'checkbox',
