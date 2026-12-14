@@ -216,9 +216,7 @@ export const Pages: CollectionConfig = {
       type: 'select',
       required: true,
       unique: true,
-      options: ['/', '/events', '/calendar', '/my-events', '/submit-event', '/media-partner'].map(
-        (v) => ({ label: v, value: v }),
-      ),
+      options: ['/', '/events', '/calendar', '/my-events'].map((v) => ({ label: v, value: v })),
     },
     localize({ name: 'title', type: 'text', required: true }),
     ...availability(),

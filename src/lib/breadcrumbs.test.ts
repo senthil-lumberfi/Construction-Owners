@@ -139,15 +139,6 @@ test('locale: Canadian provinces and their cities use /ca/provinces', () => {
   assert.deepEqual(urls(getBreadcrumbs('calendar', undefined, 'ca')), ['/ca', '/ca/calendar'])
 })
 
-test('form pages: Home, then the page, on each site', () => {
-  assert.deepEqual(names(getBreadcrumbs('submitEvent')), ['Home', 'Submit your event'])
-  assert.deepEqual(urls(getBreadcrumbs('submitEvent')), ['/', '/submit-event'])
-  assert.deepEqual(urls(getBreadcrumbs('mediaPartner', undefined, 'ca')), [
-    '/ca',
-    '/ca/media-partner',
-  ])
-})
-
 test('names are trimmed', () => {
   assert.deepEqual(names(getBreadcrumbs('guide', { title: '  Canada  ', slug: 'canada' })), [
     'Home',

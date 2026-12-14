@@ -146,11 +146,11 @@ function runEventButtonHelp(
 ): Record<string, FieldHelp> {
   const p = `runEvent.${card}`
   const opt = optional ? 'Optional. ' : ''
-  const defaultPage = card === 'list' ? '/submit-event' : '/media-partner'
+  const form = card === 'list' ? '“Submit your event”' : '“Media partner”'
   return {
     [`${p}.buttonLabel`]: {
       label: 'Button label',
-      description: `${opt}The text of the button. With “Link” and no link, it opens the ${defaultPage} page. With “HubSpot form (popup)”, it shows only once the Portal ID and Form ID are filled in.`,
+      description: `${opt}The text of the button. With no link (or with “HubSpot form (popup)” and no IDs below), the button opens the ${form} form from Site settings → HubSpot forms in a popup. The button is hidden when there’s nothing to open.`,
       placeholder: example,
     },
     [`${p}.action`]: {
@@ -161,13 +161,13 @@ function runEventButtonHelp(
     },
     [`${p}.url`]: {
       label: 'Button link',
-      description: `${opt}Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to use the ${defaultPage} page (its HubSpot form: Site settings → Form pages).`,
+      description: `${opt}Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to open the ${form} HubSpot form in a popup instead (Site settings → HubSpot forms); with no form there, the button is hidden.`,
       placeholder: 'https://',
     },
     [`${p}.hubspotPortalId`]: {
       label: 'HubSpot Portal ID',
       description:
-        'The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to hide the button.',
+        'The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to use the form from Site settings → HubSpot forms (no form there: no button).',
       placeholder: '1234567',
     },
     [`${p}.hubspotFormId`]: {
@@ -1516,65 +1516,34 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
           'Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.',
         placeholder: '123 Main Street, Suite 400\nAustin, TX 78701\nUnited States',
       },
-      formPages: {
-        label: 'Form pages (HubSpot)',
+      hubspotForms: {
+        label: 'HubSpot forms',
         description:
-          'The two pages with a HubSpot form: “Submit your event” (/submit-event) and “Become a media partner” (/media-partner), and /ca/… on the Canada site. The homepage “Running a construction event?” buttons lead here. To edit Canada, switch the locale at the top: every field shows the US value (“Inherited from US”) until you change it there. Search title and description: Settings → Page SEO.',
+          'The HubSpot forms behind the homepage “Running a construction event?” buttons. A button with no link of its own opens its form here in a popup: “Submit your event” on the list card, “Media partner” on the partner card. A form with an empty or invalid ID has no button. To edit Canada, switch the locale at the top: every field shows the US value (“Inherited from US”) until you change it there.',
       },
-      'formPages.hubspotPortalId': {
+      'hubspotForms.portalId': {
         label: 'HubSpot Portal ID',
         description:
-          'The HubSpot account number: the “portalId” (or the number in …/forms/embed/<number>.js) in the form’s embed code. Numbers only. Used by both forms.',
+          'The HubSpot account number: the “portalId” (or the number in …/forms/embed/<number>.js) in a form’s embed code. Numbers only. Used by both forms.',
         placeholder: '24336868',
       },
-      'formPages.hubspotRegion': {
+      'hubspotForms.region': {
         label: 'HubSpot region',
         description:
           'The “region” in the embed code: na1 for most US accounts; eu1 for accounts hosted in the EU.',
       },
-      'formPages.contactEmail': {
-        label: 'Contact email',
+      'hubspotForms.submitEventFormId': {
+        label: '“Submit your event” Form ID',
         description:
-          'Optional. Shown when a form can’t load (for example, an ad blocker stops it): “The form didn’t load… Email us at …”. Left empty, the message asks visitors to turn off the blocker or try again later.',
-        placeholder: 'events@example.com',
+          'The “formId” (data-form-id) in the form’s embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Opens from the “List your event” card. Leave empty to hide that button (unless the card has its own link or IDs).',
+        placeholder: '1a2b3c4d-1234-5678-9abc-1234567890ab',
       },
-      'formPages.submitEvent': {
-        label: 'Submit your event page',
-        description: 'The /submit-event page (/ca/submit-event on the Canada site).',
+      'hubspotForms.mediaPartnerFormId': {
+        label: '“Media partner” Form ID',
+        description:
+          'The “formId” in the media partner form’s embed code. Opens from the media partner card. Leave empty to hide that button (unless the card has its own link or IDs).',
+        placeholder: '1a2b3c4d-1234-5678-9abc-1234567890ab',
       },
-      'formPages.mediaPartner': {
-        label: 'Become a media partner page',
-        description: 'The /media-partner page (/ca/media-partner on the Canada site).',
-      },
-      ...Object.fromEntries(
-        (['submitEvent', 'mediaPartner'] as const).flatMap((k) => [
-          [
-            `formPages.${k}.formId`,
-            {
-              label: 'HubSpot Form ID',
-              description:
-                'The “formId” (data-form-id) in the form’s embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Left empty, the page shows the “form didn’t load” message.',
-              placeholder: '1a2b3c4d-1234-5678-9abc-1234567890ab',
-            },
-          ],
-          [
-            `formPages.${k}.heading`,
-            {
-              label: 'Heading',
-              description:
-                'The page’s large heading, and its title in search results unless Page SEO has one. Left empty, the default wording is used.',
-            },
-          ],
-          [
-            `formPages.${k}.intro`,
-            {
-              label: 'Intro',
-              description:
-                'The short text under the heading, and the page’s search description unless Page SEO has one. Leave empty to hide it.',
-            },
-          ],
-        ]),
-      ),
       galleryAspectRatio: {
         label: 'Gallery aspect ratio',
         description:

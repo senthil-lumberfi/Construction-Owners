@@ -11,6 +11,7 @@ import {
   type RunEventBlock,
   type RunEventButton,
 } from './run-event.ts'
+import { hubSpotForms } from './hubspot.ts'
 
 const href = (b: RunEventButton | null) => (b?.kind === 'link' ? b.href : undefined)
 const ext = (b: RunEventButton | null) => (b?.kind === 'link' ? b.external : undefined)
@@ -53,23 +54,47 @@ test('both cards with buttons; site links get /ca on the Canada site', () => {
   )
 })
 
-test('no link: the card opens its form page (/ca on the Canada site)', () => {
+const SITE_FORMS = hubSpotForms(null)
+
+test('no link: the card opens its default HubSpot form in a popup', () => {
   const blank = {
     ...full,
     list: { ...full!.list, url: null },
     partner: { ...full!.partner, url: '  ' },
   }
-  for (const [locale, expected] of [
-    ['us', ['/submit-event', '/media-partner']],
-    ['ca', ['/ca/submit-event', '/ca/media-partner']],
-  ] as const) {
-    const b = runEventBlock(blank, locale, locale)!
-    assert.deepEqual(
-      b.cards.map((c) => [href(c.button), ext(c.button)]),
-      expected.map((p) => [p, false]),
-      locale,
-    )
-  }
+  const b = runEventBlock(blank, 'ca', 'ca', SITE_FORMS)!
+  assert.deepEqual(
+    b.cards.map((c) => c.button),
+    [
+      {
+        kind: 'hubspot',
+        label: 'Submit your event',
+        portalId: '24336868',
+        formId: '7b75fbd4-3e29-40b5-a89a-c5fc194d9c7b',
+        region: 'na1',
+      },
+      {
+        kind: 'hubspot',
+        label: 'Talk to us',
+        portalId: '24336868',
+        formId: 'f2a9da48-af17-4ce5-b5d7-58f7c7ad209e',
+        region: 'na1',
+      },
+    ],
+  )
+  // No default form (or none passed): no button.
+  const none = hubSpotForms({
+    portalId: '24336868',
+    submitEventFormId: '',
+    mediaPartnerFormId: 'x',
+  })
+  assert.deepEqual(
+    runEventBlock(blank, 'us', 'us', none)!.cards.map((c) => c.button),
+    [null, null],
+  )
+  assert.equal(runEventBlock(blank, 'us', 'us')!.cards[0].button, null)
+  // A link still wins over the default form.
+  assert.equal(href(runEventBlock(full, 'us', 'us', SITE_FORMS)!.cards[0].button), full!.list!.url)
 })
 
 test('no label, or an invalid link, means no button', () => {
@@ -134,7 +159,18 @@ test('HubSpot action: a button with portal, form and region (na1 by default)', (
   assert.equal(hubSpotScriptUrl('na1'), 'https://js.hsforms.net/forms/embed/v2.js')
 })
 
-test('HubSpot action without both IDs (or with wrong ones) has no button; the URL is ignored', () => {
+test('HubSpot action with no IDs uses the default form; half or wrong IDs: no button', () => {
+  const own = runEventBlock(
+    { ...full, list: { ...full!.list, action: 'hubspot' } },
+    'us',
+    'us',
+    SITE_FORMS,
+  )!
+  assert.deepEqual(own.cards[0].button, {
+    kind: 'hubspot',
+    label: 'Submit your event',
+    ...SITE_FORMS.submitEvent,
+  })
   const cases: { hubspotPortalId?: string; hubspotFormId?: string }[] = [
     { hubspotPortalId: '1234567' },
     { hubspotFormId: FORM },
@@ -146,6 +182,7 @@ test('HubSpot action without both IDs (or with wrong ones) has no button; the UR
       { ...full, list: { ...full!.list, action: 'hubspot', ...ids } },
       'us',
       'us',
+      SITE_FORMS,
     )!
     assert.equal(b.cards[0].button, null, JSON.stringify(ids))
   }

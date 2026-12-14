@@ -415,10 +415,5 @@
   "runEvent": {
     "formLoading": "Loading the form…",
     "formError": "The form couldn’t load. Check your connection, or turn off a content blocker for this site, and try again."
-  },
-  "formPage": {
-    "loading": "Loading the form…",
-    "failedEmail": "The form didn’t load. A content or ad blocker may be stopping it. Email us at <link>{email}</link> instead.",
-    "failed": "The form didn’t load. A content or ad blocker may be stopping it: turn it off for this site and reload the page, or try again later."
   }
 }

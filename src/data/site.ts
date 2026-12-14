@@ -2,7 +2,6 @@
  * Site settings and static-page SEO (becomes the `site-settings` global and the
  * `pages` collection in Phase 2). Copy comes from design/reference-ui.html.
  */
-import { formPages } from '@/lib/form-pages'
 import type { PageSeo, SiteSettings } from '@/lib/types'
 
 import {
@@ -34,7 +33,6 @@ export const SITE_SETTINGS: Omit<SiteSettings, 'showOn'> = {
   galleryBatchSize: DEFAULT_GALLERY_BATCH,
   // Entered by the editors in Site settings.
   postalAddress: null,
-  formPages: formPages(null),
 }
 
 export const PAGES: PageSeo[] = [
@@ -46,6 +44,4 @@ export const PAGES: PageSeo[] = [
   { route: '/events', title: 'All 2027 construction events', seo: null },
   { route: '/calendar', title: '2027 construction events calendar', seo: null },
   { route: '/my-events', title: 'My events', seo: null },
-  { route: '/submit-event', title: 'Submit your construction event', seo: null },
-  { route: '/media-partner', title: 'Become a Construction Owners media partner', seo: null },
 ]

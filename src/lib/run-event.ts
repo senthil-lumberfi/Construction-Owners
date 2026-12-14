@@ -6,15 +6,25 @@
  * - A card with no title and no text is left out. No cards: no block.
  * - Each card's button does one "Action":
  *   - Link: opens the link (pages on this site in the same tab, with the site's prefix,
- *     /ca on the Canada site; other sites in a new tab). With no link: the card's form
- *     page, /submit-event (list) or /media-partner (partner), src/lib/form-pages.ts.
- *   - HubSpot form: opens the HubSpot form in a popup (script loaded on click only).
- *   A button needs its label and, for the popup, a Portal ID and a Form ID; otherwise
- *   the card has no button.
+ *     /ca on the Canada site; other sites in a new tab). With no link, the button opens
+ *     the card's default HubSpot form in a popup instead (below).
+ *   - HubSpot form: opens a HubSpot form in a popup (script loaded on click only): the
+ *     card's own Portal ID and Form ID, or, while both are empty, the card's default
+ *     form from Site settings → HubSpot forms ("Submit your event" for the list card,
+ *     "Media partner" for the partner card), src/lib/hubspot.ts.
+ *   A button needs its label and a link or a complete form; otherwise the card has no
+ *   button.
  */
-import { FORM_PAGE_PATHS } from './form-pages.ts'
 import { hasContent } from './hasContent.ts'
-import { DEFAULT_HUBSPOT_REGION, HUBSPOT_REGIONS, type HubSpotRegion } from './hubspot.ts'
+import {
+  FORM_ID,
+  PORTAL_ID,
+  formRef,
+  type HubSpotFormKey,
+  type HubSpotFormRef,
+  type HubSpotForms,
+  type HubSpotRegion,
+} from './hubspot.ts'
 import type { Country, Locale } from './locales.ts'
 import { resolveHref, validateLinkUrl } from './nav.ts'
 
@@ -67,9 +77,6 @@ export type RawRunEvent = {
 
 const clean = (v: string | null | undefined) => (hasContent(v) ? v!.trim() : '')
 
-const PORTAL_ID = /^\d{3,12}$/
-const FORM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 const actionOf = (sib: unknown): RunEventAction =>
   (sib as { action?: unknown } | undefined)?.action === 'hubspot' ? 'hubspot' : 'link'
 
@@ -116,43 +123,68 @@ export function validateHubSpotFormId(value: string | null | undefined, opts?: O
   )
 }
 
-/** Where a card's button goes while its link is empty (the "Link" action). */
-export const RUN_EVENT_DEFAULT_PATHS: Record<RunEventCard['key'], string> = {
-  list: FORM_PAGE_PATHS.submitEvent,
-  partner: FORM_PAGE_PATHS.mediaPartner,
+/** The Site settings form each card falls back to. */
+export const RUN_EVENT_DEFAULT_FORMS: Record<RunEventCard['key'], HubSpotFormKey> = {
+  list: 'submitEvent',
+  partner: 'mediaPartner',
 }
 
-function button(key: RunEventCard['key'], raw: RawCard, locale: Locale): RunEventButton | null {
+const NO_FORMS: HubSpotForms = { submitEvent: null, mediaPartner: null }
+
+const popup = (label: string, form: HubSpotFormRef | null): RunEventButton | null =>
+  form ? { kind: 'hubspot', label, ...form } : null
+
+function button(
+  key: RunEventCard['key'],
+  raw: RawCard,
+  locale: Locale,
+  forms: HubSpotForms,
+): RunEventButton | null {
   const label = clean(raw?.buttonLabel)
   if (!label) return null
+  const fallback = forms[RUN_EVENT_DEFAULT_FORMS[key]]
   if (actionOf(raw) === 'hubspot') {
     const portalId = clean(raw?.hubspotPortalId)
     const formId = clean(raw?.hubspotFormId)
-    if (!PORTAL_ID.test(portalId) || !FORM_ID.test(formId)) return null
-    const region = HUBSPOT_REGIONS.find((r) => r === raw?.hubspotRegion) ?? DEFAULT_HUBSPOT_REGION
-    return { kind: 'hubspot', label, portalId, formId, region }
+    // Both empty: the default form. Otherwise the card's own, if complete.
+    if (!portalId && !formId) return popup(label, fallback)
+    return popup(label, formRef(portalId, formId, raw?.hubspotRegion))
   }
-  const url = clean(raw?.url) || RUN_EVENT_DEFAULT_PATHS[key]
+  const url = clean(raw?.url)
+  if (!url) return popup(label, fallback)
   if (validateLinkUrl(url) !== true) return null
   return { kind: 'link', label, ...resolveHref(url, locale) }
 }
 
-function card(key: RunEventCard['key'], raw: RawCard, locale: Locale): RunEventCard | null {
+function card(
+  key: RunEventCard['key'],
+  raw: RawCard,
+  locale: Locale,
+  forms: HubSpotForms,
+): RunEventCard | null {
   const title = clean(raw?.title)
   const text = clean(raw?.text)
   if (!title && !text) return null
-  return { key, title, badge: clean(raw?.badge) || null, text, button: button(key, raw, locale) }
+  return {
+    key,
+    title,
+    badge: clean(raw?.badge) || null,
+    text,
+    button: button(key, raw, locale, forms),
+  }
 }
 
+/** `forms`: the site's default HubSpot forms (Site settings → HubSpot forms). */
 export function runEventBlock(
   raw: RawRunEvent | undefined,
   country: Country,
   locale: Locale,
+  forms: HubSpotForms = NO_FORMS,
 ): RunEventBlock | null {
   if (raw?.show?.[country] !== true) return null
   const cards = [
-    card('list', raw.list ?? null, locale),
-    card('partner', raw.partner ?? null, locale),
+    card('list', raw.list ?? null, locale, forms),
+    card('partner', raw.partner ?? null, locale, forms),
   ].filter((c): c is RunEventCard => c !== null)
   return cards.length ? { heading: clean(raw.heading), cards } : null
 }

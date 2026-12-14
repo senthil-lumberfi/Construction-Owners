@@ -1205,7 +1205,7 @@ export interface Page {
   /**
    * Required. Which fixed page these settings are for. Each page can have one entry.
    */
-  route: '/' | '/events' | '/calendar' | '/my-events' | '/submit-event' | '/media-partner';
+  route: '/' | '/events' | '/calendar' | '/my-events';
   /**
    * Required. Shows on: the browser tab and search results, followed by “ | Construction Owners Events” (the homepage title is used exactly as typed). Aim for about 60 characters in total.
    */
@@ -2224,7 +2224,7 @@ export interface HomeSetting {
        */
       text?: string | null;
       /**
-       * The text of the button. With “Link” and no link, it opens the /submit-event page. With “HubSpot form (popup)”, it shows only once the Portal ID and Form ID are filled in.
+       * The text of the button. With no link (or with “HubSpot form (popup)” and no IDs below), the button opens the “Submit your event” form from Site settings → HubSpot forms in a popup. The button is hidden when there’s nothing to open.
        */
       buttonLabel?: string | null;
       /**
@@ -2232,11 +2232,11 @@ export interface HomeSetting {
        */
       action?: ('link' | 'hubspot') | null;
       /**
-       * Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to use the /submit-event page (its HubSpot form: Site settings → Form pages).
+       * Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to open the “Submit your event” HubSpot form in a popup instead (Site settings → HubSpot forms); with no form there, the button is hidden.
        */
       url?: string | null;
       /**
-       * The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to hide the button.
+       * The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to use the form from Site settings → HubSpot forms (no form there: no button).
        */
       hubspotPortalId?: string | null;
       /**
@@ -2261,7 +2261,7 @@ export interface HomeSetting {
        */
       text?: string | null;
       /**
-       * Optional. The text of the button. With “Link” and no link, it opens the /media-partner page. With “HubSpot form (popup)”, it shows only once the Portal ID and Form ID are filled in.
+       * Optional. The text of the button. With no link (or with “HubSpot form (popup)” and no IDs below), the button opens the “Media partner” form from Site settings → HubSpot forms in a popup. The button is hidden when there’s nothing to open.
        */
       buttonLabel?: string | null;
       /**
@@ -2269,11 +2269,11 @@ export interface HomeSetting {
        */
       action?: ('link' | 'hubspot') | null;
       /**
-       * Optional. Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to use the /media-partner page (its HubSpot form: Site settings → Form pages).
+       * Optional. Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to open the “Media partner” HubSpot form in a popup instead (Site settings → HubSpot forms); with no form there, the button is hidden.
        */
       url?: string | null;
       /**
-       * The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to hide the button.
+       * The HubSpot account number: the “portalId” in the form’s embed code (HubSpot: Marketing → Forms → the form → Share → Embed code). Numbers only. Leave both IDs empty to use the form from Site settings → HubSpot forms (no form there: no button).
        */
       hubspotPortalId?: string | null;
       /**
@@ -2447,55 +2447,25 @@ export interface SiteSetting {
    */
   postalAddress?: string | null;
   /**
-   * The two pages with a HubSpot form: “Submit your event” (/submit-event) and “Become a media partner” (/media-partner), and /ca/… on the Canada site. The homepage “Running a construction event?” buttons lead here. To edit Canada, switch the locale at the top: every field shows the US value (“Inherited from US”) until you change it there. Search title and description: Settings → Page SEO.
+   * The HubSpot forms behind the homepage “Running a construction event?” buttons. A button with no link of its own opens its form here in a popup: “Submit your event” on the list card, “Media partner” on the partner card. A form with an empty or invalid ID has no button. To edit Canada, switch the locale at the top: every field shows the US value (“Inherited from US”) until you change it there.
    */
-  formPages?: {
+  hubspotForms?: {
     /**
-     * The HubSpot account number: the “portalId” (or the number in …/forms/embed/<number>.js) in the form’s embed code. Numbers only. Used by both forms.
+     * The HubSpot account number: the “portalId” (or the number in …/forms/embed/<number>.js) in a form’s embed code. Numbers only. Used by both forms.
      */
-    hubspotPortalId?: string | null;
+    portalId?: string | null;
     /**
      * The “region” in the embed code: na1 for most US accounts; eu1 for accounts hosted in the EU.
      */
-    hubspotRegion?: ('na1' | 'na2' | 'na3' | 'eu1' | 'ap1') | null;
+    region?: ('na1' | 'na2' | 'na3' | 'eu1' | 'ap1') | null;
     /**
-     * Optional. Shown when a form can’t load (for example, an ad blocker stops it): “The form didn’t load… Email us at …”. Left empty, the message asks visitors to turn off the blocker or try again later.
+     * The “formId” (data-form-id) in the form’s embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Opens from the “List your event” card. Leave empty to hide that button (unless the card has its own link or IDs).
      */
-    contactEmail?: string | null;
+    submitEventFormId?: string | null;
     /**
-     * The /submit-event page (/ca/submit-event on the Canada site).
+     * The “formId” in the media partner form’s embed code. Opens from the media partner card. Leave empty to hide that button (unless the card has its own link or IDs).
      */
-    submitEvent?: {
-      /**
-       * The “formId” (data-form-id) in the form’s embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Left empty, the page shows the “form didn’t load” message.
-       */
-      formId?: string | null;
-      /**
-       * The page’s large heading, and its title in search results unless Page SEO has one. Left empty, the default wording is used.
-       */
-      heading?: string | null;
-      /**
-       * The short text under the heading, and the page’s search description unless Page SEO has one. Leave empty to hide it.
-       */
-      intro?: string | null;
-    };
-    /**
-     * The /media-partner page (/ca/media-partner on the Canada site).
-     */
-    mediaPartner?: {
-      /**
-       * The “formId” (data-form-id) in the form’s embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Left empty, the page shows the “form didn’t load” message.
-       */
-      formId?: string | null;
-      /**
-       * The page’s large heading, and its title in search results unless Page SEO has one. Left empty, the default wording is used.
-       */
-      heading?: string | null;
-      /**
-       * The short text under the heading, and the page’s search description unless Page SEO has one. Leave empty to hide it.
-       */
-      intro?: string | null;
-    };
+    mediaPartnerFormId?: string | null;
   };
   /**
    * Wording of the automatic planning guide PDF (“Download event guide”). Events with their own uploaded PDF use that file instead.
@@ -2654,7 +2624,7 @@ export interface Navigation {
         /**
          * Required. The page the link opens.
          */
-        page?: ('home' | 'events' | 'calendar' | 'my-events' | 'submit-event' | 'media-partner') | null;
+        page?: ('home' | 'events' | 'calendar' | 'my-events') | null;
         /**
          * Required. A page on this site starting with / (for example /segments/roofing-and-exteriors; /ca is added on the Canada site), or a full link starting with https://.
          */
@@ -3037,26 +3007,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   footerSubheading?: T;
   footerDisclaimer?: T;
   postalAddress?: T;
-  formPages?:
+  hubspotForms?:
     | T
     | {
-        hubspotPortalId?: T;
-        hubspotRegion?: T;
-        contactEmail?: T;
-        submitEvent?:
-          | T
-          | {
-              formId?: T;
-              heading?: T;
-              intro?: T;
-            };
-        mediaPartner?:
-          | T
-          | {
-              formId?: T;
-              heading?: T;
-              intro?: T;
-            };
+        portalId?: T;
+        region?: T;
+        submitEventFormId?: T;
+        mediaPartnerFormId?: T;
       };
   planningGuide?:
     | T

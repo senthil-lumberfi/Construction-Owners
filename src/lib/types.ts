@@ -9,7 +9,6 @@ import type { CountryCode } from '@/data/types'
 import type { Role } from '@/data/options'
 import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
-import type { FormPage, FormPageKey } from '@/lib/form-pages'
 import type { Locale } from '@/lib/locales'
 import type { AutoColumnKey, AutoColumnSettings, NavLink } from '@/lib/nav'
 import type { RunEventBlock } from '@/lib/run-event'
@@ -344,8 +343,6 @@ export interface SiteSettings {
   galleryBatchSize: number
   /** Company postal address (one line per line); every email footer and the site footer. */
   postalAddress: string | null
-  /** The HubSpot form pages (/submit-event, /media-partner) on the current site. */
-  formPages: Record<FormPageKey, FormPage>
   /** Page intros shown on the current site. */
   showOn: Record<SiteSection, boolean>
 }

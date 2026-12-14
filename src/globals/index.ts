@@ -7,14 +7,7 @@ import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { bannerFields } from '@/collections/Banners'
 import { localize, showOnGroup, showOnSection } from '@/collections/localize'
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
-import { FORM_PAGES_COPY, HOME_COPY, PLANNING_GUIDE_COPY, RUN_EVENT_COPY } from '@/data/copy'
-import {
-  FORM_DEFAULTS,
-  type FormPageKey,
-  validateEmail,
-  validateFormId,
-  validatePortalId,
-} from '@/lib/form-pages'
+import { HOME_COPY, PLANNING_GUIDE_COPY, RUN_EVENT_COPY } from '@/data/copy'
 import {
   DEFAULT_GALLERY_BATCH,
   DEFAULT_GALLERY_INITIAL,
@@ -22,6 +15,7 @@ import {
   GALLERY_RATIOS,
 } from '@/lib/gallery-layout'
 import { hasContent } from '@/lib/hasContent'
+import { HUBSPOT_FORM_DEFAULTS, validateFormId, validatePortalId } from '@/lib/hubspot'
 import { COUNTRIES } from '@/lib/locales'
 import {
   DEFAULT_HUBSPOT_REGION,
@@ -176,55 +170,54 @@ const runEventGroup: Field = {
   ],
 }
 
-/** One form page's own fields: its HubSpot form, heading and intro. */
-function formPageFields(key: FormPageKey): Field {
-  const copy = FORM_PAGES_COPY[key]
-  return {
-    name: key,
-    type: 'group',
-    fields: [
-      localize({
-        name: 'formId',
-        type: 'text',
-        defaultValue: FORM_DEFAULTS.formIds[key],
-        validate: validateFormId,
-      }),
-      localize({ name: 'heading', type: 'text', defaultValue: copy.heading }),
-      localize({ name: 'intro', type: 'textarea', defaultValue: copy.intro }),
-    ],
-  }
-}
-
 /**
- * The HubSpot form pages, /submit-event and /media-partner (src/lib/form-pages.ts).
- * Every field per country: Canada inherits the US value until it's changed.
+ * The site's HubSpot forms (src/lib/hubspot.ts): the homepage "Run an event" popup opens
+ * them when a card has no link and no IDs of its own. Per country: Canada inherits the
+ * US values until they're changed.
  */
-const formPagesGroup: Field = {
-  name: 'formPages',
+const hubspotFormsGroup: Field = {
+  name: 'hubspotForms',
+  label: 'HubSpot forms',
   type: 'group',
   fields: [
     {
       type: 'row',
       fields: [
         localize({
-          name: 'hubspotPortalId',
+          name: 'portalId',
           type: 'text',
-          defaultValue: FORM_DEFAULTS.hubspotPortalId,
+          defaultValue: HUBSPOT_FORM_DEFAULTS.portalId,
           validate: validatePortalId,
           admin: { width: '50%' },
         }),
         localize({
-          name: 'hubspotRegion',
+          name: 'region',
           type: 'select',
-          defaultValue: FORM_DEFAULTS.hubspotRegion,
+          defaultValue: HUBSPOT_FORM_DEFAULTS.region,
           options: HUBSPOT_REGIONS.map((r) => ({ label: r, value: r })),
           admin: { width: '50%', isClearable: false },
         }),
       ],
     },
-    localize({ name: 'contactEmail', type: 'text', validate: validateEmail }),
-    formPageFields('submitEvent'),
-    formPageFields('mediaPartner'),
+    {
+      type: 'row',
+      fields: [
+        localize({
+          name: 'submitEventFormId',
+          type: 'text',
+          defaultValue: HUBSPOT_FORM_DEFAULTS.formIds.submitEvent,
+          validate: validateFormId,
+          admin: { width: '50%' },
+        }),
+        localize({
+          name: 'mediaPartnerFormId',
+          type: 'text',
+          defaultValue: HUBSPOT_FORM_DEFAULTS.formIds.mediaPartner,
+          validate: validateFormId,
+          admin: { width: '50%' },
+        }),
+      ],
+    },
   ],
 }
 
@@ -399,7 +392,7 @@ export const SiteSettings: GlobalConfig = {
         hasContent(value) ||
         'Required. Emails can’t legally go out without the company’s postal address.',
     }),
-    formPagesGroup,
+    hubspotFormsGroup,
     {
       name: 'planningGuide',
       type: 'group',
