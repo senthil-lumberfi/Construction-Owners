@@ -157,7 +157,7 @@ export function StatesSection({
         {regions.map(({ item: r, count }) => (
           <Link key={r.id} className="st" href={routes.region(r.slug)}>
             <span className="ab">{r.code}</span>
-            {r.name}
+            <span className="nm">{r.name}</span>
             <span className="n">{count}</span>
           </Link>
         ))}
