@@ -6,12 +6,15 @@
  * - A card with no title and no text is left out. No cards: no block.
  * - Each card's button does one "Action":
  *   - Link: opens the link (pages on this site in the same tab, with the site's prefix,
- *     /ca on the Canada site; other sites in a new tab).
+ *     /ca on the Canada site; other sites in a new tab). With no link: the card's form
+ *     page, /submit-event (list) or /media-partner (partner), src/lib/form-pages.ts.
  *   - HubSpot form: opens the HubSpot form in a popup (script loaded on click only).
- *   A button needs its label and a complete action (a link, or a Portal ID and a Form
- *   ID); otherwise the card has no button.
+ *   A button needs its label and, for the popup, a Portal ID and a Form ID; otherwise
+ *   the card has no button.
  */
+import { FORM_PAGE_PATHS } from './form-pages.ts'
 import { hasContent } from './hasContent.ts'
+import { DEFAULT_HUBSPOT_REGION, HUBSPOT_REGIONS, type HubSpotRegion } from './hubspot.ts'
 import type { Country, Locale } from './locales.ts'
 import { resolveHref, validateLinkUrl } from './nav.ts'
 
@@ -21,10 +24,8 @@ export const RUN_EVENT_ACTIONS = [
 ] as const
 export type RunEventAction = (typeof RUN_EVENT_ACTIONS)[number]['value']
 
-/** HubSpot data regions (the "region" in a form's embed code). */
-export const HUBSPOT_REGIONS = ['na1', 'na2', 'na3', 'eu1', 'ap1'] as const
-export type HubSpotRegion = (typeof HUBSPOT_REGIONS)[number]
-export const DEFAULT_HUBSPOT_REGION: HubSpotRegion = 'na1'
+export { DEFAULT_HUBSPOT_REGION, HUBSPOT_REGIONS, hubSpotScriptUrl } from './hubspot.ts'
+export type { HubSpotRegion } from './hubspot.ts'
 
 export type RunEventButton =
   | { kind: 'link'; label: string; href: string; external: boolean }
@@ -115,7 +116,13 @@ export function validateHubSpotFormId(value: string | null | undefined, opts?: O
   )
 }
 
-function button(raw: RawCard, locale: Locale): RunEventButton | null {
+/** Where a card's button goes while its link is empty (the "Link" action). */
+export const RUN_EVENT_DEFAULT_PATHS: Record<RunEventCard['key'], string> = {
+  list: FORM_PAGE_PATHS.submitEvent,
+  partner: FORM_PAGE_PATHS.mediaPartner,
+}
+
+function button(key: RunEventCard['key'], raw: RawCard, locale: Locale): RunEventButton | null {
   const label = clean(raw?.buttonLabel)
   if (!label) return null
   if (actionOf(raw) === 'hubspot') {
@@ -125,8 +132,8 @@ function button(raw: RawCard, locale: Locale): RunEventButton | null {
     const region = HUBSPOT_REGIONS.find((r) => r === raw?.hubspotRegion) ?? DEFAULT_HUBSPOT_REGION
     return { kind: 'hubspot', label, portalId, formId, region }
   }
-  const url = clean(raw?.url)
-  if (!url || validateLinkUrl(url) !== true) return null
+  const url = clean(raw?.url) || RUN_EVENT_DEFAULT_PATHS[key]
+  if (validateLinkUrl(url) !== true) return null
   return { kind: 'link', label, ...resolveHref(url, locale) }
 }
 
@@ -134,7 +141,7 @@ function card(key: RunEventCard['key'], raw: RawCard, locale: Locale): RunEventC
   const title = clean(raw?.title)
   const text = clean(raw?.text)
   if (!title && !text) return null
-  return { key, title, badge: clean(raw?.badge) || null, text, button: button(raw, locale) }
+  return { key, title, badge: clean(raw?.badge) || null, text, button: button(key, raw, locale) }
 }
 
 export function runEventBlock(
@@ -148,11 +155,4 @@ export function runEventBlock(
     card('partner', raw.partner ?? null, locale),
   ].filter((c): c is RunEventCard => c !== null)
   return cards.length ? { heading: clean(raw.heading), cards } : null
-}
-
-/** The HubSpot forms embed script for a region (EU portals use their own host). */
-export function hubSpotScriptUrl(region: HubSpotRegion): string {
-  return region === 'eu1'
-    ? 'https://js-eu1.hsforms.net/forms/embed/v2.js'
-    : 'https://js.hsforms.net/forms/embed/v2.js'
 }

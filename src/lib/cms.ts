@@ -65,6 +65,7 @@ import {
   type AutoColumnKey,
   type AutoColumnSettings,
 } from './nav'
+import { formPages } from './form-pages'
 import { runEventBlock } from './run-event'
 import { socialUrls } from './social'
 import { parseVideoUrl } from './video'
@@ -564,6 +565,7 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
           galleryInitialCount: site.galleryInitialCount ?? DEFAULT_GALLERY_INITIAL,
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,
           postalAddress: text(site.postalAddress),
+          formPages: formPages(site.formPages),
           showOn: showOnFor(SITE_SECTIONS, site.showOn, country),
         },
     pages: pageDocs.docs

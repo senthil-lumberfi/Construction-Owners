@@ -28,7 +28,8 @@ export const INDEX_PAGES: Record<IndexPage, { path: string; exists: boolean }> =
 }
 
 /** Crumb names per locale (path prefixes come from src/lib/locales.ts). */
-const LABELS: Record<Locale, Record<IndexPage | 'home' | 'myEvents', string>> = {
+type Named = IndexPage | 'home' | 'myEvents' | 'submitEvent' | 'mediaPartner'
+const LABELS: Record<Locale, Record<Named, string>> = {
   us: {
     home: 'Home',
     events: 'Events',
@@ -38,6 +39,8 @@ const LABELS: Record<Locale, Record<IndexPage | 'home' | 'myEvents', string>> = 
     guides: 'Guides',
     calendar: 'Calendar',
     myEvents: 'My events',
+    submitEvent: 'Submit your event',
+    mediaPartner: 'Become a media partner',
   },
   ca: {
     home: 'Home',
@@ -48,6 +51,8 @@ const LABELS: Record<Locale, Record<IndexPage | 'home' | 'myEvents', string>> = 
     guides: 'Guides',
     calendar: 'Calendar',
     myEvents: 'My events',
+    submitEvent: 'Submit your event',
+    mediaPartner: 'Become a media partner',
   },
 }
 
@@ -63,6 +68,8 @@ export interface BreadcrumbDocs {
   events: undefined
   calendar: undefined
   myEvents: undefined
+  submitEvent: undefined
+  mediaPartner: undefined
   notFound: undefined
   unsubscribe: undefined
   event: { name: string; slug: string }
@@ -97,6 +104,10 @@ export function getBreadcrumbs<T extends PageType>(pageType: T, ...args: Args<T>
       return trail(crumb(labels.calendar, routes.calendar()))
     case 'myEvents':
       return trail(crumb(labels.myEvents, routes.myEvents()))
+    case 'submitEvent':
+      return trail(crumb(labels.submitEvent, routes.submitEvent()))
+    case 'mediaPartner':
+      return trail(crumb(labels.mediaPartner, routes.mediaPartner()))
     case 'event': {
       const d = doc as BreadcrumbDocs['event']
       return trail(...index('events'), crumb(d.name, routes.event(d.slug)))

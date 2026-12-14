@@ -146,10 +146,11 @@ function runEventButtonHelp(
 ): Record<string, FieldHelp> {
   const p = `runEvent.${card}`
   const opt = optional ? 'Optional. ' : ''
+  const defaultPage = card === 'list' ? '/submit-event' : '/media-partner'
   return {
     [`${p}.buttonLabel`]: {
       label: 'Button label',
-      description: `${opt}The text of the button. The button shows only when its action below is complete (a link, or a HubSpot Portal ID and Form ID).`,
+      description: `${opt}The text of the button. With “Link” and no link, it opens the ${defaultPage} page. With “HubSpot form (popup)”, it shows only once the Portal ID and Form ID are filled in.`,
       placeholder: example,
     },
     [`${p}.action`]: {
@@ -160,7 +161,7 @@ function runEventButtonHelp(
     },
     [`${p}.url`]: {
       label: 'Button link',
-      description: `${opt}Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to hide the button.`,
+      description: `${opt}Where the button goes: a full link starting with https://, or a page on this site starting with / (/ca is added on the Canada site). Leave empty to use the ${defaultPage} page (its HubSpot form: Site settings → Form pages).`,
       placeholder: 'https://',
     },
     [`${p}.hubspotPortalId`]: {
@@ -1515,6 +1516,65 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
           'Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.',
         placeholder: '123 Main Street, Suite 400\nAustin, TX 78701\nUnited States',
       },
+      formPages: {
+        label: 'Form pages (HubSpot)',
+        description:
+          'The two pages with a HubSpot form: “Submit your event” (/submit-event) and “Become a media partner” (/media-partner), and /ca/… on the Canada site. The homepage “Running a construction event?” buttons lead here. To edit Canada, switch the locale at the top: every field shows the US value (“Inherited from US”) until you change it there. Search title and description: Settings → Page SEO.',
+      },
+      'formPages.hubspotPortalId': {
+        label: 'HubSpot Portal ID',
+        description:
+          'The HubSpot account number: the “portalId” (or the number in …/forms/embed/<number>.js) in the form’s embed code. Numbers only. Used by both forms.',
+        placeholder: '24336868',
+      },
+      'formPages.hubspotRegion': {
+        label: 'HubSpot region',
+        description:
+          'The “region” in the embed code: na1 for most US accounts; eu1 for accounts hosted in the EU.',
+      },
+      'formPages.contactEmail': {
+        label: 'Contact email',
+        description:
+          'Optional. Shown when a form can’t load (for example, an ad blocker stops it): “The form didn’t load… Email us at …”. Left empty, the message asks visitors to turn off the blocker or try again later.',
+        placeholder: 'events@example.com',
+      },
+      'formPages.submitEvent': {
+        label: 'Submit your event page',
+        description: 'The /submit-event page (/ca/submit-event on the Canada site).',
+      },
+      'formPages.mediaPartner': {
+        label: 'Become a media partner page',
+        description: 'The /media-partner page (/ca/media-partner on the Canada site).',
+      },
+      ...Object.fromEntries(
+        (['submitEvent', 'mediaPartner'] as const).flatMap((k) => [
+          [
+            `formPages.${k}.formId`,
+            {
+              label: 'HubSpot Form ID',
+              description:
+                'The “formId” (data-form-id) in the form’s embed code, like 1a2b3c4d-1234-5678-9abc-1234567890ab. Left empty, the page shows the “form didn’t load” message.',
+              placeholder: '1a2b3c4d-1234-5678-9abc-1234567890ab',
+            },
+          ],
+          [
+            `formPages.${k}.heading`,
+            {
+              label: 'Heading',
+              description:
+                'The page’s large heading, and its title in search results unless Page SEO has one. Left empty, the default wording is used.',
+            },
+          ],
+          [
+            `formPages.${k}.intro`,
+            {
+              label: 'Intro',
+              description:
+                'The short text under the heading, and the page’s search description unless Page SEO has one. Leave empty to hide it.',
+            },
+          ],
+        ]),
+      ),
       galleryAspectRatio: {
         label: 'Gallery aspect ratio',
         description:

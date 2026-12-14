@@ -2,7 +2,7 @@ import 'server-only'
 
 /**
  * The pages each site offers to search engines (spec §8, Phase 4): home, all events,
- * calendar, published events and the segment, state, city, month and guide pages
+ * calendar, the two form pages (submit an event, media partner), published events and the segment, state, city, month and guide pages
  * that have events. Pages marked noindex, "not in sitemap", or with a custom
  * canonical pointing elsewhere are left out.
  *
@@ -31,6 +31,8 @@ export const pageKey = {
   home: 'home',
   events: 'events',
   calendar: 'calendar',
+  submitEvent: 'submitEvent',
+  mediaPartner: 'mediaPartner',
   month: (slug: string) => `months:${slug}`,
   doc: (kind: DocKind, id: ID) => `${kind}:${id}`,
 }
@@ -80,8 +82,10 @@ export const indexablePages = cache(async (locale: Locale): Promise<Map<string, 
     ['home', 1],
     ['events', 0.9],
     ['calendar', 0.8],
+    ['submitEvent', 0.4],
+    ['mediaPartner', 0.4],
   ] as const) {
-    // Page SEO is keyed by the US path ("/", "/events", "/calendar").
+    // Page SEO is keyed by the US path ("/", "/events", "/calendar", "/submit-event"…).
     const usPath = routesFor('us')[name]()
     add(pageKey[name], (await getPageSeo(locale, usPath))?.seo, routes[name](), all, priority)
   }

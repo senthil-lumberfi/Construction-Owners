@@ -54,6 +54,23 @@ export const RUN_EVENT_COPY = {
   },
 }
 
+/**
+ * The two HubSpot form pages (/submit-event and /media-partner; Site settings →
+ * Form pages). Not in the design: the wording follows the "Run an event" cards.
+ */
+export const FORM_PAGES_COPY = {
+  submitEvent: {
+    heading: 'Submit your event',
+    intro:
+      'Add your trade show, convention or association meeting to the 2027 calendar, so the people who run construction companies can find it. Listing is free. Tell us about the event below and we’ll be in touch.',
+  },
+  mediaPartner: {
+    heading: 'Become a media partner',
+    intro:
+      'Make Construction Owners your media partner: we cover your event with news before, during and after the show, a photo gallery from the floor and an event hub on this site. Tell us about your event below.',
+  },
+}
+
 /** HTML `downloadGuide`. */
 export const PLANNING_GUIDE_COPY = {
   kicker: 'Construction Owners · 2027 event planning guide',

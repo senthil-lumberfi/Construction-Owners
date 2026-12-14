@@ -23,6 +23,8 @@ export function routesFor(locale: Locale) {
     calendar: () => `${p}/calendar`,
     myEvents: () => `${p}/my-events`,
     unsubscribe: () => `${p}/unsubscribe`,
+    submitEvent: () => `${p}/submit-event`,
+    mediaPartner: () => `${p}/media-partner`,
   }
 }
 

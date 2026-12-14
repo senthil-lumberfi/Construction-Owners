@@ -13,6 +13,8 @@ export const SITE_PAGES = [
   { value: 'events', label: 'All events' },
   { value: 'calendar', label: 'Calendar' },
   { value: 'my-events', label: 'My events' },
+  { value: 'submit-event', label: 'Submit your event (form)' },
+  { value: 'media-partner', label: 'Become a media partner (form)' },
 ] as const
 export type SitePage = (typeof SITE_PAGES)[number]['value']
 
@@ -27,6 +29,10 @@ export function sitePageHref(page: string | null | undefined, locale: Locale): s
       return routes.calendar()
     case 'my-events':
       return routes.myEvents()
+    case 'submit-event':
+      return routes.submitEvent()
+    case 'media-partner':
+      return routes.mediaPartner()
   }
   return null
 }

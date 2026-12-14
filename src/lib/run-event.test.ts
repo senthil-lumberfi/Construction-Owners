@@ -53,20 +53,32 @@ test('both cards with buttons; site links get /ca on the Canada site', () => {
   )
 })
 
-test('no link (or no label, or an invalid link) means no button', () => {
+test('no link: the card opens its form page (/ca on the Canada site)', () => {
+  const blank = {
+    ...full,
+    list: { ...full!.list, url: null },
+    partner: { ...full!.partner, url: '  ' },
+  }
+  for (const [locale, expected] of [
+    ['us', ['/submit-event', '/media-partner']],
+    ['ca', ['/ca/submit-event', '/ca/media-partner']],
+  ] as const) {
+    const b = runEventBlock(blank, locale, locale)!
+    assert.deepEqual(
+      b.cards.map((c) => [href(c.button), ext(c.button)]),
+      expected.map((p) => [p, false]),
+      locale,
+    )
+  }
+})
+
+test('no label, or an invalid link, means no button', () => {
   const b = runEventBlock(
-    {
-      ...full,
-      list: { ...full!.list, url: null },
-      partner: { ...full!.partner, buttonLabel: '  ', url: '/x' },
-    },
+    { ...full, partner: { ...full!.partner, buttonLabel: '  ', url: '/x' } },
     'us',
     'us',
   )!
-  assert.deepEqual(
-    b.cards.map((c) => c.button),
-    [null, null],
-  )
+  assert.equal(b.cards[1].button, null)
   const bad = runEventBlock({ ...full, list: { ...full!.list, url: 'not a link' } }, 'us', 'us')!
   assert.equal(bad.cards[0].button, null)
 })
