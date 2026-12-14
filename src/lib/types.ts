@@ -331,9 +331,6 @@ export interface SiteSettings {
   defaultTitle: string
   defaultDescription: string
   organization: { name: string; url: string; logoPath: string }
-  footerHeading: string
-  footerSubheading: string
-  footerDisclaimer: string
   /** Shape of every media gallery tile. */
   galleryAspectRatio: GalleryRatio
   /** Media gallery photos shown before "Load more". */
@@ -413,6 +410,10 @@ export interface NavSettings {
   social: SocialUrls
   /** Copyright line as typed ({year} not yet replaced); '' hides it. */
   copyright: string
+  /** The footer's heading, subheading and small print; '' hides each. */
+  footerHeading: string
+  footerSubheading: string
+  footerDisclaimer: string
   autoColumns: Record<AutoColumnKey, AutoColumnSettings>
 }
 

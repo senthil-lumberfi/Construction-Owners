@@ -374,9 +374,6 @@ export const SiteSettings: GlobalConfig = {
         },
       ],
     },
-    localize({ name: 'footerHeading', type: 'text', required: true }),
-    localize({ name: 'footerSubheading', type: 'text', required: true }),
-    localize({ name: 'footerDisclaimer', type: 'textarea', required: true }),
     localize({
       // Required on save (anti-spam law: every email carries it). Not a database
       // constraint, so existing settings stay valid until an editor adds it.

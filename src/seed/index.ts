@@ -14,7 +14,7 @@ import { getPayload, type CollectionSlug, type Where } from 'payload'
 
 import { FOOTER_STATE_CODES } from '@/data/copy'
 import { normalize } from '@/data/normalize'
-import { PAGES, SITE_SETTINGS } from '@/data/site'
+import { FOOTER_TEXT, PAGES, SITE_SETTINGS } from '@/data/site'
 import { BANNERS, SPONSORS } from '@/data/sponsors'
 
 const overwrite = process.env.SEED_OVERWRITE === '1'
@@ -229,6 +229,9 @@ async function main() {
   // Footer columns (the header links and headings come with the migration): the design's
   // states, then the featured cities, as many as the footer showed.
   const nav = await payload.findGlobal({ slug: 'navigation', depth: 0 })
+  if (overwrite || !nav.footerHeading) {
+    await payload.updateGlobal({ slug: 'navigation', context, data: FOOTER_TEXT })
+  }
   const cols = nav.autoColumns
   if (overwrite || (!cols?.states?.pin?.length && !cols?.cities?.pin?.length)) {
     const states = FOOTER_STATE_CODES.flatMap((code) => {

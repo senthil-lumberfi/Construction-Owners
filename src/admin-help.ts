@@ -1446,11 +1446,11 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
 
   'site-settings': {
     description:
-      'Site-wide name, default titles and description for search engines, and the footer text. Changes go live when you save.',
+      'Site-wide name, and default titles and description for search engines. Changes go live when you save.',
     tabs: {
       0: {
         label: 'Content',
-        description: 'Site name, default titles and description, and the footer text.',
+        description: 'Site name, and default titles and description.',
       },
       1: {
         label: 'SEO',
@@ -1513,18 +1513,6 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         label: 'Logo path',
         description: 'Required. A path on this site or a full URL.',
         placeholder: '/brand/logo-full.png',
-      },
-      footerHeading: {
-        label: 'Footer heading',
-        description: 'Required. Shows on: the large heading at the top of the footer.',
-      },
-      footerSubheading: {
-        label: 'Footer subheading',
-        description: 'Required. Shows on: the line under the footer heading.',
-      },
-      footerDisclaimer: {
-        label: 'Footer disclaimer',
-        description: 'Required. Shows on: the small print at the bottom of the footer.',
       },
       postalAddress: {
         label: 'Company postal address',
@@ -1600,12 +1588,12 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       1: {
         label: 'Footer columns',
         description:
-          'The link columns in the footer: four automatic ones (filled from the site’s guides, segments, states and provinces, and cities) and any columns of your own, shown after them.',
+          'The footer heading and subheading, then the link columns: four automatic ones (filled from the site’s guides, segments, states and provinces, and cities) and any columns of your own, shown after them.',
       },
       2: {
         label: 'Footer bottom',
         description:
-          'Social links under the logo, then a copyright line and small links (Privacy, Terms…) at the very bottom. Each is hidden while empty.',
+          'The small print next to the logo, social links under the logo, then a copyright line and small links (Privacy, Terms…) at the very bottom. Each is hidden while empty.',
       },
     },
     fields: {
@@ -1637,6 +1625,14 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       'headerLinks.newTab': {
         label: 'Open in new tab',
         description: 'Tick for links to other websites, so visitors keep this site open.',
+      },
+      footerHeading: {
+        label: 'Footer heading',
+        description: 'Required. Shows on: the large heading at the top of the footer.',
+      },
+      footerSubheading: {
+        label: 'Footer subheading',
+        description: 'Required. Shows on: the line under the footer heading.',
       },
       autoColumns: {
         label: 'Automatic columns',
@@ -1695,6 +1691,11 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       'footerColumns.links.newTab': {
         label: 'Open in new tab',
         description: 'Tick for links to other websites, so visitors keep this site open.',
+      },
+      footerDisclaimer: {
+        label: 'Footer disclaimer',
+        description:
+          'Shows on: the small print at the bottom of the footer, next to the logo. Leave empty to hide this on the site.',
       },
       social: {
         label: 'Social links',

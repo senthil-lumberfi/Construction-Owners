@@ -23,15 +23,19 @@ export const SITE_SETTINGS: Omit<SiteSettings, 'showOn'> = {
     url: 'https://www.constructionowners.com',
     logoPath: '/brand/logo-full.png',
   },
-  footerHeading: 'Explore construction events',
-  footerSubheading: 'Guides to the 2027 construction event calendar by trade, place and audience.',
-  footerDisclaimer:
-    'Listings come from organizer sites and industry calendars. Events marked “Dates to confirm” come from third-party listings, so check with the organizer before booking travel. When you mark yourself as going or download a guide, we keep your name, company and role to send event updates and show attendance by role. Names are never shown publicly.',
   galleryAspectRatio: DEFAULT_GALLERY_RATIO,
   galleryInitialCount: DEFAULT_GALLERY_INITIAL,
   galleryBatchSize: DEFAULT_GALLERY_BATCH,
   // Entered by the editors in Site settings.
   postalAddress: null,
+}
+
+/** The footer text (Navigation & footer), for the seed. */
+export const FOOTER_TEXT = {
+  footerHeading: 'Explore construction events',
+  footerSubheading: 'Guides to the 2027 construction event calendar by trade, place and audience.',
+  footerDisclaimer:
+    'Listings come from organizer sites and industry calendars. Events marked “Dates to confirm” come from third-party listings, so check with the organizer before booking travel. When you mark yourself as going or download a guide, we keep your name, company and role to send event updates and show attendance by role. Names are never shown publicly.',
 }
 
 export const PAGES: PageSeo[] = [

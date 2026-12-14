@@ -2405,7 +2405,7 @@ export interface HomeSetting {
   createdAt?: string | null;
 }
 /**
- * Site-wide name, default titles and description for search engines, and the footer text. Changes go live when you save.
+ * Site-wide name, and default titles and description for search engines. Changes go live when you save.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -2449,18 +2449,6 @@ export interface SiteSetting {
      */
     logoPath: string;
   };
-  /**
-   * Required. Shows on: the large heading at the top of the footer.
-   */
-  footerHeading?: string | null;
-  /**
-   * Required. Shows on: the line under the footer heading.
-   */
-  footerSubheading?: string | null;
-  /**
-   * Required. Shows on: the small print at the bottom of the footer.
-   */
-  footerDisclaimer?: string | null;
   /**
    * Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.
    */
@@ -2631,6 +2619,14 @@ export interface Navigation {
       }[]
     | null;
   /**
+   * Required. Shows on: the large heading at the top of the footer.
+   */
+  footerHeading?: string | null;
+  /**
+   * Required. Shows on: the line under the footer heading.
+   */
+  footerSubheading?: string | null;
+  /**
    * Filled from the site’s content: new guides, segments, states and provinces and cities appear on their own unless hidden here. Only items on this country’s site with published events are listed (a guide needs at least one event).
    */
   autoColumns?: {
@@ -2783,6 +2779,10 @@ export interface Navigation {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Shows on: the small print at the bottom of the footer, next to the logo. Leave empty to hide this on the site.
+   */
+  footerDisclaimer?: string | null;
   /**
    * Links to the company’s social profiles, each starting with https://. Shows on: icons under the logo in the site footer and links in the footer of every email. Each one is hidden while empty.
    */
@@ -2997,9 +2997,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         logoPath?: T;
       };
-  footerHeading?: T;
-  footerSubheading?: T;
-  footerDisclaimer?: T;
   postalAddress?: T;
   hubspotForms?:
     | T
@@ -3075,6 +3072,8 @@ export interface NavigationSelect<T extends boolean = true> {
         newTab?: T;
         id?: T;
       };
+  footerHeading?: T;
+  footerSubheading?: T;
   autoColumns?:
     | T
     | {
@@ -3133,6 +3132,7 @@ export interface NavigationSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  footerDisclaimer?: T;
   social?:
     | T
     | {

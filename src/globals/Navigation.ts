@@ -153,6 +153,8 @@ export const Navigation: GlobalConfig = {
         {
           label: 'Footer columns',
           fields: [
+            localize({ name: 'footerHeading', type: 'text', required: true }),
+            localize({ name: 'footerSubheading', type: 'text', required: true }),
             {
               name: 'autoColumns',
               type: 'group',
@@ -184,6 +186,8 @@ export const Navigation: GlobalConfig = {
         {
           label: 'Footer bottom',
           fields: [
+            // Optional: empty hides the line.
+            localize({ name: 'footerDisclaimer', type: 'textarea' }),
             {
               name: 'social',
               type: 'group',

@@ -26,9 +26,10 @@ function FooterLink({ link, className }: { link: NavLink; className?: string }) 
 }
 
 /**
- * Footer (design `renderFooter`): the automatic link columns and any custom ones, logo,
- * social links, disclaimer, then copyright and bottom links. All set up per country in
- * "Navigation & footer"; each part is left out when it's empty.
+ * Footer (design `renderFooter`): heading and subheading, the automatic link columns and
+ * any custom ones, logo, social links, disclaimer, then copyright and bottom links. All
+ * set up per country in "Navigation & footer" (the postal address comes from Site
+ * settings); each part is left out when it's empty.
  */
 export async function Footer({ locale }: { locale: Locale }) {
   const [{ guides, segments, states, cities, nav }, site, t] = await Promise.all([
@@ -91,11 +92,11 @@ export async function Footer({ locale }: { locale: Locale }) {
   return (
     <footer>
       <div className="wrap">
-        <Section show={hasContent(site.footerHeading)}>
-          <h2>{site.footerHeading}</h2>
+        <Section show={hasContent(nav.footerHeading)}>
+          <h2>{nav.footerHeading}</h2>
         </Section>
-        <Section show={hasContent(site.footerSubheading)}>
-          <p className="sub">{site.footerSubheading}</p>
+        <Section show={hasContent(nav.footerSubheading)}>
+          <p className="sub">{nav.footerSubheading}</p>
         </Section>
         {/* Each link needs a label; a column with no links is left out. */}
         <Section show={columns.length}>
@@ -141,8 +142,8 @@ export async function Footer({ locale }: { locale: Locale }) {
               </ul>
             </Section>
           </div>
-          <Section show={hasContent(site.footerDisclaimer)}>
-            <p>{site.footerDisclaimer}</p>
+          <Section show={hasContent(nav.footerDisclaimer)}>
+            <p>{nav.footerDisclaimer}</p>
           </Section>
         </div>
         <Section show={hasContent(copyright) || nav.bottomLinks.length}>
