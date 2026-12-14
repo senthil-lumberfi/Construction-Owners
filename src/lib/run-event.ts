@@ -34,7 +34,7 @@ export const RUN_EVENT_ACTIONS = [
 ] as const
 export type RunEventAction = (typeof RUN_EVENT_ACTIONS)[number]['value']
 
-export { DEFAULT_HUBSPOT_REGION, HUBSPOT_REGIONS, hubSpotScriptUrl } from './hubspot.ts'
+export { DEFAULT_HUBSPOT_REGION, HUBSPOT_REGIONS } from './hubspot.ts'
 export type { HubSpotRegion } from './hubspot.ts'
 
 export type RunEventButton =

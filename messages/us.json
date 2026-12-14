@@ -414,6 +414,6 @@
   },
   "runEvent": {
     "formLoading": "Loading the form…",
-    "formError": "The form couldn’t load. Check your connection, or turn off a content blocker for this site, and try again."
+    "formError": "Form couldn’t load. Please try again later."
   }
 }

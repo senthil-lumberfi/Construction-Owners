@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
-  hubSpotScriptUrl,
   runEventBlock,
   validateHubSpotFormId,
   validateHubSpotPortalId,
@@ -155,8 +154,6 @@ test('HubSpot action: a button with portal, form and region (na1 by default)', (
     region: 'na1',
   })
   assert.equal(b.cards[1].button?.kind === 'hubspot' && b.cards[1].button.region, 'eu1')
-  assert.equal(hubSpotScriptUrl('eu1'), 'https://js-eu1.hsforms.net/forms/embed/v2.js')
-  assert.equal(hubSpotScriptUrl('na1'), 'https://js.hsforms.net/forms/embed/v2.js')
 })
 
 test('HubSpot action with no IDs uses the default form; half or wrong IDs: no button', () => {
