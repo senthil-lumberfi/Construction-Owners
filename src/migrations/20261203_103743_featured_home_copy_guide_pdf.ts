@@ -8,9 +8,24 @@ import {
   FOOTER_STATE_CODES,
   HOME_META_DESCRIPTION,
   LUMBER_URL,
-  PLANNING_GUIDE_COPY,
   RANKED_GUIDES,
 } from '../data/copy'
+
+/**
+ * The planning guide wording as it was when this migration ran (the automatic guide
+ * was later replaced by Events → Event guide, 20261214_*_event_guide).
+ */
+const PLANNING_GUIDE_COPY = {
+  kicker: 'Construction Owners · 2027 event planning guide',
+  beforeYouGo: [
+    'Register early and check for owner or member pricing.',
+    'Book your hotel inside the official room block.',
+    'List the 5–10 people or exhibitors you want to meet and request time before the show.',
+    'Block time after each day to write down follow-ups.',
+  ],
+  partnerNote:
+    'Construction Owners is the official media partner. Find news, interviews and photos on the event page.',
+}
 
 /** Seed values this migration replaces with the design's wording (only where unchanged). */
 const OLD_CITY_TIP = 'Book hotels early: room blocks near the big venues fill first.'

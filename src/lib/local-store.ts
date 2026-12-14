@@ -27,7 +27,7 @@ export interface VisitorState {
   goingBy: Record<string, string[]>
   /** Emails used on this device, masked (n***@gmail.com), most recent first. */
   emails: DeviceEmail[]
-  /** Events whose planning guide the visitor downloaded ("Download the guide again"). */
+  /** Events whose guide the visitor opened (Events → Event guide). */
   guides: string[]
   subs: Subscription[]
   /* ---- from the server (not stored) ---- */

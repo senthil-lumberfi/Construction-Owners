@@ -11,11 +11,6 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // The guide PDF embeds the logo from disk; make sure it ships with the function.
-  outputFileTracingIncludes: {
-    '/api/events/[slug]/guide': ['./public/brand/logo-full.png'],
-  },
-  serverExternalPackages: ['@react-pdf/renderer'],
   images: {
     localPatterns: [
       {

@@ -39,7 +39,7 @@ export function Confirmation({
         {first ? t('confirmation.thanksNamed', { first }) : t('confirmation.thanks')}
       </Text>
       <EventCard event={event} t={t} />
-      <Text style={s.p}>{t('confirmation.guide')}</Text>
+      {event.hasGuide ? <Text style={s.p}>{t('confirmation.guide')}</Text> : null}
       <EventActions event={event} links={links} />
     </EmailLayout>
   )

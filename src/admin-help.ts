@@ -216,7 +216,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       name: {
         label: 'Event name',
         description:
-          'Required. The event’s official name, with the year if the organizer uses it. Shows on: the event page heading, event cards, the calendar, emails and the planning guide PDF.',
+          'Required. The event’s official name, with the year if the organizer uses it. Shows on: the event page heading, event cards, the calendar and emails.',
         placeholder: 'World of Concrete 2027',
       },
       startDate: {
@@ -241,7 +241,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       datesConfirmed: {
         label: 'Dates confirmed',
         description:
-          'Tick once the organizer has confirmed the dates. Unticked shows a “Dates to confirm” tag and note, and no reminder emails are sent. Shows on: the event page, event cards, the calendar and the planning guide. Ticking it on a published event emails attendees that the dates are confirmed.',
+          'Tick once the organizer has confirmed the dates. Unticked shows a “Dates to confirm” tag and note, and no reminder emails are sent. Shows on: the event page, event cards and the calendar. Ticking it on a published event emails attendees that the dates are confirmed.',
       },
       city: {
         label: 'City',
@@ -254,7 +254,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       venue: {
         label: 'Venue',
-        description: `The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to hide this on the site. The city and state still show. ${NOTIFY_NOTE}`,
+        description: `The venue name, plus the hall if useful. Shows on: the location line on the event page. Leave empty to hide this on the site. The city and state still show. ${NOTIFY_NOTE}`,
         placeholder: 'Las Vegas Convention Center',
       },
       segments: {
@@ -270,31 +270,31 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       tradeFocus: {
         label: 'Trade focus',
         description:
-          'Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide. Leave empty to hide this on the site.',
+          'Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table. Leave empty to hide this on the site.',
         placeholder: 'Concrete and masonry',
       },
       audience: {
         label: 'Who you’ll meet',
         description:
-          'One or two sentences on who attends, without a full stop at the end (the site adds it). Leave empty to hide this on the site. Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.',
+          'One or two sentences on who attends, without a full stop at the end (the site adds it). Leave empty to hide this on the site. Shows on: the event page “Who you’ll meet” section, and guide lists (when there’s no “Why it made the list”).',
         placeholder: 'Commercial concrete contractors, producers and equipment buyers',
       },
       exhibitFloor: {
         label: 'Exhibit floor',
         description:
-          'Size of the exhibit hall. Leave empty to hide this on the site. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.',
+          'Size of the exhibit hall. Leave empty to hide this on the site. Shows on: the event page “At a glance” table. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.',
         placeholder: 'Very large (1,500+ exhibitors)',
       },
       laborModel: {
         label: 'Labor model',
         description:
-          'Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Leave empty (or type “n/a”) to hide the row. Guide filters look for the words “union” and “merit”.',
+          'Union, merit shop or both. Shows on: the event page “At a glance” table. Leave empty (or type “n/a”) to hide the row. Guide filters look for the words “union” and “merit”.',
         placeholder: 'Union and merit shop',
       },
       organizer: {
         label: 'Organizer',
         description:
-          'The company or association running the event. Leave empty to hide this on the site. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.',
+          'The company or association running the event. Leave empty to hide this on the site. Shows on: the event page under the location and in search-engine data. Visitors can search by it.',
         placeholder: 'Informa Markets',
       },
       expectedAttendance: {
@@ -306,19 +306,19 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       websiteUrl: {
         label: 'Official website',
         description:
-          'The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide this on the site.',
+          'The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page and in emails. Leave empty to hide this on the site.',
         placeholder: 'https://www.worldofconcrete.com',
       },
       coverageUrl: {
         label: 'Our coverage URL',
         description:
-          'Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide. Leave empty to hide this on the site.',
+          'Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page. Leave empty to hide this on the site.',
         placeholder: 'https://example.com/news/world-of-concrete-2027-recap',
       },
       about: {
         label: 'About the event',
         description:
-          'Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. ' +
+          'Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section. It’s also the search-engine description when the SEO description is empty. ' +
           CANADA_SEO_NOTE,
         placeholder:
           'The largest annual gathering for commercial concrete and masonry contractors, with three days of exhibits and education sessions.',
@@ -437,10 +437,26 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description: 'Lower numbers show first. Leave empty to sort by date.',
         placeholder: '1',
       },
-      guidePdf: {
-        label: 'Planning guide PDF',
+      eventGuide: {
+        label: 'Event guide',
         description:
-          'Optional. Upload a PDF to replace the automatic planning guide: visitors who select “Download event guide” get this file instead. Leave empty to use the automatic guide (event details plus the wording under SEO defaults → Planning guide). Only PDF files can be picked here.',
+          'The guide button in “Planning to attend?” on the event page. Visitors give their name, company and role first (counted in Insights), then the guide opens in a new tab. Fill in a file or a link; with neither, the button is hidden. To edit Canada, switch the locale at the top: each field shows the US value (“Inherited from US”) until you change it there.',
+      },
+      'eventGuide.file': {
+        label: 'Guide file',
+        description:
+          'Optional. A PDF uploaded to the media library. Used instead of the link when both are filled in. Only PDF files can be picked here.',
+      },
+      'eventGuide.url': {
+        label: 'Guide link',
+        description:
+          'Optional. For a guide hosted elsewhere: a full web address starting with https://. Ignored when a guide file is uploaded.',
+        placeholder: 'https://example.com/event-guide.pdf',
+      },
+      'eventGuide.buttonLabel': {
+        label: 'Button label',
+        description: 'Optional. The text of the button. Leave empty for “View event guide”.',
+        placeholder: 'View event guide',
       },
       notifyAttendees: {
         label: 'Notify attendees',
@@ -704,7 +720,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
 
   media: {
     description:
-      'Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: the gallery aspect ratio (SEO defaults; 3:2 recommended), at least 1800×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text is optional. Files are stored in Vercel Blob and anyone with the link can view them.',
+      'Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and event guide PDFs. Gallery photos: the gallery aspect ratio (SEO defaults; 3:2 recommended), at least 1800×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text is optional. Files are stored in Vercel Blob and anyone with the link can view them.',
     fields: {
       alt: {
         label: 'Alt text',
@@ -892,7 +908,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
   },
 
   visitors: {
-    description: `People who signed up on the site to RSVP, download a planning guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. ${LEADS_NOTE}`,
+    description: `People who signed up on the site to RSVP, open an event guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. ${LEADS_NOTE}`,
     fields: {
       email: {
         label: 'Email',
@@ -1058,7 +1074,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
   },
 
   'guide-downloads': {
-    description: `One row each time a visitor downloads an event’s planning guide PDF. Shows on: the download counts in Insights. Editors can view them; only admins can change them. ${LEADS_NOTE}`,
+    description: `One row each time a visitor opens an event’s guide (Events → Event guide). Shows on: the download counts in Insights. Editors can view them; only admins can change them. ${LEADS_NOTE}`,
     fields: {
       visitor: { label: 'Visitor', description: 'Who downloaded the guide.' },
       event: { label: 'Event', description: 'Which event’s guide they downloaded.' },
@@ -1564,29 +1580,6 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
         label: 'Photos per “Load more”',
         description:
           'Required. How many more photos each “Load more” click adds (default 6). Each set is arranged as its own gap-free block. Shows on: the event page “Media gallery”.',
-      },
-      planningGuide: {
-        label: 'Planning guide',
-        description:
-          'Wording of the automatic planning guide PDF (“Download event guide”). Events with their own uploaded PDF use that file instead.',
-      },
-      'planningGuide.kicker': {
-        label: 'Top line',
-        description: 'The small line above the event name. Leave empty to hide this on the site.',
-      },
-      'planningGuide.beforeYouGo': {
-        label: 'Before you go',
-        description:
-          'The checklist under “Before you go”, in this order. Leave empty to hide this on the site. The heading is hidden too.',
-      },
-      'planningGuide.beforeYouGo.text': {
-        label: 'Item',
-        description: 'Required. One short sentence.',
-      },
-      'planningGuide.partnerNote': {
-        label: 'Media partner note',
-        description:
-          'Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to hide this on the site. The heading is hidden too.',
       },
       meta: {
         label: 'Search and sharing',

@@ -170,7 +170,7 @@ export interface UserAuthOperations {
 export interface Event {
   id: number;
   /**
-   * Required. The event’s official name, with the year if the organizer uses it. Shows on: the event page heading, event cards, the calendar, emails and the planning guide PDF.
+   * Required. The event’s official name, with the year if the organizer uses it. Shows on: the event page heading, event cards, the calendar and emails.
    */
   name?: string | null;
   /**
@@ -190,7 +190,7 @@ export interface Event {
    */
   timingNote?: string | null;
   /**
-   * Tick once the organizer has confirmed the dates. Unticked shows a “Dates to confirm” tag and note, and no reminder emails are sent. Shows on: the event page, event cards, the calendar and the planning guide. Ticking it on a published event emails attendees that the dates are confirmed.
+   * Tick once the organizer has confirmed the dates. Unticked shows a “Dates to confirm” tag and note, and no reminder emails are sent. Shows on: the event page, event cards and the calendar. Ticking it on a published event emails attendees that the dates are confirmed.
    */
   datesConfirmed?: boolean | null;
   /**
@@ -202,7 +202,7 @@ export interface Event {
    */
   region?: (number | null) | Region;
   /**
-   * The venue name, plus the hall if useful. Shows on: the location line on the event page and the planning guide. Leave empty to hide this on the site. The city and state still show. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   * The venue name, plus the hall if useful. Shows on: the location line on the event page. Leave empty to hide this on the site. The city and state still show. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
   venue?: string | null;
   /**
@@ -214,23 +214,23 @@ export interface Event {
    */
   eventType?: (number | null) | EventType;
   /**
-   * Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table and the planning guide. Leave empty to hide this on the site.
+   * Short trade focus, e.g. “HVACR” or “Roofing and exteriors”. Shows on: the event page “At a glance” table. Leave empty to hide this on the site.
    */
   tradeFocus?: string | null;
   /**
-   * One or two sentences on who attends, without a full stop at the end (the site adds it). Leave empty to hide this on the site. Shows on: the event page “Who you’ll meet” section, guide lists (when there’s no “Why it made the list”) and the planning guide.
+   * One or two sentences on who attends, without a full stop at the end (the site adds it). Leave empty to hide this on the site. Shows on: the event page “Who you’ll meet” section, and guide lists (when there’s no “Why it made the list”).
    */
   audience?: string | null;
   /**
-   * Size of the exhibit hall. Leave empty to hide this on the site. Shows on: the event page “At a glance” table and the planning guide. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.
+   * Size of the exhibit hall. Leave empty to hide this on the site. Shows on: the event page “At a glance” table. Guides with “Large exhibit floors only” include events whose text mentions “large” or “exhibitors”.
    */
   exhibitFloor?: string | null;
   /**
-   * Union, merit shop or both. Shows on: the event page “At a glance” table and the planning guide. Leave empty (or type “n/a”) to hide the row. Guide filters look for the words “union” and “merit”.
+   * Union, merit shop or both. Shows on: the event page “At a glance” table. Leave empty (or type “n/a”) to hide the row. Guide filters look for the words “union” and “merit”.
    */
   laborModel?: string | null;
   /**
-   * The company or association running the event. Leave empty to hide this on the site. Shows on: the event page under the location, the planning guide and search-engine data. Visitors can search by it.
+   * The company or association running the event. Leave empty to hide this on the site. Shows on: the event page under the location and in search-engine data. Visitors can search by it.
    */
   organizer?: string | null;
   /**
@@ -238,15 +238,15 @@ export interface Event {
    */
   expectedAttendance?: string | null;
   /**
-   * The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page, in emails and in the planning guide. Leave empty to hide this on the site.
+   * The organizer’s event website, starting with https://. Shows on: the “Official site” button on the event page and in emails. Leave empty to hide this on the site.
    */
   websiteUrl?: string | null;
   /**
-   * Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page and the planning guide. Leave empty to hide this on the site.
+   * Link to Construction Owners’ coverage of this event. Only used when “Media partner type” is “Coverage”: the event page button then reads “Read our coverage” and links here. Shows on: the event page. Leave empty to hide this on the site.
    */
   coverageUrl?: string | null;
   /**
-   * Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section and the planning guide. It’s also the search-engine description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
+   * Two to four sentences describing the event. Leave empty to hide this on the site. Shows on: the event page “About the event” section. It’s also the search-engine description when the SEO description is empty. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
    */
   about?: string | null;
   /**
@@ -254,9 +254,22 @@ export interface Event {
    */
   image?: (number | null) | Media;
   /**
-   * Optional. Upload a PDF to replace the automatic planning guide: visitors who select “Download event guide” get this file instead. Leave empty to use the automatic guide (event details plus the wording under SEO defaults → Planning guide). Only PDF files can be picked here.
+   * The guide button in “Planning to attend?” on the event page. Visitors give their name, company and role first (counted in Insights), then the guide opens in a new tab. Fill in a file or a link; with neither, the button is hidden. To edit Canada, switch the locale at the top: each field shows the US value (“Inherited from US”) until you change it there.
    */
-  guidePdf?: (number | null) | Media;
+  eventGuide?: {
+    /**
+     * Optional. A PDF uploaded to the media library. Used instead of the link when both are filled in. Only PDF files can be picked here.
+     */
+    file?: (number | null) | Media;
+    /**
+     * Optional. For a guide hosted elsewhere: a full web address starting with https://. Ignored when a guide file is uploaded.
+     */
+    url?: string | null;
+    /**
+     * Optional. The text of the button. Leave empty for “View event guide”.
+     */
+    buttonLabel?: string | null;
+  };
   /**
    * A short introduction to the media hub. Shows on: this event’s card in the homepage “Featured events” section, instead of “About the event”. Leave empty to hide this on the site.
    */
@@ -584,7 +597,7 @@ export interface Region {
   createdAt: string;
 }
 /**
- * Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and planning guide PDFs. Gallery photos: the gallery aspect ratio (SEO defaults; 3:2 recommended), at least 1800×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text is optional. Files are stored in Vercel Blob and anyone with the link can view them.
+ * Images, videos and PDFs uploaded for share images, media hub photos, video thumbnails and event guide PDFs. Gallery photos: the gallery aspect ratio (SEO defaults; 3:2 recommended), at least 1800×1200 px, JPG/WebP under 3 MB. Set the focal point so the important part stays visible when cropped. Alt text is optional. Files are stored in Vercel Blob and anyone with the link can view them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -950,7 +963,7 @@ export interface Sponsor {
   createdAt: string;
 }
 /**
- * People who signed up on the site to RSVP, download a planning guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * People who signed up on the site to RSVP, open an event guide or turn on alerts. One record per email, shared by the US and Canada sites; unsubscribing stops email from both sites. Only admins can see this list. Deleting a visitor (for example on a privacy request) also deletes their RSVPs, guide downloads and RSVP cancellations; their alert sign-ups and email log entries stay, without the link to them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "visitors".
@@ -1129,7 +1142,7 @@ export interface EventSubscription {
   createdAt: string;
 }
 /**
- * One row each time a visitor downloads an event’s planning guide PDF. Shows on: the download counts in Insights. Editors can view them; only admins can change them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
+ * One row each time a visitor opens an event’s guide (Events → Event guide). Shows on: the download counts in Insights. Editors can view them; only admins can change them. Filled in automatically by the site, so there is nothing to type here. Contains personal data: don’t share or export it outside the team.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "guide-downloads".
@@ -1499,7 +1512,13 @@ export interface EventsSelect<T extends boolean = true> {
   coverageUrl?: T;
   about?: T;
   image?: T;
-  guidePdf?: T;
+  eventGuide?:
+    | T
+    | {
+        file?: T;
+        url?: T;
+        buttonLabel?: T;
+      };
   hubBlurb?: T;
   news?:
     | T
@@ -2468,31 +2487,6 @@ export interface SiteSetting {
     mediaPartnerFormId?: string | null;
   };
   /**
-   * Wording of the automatic planning guide PDF (“Download event guide”). Events with their own uploaded PDF use that file instead.
-   */
-  planningGuide?: {
-    /**
-     * The small line above the event name. Leave empty to hide this on the site.
-     */
-    kicker?: string | null;
-    /**
-     * The checklist under “Before you go”, in this order. Leave empty to hide this on the site. The heading is hidden too.
-     */
-    beforeYouGo?:
-      | {
-          /**
-           * Required. One short sentence.
-           */
-          text: string;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * Shows on: guides for media partner events, under “Construction Owners coverage”. Leave empty to hide this on the site. The heading is hidden too.
-     */
-    partnerNote?: string | null;
-  };
-  /**
    * Required. The shape of every photo in event media galleries (width:height). Upload gallery photos in this shape so nothing important is cropped; 3:2 suits most camera photos. Shows on: the event page “Media gallery”.
    */
   galleryAspectRatio: '3:2' | '4:3' | '16:9' | '1:1';
@@ -3014,18 +3008,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         region?: T;
         submitEventFormId?: T;
         mediaPartnerFormId?: T;
-      };
-  planningGuide?:
-    | T
-    | {
-        kicker?: T;
-        beforeYouGo?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        partnerNote?: T;
       };
   galleryAspectRatio?: T;
   galleryInitialCount?: T;

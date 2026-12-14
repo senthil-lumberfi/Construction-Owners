@@ -8,7 +8,8 @@ import type { SegmentIconKey } from '@/components/icons'
 import type { CountryCode } from '@/data/types'
 import type { Role } from '@/data/options'
 import type { GalleryRatio } from '@/lib/gallery-layout'
-import type { HomeCopy, PlanningGuideCopy } from '@/data/copy'
+import type { HomeCopy } from '@/data/copy'
+import type { EventGuide } from '@/lib/event-guide'
 import type { Locale } from '@/lib/locales'
 import type { AutoColumnKey, AutoColumnSettings, NavLink } from '@/lib/nav'
 import type { RunEventBlock } from '@/lib/run-event'
@@ -162,8 +163,8 @@ export interface Event {
   featured: boolean
   /** Lower first; null sorts after numbered ones, by date. */
   featuredOrder: number | null
-  /** Uploaded PDF that replaces the automatic planning guide. */
-  guidePdf: MediaRef | null
+  /** The guide button (Events → Event guide); null hides it. */
+  guide: EventGuide | null
   /** Optional page sections shown on the current site. */
   showOn: Record<EventSection, boolean>
   seo: SeoFields | null
@@ -333,8 +334,6 @@ export interface SiteSettings {
   footerHeading: string
   footerSubheading: string
   footerDisclaimer: string
-  /** Automatic planning guide wording (HTML `downloadGuide`). */
-  planningGuide: PlanningGuideCopy
   /** Shape of every media gallery tile. */
   galleryAspectRatio: GalleryRatio
   /** Media gallery photos shown before "Load more". */

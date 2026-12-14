@@ -7,7 +7,7 @@ import type { Field, GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { bannerFields } from '@/collections/Banners'
 import { localize, showOnGroup, showOnSection } from '@/collections/localize'
 import { GROUP, revalidateSite, staffOnly } from '@/collections/shared'
-import { HOME_COPY, PLANNING_GUIDE_COPY, RUN_EVENT_COPY } from '@/data/copy'
+import { HOME_COPY, RUN_EVENT_COPY } from '@/data/copy'
 import {
   DEFAULT_GALLERY_BATCH,
   DEFAULT_GALLERY_INITIAL,
@@ -393,24 +393,6 @@ export const SiteSettings: GlobalConfig = {
         'Required. Emails can’t legally go out without the company’s postal address.',
     }),
     hubspotFormsGroup,
-    {
-      name: 'planningGuide',
-      type: 'group',
-      fields: [
-        localize({ name: 'kicker', type: 'text', defaultValue: PLANNING_GUIDE_COPY.kicker }),
-        localize({
-          name: 'beforeYouGo',
-          type: 'array',
-          defaultValue: PLANNING_GUIDE_COPY.beforeYouGo.map((text) => ({ text })),
-          fields: [{ name: 'text', type: 'text', required: true }],
-        }),
-        localize({
-          name: 'partnerNote',
-          type: 'textarea',
-          defaultValue: PLANNING_GUIDE_COPY.partnerNote,
-        }),
-      ],
-    },
     {
       name: 'galleryAspectRatio',
       type: 'select',

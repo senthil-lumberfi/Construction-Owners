@@ -1,6 +1,6 @@
 /**
  * Default wording from design/reference-ui.html for text editors can change in
- * Payload (Home settings, SEO defaults → Planning guide). Used as the field
+ * Payload (Home settings). Used as the field
  * defaults and as the fallback when a field is left empty. Client-safe.
  */
 
@@ -53,21 +53,6 @@ export const RUN_EVENT_COPY = {
     buttonLabel: 'Become a media partner',
   },
 }
-
-/** HTML `downloadGuide`. */
-export const PLANNING_GUIDE_COPY = {
-  kicker: 'Construction Owners · 2027 event planning guide',
-  beforeYouGo: [
-    'Register early and check for owner or member pricing.',
-    'Book your hotel inside the official room block.',
-    'List the 5–10 people or exhibitors you want to meet and request time before the show.',
-    'Block time after each day to write down follow-ups.',
-  ],
-  partnerNote:
-    'Construction Owners is the official media partner. Find news, interviews and photos on the event page.',
-}
-
-export type PlanningGuideCopy = typeof PLANNING_GUIDE_COPY
 
 /** HTML `FOOT_STATES`: footer state links, in this order. Region codes. */
 export const FOOTER_STATE_CODES = ['NV', 'TX', 'FL', 'ON', 'LA', 'CA', 'IL', 'BC', 'IN']

@@ -90,7 +90,7 @@ export default async function InsightsView(props: AdminViewServerProps) {
         ) : (
           <>
             <p style={{ color: 'var(--theme-elevation-600)', marginBottom: 20 }}>
-              Who’s going to each published event, by role and company size, plus planning guide
+              Who’s going to each published event, by role and company size, plus event guide
               downloads, active email alerts, and how many people removed each event from My events
               and why. Visitor names stay in the Leads collections.
             </p>

@@ -1,62 +1,46 @@
 'use client'
 
 /**
- * Browser downloads shared by the event page and My events: the profile-gated
- * planning guide PDF (spec §7b) and a plain file save.
+ * The event page's guide button (spec §7b): profile-gated (name, company and role
+ * first), then the event's guide (Events → Event guide) opens in a new tab.
+ *
+ * The tab opens straight away with the address the page already has: browsers only
+ * allow a new tab shortly after the click (or the form's submit), and waiting for the
+ * server first could miss that window on a slow response. The download is recorded
+ * for Insights in the background.
  */
-import { useTranslations } from 'next-intl'
-
-import { useToast, useVisitor } from '@/components/VisitorProvider'
+import { useVisitor } from '@/components/VisitorProvider'
 import { visitorStore } from '@/lib/local-store'
 import type { Locale } from '@/lib/locales'
 import type { Event } from '@/lib/types'
 import { useCurrentLocale } from '@/lib/use-routes'
 
-/** Saves a blob as a file via a temporary link. Returns false when the browser refuses. */
-export function saveBlob(filename: string, blob: Blob): boolean {
-  try {
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 2000)
-    return true
-  } catch {
-    return false
-  }
-}
-
-const fetchGuide = (slug: string, locale: Locale) =>
+/** Records the download (guide-downloads); `keepalive` lets it finish if the page goes. */
+const recordGuide = (slug: string, locale: Locale) =>
   fetch(`/api/events/${encodeURIComponent(slug)}/guide?locale=${locale}`, {
+    method: 'POST',
     credentials: 'same-origin',
+    keepalive: true,
   })
 
-export function useGuideDownload() {
-  const t = useTranslations('downloads')
+/** Opens `url` in a new tab; the same tab when the browser blocks the new one. */
+function openInNewTab(url: string) {
+  const tab = window.open(url, '_blank')
+  if (tab) tab.opener = null
+  else window.location.assign(url)
+}
+
+export function useGuideOpen() {
   const locale = useCurrentLocale()
   const { requireProfile, markGuideDownloaded } = useVisitor()
-  const toast = useToast()
 
-  return async function downloadGuide(event: Event) {
+  return async function openGuide(event: Event) {
+    if (!event.guide) return
     if (!(await requireProfile('guide'))) return
-    toast(t('downloading'))
-    let res = await fetchGuide(event.slug, locale).catch(() => null)
-    if (res?.status === 401) {
-      // The visitor cookie is gone: ask again (or restore the saved profile) and retry.
-      visitorStore.forgetVisitor()
-      if (!(await requireProfile('guide'))) return
-      res = await fetchGuide(event.slug, locale).catch(() => null)
-    }
-    if (!res?.ok) {
-      toast(t('failed'))
-      return
-    }
     markGuideDownloaded(event.id)
-    if (!saveBlob(`${event.slug}-planning-guide.pdf`, await res.blob())) {
-      toast(t('unavailable'))
-    }
+    const recorded = recordGuide(event.slug, locale).catch(() => null)
+    openInNewTab(event.guide.url)
+    // The visitor cookie was gone: the next guide or RSVP asks for the profile again.
+    if ((await recorded)?.status === 401) visitorStore.forgetVisitor()
   }
 }

@@ -86,7 +86,7 @@ const ev = (over: Partial<Event>): Event =>
     notifyAttendees: true,
     featured: false,
     featuredOrder: null,
-    guidePdf: null,
+    guide: null,
     seo: null,
     updatedAt: '',
     ...over,

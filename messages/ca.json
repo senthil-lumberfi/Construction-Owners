@@ -61,8 +61,8 @@
   },
   "rsvpBox": {
     "title": "Planning to attend?",
-    "body": "Let us know you’re going and get a free planning guide for this event.",
-    "download": "Download event guide",
+    "body": "Let us know you’re going and get the event guide.",
+    "bodyNoGuide": "Let us know you’re going, and we’ll email you if anything changes.",
     "officialSite": "Official site",
     "coverage": "Read our coverage"
   },
@@ -174,11 +174,6 @@
     "keep": "Keep it",
     "removing": "Removing…",
     "remove": "Remove"
-  },
-  "downloads": {
-    "downloading": "Your planning guide is downloading.",
-    "failed": "We couldn’t create the guide. Please try again.",
-    "unavailable": "Downloads aren’t available here. Open this page in a browser to save the guide."
   },
   "mine": {
     "forget": "Forget this device",
@@ -350,7 +345,8 @@
     "noteTooLong": "Keep it under {max} characters.",
     "eventGone": "This event is no longer available.",
     "needProfile": "Tell us who you are first.",
-    "chooseEmail": "Choose which email to remove."
+    "chooseEmail": "Choose which email to remove.",
+    "noGuide": "This event has no guide yet."
   },
   "emails": {
     "reasonAttendee": "You get this email because you said you’re going to this event.",
@@ -359,7 +355,7 @@
       "subject": "You’re going to {name}",
       "thanks": "Thanks. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
       "thanksNamed": "Thanks, {first}. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
-      "guide": "Download the free planning guide from the event page before you book travel."
+      "guide": "Open the event guide on the event page before you book travel."
     },
     "subscribe": {
       "subject": "Alerts are on for {name}",

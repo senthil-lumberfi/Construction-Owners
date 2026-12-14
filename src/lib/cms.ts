@@ -28,7 +28,7 @@ import type {
   Segment as SegmentDoc,
 } from '@/payload-types'
 import type { NormalizedData } from '@/data/normalize'
-import { HOME_COPY, PLANNING_GUIDE_COPY } from '@/data/copy'
+import { HOME_COPY } from '@/data/copy'
 import { SITE_SETTINGS } from '@/data/site'
 import {
   DEFAULT_GALLERY_BATCH,
@@ -65,6 +65,7 @@ import {
   type AutoColumnKey,
   type AutoColumnSettings,
 } from './nav'
+import { eventGuide } from './event-guide'
 import { hubSpotForms } from './hubspot'
 import { runEventBlock } from './run-event'
 import { socialUrls } from './social'
@@ -393,7 +394,11 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
       notifyAttendees: e.notifyAttendees !== false,
       featured: Boolean(e.featured),
       featuredOrder: typeof e.featuredOrder === 'number' ? e.featuredOrder : null,
-      guidePdf: mediaRef(e.guidePdf),
+      guide: eventGuide({
+        fileUrl: mediaRef(e.eventGuide?.file)?.url,
+        url: e.eventGuide?.url,
+        buttonLabel: e.eventGuide?.buttonLabel,
+      }),
       showOn: showOnFor(EVENT_SECTIONS, e.showOn, country),
       seo: seo(e),
       updatedAt: e.updatedAt,
@@ -504,8 +509,6 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     fallbackOutsideDates: Boolean(hb?.fallbackOutsideDates),
   }
 
-  const steps = (site.planningGuide?.beforeYouGo ?? []).flatMap((i) => text(i.text) ?? [])
-
   return {
     locale,
     segments,
@@ -553,14 +556,6 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
           footerHeading: site.footerHeading ?? '',
           footerSubheading: site.footerSubheading ?? '',
           footerDisclaimer: site.footerDisclaimer ?? '',
-          // Cleared wording is left out of the guide; defaults apply only before it's saved.
-          planningGuide: site.planningGuide
-            ? {
-                kicker: str(site.planningGuide.kicker),
-                beforeYouGo: steps,
-                partnerNote: str(site.planningGuide.partnerNote),
-              }
-            : PLANNING_GUIDE_COPY,
           galleryAspectRatio: site.galleryAspectRatio ?? DEFAULT_GALLERY_RATIO,
           galleryInitialCount: site.galleryInitialCount ?? DEFAULT_GALLERY_INITIAL,
           galleryBatchSize: site.galleryBatchSize ?? DEFAULT_GALLERY_BATCH,

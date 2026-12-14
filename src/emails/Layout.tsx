@@ -35,6 +35,8 @@ export interface EmailEvent {
   websiteUrl: string | null
   /** null while the dates are to be announced (no calendar file yet). */
   icsUrl: string | null
+  /** The event page has a guide (Events → Event guide). */
+  hasGuide: boolean
 }
 
 /** Per-recipient context: text and links follow the recipient's site (US or Canada). */

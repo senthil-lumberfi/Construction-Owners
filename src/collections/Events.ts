@@ -17,6 +17,7 @@ import { prepareEventDelete } from './eventDeleteHooks'
 import { duplicateAsCanada } from './eventDuplicateCanada'
 import { availability, localize, showOnGroup, showOnSection } from './localize'
 import { captureBeforePublish, notifyOnChange } from './eventUpdateHooks'
+import { DEFAULT_GUIDE_LABEL, validateGuideUrl } from '@/lib/event-guide'
 import { validateVideoUrl } from '@/lib/video'
 
 const isPartner: Condition = (data) => data?.partnerType === 'partner'
@@ -165,11 +166,38 @@ export const Events: CollectionConfig = {
             localize({ name: 'about', type: 'textarea' }),
             { name: 'image', type: 'upload', relationTo: 'media' },
             {
-              // Replaces the auto-generated planning guide PDF when set.
-              name: 'guidePdf',
-              type: 'upload',
-              relationTo: 'media',
-              filterOptions: { mimeType: { equals: 'application/pdf' } },
+              // The event page's guide button (src/lib/event-guide.ts): the file wins
+              // over the link; neither hides the button. Per country (Canada inherits).
+              name: 'eventGuide',
+              label: 'Event guide',
+              type: 'group',
+              fields: [
+                localize({
+                  name: 'file',
+                  label: 'Guide file',
+                  type: 'upload',
+                  relationTo: 'media',
+                  filterOptions: { mimeType: { equals: 'application/pdf' } },
+                }),
+                {
+                  type: 'row',
+                  fields: [
+                    localize({
+                      name: 'url',
+                      label: 'Guide link',
+                      type: 'text',
+                      validate: validateGuideUrl,
+                      admin: { width: '60%' },
+                    }),
+                    localize({
+                      name: 'buttonLabel',
+                      label: 'Button label',
+                      type: 'text',
+                      admin: { width: '40%', placeholder: DEFAULT_GUIDE_LABEL },
+                    }),
+                  ],
+                },
+              ],
             },
           ],
         },

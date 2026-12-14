@@ -224,18 +224,7 @@ async function main() {
   }
   const site = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
   if (overwrite || !site.siteName) {
-    const { planningGuide, ...rest } = SITE_SETTINGS
-    await payload.updateGlobal({
-      slug: 'site-settings',
-      context,
-      data: {
-        ...rest,
-        planningGuide: {
-          ...planningGuide,
-          beforeYouGo: planningGuide.beforeYouGo.map((text) => ({ text })),
-        },
-      },
-    })
+    await payload.updateGlobal({ slug: 'site-settings', context, data: SITE_SETTINGS })
   }
   // Footer columns (the header links and headings come with the migration): the design's
   // states, then the featured cities, as many as the footer showed.

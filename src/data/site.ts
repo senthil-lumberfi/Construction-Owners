@@ -10,7 +10,7 @@ import {
   DEFAULT_GALLERY_RATIO,
 } from '@/lib/gallery-layout'
 
-import { HOME_META_DESCRIPTION, PLANNING_GUIDE_COPY } from './copy'
+import { HOME_META_DESCRIPTION } from './copy'
 
 /** The "Show on" switches come from the database (all on until saved). */
 export const SITE_SETTINGS: Omit<SiteSettings, 'showOn'> = {
@@ -27,7 +27,6 @@ export const SITE_SETTINGS: Omit<SiteSettings, 'showOn'> = {
   footerSubheading: 'Guides to the 2027 construction event calendar by trade, place and audience.',
   footerDisclaimer:
     'Listings come from organizer sites and industry calendars. Events marked “Dates to confirm” come from third-party listings, so check with the organizer before booking travel. When you mark yourself as going or download a guide, we keep your name, company and role to send event updates and show attendance by role. Names are never shown publicly.',
-  planningGuide: PLANNING_GUIDE_COPY,
   galleryAspectRatio: DEFAULT_GALLERY_RATIO,
   galleryInitialCount: DEFAULT_GALLERY_INITIAL,
   galleryBatchSize: DEFAULT_GALLERY_BATCH,

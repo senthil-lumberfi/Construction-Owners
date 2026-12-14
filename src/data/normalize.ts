@@ -155,7 +155,7 @@ function mapEvent(
     notifyAttendees: true,
     featured: FEATURED_EVENTS.includes(e.id),
     featuredOrder: null,
-    guidePdf: null,
+    guide: null,
     seo: null,
     showOn: allShown(EVENT_SECTIONS),
     updatedAt: SEED_UPDATED_AT,

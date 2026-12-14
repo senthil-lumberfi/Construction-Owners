@@ -38,6 +38,7 @@ import type { City, EmailLog, Event as EventDoc, Region, Visitor } from '@/paylo
 import { isAvailableIn } from './availability'
 import { getPayloadClient } from './cms'
 import { range } from './dates'
+import { eventGuide } from './event-guide'
 import { DEFAULT_LOCALE, countryOf, isLocale, langOf, otherLocale, type Locale } from './locales'
 import { routesFor } from './routes'
 import { siteUrl } from './site-url'
@@ -145,9 +146,18 @@ export async function emailEventFromDoc(
     cancelled: doc.status === 'cancelled',
     eventUrl: `${site}${routesFor(linkLocale).event(slug)}`,
     websiteUrl: doc.websiteUrl?.trim() || null,
+    hasGuide: hasEventGuide(doc),
     // No calendar file until the dates are announced.
     icsUrl: start && end ? `${site}/api/events/${encodeURIComponent(slug)}/ics${icsQuery}` : null,
   }
+}
+
+/** Does the event page show a guide button (Events → Event guide, file or link)? */
+function hasEventGuide(doc: EventDoc): boolean {
+  const file = doc.eventGuide?.file
+  // The file may be an id (depth 0) or the media document (depth 1).
+  const fileUrl = file == null ? null : typeof file === 'object' ? file.url : String(file)
+  return eventGuide({ fileUrl, url: doc.eventGuide?.url }) !== null
 }
 
 async function loadEvent(eventId: number, locale: Locale): Promise<EventDoc | null> {

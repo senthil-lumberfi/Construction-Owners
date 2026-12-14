@@ -13,7 +13,7 @@ The design reference is the client's HTML, `design/reference-ui.html`. Pages use
 3. **Posters**: a little more space between the month and the day numbers, and no underline under poster links.
 4. **Removing an event asks first.** In the design, clicking "✓ Going" removes the event straight away. Here it opens a "Remove … from My events?" dialog that asks for a reason. After removing, a toast offers Undo for a few seconds. The reasons show in Insights and the CSV export.
 5. **Calendar**: an event that is both a media partner and on your list shows both marks (the orange double ring and the going colour). In the design, the going outline hides the ring.
-6. **Cancelled events** get a "Cancelled" chip, and a notice in the planning guide. The design has no cancelled status.
+6. **Cancelled events** get a "Cancelled" chip. The design has no cancelled status.
 7. **Email alerts**: after subscribing, the box offers a "Turn off alerts" link.
 8. **Profile dialog**: the error message names the first missing or invalid field (for example "Add your name."), not one combined message.
 9. **Empty segments are hidden** on the homepage and in the footer, so a new segment only appears once it has a published event.
@@ -29,7 +29,7 @@ These follow the design by default and can be changed by editors:
 14. **Featured events** on the homepage come from the "Featured on homepage" switch on each event (with an optional order), not from the media partner setting. One featured event fills the width; two or more show as a grid. A media partner shows the hub tiles; any other event shows its description and a "View event" button.
 15. **Homepage wording**: hero title, lede and search placeholder; the Featured section's kicker, title and both subtitles; and every section title and subtitle (Home settings).
 16. **Header and footer links** (Site settings → Navigation & footer, per country): the header links (pages on the site or any URL, in any order), the four automatic footer columns (show or hide each, heading, most items, order, items hidden or always shown first; new guides, segments, states and cities appear on their own), custom footer columns, social links, a copyright line and bottom links (Privacy, Terms…). It starts with the design's header and footer. **City tips** (only Las Vegas has one), **numbered guides** (the "Numbered list" switch on a guide) and the **sponsored ad** (Marketing → Banners; on the homepage, Home settings → Homepage banner).
-17. **Planning guide** downloads as a PDF built on the server. The design saves an HTML file. Its kicker, "Before you go" list and partner note are in SEO defaults → Planning guide. An event can also have its own uploaded PDF, which is used instead.
+17. **Event guide**: the design builds a planning guide for every event. Here the button shows only when the event has its own guide (Events → Event guide: an uploaded PDF or a link). Visitors give their name, company and role first, then it opens in a new tab.
 
 ## Features the design doesn't have
 
