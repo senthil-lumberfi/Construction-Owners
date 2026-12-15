@@ -889,9 +889,13 @@ export interface Banner {
    */
   brand?: ('wordmark' | 'logo') | null;
   /**
-   * Text ads with “Logo image”. Required then. Shows on: the left of the card, about 36px tall and at most 160px wide, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 320px wide. Its alt text is the logo text if typed, else the sponsor’s name.
+   * Text ads with “Logo image”. Required then. Shows on: the left of the card, at the size chosen under “Logo size”, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 560px wide. Its alt text is the logo text if typed, else the sponsor’s name.
    */
   logo?: (number | null) | Media;
+  /**
+   * Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px). Wide logos reach the width limit first.
+   */
+  logoSize?: ('small' | 'medium' | 'large') | null;
   /**
    * Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.
    */
@@ -1811,6 +1815,7 @@ export interface BannersSelect<T extends boolean = true> {
   alt?: T;
   brand?: T;
   logo?: T;
+  logoSize?: T;
   wordmark?: T;
   headline?: T;
   body?: T;
@@ -2100,9 +2105,13 @@ export interface HomeSetting {
      */
     brand?: ('wordmark' | 'logo') | null;
     /**
-     * Text ads with “Logo image”. Required then. Shows on: the left of the card, about 36px tall and at most 160px wide, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 320px wide. Its alt text is the logo text if typed, else the sponsor’s name.
+     * Text ads with “Logo image”. Required then. Shows on: the left of the card, at the size chosen under “Logo size”, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 560px wide. Its alt text is the logo text if typed, else the sponsor’s name.
      */
     logo?: (number | null) | Media;
+    /**
+     * Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px). Wide logos reach the width limit first.
+     */
+    logoSize?: ('small' | 'medium' | 'large') | null;
     /**
      * Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.
      */
@@ -2875,6 +2884,7 @@ export interface HomeSettingsSelect<T extends boolean = true> {
         alt?: T;
         brand?: T;
         logo?: T;
+        logoSize?: T;
         wordmark?: T;
         headline?: T;
         body?: T;

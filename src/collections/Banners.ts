@@ -203,6 +203,17 @@ export function bannerFields(opts: {
       validate: logoForText,
       admin: { condition: both((d, s) => isText(d, s) && isLogo(d, s)) },
     }),
+    own({
+      name: 'logoSize',
+      type: 'radio',
+      defaultValue: 'medium',
+      options: [
+        { label: 'Small', value: 'small' },
+        { label: 'Medium', value: 'medium' },
+        { label: 'Large', value: 'large' },
+      ],
+      admin: { condition: both((d, s) => isText(d, s) && isLogo(d, s)), layout: 'horizontal' },
+    }),
     {
       type: 'row',
       admin: { condition: both(isText) },

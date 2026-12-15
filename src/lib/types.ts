@@ -279,11 +279,14 @@ export interface TextBanner extends BannerBase {
   kind: 'text'
   wordmark: string
   /** Shown instead of the logo text when the ad uses a logo image. */
-  logo: { image: BannerImage; alt: string } | null
+  logo: { image: BannerImage; alt: string; size: LogoSize } | null
   headline: string
   body: string
   buttonLabel: string
 }
+
+/** A text ad's logo image size (Small 40px, Medium 56px, Large 72px tall at most). */
+export type LogoSize = 'small' | 'medium' | 'large'
 
 export type Banner = ImageBanner | TextBanner
 

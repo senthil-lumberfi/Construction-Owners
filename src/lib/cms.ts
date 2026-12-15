@@ -455,6 +455,7 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     | 'alt'
     | 'brand'
     | 'logo'
+    | 'logoSize'
     | 'wordmark'
     | 'headline'
     | 'body'
@@ -498,7 +499,9 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
         ''
       const extra = {
         wordmark: logoImage ? '' : str(b.wordmark),
-        logo: logoImage ? { image: logoImage, alt: logoAlt } : null,
+        logo: logoImage
+          ? { image: logoImage, alt: logoAlt, size: b.logoSize ?? ('medium' as const) }
+          : null,
         body: str(b.body),
         buttonLabel: str(b.buttonLabel),
       }

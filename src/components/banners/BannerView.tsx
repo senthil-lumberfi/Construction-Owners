@@ -36,7 +36,7 @@ export function BannerView({
         {b.logo ? (
           // eslint-disable-next-line @next/next/no-img-element -- editor upload, any shape
           <img
-            className="lg"
+            className={cn('lg', b.logo.size)}
             src={b.logo.image.url}
             alt={b.logo.alt}
             width={b.logo.image.width ?? undefined}
