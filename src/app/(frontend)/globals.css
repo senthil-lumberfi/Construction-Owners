@@ -264,17 +264,18 @@
   @media (max-width:760px){.ad-spot.no-phone{display:none}}
 
   /* states, months */
-  .st-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  /* States and provinces: up to 5 cards a row, fewer when the longest name word shown
+     (--st-word, in em, set by the page) wouldn't fit whole: names wrap only at spaces.
+     A card is that word plus its fixed parts (padding, badge, count, gaps). */
+  .st-grid{--st-word:7.3;--st-fixed:100px;--st-font:16px;display:grid;gap:10px;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,max(calc(var(--st-word) * var(--st-font) + var(--st-fixed)),calc((100% - 40px) / 5))),1fr))}
   .st{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border:1px solid var(--line);background:var(--card);border-radius:10px;text-decoration:none;font-weight:700}
   .st:hover{border-color:var(--muted)}
   /* Code and count stay on one line; the name wraps between words (a word breaks only if it can't fit). */
   .st .ab{font-size:12px;background:var(--chip);border-radius:5px;padding:3px 6px;font-weight:800;white-space:nowrap;flex-shrink:0}
-  .st .nm{min-width:0;overflow-wrap:break-word;hyphens:auto}
+  .st .nm{overflow-wrap:normal;word-break:normal;hyphens:none}
   .st .n{margin-left:auto;color:var(--muted);font-weight:500;font-size:14px;white-space:nowrap;flex-shrink:0}
-  @media (max-width:980px){.st-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media (max-width:560px){.st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.st{gap:8px;padding:10px;font-size:14px}}
-  /* The smallest phones: one column, so names like "Pennsylvania" stay whole. */
-  @media (max-width:380px){.st-grid{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:560px){.st-grid{--st-fixed:76px;--st-font:13px}.st{gap:6px;padding:8px;font-size:13px}.st .ab{font-size:11px;padding:2px 5px}.st .n{font-size:13px}}
   .months{display:flex;flex-wrap:wrap;gap:8px}
   .months a{padding:9px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;text-decoration:none;font-weight:800}
   .months a span{color:var(--muted);font-weight:500;margin-left:4px}

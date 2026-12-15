@@ -9,6 +9,7 @@ import { Poster } from '@/components/Poster'
 import { shortRange, whenText } from '@/lib/dates'
 import { isPartner, place } from '@/lib/format'
 import { useLang, useRoutes } from '@/lib/use-routes'
+import { longestWordEm } from '@/lib/word-width'
 import type { Event, Guide, MonthCount, Region, Segment, WithCount } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { hasContent, joinParts } from '@/lib/hasContent'
@@ -153,7 +154,15 @@ export function StatesSection({
   if (!regions.length) return null
   return (
     <Section title={title} sub={sub}>
-      <div className="st-grid">
+      {/* The longest word shown sets the narrowest card, so names never break in a word. */}
+      <div
+        className="st-grid"
+        style={
+          {
+            '--st-word': longestWordEm(regions.map(({ item }) => item.name)).toFixed(2),
+          } as CSSProperties
+        }
+      >
         {regions.map(({ item: r, count }) => (
           <Link key={r.id} className="st" href={routes.region(r.slug)}>
             <span className="ab">{r.code}</span>
