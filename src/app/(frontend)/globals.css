@@ -228,6 +228,7 @@
   .ad .lg{display:block;flex:none;width:auto;height:auto;max-height:56px;max-width:min(220px,100%);object-fit:contain;position:relative;z-index:1}
   .ad .lg.small{max-height:40px;max-width:min(160px,100%)}
   .ad .lg.large{max-height:72px;max-width:min(280px,100%)}
+  .ad .lg.original{max-height:none;max-width:100%}
   .ad b{display:block;font-size:19px}
   .ad p{margin:4px 0 0;color:var(--muted);max-width:560px}
   .ad .btn{background:var(--ad-btn);color:#13233A;margin-left:auto;position:relative;z-index:1;flex:none}

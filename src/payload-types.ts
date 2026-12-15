@@ -893,9 +893,9 @@ export interface Banner {
    */
   logo?: (number | null) | Media;
   /**
-   * Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px). Wide logos reach the width limit first.
+   * Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px); wide logos reach the width limit first. Image size: the image’s own size in pixels (a 300 × 80 image shows 300 × 80), narrowed only to fit the card. Upload it at the size it should show; it looks less sharp on high-resolution screens than the other sizes.
    */
-  logoSize?: ('small' | 'medium' | 'large') | null;
+  logoSize?: ('small' | 'medium' | 'large' | 'original') | null;
   /**
    * Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.
    */
@@ -2109,9 +2109,9 @@ export interface HomeSetting {
      */
     logo?: (number | null) | Media;
     /**
-     * Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px). Wide logos reach the width limit first.
+     * Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px); wide logos reach the width limit first. Image size: the image’s own size in pixels (a 300 × 80 image shows 300 × 80), narrowed only to fit the card. Upload it at the size it should show; it looks less sharp on high-resolution screens than the other sizes.
      */
-    logoSize?: ('small' | 'medium' | 'large') | null;
+    logoSize?: ('small' | 'medium' | 'large' | 'original') | null;
     /**
      * Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.
      */

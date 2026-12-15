@@ -285,8 +285,11 @@ export interface TextBanner extends BannerBase {
   buttonLabel: string
 }
 
-/** A text ad's logo image size (Small 40px, Medium 56px, Large 72px tall at most). */
-export type LogoSize = 'small' | 'medium' | 'large'
+/**
+ * A text ad's logo image size: Small 40px, Medium 56px, Large 72px tall at most, or
+ * Image size (the upload's own pixel size, narrowed only to fit the card).
+ */
+export type LogoSize = 'small' | 'medium' | 'large' | 'original'
 
 export type Banner = ImageBanner | TextBanner
 

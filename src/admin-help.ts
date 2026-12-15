@@ -803,7 +803,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       logoSize: {
         label: 'Logo size',
         description:
-          'Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px). Wide logos reach the width limit first.',
+          'Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px); wide logos reach the width limit first. Image size: the image’s own size in pixels (a 300 × 80 image shows 300 × 80), narrowed only to fit the card. Upload it at the size it should show; it looks less sharp on high-resolution screens than the other sizes.',
       },
       wordmark: {
         label: 'Logo text',
@@ -1327,7 +1327,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       'homepageBanner.logoSize': {
         label: 'Logo size',
         description:
-          'Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px). Wide logos reach the width limit first.',
+          'Text ads with “Logo image”. How big the logo shows, at most: Small 40px tall (160px wide), Medium 56px (220px), Large 72px (280px); wide logos reach the width limit first. Image size: the image’s own size in pixels (a 300 × 80 image shows 300 × 80), narrowed only to fit the card. Upload it at the size it should show; it looks less sharp on high-resolution screens than the other sizes.',
       },
       'homepageBanner.wordmark': {
         label: 'Logo text',

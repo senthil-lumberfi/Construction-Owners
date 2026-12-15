@@ -211,6 +211,7 @@ export function bannerFields(opts: {
         { label: 'Small', value: 'small' },
         { label: 'Medium', value: 'medium' },
         { label: 'Large', value: 'large' },
+        { label: 'Image size', value: 'original' },
       ],
       admin: { condition: both((d, s) => isText(d, s) && isLogo(d, s)), layout: 'horizontal' },
     }),
