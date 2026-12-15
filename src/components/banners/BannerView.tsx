@@ -33,7 +33,19 @@ export function BannerView({
     return (
       <aside className={cn('ad', 'ad-pick', side && 'side')} aria-label={aria}>
         {label}
-        {b.wordmark ? <span className="lw">{b.wordmark}</span> : null}
+        {b.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- editor upload, any shape
+          <img
+            className="lg"
+            src={b.logo.image.url}
+            alt={b.logo.alt}
+            width={b.logo.image.width ?? undefined}
+            height={b.logo.image.height ?? undefined}
+            decoding="async"
+          />
+        ) : b.wordmark ? (
+          <span className="lw">{b.wordmark}</span>
+        ) : null}
         <div>
           <b>{b.headline}</b>
           {b.body ? <p>{b.body}</p> : null}

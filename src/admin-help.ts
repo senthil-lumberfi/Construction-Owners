@@ -790,10 +790,20 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
           'Optional. Describes the image for screen readers and search engines. If empty, the site uses the event or page name. For a banner: what it says, e.g. “Lumber: payroll built for construction”; if empty, the image’s own alt text or the sponsor’s name is used.',
         placeholder: 'Lumber: payroll built for construction',
       },
+      brand: {
+        label: 'Brand',
+        description:
+          'Text ads. What shows on the left of the card: the logo text below, or a logo image.',
+      },
+      logo: {
+        label: 'Logo image',
+        description:
+          'Text ads with “Logo image”. Required then. Shows on: the left of the card, about 36px tall and at most 160px wide, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 320px wide. Its alt text is the logo text if typed, else the sponsor’s name.',
+      },
       wordmark: {
         label: 'Logo text',
         description:
-          'Text ads. Short brand text shown in place of a logo, on the left of the card (up to 14 characters). Leave empty to hide.',
+          'Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.',
         placeholder: 'Lumber',
       },
       headline: {
@@ -1299,10 +1309,20 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
           'Optional. Describes the image for screen readers and search engines. If empty, the site uses the event or page name. For a banner: what it says, e.g. “Lumber: payroll built for construction”; if empty, the image’s own alt text or the sponsor’s name is used.',
         placeholder: 'Lumber: payroll built for construction',
       },
+      'homepageBanner.brand': {
+        label: 'Brand',
+        description:
+          'Text ads. What shows on the left of the card: the logo text below, or a logo image.',
+      },
+      'homepageBanner.logo': {
+        label: 'Logo image',
+        description:
+          'Text ads with “Logo image”. Required then. Shows on: the left of the card, about 36px tall and at most 160px wide, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 320px wide. Its alt text is the logo text if typed, else the sponsor’s name.',
+      },
       'homepageBanner.wordmark': {
         label: 'Logo text',
         description:
-          'Text ads. Short brand text shown in place of a logo, on the left of the card (up to 14 characters). Leave empty to hide.',
+          'Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.',
         placeholder: 'Lumber',
       },
       'homepageBanner.headline': {

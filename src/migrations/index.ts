@@ -32,6 +32,7 @@ import * as migration_20261214_051326_form_pages from './20261214_051326_form_pa
 import * as migration_20261214_053838_hubspot_forms from './20261214_053838_hubspot_forms'
 import * as migration_20261214_063451_event_guide from './20261214_063451_event_guide'
 import * as migration_20261214_084550_footer_text_to_navigation from './20261214_084550_footer_text_to_navigation'
+import * as migration_20261215_103619_text_ad_logo from './20261215_103619_text_ad_logo'
 
 export const migrations = [
   {
@@ -203,5 +204,10 @@ export const migrations = [
     up: migration_20261214_084550_footer_text_to_navigation.up,
     down: migration_20261214_084550_footer_text_to_navigation.down,
     name: '20261214_084550_footer_text_to_navigation',
+  },
+  {
+    up: migration_20261215_103619_text_ad_logo.up,
+    down: migration_20261215_103619_text_ad_logo.down,
+    name: '20261215_103619_text_ad_logo',
   },
 ]

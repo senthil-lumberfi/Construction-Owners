@@ -20,6 +20,7 @@ function text(id: string, weight = 1): Banner {
     id,
     kind: 'text',
     wordmark: 'W',
+    logo: null,
     headline: id,
     body: '',
     buttonLabel: '',

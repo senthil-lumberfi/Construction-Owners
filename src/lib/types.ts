@@ -274,10 +274,12 @@ export interface BannerImage {
   height: number | null
 }
 
-/** The design's text ad: logo text, headline, body and a button. */
+/** The design's text ad: logo text or a logo image, headline, body and a button. */
 export interface TextBanner extends BannerBase {
   kind: 'text'
   wordmark: string
+  /** Shown instead of the logo text when the ad uses a logo image. */
+  logo: { image: BannerImage; alt: string } | null
   headline: string
   body: string
   buttonLabel: string

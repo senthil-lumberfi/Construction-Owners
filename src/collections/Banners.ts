@@ -18,11 +18,14 @@ import { hasContent } from '@/lib/hasContent'
 import { GROUP, anyone, revalidateAfterChange, revalidateAfterDelete, staffOnly } from './shared'
 import { availability, localize } from './localize'
 
-type Sib = { kind?: 'image' | 'text' } & Record<string, unknown>
+type Sib = { kind?: 'image' | 'text'; brand?: 'wordmark' | 'logo' | null } & Record<string, unknown>
 /** Admin condition: (document data, sibling data). */
 type When = (data: unknown, sib: Sib) => boolean
 const isImage: When = (_, sib) => (sib?.kind ?? 'image') === 'image'
 const isText: When = (_, sib) => sib?.kind === 'text'
+// A text ad's brand: the logo text (default, also when empty) or an uploaded logo.
+const isLogo: When = (_, sib) => sib?.brand === 'logo'
+const isWordmark: When = (_, sib) => sib?.brand !== 'logo'
 
 export const LINK_URL_ERROR =
   'Use a full address starting with https://, or a site path like /events.'
@@ -96,6 +99,13 @@ export function bannerFields(opts: {
 
   const requiredForImage: UploadFieldSingleValidation = (value, { siblingData }) =>
     skip(siblingData) || kindOf(siblingData) === 'text' || value ? true : opts.requiredMessage
+  const logoForText: UploadFieldSingleValidation = (value, { siblingData }) =>
+    skip(siblingData) ||
+    kindOf(siblingData) !== 'text' ||
+    (siblingData as Sib)?.brand !== 'logo' ||
+    value
+      ? true
+      : 'Upload the logo, or choose Logo text.'
   const headlineForText: TextFieldSingleValidation = (value, { siblingData }) =>
     skip(siblingData) || kindOf(siblingData) !== 'text' || hasContent(value)
       ? true
@@ -173,7 +183,26 @@ export function bannerFields(opts: {
     },
     // Optional: without it the site uses the image's own alt text, else the sponsor's name.
     text({ name: 'alt', type: 'text', admin: { condition: both(isImage) } }),
-    // Text ad (the design's cream card)
+    // Text ad (the design's cream card). The brand on its left: logo text or a logo.
+    own({
+      name: 'brand',
+      type: 'radio',
+      defaultValue: 'wordmark',
+      options: [
+        { label: 'Logo text', value: 'wordmark' },
+        { label: 'Logo image', value: 'logo' },
+      ],
+      admin: { condition: both(isText), layout: 'horizontal' },
+    }),
+    // Shared by both countries in Banners, like the images; per country on the homepage.
+    own({
+      name: 'logo',
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { mimeType: { contains: 'image' } },
+      validate: logoForText,
+      admin: { condition: both((d, s) => isText(d, s) && isLogo(d, s)) },
+    }),
     {
       type: 'row',
       admin: { condition: both(isText) },
@@ -182,7 +211,7 @@ export function bannerFields(opts: {
           name: 'wordmark',
           type: 'text',
           maxLength: 14,
-          admin: { condition: both(isText), width: '35%' },
+          admin: { condition: both((d, s) => isText(d, s) && isWordmark(d, s)), width: '35%' },
         }),
         text({
           name: 'headline',

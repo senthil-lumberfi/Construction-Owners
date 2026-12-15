@@ -453,6 +453,8 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
   type BannerFields = Pick<
     BannerDoc,
     | 'alt'
+    | 'brand'
+    | 'logo'
     | 'wordmark'
     | 'headline'
     | 'body'
@@ -486,8 +488,17 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     if (b.kind === 'text') {
       const headline = text(b.headline)
       if (!headline) return null
+      // Logo image: alt text from the logo text if typed, else the sponsor's name, else
+      // the image's own alt text.
+      const logoImage = b.brand === 'logo' ? bannerImage(b.logo) : null
+      const logoAlt =
+        text(b.wordmark) ??
+        sponsorById.get(relId(b.sponsor) ?? '') ??
+        text(mediaById.get(relId(b.logo) ?? '')?.alt) ??
+        ''
       const extra = {
-        wordmark: str(b.wordmark),
+        wordmark: logoImage ? '' : str(b.wordmark),
+        logo: logoImage ? { image: logoImage, alt: logoAlt } : null,
         body: str(b.body),
         buttonLabel: str(b.buttonLabel),
       }

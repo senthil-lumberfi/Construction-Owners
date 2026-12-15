@@ -885,7 +885,15 @@ export interface Banner {
    */
   alt?: string | null;
   /**
-   * Text ads. Short brand text shown in place of a logo, on the left of the card (up to 14 characters). Leave empty to hide.
+   * Text ads. What shows on the left of the card: the logo text below, or a logo image.
+   */
+  brand?: ('wordmark' | 'logo') | null;
+  /**
+   * Text ads with “Logo image”. Required then. Shows on: the left of the card, about 36px tall and at most 160px wide, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 320px wide. Its alt text is the logo text if typed, else the sponsor’s name.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.
    */
   wordmark?: string | null;
   /**
@@ -1801,6 +1809,8 @@ export interface BannersSelect<T extends boolean = true> {
   wideImage?: T;
   sidebarImage?: T;
   alt?: T;
+  brand?: T;
+  logo?: T;
   wordmark?: T;
   headline?: T;
   body?: T;
@@ -2086,7 +2096,15 @@ export interface HomeSetting {
      */
     alt?: string | null;
     /**
-     * Text ads. Short brand text shown in place of a logo, on the left of the card (up to 14 characters). Leave empty to hide.
+     * Text ads. What shows on the left of the card: the logo text below, or a logo image.
+     */
+    brand?: ('wordmark' | 'logo') | null;
+    /**
+     * Text ads with “Logo image”. Required then. Shows on: the left of the card, about 36px tall and at most 160px wide, never stretched or cropped. Use an SVG, or a PNG with a transparent background at least 320px wide. Its alt text is the logo text if typed, else the sponsor’s name.
+     */
+    logo?: (number | null) | Media;
+    /**
+     * Text ads with “Logo text”. Short brand text on the left of the card (up to 14 characters). Leave empty to hide. With a logo image, it is the image’s alt text.
      */
     wordmark?: string | null;
     /**
@@ -2855,6 +2873,8 @@ export interface HomeSettingsSelect<T extends boolean = true> {
         desktopImage?: T;
         mobileImage?: T;
         alt?: T;
+        brand?: T;
+        logo?: T;
         wordmark?: T;
         headline?: T;
         body?: T;
