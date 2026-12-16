@@ -50,8 +50,8 @@ export interface EmailLinks {
   /** The recipient's site home page ("https://…" or "https://…/ca"). */
   homeUrl: string
   unsubscribeUrl: string
-  /** The privacy policy page on the recipient's site; null while it isn't published there. */
-  privacyUrl?: string | null
+  /** The privacy policy page on the recipient's site. */
+  privacyUrl: string
   /** Attendees only. */
   myEventsUrl?: string | null
   /** Company postal address, one entry per line (Site settings). */
@@ -207,14 +207,10 @@ export function EmailLayout({
               <Link href={links.unsubscribeUrl} style={{ color: BRAND.muted }}>
                 {t('layout.unsubscribe')}
               </Link>
-              {links.privacyUrl ? (
-                <>
-                  {' · '}
-                  <Link href={links.privacyUrl} style={{ color: BRAND.muted }}>
-                    {t('layout.privacy')}
-                  </Link>
-                </>
-              ) : null}
+              {' · '}
+              <Link href={links.privacyUrl} style={{ color: BRAND.muted }}>
+                {t('layout.privacy')}
+              </Link>
               {' · '}
               {t('layout.brand')} ·{' '}
               <Link href={links.homeUrl} style={{ color: BRAND.muted }}>

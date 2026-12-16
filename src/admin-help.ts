@@ -576,38 +576,6 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
     },
   },
 
-  'site-pages': {
-    description:
-      'Pages of text with their own address, such as the privacy policy at /privacy-policy (and /ca/privacy-policy on the Canada site). ' +
-      DRAFT_NOTE +
-      ' A page shows on the site only once it’s published.',
-    tabs: {
-      0: { label: 'Content', description: 'The page’s title and text.' },
-      1: SEO_TAB,
-    },
-    fields: {
-      ...availableIn,
-      title: {
-        label: 'Page title',
-        description:
-          'Required. Shows on: the page heading, the browser tab, and the footer link of the privacy policy. Also the automatic SEO title.',
-        placeholder: 'Privacy policy',
-      },
-      body: {
-        label: 'Page text',
-        description:
-          'Headings, paragraphs, lists, quotes and links. Paste from a web page or a document and the formatting comes along; check the headings and links after pasting. In Canada it shows the US text until you change it there.',
-      },
-      slug: {
-        ...slug('/', 'page title', 'privacy-policy'),
-        description:
-          'The page address: /<slug>, and /ca/<slug> on the Canada site. On a new page it fills in from the title as you type. Keep “privacy-policy” for the privacy policy: the footer, the forms and the emails link to the published page with that slug. Words other parts of the site already use (events, calendar…) can’t be used. In Canada it follows the US slug (“Inherited from US”) until you edit it there.',
-      },
-      meta: seoGroup('{Page title}', 'the default meta description from “SEO defaults”'),
-      ...seoExtras,
-    },
-  },
-
   segments: {
     description:
       'Trade segments such as “Electrical & energy”. Each one has a page at /segments/<slug> and sets the colour and icon of its events. Changes go live when you save.',
@@ -1655,12 +1623,12 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       2: {
         label: 'Footer bottom',
         description:
-          'The small print next to the logo, social links under the logo, then a copyright line and small links (Privacy, Terms…) at the very bottom. Each is hidden while empty. The privacy policy (Content → Pages, slug “privacy-policy”) is added to the bottom links by itself once it’s published.',
+          'The small print next to the logo, social links under the logo, then a copyright line and small links (Privacy, Terms…) at the very bottom. Each is hidden while empty. A “Privacy policy” link to the site’s privacy policy page is always added at the end of the bottom links.',
       },
       3: {
         label: 'Privacy',
         description:
-          'The line under the “I’m going”, event guide and “Get updates” forms. The privacy policy page itself is in Content → Pages.',
+          'The line under the “I’m going”, event guide and “Get updates” forms. The privacy policy page itself (/privacy-policy, /ca/privacy-policy) is fixed text from constructionowners.com and isn’t edited here.',
       },
     },
     fields: {
@@ -1820,7 +1788,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       formPrivacyNote: {
         label: 'Form privacy note',
         description:
-          'Shows on: one small line under the “I’m going”, event guide and “Get updates” forms. The words in [square brackets] link to the privacy policy (Content → Pages, slug “privacy-policy”) while it’s published on this site; until then they show as plain text. Leave empty to hide the line.',
+          'Shows on: one small line under the “I’m going”, event guide and “Get updates” forms. The words in [square brackets] link to this site’s privacy policy page (/privacy-policy, or /ca/privacy-policy on the Canada site). Leave empty to hide the line.',
         placeholder: 'We use your details to send event updates. See our [Privacy policy].',
       },
     },

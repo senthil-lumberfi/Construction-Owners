@@ -26,7 +26,6 @@ import type {
   Region as RegionDoc,
   Navigation,
   Segment as SegmentDoc,
-  SitePage as SitePageDoc,
 } from '@/payload-types'
 import type { NormalizedData } from '@/data/normalize'
 import { HOME_COPY } from '@/data/copy'
@@ -40,8 +39,8 @@ import { isAvailableIn, showsOn } from './availability'
 import { clampWeight } from './banners'
 import { compareByDate } from './dates'
 import { EMPTY_GUIDE_FILTER, resolveGuideItems } from './guides'
-import { hasContent, hasRichText, text } from './hasContent'
-import { DEFAULT_LOCALE, countryOf, type Country, type Locale } from './locales'
+import { hasContent, text } from './hasContent'
+import { countryOf, type Country, type Locale } from './locales'
 import { EVENT_SECTIONS, HOME_SECTIONS, SITE_SECTIONS } from './sections'
 import type {
   Banner,
@@ -56,7 +55,6 @@ import type {
   Segment,
   SeoFields,
   NavSettings,
-  SitePage,
   SiteSettings,
 } from './types'
 import {
@@ -129,8 +127,6 @@ export interface Snapshot extends NormalizedData {
   locale: Locale
   site: SiteSettings
   pages: PageSeo[]
-  /** Published content pages (Content → Pages) on this site. */
-  sitePages: SitePage[]
   /** Active banners that have something to show (dates are checked when used). */
   banners: Banner[]
   /** Header and footer links ("Navigation & footer"). */
@@ -195,7 +191,6 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     guideDocs,
     bannerDocs,
     pageDocs,
-    sitePageDocs,
     home,
     site,
     navDoc,
@@ -215,12 +210,6 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     payload.find({ collection: 'guides', ...all, sort: 'sortOrder' }),
     payload.find({ collection: 'banners', ...all, where: { active: { equals: true } } }),
     payload.find({ collection: 'pages', ...all }),
-    payload.find({
-      collection: 'site-pages',
-      ...all,
-      draft: false,
-      where: { _status: { equals: 'published' } },
-    }),
     payload.findGlobal({ slug: 'home-settings', depth: 0, overrideAccess: false, locale }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: false, locale }),
     payload.findGlobal({ slug: 'navigation', depth: 0, overrideAccess: false, locale }),
@@ -591,48 +580,6 @@ export const loadSnapshot = cache(async (locale: Locale): Promise<Snapshot> => {
     pages: pageDocs.docs
       .filter(availableHere)
       .map((p) => ({ route: p.route, title: p.title ?? '', seo: seo(p) })),
-    sitePages: await sitePages(sitePageDocs.docs.filter(availableHere), locale, seo),
     nav: navSettings(navDoc, locale),
   }
 })
-
-/**
- * Content pages for one site. A Canada body that was emptied in the editor (saved as
- * an empty editor, not left blank) shows the US text, as a blank one does.
- */
-async function sitePages(
-  docs: SitePageDoc[],
-  locale: Locale,
-  seo: (d: MetaDoc) => SeoFields | null,
-): Promise<SitePage[]> {
-  const emptyBody = docs.filter((d) => !hasRichText(d.body)).map((d) => d.id)
-  const usBody = new Map<number, SitePageDoc['body']>()
-  if (locale !== DEFAULT_LOCALE && emptyBody.length) {
-    const payload = await getPayloadClient()
-    const us = await payload.find({
-      collection: 'site-pages',
-      pagination: false,
-      depth: 0,
-      overrideAccess: false,
-      locale: DEFAULT_LOCALE,
-      draft: false,
-      where: { and: [{ _status: { equals: 'published' } }, { id: { in: emptyBody } }] },
-    })
-    for (const d of us.docs) usBody.set(d.id, d.body)
-  }
-  return docs.flatMap((d) => {
-    const body = hasRichText(d.body) ? d.body : usBody.get(d.id)
-    const title = str(d.title).trim()
-    if (!title || !d.slug) return []
-    return [
-      {
-        id: String(d.id),
-        title,
-        slug: d.slug,
-        body: hasRichText(body) ? (body as SitePage['body']) : null,
-        seo: seo(d),
-        updatedAt: d.updatedAt,
-      },
-    ]
-  })
-}

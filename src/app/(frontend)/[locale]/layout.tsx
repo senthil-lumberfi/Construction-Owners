@@ -9,8 +9,9 @@ import { Header } from '@/components/Header'
 import { JsonLd, siteJsonLd } from '@/components/JsonLd'
 import { PrivacyNoteProvider } from '@/components/PrivacyNote'
 import { VisitorProvider } from '@/components/VisitorProvider'
-import { getAllSegments, getNavigation, getPrivacyPath, getSiteSettings } from '@/lib/data'
+import { getAllSegments, getNavigation, getSiteSettings } from '@/lib/data'
 import { LOCALE_CODES, langOf } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
 import { siteLocale } from '@/lib/site-locale'
 import { siteUrl } from '@/lib/site-url'
 
@@ -51,11 +52,10 @@ export const viewport: Viewport = {
 
 export default async function FrontendLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const locale = await siteLocale(params)
-  const [segmentList, site, nav, privacyPath, t] = await Promise.all([
+  const [segmentList, site, nav, t] = await Promise.all([
     getAllSegments(locale),
     getSiteSettings(locale),
     getNavigation(locale),
-    getPrivacyPath(locale),
     getTranslations({ locale, namespace: 'layout' }),
   ])
   const segments = segmentList.map((s) => ({ slug: s.slug, label: s.label }))
@@ -68,7 +68,7 @@ export default async function FrontendLayout({ children, params }: LayoutProps<'
           {t('skip')}
         </a>
         <NextIntlClientProvider>
-          <PrivacyNoteProvider text={nav.formPrivacyNote} href={privacyPath}>
+          <PrivacyNoteProvider text={nav.formPrivacyNote} href={routesFor(locale).privacy()}>
             <VisitorProvider segments={segments}>
               <GeoBar />
               <Header links={nav.headerLinks} />

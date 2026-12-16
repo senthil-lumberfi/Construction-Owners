@@ -20,8 +20,7 @@ export function routesFor(locale: Locale) {
     city: (slug: string) => `${p}/${seg.cities}/${slug}`,
     month: (slug: string) => `${p}/months/${slug}`,
     guide: (slug: string) => `${p}/${seg.guides}/${slug}`,
-    /** A content page (Content → Pages), e.g. /privacy-policy. */
-    page: (slug: string) => `${p}/${slug}`,
+    privacy: () => `${p}/privacy-policy`,
     calendar: () => `${p}/calendar`,
     myEvents: () => `${p}/my-events`,
     unsubscribe: () => `${p}/unsubscribe`,

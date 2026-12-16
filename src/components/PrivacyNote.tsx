@@ -3,21 +3,21 @@
 /**
  * One line under the "I'm going", event guide and "Get updates" forms: "We use your
  * details to send event updates. See our Privacy policy." The wording is per country
- * (Navigation & footer → Privacy); the words in [square brackets] link to the privacy
- * policy page while it's published on this site, and stay plain text otherwise.
+ * (Navigation & footer → Privacy); the words in [square brackets] link to this site's
+ * privacy policy page.
  */
 import Link from 'next/link'
 import { createContext, useContext, type ReactNode } from 'react'
 
-import { noteParts } from '@/lib/site-pages'
+import { noteParts } from '@/lib/privacy'
 
 interface PrivacyNoteValue {
   text: string
-  /** The privacy policy page on this site; null while it isn't published here. */
-  href: string | null
+  /** This site's privacy policy page. */
+  href: string
 }
 
-const PrivacyNoteContext = createContext<PrivacyNoteValue>({ text: '', href: null })
+const PrivacyNoteContext = createContext<PrivacyNoteValue>({ text: '', href: '' })
 
 export function PrivacyNoteProvider({
   text,

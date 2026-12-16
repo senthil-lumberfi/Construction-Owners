@@ -69,7 +69,6 @@ export interface Config {
   collections: {
     events: Event;
     guides: Guide;
-    'site-pages': SitePage;
     segments: Segment;
     'event-types': EventType;
     regions: Region;
@@ -99,7 +98,6 @@ export interface Config {
   collectionsSelect: {
     events: EventsSelect<false> | EventsSelect<true>;
     guides: GuidesSelect<false> | GuidesSelect<true>;
-    'site-pages': SitePagesSelect<false> | SitePagesSelect<true>;
     segments: SegmentsSelect<false> | SegmentsSelect<true>;
     'event-types': EventTypesSelect<false> | EventTypesSelect<true>;
     regions: RegionsSelect<false> | RegionsSelect<true>;
@@ -855,71 +853,6 @@ export interface Guide {
   createdAt: string;
 }
 /**
- * Pages of text with their own address, such as the privacy policy at /privacy-policy (and /ca/privacy-policy on the Canada site). “Save draft” keeps changes private; “Publish” puts them live on the site. A page shows on the site only once it’s published.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-pages".
- */
-export interface SitePage {
-  id: number;
-  /**
-   * Required. Shows on: the page heading, the browser tab, and the footer link of the privacy policy. Also the automatic SEO title.
-   */
-  title?: string | null;
-  /**
-   * Headings, paragraphs, lists, quotes and links. Paste from a web page or a document and the formatting comes along; check the headings and links after pasting. In Canada it shows the US text until you change it there.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Choose which country site shows this. Edit the Canada text with the locale switcher at the top: Canada fields show the US text ("Inherited from US") and follow later US edits until you change them for Canada. In Canada text, give prices in Canadian dollars (CAD) and measurements in metric (km, m², °C), with Canadian spelling (centre, colour, labour).
-   */
-  availableIn: ('us' | 'ca')[];
-  /**
-   * The page address: /<slug>, and /ca/<slug> on the Canada site. On a new page it fills in from the title as you type. Keep “privacy-policy” for the privacy policy: the footer, the forms and the emails link to the published page with that slug. Words other parts of the site already use (events, calendar…) can’t be used. In Canada it follows the US slug (“Inherited from US”) until you edit it there.
-   */
-  slug?: string | null;
-  /**
-   * Meta title: aim for about 60 characters. Leave it empty to use the auto title “{Page title} | Construction Owners Events”. Meta description: aim for about 155 characters. Leave it empty to use the default meta description from “SEO defaults”. Image: the picture shown in link previews (1200×630 works best); without one, the site makes a preview card with the page title. “Auto-generate” fills in the automatic text so you can edit it. Canada: for better Google results, write Canada-specific text here (left as is, the Canada page uses the US text).
-   */
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    /**
-     * Advanced. The address search engines should treat as the original version of this page. Leave empty to use this page’s own address, which is right for almost every page (it also links the US and Canada versions for Google; a custom address turns that off for this page).
-     */
-    canonicalURL?: string | null;
-    /**
-     * Tick to ask Google and other search engines not to list this page. It is also left out of the sitemap. Visitors can still open the page.
-     */
-    noindex?: boolean | null;
-    /**
-     * Untick to leave this page out of /sitemap.xml, the list of pages sent to search engines. Pages hidden from search engines are always left out.
-     */
-    includeInSitemap?: boolean | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
  * The ads visitors see. The banner spots are fixed, where the design has its ad: All events, the segment, state, city, month and guide pages, and the event-page sidebar. Every active banner inside its dates rotates through all of them: each page load picks one at random for each spot, more often for a higher Weight, and never the same banner twice on one page. The homepage spot shows them only when Home settings → Homepage banner is set to “Site-wide banners” (or its custom banner is outside its dates and falls back to them). Untick Active to stop a banner.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1460,10 +1393,6 @@ export interface PayloadLockedDocument {
         value: number | Guide;
       } | null)
     | ({
-        relationTo: 'site-pages';
-        value: number | SitePage;
-      } | null)
-    | ({
         relationTo: 'segments';
         value: number | Segment;
       } | null)
@@ -1735,29 +1664,6 @@ export interface GuidesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-pages_select".
- */
-export interface SitePagesSelect<T extends boolean = true> {
-  title?: T;
-  body?: T;
-  availableIn?: T;
-  slug?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        canonicalURL?: T;
-        noindex?: T;
-        includeInSitemap?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2950,7 +2856,7 @@ export interface Navigation {
       }[]
     | null;
   /**
-   * Shows on: one small line under the “I’m going”, event guide and “Get updates” forms. The words in [square brackets] link to the privacy policy (Content → Pages, slug “privacy-policy”) while it’s published on this site; until then they show as plain text. Leave empty to hide the line.
+   * Shows on: one small line under the “I’m going”, event guide and “Get updates” forms. The words in [square brackets] link to this site’s privacy policy page (/privacy-policy, or /ca/privacy-policy on the Canada site). Leave empty to hide the line.
    */
   formPrivacyNote?: string | null;
   updatedAt?: string | null;

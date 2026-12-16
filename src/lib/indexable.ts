@@ -2,9 +2,9 @@ import 'server-only'
 
 /**
  * The pages each site offers to search engines (spec §8, Phase 4): home, all events,
- * calendar, published events, the segment, state, city, month and guide pages that
- * have events, and published content pages (Content → Pages). Pages marked noindex,
- * "not in sitemap", or with a custom canonical pointing elsewhere are left out.
+ * calendar, the privacy policy, published events and the segment, state, city, month
+ * and guide pages that have events. Pages marked noindex, "not in sitemap", or with a
+ * custom canonical pointing elsewhere are left out.
  *
  * Every page has a key shared by both sites (an event is `events:<id>` on each), so
  * the sitemap and the hreflang links pair the same page on the US and Canada sites.
@@ -19,7 +19,6 @@ import {
   getPageSeo,
   getRegionsWithCounts,
   getSegmentsWithCounts,
-  getSitePages,
 } from './data'
 import { absUrl, type LocalePaths } from './hreflang'
 import type { DocKind } from './locale-paths'
@@ -32,9 +31,9 @@ export const pageKey = {
   home: 'home',
   events: 'events',
   calendar: 'calendar',
+  privacy: 'privacy',
   month: (slug: string) => `months:${slug}`,
   doc: (kind: DocKind, id: ID) => `${kind}:${id}`,
-  sitePage: (id: ID) => `site-pages:${id}`,
 }
 
 export interface IndexablePage {
@@ -58,14 +57,13 @@ const latest = (events: Event[]) =>
 /** `locale`'s indexable pages by key. */
 export const indexablePages = cache(async (locale: Locale): Promise<Map<string, IndexablePage>> => {
   const routes = routesFor(locale)
-  const [events, segments, regions, cities, months, guides, sitePages] = await Promise.all([
+  const [events, segments, regions, cities, months, guides] = await Promise.all([
     getEvents(locale),
     getSegmentsWithCounts(locale),
     getRegionsWithCounts(locale),
     getCitiesWithEvents(locale),
     getMonthCounts(locale),
     getGuides(locale),
-    getSitePages(locale),
   ])
   const all = latest(events)
   const out = new Map<string, IndexablePage>()
@@ -110,10 +108,8 @@ export const indexablePages = cache(async (locale: Locale): Promise<Map<string, 
     const updated = [g.updatedAt, latest(g.items.map((i) => i.event))].filter(Boolean).sort().at(-1)
     add(pageKey.doc('guides', g.id), g.seo, routes.guide(g.slug), updated, 0.7)
   }
-  // Content pages (privacy policy…): published ones with some text.
-  for (const p of sitePages) {
-    if (p.body) add(pageKey.sitePage(p.id), p.seo, routes.page(p.slug), p.updatedAt, 0.3)
-  }
+  // Static text (src/data/privacy-policy.ts): no lastModified.
+  add(pageKey.privacy, null, routes.privacy(), undefined, 0.3)
   return out
 })
 

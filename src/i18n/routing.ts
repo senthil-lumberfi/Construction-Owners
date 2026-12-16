@@ -26,6 +26,7 @@ export const routing = defineRouting({
     '/cities/[slug]': '/cities/[slug]',
     '/months/[month]': '/months/[month]',
     '/guides/[slug]': '/guides/[slug]',
+    '/privacy-policy': '/privacy-policy',
     '/calendar': '/calendar',
     '/my-events': '/my-events',
     '/unsubscribe': '/unsubscribe',

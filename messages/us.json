@@ -44,7 +44,8 @@
     "cityLink": "{name} construction events",
     "logoLabel": "Construction Owners, home",
     "socialLabel": "Construction Owners on social media",
-    "legalLabel": "Legal"
+    "legalLabel": "Legal",
+    "privacy": "Privacy policy"
   },
   "going": {
     "imGoing": "I’m going",

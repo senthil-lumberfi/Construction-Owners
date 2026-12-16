@@ -10,7 +10,6 @@ import type { Role } from '@/data/options'
 import type { GalleryRatio } from '@/lib/gallery-layout'
 import type { HomeCopy } from '@/data/copy'
 import type { EventGuide } from '@/lib/event-guide'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import type { Locale } from '@/lib/locales'
 import type { AutoColumnKey, AutoColumnSettings, NavLink } from '@/lib/nav'
 import type { RunEventBlock } from '@/lib/run-event'
@@ -356,17 +355,6 @@ export interface PageSeo {
   route: string
   title: string
   seo: SeoFields | null
-}
-
-/** A published content page (Content → Pages) at /<slug>, in the site's locale. */
-export interface SitePage {
-  id: ID
-  title: string
-  slug: string
-  /** Rich text (Lexical editor state); null when empty. */
-  body: SerializedEditorState | null
-  seo: SeoFields | null
-  updatedAt: string
 }
 
 /* ---------- query shapes ---------- */

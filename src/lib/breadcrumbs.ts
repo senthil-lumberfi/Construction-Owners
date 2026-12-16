@@ -71,7 +71,7 @@ export interface BreadcrumbDocs {
   city: { name: string; slug: string; region: { name: string; slug: string } }
   month: { name: string; slug: string; year: number }
   guide: { title: string; slug: string }
-  page: { title: string; slug: string }
+  privacy: { title: string }
 }
 export type PageType = keyof BreadcrumbDocs
 
@@ -125,9 +125,9 @@ export function getBreadcrumbs<T extends PageType>(pageType: T, ...args: Args<T>
       const d = doc as BreadcrumbDocs['guide']
       return trail(...index('guides'), crumb(d.title, routes.guide(d.slug)))
     }
-    case 'page': {
-      const d = doc as BreadcrumbDocs['page']
-      return trail(crumb(d.title, routes.page(d.slug)))
+    case 'privacy': {
+      const d = doc as BreadcrumbDocs['privacy']
+      return trail(crumb(d.title, routes.privacy()))
     }
     default:
       // Home, 404, unsubscribe: no trail.

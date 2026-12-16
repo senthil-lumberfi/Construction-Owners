@@ -18,7 +18,7 @@ import {
   type AutoColumnKey,
 } from '@/lib/nav'
 import { SOCIAL_NETWORKS, validateSocialUrl } from '@/lib/social'
-import { FORM_PRIVACY_NOTE } from '@/lib/site-pages'
+import { FORM_PRIVACY_NOTE } from '@/lib/privacy'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -227,7 +227,7 @@ export const Navigation: GlobalConfig = {
           label: 'Privacy',
           fields: [
             // Under the "I'm going", event guide and "Get updates" forms. The words in
-            // [square brackets] link to the privacy policy page once it's published.
+            // [square brackets] link to the privacy policy page (/privacy-policy).
             localize({
               name: 'formPrivacyNote',
               type: 'textarea',

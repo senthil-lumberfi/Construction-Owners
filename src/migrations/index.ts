@@ -36,6 +36,7 @@ import * as migration_20261215_103619_text_ad_logo from './20261215_103619_text_
 import * as migration_20261215_104457_text_ad_logo_size from './20261215_104457_text_ad_logo_size'
 import * as migration_20261215_105515_text_ad_logo_image_size from './20261215_105515_text_ad_logo_image_size'
 import * as migration_20261216_072248_site_pages from './20261216_072248_site_pages'
+import * as migration_20261216_073600_drop_site_pages from './20261216_073600_drop_site_pages'
 
 export const migrations = [
   {
@@ -227,5 +228,10 @@ export const migrations = [
     up: migration_20261216_072248_site_pages.up,
     down: migration_20261216_072248_site_pages.down,
     name: '20261216_072248_site_pages',
+  },
+  {
+    up: migration_20261216_073600_drop_site_pages.up,
+    down: migration_20261216_073600_drop_site_pages.down,
+    name: '20261216_073600_drop_site_pages',
   },
 ]
