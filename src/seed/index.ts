@@ -4,7 +4,7 @@
  *   npm run seed            create anything missing; leave existing records alone
  *   npm run seed:overwrite  also reset existing records to the reference data
  *
- * Re-runnable: records are matched by slug (segments, cities, events, guides),
+ * Re-runnable: records are matched by slug (segments, cities, events),
  * country + code (regions), name (sponsors, banners) and route (pages). All 43 events are
  * published. An admin user is created only when SEED_ADMIN_EMAIL and
  * SEED_ADMIN_PASSWORD are set; otherwise use the create-first-user screen at /admin.
@@ -161,31 +161,8 @@ async function main() {
     eventIds.set(e.id, await upsert('events', { slug: { equals: e.slug } }, doc))
   }
 
-  for (const [i, g] of data.guides.entries()) {
-    await upsert(
-      'guides',
-      { slug: { equals: g.slug } },
-      {
-        title: g.title,
-        slug: g.slug,
-        linkLabel: g.linkLabel,
-        tag: g.tag,
-        intro: g.intro,
-        filter: {
-          segments: g.filter.segments.map((id) => segmentIds.get(id)),
-          countries: g.filter.countries,
-          regions: g.filter.regions.map((id) => regionIds.get(id)),
-          labor: g.filter.labor,
-          formatContains: g.filter.formatContains,
-          largeExpoOnly: g.filter.largeExpoOnly,
-        },
-        pinned: g.pinned.map((p) => ({ event: eventIds.get(p.event.id), why: p.why })),
-        sortOrder: i,
-        isHomepageTop10: g.isHomepageTop10,
-        ranked: g.ranked,
-      },
-    )
-  }
+  // No guides: the 7 sample guides of the design were removed before launch, and the
+  // client adds real ones in the admin (Guides). Guide sections stay hidden until then.
 
   const sponsorIds = new Map<string, Id>()
   for (const s of SPONSORS) {

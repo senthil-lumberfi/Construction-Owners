@@ -37,7 +37,6 @@ export default function NotFound() {
         <Chip href={routes.home()}>{t('explore')}</Chip>
         <Chip href={routes.events()}>{t('allEvents')}</Chip>
         <Chip href={routes.calendar()}>{t('calendar')}</Chip>
-        <Chip href={routes.guide('must-attend-2027')}>{t('top10')}</Chip>
       </div>
     </div>
   )
