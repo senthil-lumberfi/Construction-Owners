@@ -221,8 +221,8 @@
   @media (max-width:760px){.up-grid{grid-template-columns:1fr}}
 
   /* ad */
-  .ad{position:relative;overflow:hidden;display:flex;align-items:center;gap:24px;background:var(--ad-bg);color:var(--ink);border-radius:16px;padding:22px 24px;margin-top:56px;border:1px solid var(--ad-line)}
-  .ad::after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;border:26px solid var(--ad-arc)}
+  .ad{position:relative;overflow:hidden;display:flex;align-items:center;gap:24px;background:var(--ad-bg);color:var(--ink);border-radius:16px;padding:22px 24px;margin-top:56px;border:1px solid var(--ad-line);isolation:isolate}
+  .ad::after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;border:26px solid var(--ad-arc);z-index:-1;pointer-events:none}
   .ad .lw{font-size:30px;font-weight:900;font-stretch:120%;color:#13233A;flex:none}
   /* Logo image in place of the logo text: about its height, never stretched or cropped. */
   .ad .lg{display:block;flex:none;width:auto;height:auto;max-height:56px;max-width:min(220px,100%);object-fit:contain;position:relative;z-index:1}
