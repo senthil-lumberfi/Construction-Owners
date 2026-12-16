@@ -7,11 +7,11 @@ export const HERO_EVENT = 'world-of-concrete'
 export const HERO_BADGE = 'Most anticipated'
 
 export const QUICK_LINKS: { label: string; path: string }[] = [
-  { label: 'General Contracting', path: '/segments/general-contracting' },
-  { label: 'Data Center Work', path: '/events?q=data%20center' },
+  { label: 'Data center work', path: '/guides/data-center-contractors' },
   { label: 'Las Vegas', path: '/cities/las-vegas' },
-  { label: 'Trade Shows', path: '/calendar' },
-  { label: 'See Full Calendar', path: '/calendar' },
+  { label: 'Union contractors', path: '/guides/union-contractors' },
+  { label: 'Canada', path: '/guides/canada' },
+  { label: 'See the full calendar', path: '/calendar' },
 ]
 
 /** Footer cities (HTML `FOOT_CITIES`, plus the other host cities); the footer shows the first 9. */
