@@ -2,14 +2,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
-import { getFooterData, getSiteSettings } from '@/lib/data'
+import { getFooterData } from '@/lib/data'
 import type { Locale } from '@/lib/locales'
 import { routesFor } from '@/lib/routes'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
 import { copyrightLine, type NavLink } from '@/lib/nav'
 import { SocialIcon } from '@/components/SocialIcon'
-import { addressLines, socialLinks } from '@/lib/social'
+import { socialLinks } from '@/lib/social'
 
 /** A footer link: internal ones through Next.js, others (and new-tab ones) as plain links. */
 function FooterLink({ link, className }: { link: NavLink; className?: string }) {
@@ -28,14 +28,13 @@ function FooterLink({ link, className }: { link: NavLink; className?: string }) 
 /**
  * Footer (design `renderFooter`): heading and subheading, the automatic link columns and
  * any custom ones, logo, social links, disclaimer, then copyright and bottom links (always
- * ending with the privacy policy). All
- * set up per country in "Navigation & footer" (the postal address comes from Site
- * settings); each part is left out when it's empty.
+ * ending with the privacy policy). All set up per country in "Navigation & footer"; each
+ * part is left out when it's empty. The company postal address (Site settings) is for
+ * the email footers only, not shown here.
  */
 export async function Footer({ locale }: { locale: Locale }) {
-  const [{ guides, segments, states, cities, nav }, site, t] = await Promise.all([
+  const [{ guides, segments, states, cities, nav }, t] = await Promise.all([
     getFooterData(locale),
-    getSiteSettings(locale),
     getTranslations({ locale, namespace: 'footer' }),
   ])
   const routes = routesFor(locale)
@@ -92,7 +91,6 @@ export async function Footer({ locale }: { locale: Locale }) {
     ? nav.bottomLinks
     : [...nav.bottomLinks, internal(privacyHref, t('privacy'))]
 
-  const address = addressLines(site.postalAddress)
   const social = socialLinks(nav.social)
   const copyright = copyrightLine(nav.copyright, new Date().getFullYear())
 
@@ -129,14 +127,7 @@ export async function Footer({ locale }: { locale: Locale }) {
                 unoptimized
               />
             </Link>
-            {/* Site settings: each line of the address. Navigation & footer: the social links that are set. */}
-            <Section show={address.length}>
-              <address>
-                {address.map((line, i) => (
-                  <span key={i}>{line}</span>
-                ))}
-              </address>
-            </Section>
+            {/* Navigation & footer: the social links that are set. */}
             <Section show={social.length}>
               <ul className="social" aria-label={t('socialLabel')}>
                 {social.map((l) => (

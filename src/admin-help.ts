@@ -1547,7 +1547,7 @@ export const GLOBAL_HELP: Record<string, EntityHelp> = {
       postalAddress: {
         label: 'Company postal address',
         description:
-          'Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email and the site footer. Settings can’t be saved without it.',
+          'Required. The company’s mailing address, one line per line (street, city and state or province, ZIP or postal code, country). Anti-spam law requires it in every marketing email. Shows on: the footer of every email. Settings can’t be saved without it.',
         placeholder: '123 Main Street, Suite 400\nAustin, TX 78701\nUnited States',
       },
       hubspotForms: {
