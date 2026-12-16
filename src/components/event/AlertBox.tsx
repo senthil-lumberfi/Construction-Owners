@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 
 import { UiIcon } from '@/components/icons'
+import { PrivacyNote } from '@/components/PrivacyNote'
 import { useToast, useVisitor } from '@/components/VisitorProvider'
 import { needsExpressConsent } from '@/lib/consent'
 import { useCurrentLocale } from '@/lib/use-routes'
@@ -128,6 +129,7 @@ export function AlertBox({
             <div className="err" role="alert">
               {error}
             </div>
+            <PrivacyNote />
           </>
         )}
       </div>

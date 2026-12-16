@@ -2,13 +2,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
-import { getFooterData, getSiteSettings } from '@/lib/data'
+import { getFooterData, getSitePage, getSiteSettings } from '@/lib/data'
 import type { Locale } from '@/lib/locales'
 import { routesFor } from '@/lib/routes'
 import { Section } from '@/components/Section'
 import { hasContent } from '@/lib/hasContent'
 import { copyrightLine, type NavLink } from '@/lib/nav'
 import { SocialIcon } from '@/components/SocialIcon'
+import { PRIVACY_SLUG } from '@/lib/site-pages'
 import { addressLines, socialLinks } from '@/lib/social'
 
 /** A footer link: internal ones through Next.js, others (and new-tab ones) as plain links. */
@@ -27,14 +28,16 @@ function FooterLink({ link, className }: { link: NavLink; className?: string }) 
 
 /**
  * Footer (design `renderFooter`): heading and subheading, the automatic link columns and
- * any custom ones, logo, social links, disclaimer, then copyright and bottom links. All
+ * any custom ones, logo, social links, disclaimer, then copyright and bottom links (plus
+ * the privacy policy once it's published: Content → Pages). All
  * set up per country in "Navigation & footer" (the postal address comes from Site
  * settings); each part is left out when it's empty.
  */
 export async function Footer({ locale }: { locale: Locale }) {
-  const [{ guides, segments, states, cities, nav }, site, t] = await Promise.all([
+  const [{ guides, segments, states, cities, nav }, site, privacy, t] = await Promise.all([
     getFooterData(locale),
     getSiteSettings(locale),
+    getSitePage(locale, PRIVACY_SLUG),
     getTranslations({ locale, namespace: 'footer' }),
   ])
   const routes = routesFor(locale)
@@ -84,6 +87,14 @@ export async function Footer({ locale }: { locale: Locale }) {
   ]
     .map((col) => ({ ...col, links: col.links.filter((l) => hasContent(l.label)) }))
     .filter((col) => col.links.length)
+
+  // The privacy policy, once published on this site, ends the bottom links (unless
+  // they already link to it).
+  const privacyHref = privacy ? routes.page(privacy.slug) : null
+  const bottomLinks =
+    privacy && privacyHref && !nav.bottomLinks.some((l) => l.href === privacyHref)
+      ? [...nav.bottomLinks, internal(privacyHref, privacy.title)]
+      : nav.bottomLinks
 
   const address = addressLines(site.postalAddress)
   const social = socialLinks(nav.social)
@@ -146,14 +157,14 @@ export async function Footer({ locale }: { locale: Locale }) {
             <p>{nav.footerDisclaimer}</p>
           </Section>
         </div>
-        <Section show={hasContent(copyright) || nav.bottomLinks.length}>
+        <Section show={hasContent(copyright) || bottomLinks.length}>
           <div className="flegal">
             <Section show={hasContent(copyright)}>
               <p>{copyright}</p>
             </Section>
-            <Section show={nav.bottomLinks.length}>
+            <Section show={bottomLinks.length}>
               <nav aria-label={t('legalLabel')}>
-                {nav.bottomLinks.map((l, i) => (
+                {bottomLinks.map((l, i) => (
                   <FooterLink key={`${l.href}-${i}`} link={l} />
                 ))}
               </nav>

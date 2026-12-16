@@ -584,5 +584,28 @@
   .dlg textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical}
   .dlg .count{display:block;text-align:right;color:var(--muted);font-size:12px;margin-top:4px}
   .dlg .note{color:var(--muted);font-size:14px;margin:14px 0 0}
+
+  /* Privacy line under the forms (src/components/PrivacyNote.tsx). */
+  .privacy-note{margin:14px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+  .notify .privacy-note{margin:8px 0 0;font-size:12px}
+  .privacy-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+  .privacy-note a:hover{color:var(--ink)}
+
+  /* Content pages (Content → Pages, e.g. the privacy policy): the editor's rich text. */
+  .prose{max-width:760px;padding-bottom:72px;font-size:16px;line-height:1.65;color:var(--ink);overflow-wrap:break-word}
+  .prose>:first-child{margin-top:0}
+  .prose h1,.prose h2,.prose h3,.prose h4,.prose h5,.prose h6{line-height:1.25;margin:36px 0 10px;font-weight:800}
+  .prose h1{font-size:28px}.prose h2{font-size:24px}.prose h3{font-size:20px}
+  .prose h4,.prose h5,.prose h6{font-size:17px}
+  .prose p{margin:0 0 14px}
+  .prose ul,.prose ol{margin:0 0 14px;padding-left:24px}
+  .prose li{margin:4px 0}
+  .prose li>ul,.prose li>ol{margin:4px 0 0}
+  .prose a{color:var(--brand-d);text-decoration:underline;text-underline-offset:2px}
+  .prose a:hover{color:var(--ink)}
+  .prose blockquote{margin:0 0 14px;padding:4px 0 4px 16px;border-left:3px solid var(--line);color:var(--muted)}
+  .prose hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+  .prose strong{font-weight:700}
+  @media (max-width:560px){.prose{font-size:15px}.prose h2{font-size:21px}.prose h3{font-size:18px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 }

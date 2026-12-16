@@ -22,6 +22,8 @@ import { DEFAULT_LOCALE, type Locale } from './locales'
 import { compareByDate, isDated, monthIndex, todayISO } from './dates'
 import { filterEvents, resolveMonth } from './filters'
 import { resolveGuideItems } from './guides'
+import { routesFor } from './routes'
+import { PRIVACY_SLUG } from './site-pages'
 import type {
   CalendarRow,
   City,
@@ -36,6 +38,7 @@ import type {
   PageSeo,
   Region,
   Segment,
+  SitePage,
   SiteSettings,
   Banner,
   HomepageSpot,
@@ -371,6 +374,27 @@ export const getSiteSettings = cache(
 export const getPageSeo = cache(async (locale: Locale, route: string): Promise<PageSeo | null> => {
   return (await db(locale)).pages.find((p) => p.route === route) ?? null
 })
+
+/* ---------------- content pages ---------------- */
+
+/** Published content pages on this site (Content → Pages). */
+export const getSitePages = cache(
+  async (locale: Locale): Promise<SitePage[]> => (await db(locale)).sitePages,
+)
+
+export const getSitePage = cache(async (locale: Locale, slug: string): Promise<SitePage | null> => {
+  return (await getSitePages(locale)).find((p) => p.slug === slug) ?? null
+})
+
+/** The privacy policy page's path on this site, or null while it isn't published here. */
+export const getPrivacyPath = cache(async (locale: Locale): Promise<string | null> => {
+  const page = await getSitePage(locale, PRIVACY_SLUG)
+  return page ? routesFor(locale).page(page.slug) : null
+})
+
+export async function getSitePageSlugs(locale: Locale): Promise<string[]> {
+  return (await getSitePages(locale)).map((p) => p.slug)
+}
 
 /* ---------------- attendance ---------------- */
 

@@ -1,7 +1,8 @@
 /**
  * "Navigation & footer": the header links, the footer columns (automatic and custom),
- * social links, copyright line and footer bottom links. Every field is per country:
- * Canada inherits each one from the US until it's edited (src/plugins/locale-inheritance).
+ * social links, copyright line, footer bottom links and the forms' privacy note. Every
+ * field is per country: Canada inherits each one from the US until it's edited
+ * (src/plugins/locale-inheritance).
  * Help text: src/admin-help.ts (GLOBAL_HELP.navigation). Read by src/lib/cms.ts.
  */
 import type { Field, GlobalAfterChangeHook, GlobalConfig, Where } from 'payload'
@@ -17,6 +18,7 @@ import {
   type AutoColumnKey,
 } from '@/lib/nav'
 import { SOCIAL_NETWORKS, validateSocialUrl } from '@/lib/social'
+import { FORM_PRIVACY_NOTE } from '@/lib/site-pages'
 
 const revalidate: GlobalAfterChangeHook = async ({ doc, req }) => {
   if (!req.context?.skipRevalidate) await revalidateSite()
@@ -218,6 +220,18 @@ export const Navigation: GlobalConfig = {
                   ],
                 },
               ],
+            }),
+          ],
+        },
+        {
+          label: 'Privacy',
+          fields: [
+            // Under the "I'm going", event guide and "Get updates" forms. The words in
+            // [square brackets] link to the privacy policy page once it's published.
+            localize({
+              name: 'formPrivacyNote',
+              type: 'textarea',
+              defaultValue: FORM_PRIVACY_NOTE,
             }),
           ],
         },

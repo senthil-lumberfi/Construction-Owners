@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url'
 
 import { adminHelp } from './admin-help'
 import { Banners } from './collections/Banners'
-import { Guides, Media, Pages, Sponsors, Users } from './collections/Content'
+import { Guides, Media, Pages, SitePages, Sponsors, Users } from './collections/Content'
 import { Events } from './collections/Events'
 import {
   EmailLog,
@@ -28,6 +28,7 @@ import { HomeSettings, SiteSettings } from './globals'
 import { Navigation } from './globals/Navigation'
 import { docPath, type DocKind } from './lib/locale-paths'
 import { DEFAULT_LOCALE, LOCALES, isLocale, prefixOf } from './lib/locales'
+import { routesFor } from './lib/routes'
 import { deploymentUrl, siteUrl, trustedOrigins } from './lib/site-url'
 import { linkAvailability } from './plugins/link-availability'
 import { localeInheritance } from './plugins/locale-inheritance'
@@ -63,6 +64,7 @@ const generateTitle: GenerateTitle<SeoDoc> = ({ doc, collectionSlug, globalSlug 
       return `${str(doc.name)} construction events and trade shows, 2027`
     case 'guides':
     case 'pages':
+    case 'site-pages':
       return str(doc.title)
   }
   return globalSlug === 'site-settings' ? str(doc.defaultTitle) : ''
@@ -76,6 +78,9 @@ const generateURL: GenerateURL<SeoDoc> = ({ doc, collectionSlug, locale }) => {
   if (collectionSlug === 'pages') {
     const route = str(doc.route)
     return SITE_URL + (prefixOf(loc) ? `${prefixOf(loc)}${route === '/' ? '' : route}` : route)
+  }
+  if (collectionSlug === 'site-pages' && doc.slug) {
+    return SITE_URL + routesFor(loc).page(str(doc.slug))
   }
   if (collectionSlug && DOC_KINDS.includes(collectionSlug) && doc.slug) {
     return SITE_URL + docPath(collectionSlug as DocKind, str(doc.slug), loc)
@@ -128,6 +133,7 @@ export default buildConfig({
   collections: [
     Events,
     Guides,
+    SitePages,
     Segments,
     EventTypes,
     Regions,
@@ -171,7 +177,7 @@ export default buildConfig({
   sharp,
   plugins: [
     seoPlugin({
-      collections: ['events', 'segments', 'regions', 'cities', 'guides', 'pages'],
+      collections: ['events', 'segments', 'regions', 'cities', 'guides', 'pages', 'site-pages'],
       globals: ['site-settings'],
       uploadsCollection: 'media',
       tabbedUI: true,

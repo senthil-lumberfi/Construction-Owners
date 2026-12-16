@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { PrivacyNote } from '@/components/PrivacyNote'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ROLES, ROLE_KEYS, SIZES, SIZE_KEYS, type Role } from '@/data/options'
 import { needsExpressConsent } from '@/lib/consent'
@@ -220,6 +221,7 @@ export function ProfileDialog({
               {t('continue')}
             </button>
           </div>
+          <PrivacyNote />
         </form>
       </DialogContent>
     </Dialog>

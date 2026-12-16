@@ -1,5 +1,10 @@
-/** Guides, sponsors, static-page SEO, media and admin users. */
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+/** Guides, content pages, sponsors, static-page SEO, media and admin users. */
+import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import type { CollectionBeforeChangeHook, CollectionConfig, Field, TextField } from 'payload'
+
+import { DEFAULT_LOCALE, isLocale } from '@/lib/locales'
+import { routesFor } from '@/lib/routes'
+import { validatePageSlug } from '@/lib/site-pages'
 
 import {
   GROUP,
@@ -7,6 +12,7 @@ import {
   anyone,
   cleanRedirectsOnDelete,
   isAdmin,
+  publishedOrStaff,
   redirectOnSlugChange,
   rememberSlugsOnDelete,
   revalidateAfterChange,
@@ -197,6 +203,66 @@ export const Sponsors: CollectionConfig = {
         defaultColumns: ['name', 'kind', 'active', 'weight', 'startDate', 'endDate'],
       },
     },
+  ],
+  hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
+}
+
+type AnyValidate = (value: unknown, opts: unknown) => true | string | Promise<true | string>
+
+/** The page's slug: as everywhere, plus a refusal of words other routes already use. */
+function pageSlugField(): Field {
+  const base = slugField('title') as TextField
+  const own = base.validate as AnyValidate | undefined
+  return {
+    ...base,
+    validate: (async (value: unknown, opts: unknown) => {
+      const first = own ? await own(value, opts) : true
+      return first === true ? validatePageSlug(value) : first
+    }) as never,
+  } as Field
+}
+
+/**
+ * Content pages with a rich-text body (the privacy policy, later others) at /<slug>
+ * and /ca/<slug>. Drafts: a page shows on the site once published. Canada inherits
+ * the US title and text until they're edited for Canada (locale switcher).
+ */
+export const SitePages: CollectionConfig = {
+  slug: 'site-pages',
+  labels: { singular: 'Page', plural: 'Pages' },
+  versions: { drafts: true, maxPerDoc: 25 },
+  access: {
+    read: publishedOrStaff,
+    create: staffOnly,
+    update: staffOnly,
+    delete: staffOnly,
+    readVersions: staffOnly,
+  },
+  admin: {
+    group: GROUP.content,
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', 'availableIn', '_status', 'updatedAt'],
+    preview: (doc, { locale }) =>
+      typeof doc?.slug === 'string' && doc.slug
+        ? routesFor(isLocale(locale) ? locale : DEFAULT_LOCALE).page(doc.slug)
+        : null,
+  },
+  fields: [
+    localize({ name: 'title', type: 'text', required: true }),
+    localize({
+      name: 'body',
+      type: 'richText',
+      // Text only: headings, paragraphs, lists, quotes and links to web addresses
+      // (no uploads or links to documents, which the page doesn't draw).
+      editor: lexicalEditor({
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures.filter((f) => !['upload', 'relationship', 'link'].includes(f.key)),
+          LinkFeature({ enabledCollections: [] }),
+        ],
+      }),
+    }),
+    ...availability(),
+    pageSlugField(),
   ],
   hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
 }

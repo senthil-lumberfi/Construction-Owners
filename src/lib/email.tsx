@@ -41,6 +41,7 @@ import { range } from './dates'
 import { eventGuide } from './event-guide'
 import { DEFAULT_LOCALE, countryOf, isLocale, langOf, otherLocale, type Locale } from './locales'
 import { routesFor } from './routes'
+import { PRIVACY_SLUG } from './site-pages'
 import { siteUrl } from './site-url'
 import { isUniqueError } from './unique-error'
 import { oneClickUrl, unsubscribeUrl, type UnsubscribeKind } from './unsubscribe'
@@ -209,19 +210,36 @@ interface SendArgs {
 /** Postal address (Site settings) and social links (Navigation & footer) for the email footer, per site. */
 async function companyDetails(
   locale: Locale,
-): Promise<Pick<EmailLinks, 'postalAddress' | 'social'>> {
+): Promise<Pick<EmailLinks, 'postalAddress' | 'social' | 'privacyUrl'>> {
   const payload = await getPayloadClient()
-  const [settings, nav] = await Promise.all([
+  const [settings, nav, privacy] = await Promise.all([
     payload.findGlobal({ slug: 'site-settings', depth: 0, locale }),
     payload.findGlobal({ slug: 'navigation', depth: 0, locale }),
+    // The privacy policy, when it's published on the recipient's site.
+    payload.find({
+      collection: 'site-pages',
+      depth: 0,
+      limit: 1,
+      locale,
+      draft: false,
+      where: {
+        and: [
+          { slug: { equals: PRIVACY_SLUG } },
+          { _status: { equals: 'published' } },
+          { availableIn: { in: [countryOf(locale)] } },
+        ],
+      },
+    }),
   ])
+  const page = privacy.docs[0]
+  const privacyUrl = page?.slug ? `${siteUrl()}${routesFor(locale).page(page.slug)}` : null
   const postalAddress = addressLines(settings.postalAddress)
   if (!postalAddress.length) {
     console.warn(
       '[email] Site settings has no postal address; add it, every email footer needs one',
     )
   }
-  return { postalAddress, social: socialLinks(socialUrls(nav.social)) }
+  return { postalAddress, social: socialLinks(socialUrls(nav.social)), privacyUrl }
 }
 
 type LogStatus = NonNullable<EmailLog['status']>
