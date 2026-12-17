@@ -174,7 +174,7 @@ export interface Event {
    */
   name?: string | null;
   /**
-   * First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. Leave both dates empty while they’re to be announced: the site then shows “Dates to be announced” and the Timing note, lists the event after the dated ones, and leaves it out of the calendar, month pages, reminder emails, calendar downloads and search-engine event data until dates are set. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
+   * First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 2 days before. Leave both dates empty while they’re to be announced: the site then shows “Dates to be announced” and the Timing note, lists the event after the dated ones, and leaves it out of the calendar, month pages, reminder emails, calendar downloads and search-engine event data until dates are set. On a published event, publishing a change here emails attendees and alert subscribers unless “Notify attendees” is unticked.
    */
   startDate?: string | null;
   /**

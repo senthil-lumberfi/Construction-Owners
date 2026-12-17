@@ -354,8 +354,8 @@
     "reasonSubscriber": "You get this email because you asked for updates about this event.",
     "confirmation": {
       "subject": "You’re going to {name}",
-      "thanks": "Thanks. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
-      "thanksNamed": "Thanks, {first}. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two weeks and two days before it starts.",
+      "thanks": "Thanks. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two days before it starts.",
+      "thanksNamed": "Thanks, {first}. It’s on your list in My events. We’ll email you if the dates, venue or status change, and remind you two days before it starts.",
       "guide": "Open the event guide on the event page before you book travel."
     },
     "subscribe": {
@@ -363,9 +363,7 @@
       "body": "We’ll email you if the dates, venue or registration details change, and remind you before it starts. You can turn alerts off any time."
     },
     "reminder": {
-      "subject14": "{name} starts in two weeks",
       "subject2": "{name} starts in two days",
-      "body14": "Now is a good time to lock in your hotel, pick your sessions and set meetings with the people you want to see.",
       "body2": "Last check before you travel: confirm your registration, your hotel and the meetings on your list."
     },
     "update": {

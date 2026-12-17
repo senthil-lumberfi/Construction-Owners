@@ -35,7 +35,7 @@ These follow the design by default and can be changed by editors:
 
 18. **Emails**:
     - RSVP confirmation and alerts confirmation;
-    - reminders 14 and 2 days before an event;
+    - a reminder 2 days before an event;
     - update emails when a published event's dates, venue, city or status change.
 
     Each email has an unsubscribe link.

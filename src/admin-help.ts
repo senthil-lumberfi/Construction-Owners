@@ -221,7 +221,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
       },
       startDate: {
         label: 'Start date',
-        description: `First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 14 and 2 days before. Leave both dates empty while they’re to be announced: the site then shows “Dates to be announced” and the Timing note, lists the event after the dated ones, and leaves it out of the calendar, month pages, reminder emails, calendar downloads and search-engine event data until dates are set. ${NOTIFY_NOTE}`,
+        description: `First day of the event. Shows on: the event page, event cards, the calendar and month pages. Reminder emails go out 2 days before. Leave both dates empty while they’re to be announced: the site then shows “Dates to be announced” and the Timing note, lists the event after the dated ones, and leaves it out of the calendar, month pages, reminder emails, calendar downloads and search-engine event data until dates are set. ${NOTIFY_NOTE}`,
       },
       endDate: {
         label: 'End date',
@@ -1113,7 +1113,7 @@ export const COLLECTION_HELP: Record<string, EntityHelp> = {
         description: 'Which email this was.',
         options: {
           confirmation: 'RSVP confirmation',
-          reminder_14d: 'Reminder, 14 days before',
+          reminder_14d: 'Reminder, 14 days before (no longer sent)',
           reminder_2d: 'Reminder, 2 days before',
           update: 'Event update (dates, place or status)',
           subscribe_confirm: 'Alerts confirmation',

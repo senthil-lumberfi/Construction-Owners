@@ -46,8 +46,7 @@ import { isUniqueError } from './unique-error'
 import { oneClickUrl, unsubscribeUrl, type UnsubscribeKind } from './unsubscribe'
 import { addressLines, socialLinks, socialUrls } from '@/lib/social'
 
-export type EmailType =
-  'confirmation' | 'reminder_14d' | 'reminder_2d' | 'update' | 'subscribe_confirm'
+export type EmailType = 'confirmation' | 'reminder_2d' | 'update' | 'subscribe_confirm'
 
 type SendResult = 'sent' | 'duplicate' | 'skipped' | 'failed'
 
@@ -485,8 +484,8 @@ export async function sendSubscribeConfirmation(subscriptionId: number): Promise
   })
 }
 
-/** Reminder to everyone following one event (cron, 14 and 2 days before). */
-export async function sendReminder(doc: EventDoc, days: 14 | 2) {
+/** Reminder to everyone following one event (cron, 2 days before). */
+export async function sendReminder(doc: EventDoc) {
   const eventFor = eventCache(doc.id)
   const recipients = await recipientsForEvent(doc.id)
   return eachLimit(recipients, 4, async (r) => {
@@ -496,12 +495,12 @@ export async function sendReminder(doc: EventDoc, days: 14 | 2) {
       to: r.email,
       visitorId: r.visitorId,
       eventId: doc.id,
-      type: days === 14 ? 'reminder_14d' : 'reminder_2d',
+      type: 'reminder_2d',
       locale: r.locale,
-      subject: (t) => reminderSubject(t, days, event.name),
+      subject: (t) => reminderSubject(t, event.name),
       unsubscribe: r.unsubscribe,
       attendee: r.audience === 'attendee',
-      build: (links) => <Reminder event={event} links={links} days={days} audience={r.audience} />,
+      build: (links) => <Reminder event={event} links={links} audience={r.audience} />,
     })
   })
 }

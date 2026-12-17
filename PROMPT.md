@@ -180,7 +180,7 @@ Config: `src/payload.config.ts`; collections in `src/collections/`; globals in `
 
 **guide-downloads**: `visitor`, `event`, `createdAt`.
 
-**email-log**: `visitor` or `email`, `event`, `type` (confirmation | reminder_14d | reminder_2d | update | subscribe_confirm), `changeKey`, `resendId`, `status` (sent | bounced | complained), `sentAt`; no duplicate sends for the same recipient + event + type (+ changeKey).
+**email-log**: `visitor` or `email`, `event`, `type` (confirmation | reminder_14d (no longer sent) | reminder_2d | update | subscribe_confirm), `changeKey`, `resendId`, `status` (sent | bounced | complained), `sentAt`; no duplicate sends for the same recipient + event + type (+ changeKey).
 
 **users**: admins (Payload auth; roles admin | editor).
 
@@ -243,7 +243,7 @@ Files: `src/lib/validators.ts` (Zod `profileSchema`, `subscribeSchema`), `src/li
 ### 7d. Emails (Resend + React Email)
 Templates in `src/emails/`: `Confirmation`, `SubscribeConfirmation`, `Reminder`, `EventUpdate`, all in the brand style (Archivo fallback to Arial, navy/orange), each with event name, dates, location, official site button, "Add to calendar" link, "View my events" link (attendees only), unsubscribe link and `List-Unsubscribe` header. Recipients: visitors with `emailOptIn = true` and `emailStatus = ok`, plus active event subscribers (deduplicated by email). Every send writes `email-log`; never send the same recipient + event + type twice.
 
-- **Reminders**: `vercel.json` cron `0 14 * * *` → `GET /api/cron/reminders` (requires `Authorization: Bearer ${CRON_SECRET}`); published, scheduled events with `datesConfirmed = true` starting in exactly 14 and 2 days; send in batches.
+- **Reminders**: `vercel.json` cron `0 14 * * *` → `GET /api/cron/reminders` (requires `Authorization: Bearer ${CRON_SECRET}`); published, scheduled events with `datesConfirmed = true` starting in exactly 2 days; send in batches.
 - **Updates**: `afterChange` on events when a published event changes `startDate`, `endDate`, `datesConfirmed` (false → true), `venue`, `city` or `status` (→ cancelled) and `notifyAttendees` is true; subject names the change ("Dates confirmed", "Date change", "Location update", "Cancelled"). Content-only edits send nothing.
 - **Unsubscribe**: `/unsubscribe?token=…` handles both visitor and subscription tokens (signed with `UNSUBSCRIBE_SECRET`); RSVPs stay.
 - **Bounces/complaints**: `POST /api/webhooks/resend` (verify signature) updates `emailStatus` and the log.

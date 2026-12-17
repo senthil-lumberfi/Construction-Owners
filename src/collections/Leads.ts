@@ -266,6 +266,7 @@ export const EmailLog: CollectionConfig = {
       required: true,
       options: options([
         'confirmation',
+        // No longer sent; kept so older log entries stay valid.
         'reminder_14d',
         'reminder_2d',
         'update',

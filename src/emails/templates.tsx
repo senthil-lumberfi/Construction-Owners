@@ -60,28 +60,25 @@ export function SubscribeConfirmation({ event, links }: { event: EmailEvent; lin
   )
 }
 
-export const reminderSubject = (t: EmailText, days: 14 | 2, name: string) =>
-  days === 14 ? t('reminder.subject14', { name }) : t('reminder.subject2', { name })
+export const reminderSubject = (t: EmailText, name: string) => t('reminder.subject2', { name })
 
 export function Reminder({
   event,
   links,
-  days,
   audience,
 }: {
   event: EmailEvent
   links: EmailLinks
-  days: 14 | 2
   audience: Audience
 }) {
   const { t } = links
-  const title = reminderSubject(t, days, event.name)
+  const title = reminderSubject(t, event.name)
   return (
     <EmailLayout preview={title} links={links} reason={reasonFor(t, audience)}>
       <Heading as="h1" style={s.h1}>
         {title}
       </Heading>
-      <Text style={s.p}>{days === 14 ? t('reminder.body14') : t('reminder.body2')}</Text>
+      <Text style={s.p}>{t('reminder.body2')}</Text>
       <EventCard event={event} t={t} />
       <EventActions event={event} links={links} />
     </EmailLayout>
