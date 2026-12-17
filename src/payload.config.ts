@@ -110,7 +110,11 @@ export default buildConfig({
   cors: trustedOrigins(),
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' | Construction Owners Events admin' },
+    meta: {
+      titleSuffix: ' | Construction Owners Events admin',
+      // Same favicon as the public site (src/app/icon.png).
+      icons: [{ rel: 'icon', type: 'image/png', sizes: '32x32', url: '/icon.png' }],
+    },
     importMap: { baseDir: path.resolve(dirname) },
     components: {
       afterNavLinks: ['/components/admin/InsightsNavLink'],
